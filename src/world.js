@@ -543,7 +543,7 @@ const gemC={};export function buildCrystal(){const shard=(k,r,h,p,q)=>{const m=n
 const gemL=new THREE.MeshBasicMaterial({map:dotTex,color:0xffa830,transparent:true,opacity:.34,depthWrite:false,blending:THREE.AdditiveBlending});
 export {portalU,NOISE,tx,plateB,plateR,metalN,metalR,gritN,weaveTex,weaveN,stoneTex,stoneN,rockTex,rockN,brickTex,brickB,woodB,Kit,B,C,SP,K,T,CP,O,D,H,rnd,sheet,planar,plateTex,noiseTex,woodTex,metalTex,dotTex,ember,hemi};
 
-let shk='';export function shadowAt(x,z,wide){const s=wide?62:40,X=wide?0:Math.round(x/4)*4,Z=wide?0:Math.round(z/4)*4,k=X+','+Z+s;if(k===shk)return;shk=k;const c=sun.shadow.camera;if(c.right!==s){c.left=c.bottom=-s;c.right=c.top=s;c.updateProjectionMatrix()}sun.target.position.set(X,0,Z);sun.position.set(X+36,70,Z-34);sun.target.updateMatrixWorld()}
+let shk='';export const shadowReset=()=>{shk=''};export function shadowAt(x,z,wide){const s=wide?62:40,X=wide?0:Math.round(x/4)*4,Z=wide?0:Math.round(z/4)*4,k=X+','+Z+s;if(k===shk)return;shk=k;const c=sun.shadow.camera;if(c.right!==s){c.left=c.bottom=-s;c.right=c.top=s;c.updateProjectionMatrix()}sun.target.position.set(X,0,Z);sun.position.set(X+36,70,Z-34);sun.target.updateMatrixWorld()}
 
 // ===== the royal yard: a stone emblem, lanes to the gates, fires, banners and four corners with their own life
 export const PROPS=[];
