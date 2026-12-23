@@ -135,6 +135,10 @@ export class Flora{constructor(q){const far=q>1?1:q?.8:.55;this.R=phone?48:q>1?1
   push(p,r){const X=Math.floor(p.x/CS+64),Z=Math.floor(p.z/CS+64),out=(x,z,R0)=>{const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz),m=R0+r;if(d<m&&d>.001){p.x=x+dx/d*m;p.z=z+dz/d*m;return true}};let hit=false;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const x0=(X+i-64)*CS,z0=(Z+j-64)*CS;if(p.x<x0-7||p.x>x0+CS+7||p.z<z0-7||p.z>z0+CS+7)continue;const k=(X+i)*256+Z+j,c=this.cell(k),a=c.t;for(let q=0;q<a.length;q+=8){if(Math.abs(a[q]-p.x)>2.5||Math.abs(a[q+2]-p.z)>2.5||this.dead.has(k*128+a[q+7]))continue;hit=out(a[q],a[q+2],KIND[a[q+6]].r*a[q+3]*.85)||hit}for(const s of c.r)if(s[5]*(s[0]===2?1.6:1)>.75&&p.y<s[2]+s[5]*.8)hit=out(s[1],s[3],Math.min(s[4],s[6])*.78)||hit}for(const s of this.solid)if(p.y<s[3]&&Math.abs(p.x-s[0])<s[2]+2&&Math.abs(p.z-s[1])<s[2]+2)hit=out(s[0],s[1],s[2])||hit;return hit}
   gone(e){this.dead.add(e.id);e.c.r=e.c.r.filter(q=>q!==e.s);this.dirty=1}
   finish(){for(const c of this.big)c.done()}
+  // a crowd of its own for trees that somebody tears out and throws
+  own(k){if(k==='log'&&!GEO.log){sd=5;const g=new G(),h=15;g.tube([V(0,-.3,0),V(0,.1,0),V(.12,h*.35,.05),V(-.1,h*.7,0),V(.05,h*.97,.05)],t=>(t<.08?.78:.62)*(1-t*.62),9,1,[.75,.95]);for(let i=0;i<22;i++){const y=h*(.14+.036*i),a=i*2.4,d=dirA(a,.35),L=U_(.35,1.25)*(1-.4*i/22);g.tube([V(0,y,0),V(0,y,0).addScaledVector(d,.5+L)],[.13,.05],4,1,[.8,1.2])}for(let i=0;i<9;i++){const a=i*.7,d=dirA(a,-.25);g.tube([V(0,.2,0),V(0,.05,0).addScaledVector(d,1),V(0,-.5-.3*(i%3),0).addScaledVector(d,1.9)],[.2,.13,.03],4,1,[.6,.9])}GEO.log=g.geo()}const s=GEO[k],q=new THREE.InstancedBufferGeometry();for(const n of['position','normal','uvq','aK'])q.setAttribute(n,s.attributes[n]);q.setIndex(s.index);const c=new Crowd(q,this.mBig,TA);c.done();this.g.add(c.o);return c}
+  // the tree stands again
+  heal(id){this.dead.delete(id);this.act.delete(id);this.dirty=2}
   // one model on its own, seen from anywhere
   lone(g){const c=new Crowd(g,this.mBig,TA);c.room();c.iP.set([0,0,0,1]);c.iR.set([1,0,.4,0]);c.iL.set([0,0]);c.done();return c.o}
 }
