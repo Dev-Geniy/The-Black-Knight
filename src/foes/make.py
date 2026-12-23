@@ -1,7 +1,7 @@
 # sculpture → game model: surface, fewer triangles, unwrapping, baking, packing
 import sys,json,base64,subprocess,time,io
 from models import *;from skimage import measure;from PIL import Image;import fast_simplification as fs,xatlas
-TRI=dict(troll=19000,walk=7600,run=7200,armor=8600,brute=8400,bomber=8200,gold=7600,shaman=9000,flyer=8600,spit=7400,ram=9400,skel=10500,shield=9800,ghost=7600,blob=5600,hound=8200,boss=12500,chief=10500,stump=7600)
+TRI=dict(queen=19000,troll=19000,walk=7600,run=7200,armor=8600,brute=8400,bomber=8200,gold=7600,shaman=9000,flyer=8600,spit=7400,ram=9400,skel=10500,shield=9800,ghost=7600,blob=5600,hound=8200,boss=12500,chief=10500,stump=7600)
 F=lambda a:a.ctypes.data_as(ctypes.c_void_p);fl=ctypes.c_float
 def bounds(f):
     lo=np.full(3,9.);hi=-lo
@@ -44,4 +44,4 @@ def make(n,S=1024):
     Image.fromarray(alb).save('raw/'+n+'_a.png');Image.fromarray(np.concatenate([nor[...,0],nor[...,1]],1)).save('raw/'+n+'_n.png');Image.fromarray(np.concatenate([orm[...,0],orm[...,1],orm[...,2]],1)).save('raw/'+n+'_r.png')
     print(n,'full',full,'tri',len(t2),'vert',len(v2),'charts',at.chart_count,'cover %.2f'%cov,'bad',int(bad.sum()),'%.0fs'%(time.time()-t0),flush=True)
 if __name__=='__main__':
-  for n in(sys.argv[1:] or ALL):make(n,2048 if n=='troll' else 1024)
+  for n in(sys.argv[1:] or ALL):make(n,2048 if n in('troll','queen') else 1024)

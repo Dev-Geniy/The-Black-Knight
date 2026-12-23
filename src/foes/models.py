@@ -457,5 +457,54 @@ def troll():
     f.cap(q(-.1),q(.12),.055,.055,LEATHER,0x3a2818,'e2',layer='grp',k=.008)
     for i in range(5):f.spot(A(U_(-.2,.2),U_(1.1,1.4),.2),.07,0x3a4a22,.6,.9,.8)
     return f
+def queen():
+    "the second of the seven: she drowned and the bog kept her. Roots instead of legs, a green heart between the ribs"
+    f=Fig(29);o=man(f,tone=0x86a08c,dark=0x3e5548,w=.98,b=.82,arm=.86,leg=.7,gaunt=1.15,head=.98,sh=.98,hands=1.75,feet=0,claws=.13,al=1.52,jaw=.78,spread=.6,eye=0x9cff4a,teeth=0xb8b48a);f.P=[q for q in f.P if int(q['b0']) not in(12,13,14,15,16,17)];J=f.J;hd=J['head'];r=R0(29);U_=lambda a,b:r.uniform(a,b)
+    W=(0x3a2e22,0x2c241c,0x46382a);HR=(0x16241c,0x1e3022,0x0e1814,0x2a3e26);LF=(0x2e5a24,0x3e6e2a,0x24481e)
+    # roots: eighteen of them, on four joints, they carry her through the mud
+    for i,n in enumerate(('e0','e1','e2','e3')):f.par[18+i]=0;J[n]=A((-1,1,-1,1)[i]*.13,.62,(1,1,-1,-1)[i]*.12)
+    f.cap((0,.98,0),(0,.62,0),.135,.19,WOOD,W[0],'pelvis',sx=1.1,layer='root',k=.05)
+    for i in range(22):
+        a=i/22*6.283+U_(-.1,.1);d=A(math.sin(a),0,math.cos(a));t=A(-d[2],0,d[0]);b='e%d'%((0 if d[2]>0 else 2)+(1 if d[0]>0 else 0));L=U_(.62,1.02);w=U_(.05,.082);k=U_(-.22,.22)
+        P=[A(0,.9,0)+d*.1,A(0,.62,0)+d*.2+t*k*.2,A(0,.3,0)+d*.32+t*k*.6,A(0,.09,0)+d*(.32+L*.35)+t*k,A(0,.05,0)+d*(.32+L*.7)+t*k*.6,A(0,.13 if i%3 else .32,0)+d*(.32+L*.95)+t*k*.2]
+        f.path(P,[w*1.1,w,w*.86,w*.66,w*.4,.007],WOOD,W[i%3],b,layer='rt%d'%(i%4),k=.03,b1='pelvis',ya=.6,yb=.9)
+        if i%2:q=P[3];f.path([q,q+d*.1+t*.12+A(0,.02,0),q+d*.22+t*.2+A(0,.06,0)],[w*.45,w*.28,.004],WOOD,W[1],b,layer='rt%d'%(i%4),k=.02)
+    for i in range(26):a=U_(0,6.28);y=U_(.62,1.0);p=A(math.sin(a)*(.15+.14*(1-y)),y,math.cos(a)*(.14+.14*(1-y)));f.path([p,p+A(math.sin(a)*.03,-.12,math.cos(a)*.03),p+A(math.sin(a)*.05,-U_(.2,.36),math.cos(a)*.05)],[.02,.014,.002],HAIR,LF[i%3],'pelvis',layer='wd%d'%(i%2),k=.01,sz=.55)
+    # the heart of the bog: ribs torn open, a green light behind them
+    f.cut('ell',(0,1.285,.12),(.052,.1,.07),layer='body',k=.022);f.ell((0,1.285,.055),(.05,.07,.04),GLOW,0x6cff3a,'chest',layer='heart',k=0)
+    for s in(-1,1):
+        for i in range(4):y=1.35-.045*i;f.path([A(s*.085,y+.012,.085),A(s*.04,y+.004,.122),A(s*.008,y-.008,.122)],[.0095,.0085,.004],BONE,0xc4c29a,'chest',layer='ribs',k=.006)
+    for i in range(9):a=i*.7;p=A(.05*math.sin(a),1.285+.085*math.cos(a),.1);f.path([p,p+A(.05*math.sin(a),.05*math.cos(a),.0),p+A(.1*math.sin(a+.3),.1*math.cos(a+.2),-.03)],[.0065,.0045,.0015],GLOW,0x58e02c,'chest',layer='heart',k=.002)
+    # weeds and shells for a gown
+    for i in range(40):
+        a=(i%20)/20*6.283;y=1.2-.09*(i//20);p=A(math.sin(a)*.132,y,-.0+math.cos(a)*.1);(abs(a-3.14)>2.75 and i<20) or f.path([p,p+A(math.sin(a)*.03,-.13,math.cos(a)*.03),p+A(math.sin(a)*.055,-U_(.22,.36),math.cos(a)*.055)],[.022,.018,.003],HAIR,LF[i%3],'spine',layer='gw%d'%(i%2),k=.012,sz=.5,b1='pelvis',ya=1.05,yb=.92)
+    ring(f,(0,1.12,.0),.135,.108,.012,BONE,0xb8b48c,'spine',n=20,layer='belt')
+    for i in range(7):a=(i-3)*.42;skull(f,(math.sin(a)*.15,1.075,math.cos(a)*.122),.3,'spine',layer='tr%d'%(i%2),R=rot(.1,a,U_(-.3,.3)),jaw=False,col=0xa8ac84)
+    # shoulders: lily leaves, a flower, driftwood spikes
+    for n,s in(('L',-1),('R',1)):
+        U,E,H=J['ua'+n],J['fa'+n],J['ha'+n];D=f.D['ua'+n]
+        for i in range(4):q=U+A(s*(.0+.028*i),.045-.022*i,.0);f.dome(q,(.082-.007*i,.036,.09-.007*i),.0,SCALE,LF[i%3],'ua'+n,R=rot(.15*(i-1),0,-s*(.35+.18*i)),t=.007,layer='lf%d'%(i%2)+n)
+        for i in range(5):p=U+A(s*(.02+.02*i),.04,-.03-.015*i);f.path([p,p+A(s*(.05+.02*i),.09+.02*i,-.05),p+A(s*(.06+.045*i),.2+.02*i-.02*i*i,-.07)],[.017,.011,.002],WOOD,W[i%3],'ua'+n,layer='spk'+n,k=.01)
+        for i in range(10):t=U_(0,.95);p=E+(H-E)*t+A(s*.02,-.005,0);f.path([p,p+A(s*.01,-.08,0),p+A(U_(-.02,.02),-U_(.14,.3)*(1-.4*t),U_(-.02,.02))],[.014,.01,.002],HAIR,LF[i%3],'fa'+n,layer='sl%d'%(i%2)+n,k=.008,sz=.5)
+        f.path([U+D*.05,U+D*.16+A(0,.0,.045),E+D*.02,E+(H-E)*.4+A(0,0,.032),H-D*.02],[.012,.014,.012,.011,.006],WOOD,W[2],'ua'+n,layer='vn'+n,k=.01,b1='fa'+n,ya=float((U+D*.38)[1]),yb=float((U+D*.5)[1]))
+    c=J['uaL']+A(-.03,.075,.05)
+    for k in range(2):
+        for i in range(8):a=i/8*6.283+k*.39;d=A(math.sin(a),.55+.6*k,math.cos(a));f.cap(c,c+d*(.055-.012*k),.007,.016-.004*k,MEMB,0xd8c8d8 if k else 0xb890b8,'uaL',sz=.4,layer='lily%d'%k,k=.004)
+    f.ell(c+A(0,.025,0),(.012,.012,.012),GOLD,0xd8b040,'uaL',layer='lily0',k=.003)
+    # wet hair down to the water
+    for i in range(74):
+        a=(i%37)/36*4.7-2.35;k=i//37;h0=hd+A(math.sin(a)*(.07+.012*k),.13-.05*k-.03*abs(math.sin(a)),-.012-math.cos(a)*-.0-abs(math.cos(a/2))*.06);b_=-1 if abs(a)<1.7 else .35
+        q=A(math.sin(a)*(.115+.02*k),1.5,-.06-.055*math.cos(a));L=U_(.35,.78);e=A(math.sin(a)*U_(.13,.2),1.5-L,-.08-.1*math.cos(a)+U_(-.02,.02))
+        if abs(a)>1.75:q=q+A(0,0,.05);e=e+A(0,.12,.13)
+        f.path([h0,q],[.02,.021],HAIR,HR[i%4],'head',layer='hr%d'%(i%4),k=.012,sz=.6);f.path([q,(q+e)/2+A(0,0,-.015),e],[.021,.018,.003],HAIR,HR[i%4],'chest',layer='hr%d'%(i%4),k=.012,sz=.6)
+    f.ell(hd+A(0,.12,-.03),(.083,.075,.09),HAIR,HR[0],'head',layer='hr0',k=.02)
+    # the crown: drowned antlers and reeds, one green shard on the brow
+    ring(f,hd+A(0,.158,-.008),.082,.092,.012,WOOD,W[1],'head',n=18,layer='crn',tilt=.12)
+    for s in(-1,1):
+        g=lambda t:hd+A(s*(.055+.2*math.sin(t*1.5)),.16+.34*t,-.03-.1*t+.06*t*t);[f.cap(g(i/8),g((i+1)/8),.019-.0018*i,.019-.0018*(i+1),HORN,0x8a8468,'head',layer='ant',k=.008) for i in range(8)]
+        for t,x,y,z,l in((.22,.4,.7,.6,.1),(.42,1.0,.55,.1,.13),(.62,-.25,.9,.45,.12),(.8,.8,.7,-.2,.1)):p=g(t);d=A(s*x,y,z);d/=np.linalg.norm(d);f.path([p,p+d*l*.55,p+d*l+A(0,.03,0)],[.012,.009,.002],HORN,0x8a8468,'head',layer='ant',k=.008)
+        for i in range(5):p=g(.3+.14*i);f.path([p,p+A(0,-.07,.005),p+A(U_(-.02,.02),-U_(.12,.24),0)],[.008,.007,.0015],HAIR,LF[i%3],'head',layer='mos',k=.006,sz=.5)
+    for i in range(9):a=(i-4)*.36;p=hd+A(math.sin(a)*.08,.165,-.008+math.cos(a)*.088);f.cap(p,p+A(math.sin(a)*.02,.05+.05*(i%2)+.05*(i==4),math.cos(a)*.02),.009,.0015,BONE,0xb8b48c,'head',layer='crn',k=.006)
+    f.ell(hd+A(0,.172,.094),(.0135,.026,.009),GLOW,0x7cff40,'head',layer='shard',k=0);return f
 sm_=lambda k:(lambda k:k*k*(3-2*k))(max(0,min(1,k)))
-ALL=dict(troll=troll,walk=walk,run=run,armor=armor,brute=brute,bomber=bomber,gold=gold,shaman=shaman,flyer=flyer,spit=spit,ram=ram,skel=skel,shield=shield,ghost=ghost,blob=blob,hound=hound,boss=boss,chief=chief,stump=stump)
+ALL=dict(troll=troll,queen=queen,walk=walk,run=run,armor=armor,brute=brute,bomber=bomber,gold=gold,shaman=shaman,flyer=flyer,spit=spit,ram=ram,skel=skel,shield=shield,ghost=ghost,blob=blob,hound=hound,boss=boss,chief=chief,stump=stump)
