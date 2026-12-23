@@ -1,0 +1,140 @@
+// clay for the enemies: signed distances, materials, baking. gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC
+#include <math.h>
+#include <string.h>
+#include <stdlib.h>
+typedef struct{float x,y,z;}v3;
+static inline v3 V(float x,float y,float z){v3 r={x,y,z};return r;}
+static inline v3 add(v3 a,v3 b){return V(a.x+b.x,a.y+b.y,a.z+b.z);}
+static inline v3 sub(v3 a,v3 b){return V(a.x-b.x,a.y-b.y,a.z-b.z);}
+static inline v3 mul(v3 a,float s){return V(a.x*s,a.y*s,a.z*s);}
+static inline float dot(v3 a,v3 b){return a.x*b.x+a.y*b.y+a.z*b.z;}
+static inline v3 cross(v3 a,v3 b){return V(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);}
+static inline float len(v3 a){return sqrtf(dot(a,a));}
+static inline v3 nrm(v3 a){float l=len(a);return mul(a,1.f/(l>1e-9f?l:1e-9f));}
+static inline float cl(float x,float a,float b){return x<a?a:x>b?b:x;}
+static inline float sst(float a,float b,float x){x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);}
+static inline float mixf(float a,float b,float t){return a+(b-a)*t;}
+static inline v3 mix3(v3 a,v3 b,float t){return V(mixf(a.x,b.x,t),mixf(a.y,b.y,t),mixf(a.z,b.z,t));}
+static inline unsigned hs(int x,int y,int z){unsigned h=x*374761393u+y*668265263u+z*2147483647u*0u+z*1274126177u;h=(h^(h>>13))*1274126177u;return h^(h>>16);}
+static inline float hf(int x,int y,int z){return (hs(x,y,z)&0xffffff)/16777216.f;}
+static float vn(v3 p){int x=floorf(p.x),y=floorf(p.y),z=floorf(p.z);float a=p.x-x,b=p.y-y,c=p.z-z;a=a*a*a*(a*(a*6-15)+10);b=b*b*b*(b*(b*6-15)+10);c=c*c*c*(c*(c*6-15)+10);
+ #define N(i,j,k) hf(x+i,y+j,z+k)
+ float r=mixf(mixf(mixf(N(0,0,0),N(1,0,0),a),mixf(N(0,1,0),N(1,1,0),a),b),mixf(mixf(N(0,0,1),N(1,0,1),a),mixf(N(0,1,1),N(1,1,1),a),b),c);return r*2-1;}
+static float fbm(v3 p,int o){float s=0,a=.5f;for(int i=0;i<o;i++){s+=a*vn(p);p=V(p.y*2.03f+3.1f,p.z*2.01f+7.7f,p.x*1.99f+1.3f);a*=.5f;}return s;}
+// distance to the first and the second cell point
+static void wor(v3 p,float*f1,float*f2,float*id){int x=floorf(p.x),y=floorf(p.y),z=floorf(p.z);float a=9,b=9,h=0;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)for(int k=-1;k<2;k++){int X=x+i,Y=y+j,Z=z+k;v3 q=V(X+hf(X,Y,Z)-p.x,Y+hf(X+57,Y+13,Z)-p.y,Z+hf(X,Y+91,Z+37)-p.z);float d=dot(q,q);if(d<a){b=a;a=d;h=hf(X+7,Y+3,Z+11);}else if(d<b)b=d;}*f1=sqrtf(a);*f2=sqrtf(b);*id=h;}
+typedef struct{float M[12];float p[6];float col[3];float k;float ya,yb;int type,mat,layer,op,b0,b1;}Prim; // 12+6+3+1+2 floats, 6 ints
+typedef struct{float x,y,z,r,cr,cg,cb,s,rough,noise;}Paint;
+static Prim*P;static int NP;static float BC[2048][4];static Paint*Q;static int NQ;static int NL;static float SEED;
+#define MAXL 64
+static float prim(const Prim*q,v3 w){const float*M=q->M,*a=q->p;v3 p=V(M[0]*w.x+M[1]*w.y+M[2]*w.z+M[3],M[4]*w.x+M[5]*w.y+M[6]*w.z+M[7],M[8]*w.x+M[9]*w.y+M[10]*w.z+M[11]);
+ switch(q->type){
+ case 0:{float sx=a[3],sz=a[4],mn=sx<sz?sx:sz;if(mn>1)mn=1;p.x/=sx;p.z/=sz;float h=a[0],r1=a[1],r2=a[2],b=(r1-r2)/h,A=sqrtf(fmaxf(0,1-b*b)),qx=sqrtf(p.x*p.x+p.z*p.z),qy=p.y,k=-b*qx+A*qy;float d=k<0?sqrtf(qx*qx+qy*qy)-r1:k>A*h?sqrtf(qx*qx+(qy-h)*(qy-h))-r2:qx*A+qy*b-r1;return d*mn;}
+ case 1:{v3 u=V(p.x/a[0],p.y/a[1],p.z/a[2]),v=V(u.x/a[0],u.y/a[1],u.z/a[2]);float k0=len(u),k1=len(v);if(k1<1e-6f)return -fminf(a[0],fminf(a[1],a[2]));float d=k0*(k0-1)/k1;return d;}
+ case 2:{float r=a[3];float tx=1+a[4]*p.y,x=fabsf(p.x)/tx-(a[0]-r),y=fabsf(p.y)-(a[1]-r),z=fabsf(p.z+a[5]*p.x*p.x)-(a[2]-r);v3 m=V(fmaxf(x,0),fmaxf(y,0),fmaxf(z,0));return len(m)+fminf(fmaxf(x,fmaxf(y,z)),0)-r;}
+ case 3:{float l=sqrtf(p.x*p.x/(a[2]*a[2])+p.z*p.z)-a[0];return sqrtf(l*l+p.y*p.y/(a[3]*a[3]))-a[1];}
+ case 4:case 5:{ // capped cone (4), open shell of it (5): half height, bottom r, top r, rounding or thickness, squash z
+  float sz=a[4];p.z/=sz;float mn=sz<1?sz:1;float h=a[0],r1=a[1],r2=a[2],qx=sqrtf(p.x*p.x+p.z*p.z),qy=p.y;if(q->type==5){float t=cl((qy+h)/(2*h),0,1),e=(qx-mixf(r1,r2,t))*(2*h/sqrtf(4*h*h+(r1-r2)*(r1-r2))),y=fabsf(qy)-h;e=fabsf(e)-a[3];float u=fmaxf(e,0),v=fmaxf(y,0);return (sqrtf(u*u+v*v)+fminf(fmaxf(e,y),0))*mn;}
+  float ca=qx-fminf(qx,qy<0?r1:r2),cb=fabsf(qy)-h,kx=r2-r1,ky=2*h,t=cl(((r2-qx)*kx+(h-qy)*ky)/(kx*kx+ky*ky),0,1),dx=qx-r2+kx*t,dy=qy-h+ky*t,s=(dx<0&&cb<0)?-1:1;return (s*sqrtf(fminf(ca*ca+cb*cb,dx*dx+dy*dy))-a[3])*mn;}
+ case 7:{ // shell of an ellipsoid cut below: radii, thickness, cut height
+  v3 u=V(p.x/a[0],p.y/a[1],p.z/a[2]),v=V(u.x/a[0],u.y/a[1],u.z/a[2]);float k0=len(u),k1=len(v);float d=fabsf(k0*(k0-1)/fmaxf(k1,1e-6f))-a[3];return fmaxf(d,a[4]-p.y);}
+ case 8:return p.y-a[0]*(vn(V(w.x*a[1]+SEED,w.y*a[1]*.35f,w.z*a[1]))+.6f*vn(V(w.x*a[1]*2.7f,w.y*a[1],w.z*a[1]*2.7f+SEED))); // ragged half space
+ }return 9;}
+static inline float smin(float a,float b,float k){if(k<1e-5f)return fminf(a,b);float h=fmaxf(k-fabsf(a-b),0)/k;return fminf(a,b)-h*h*k*.25f;}
+// large folds live in the mesh, fine relief only in the maps
+static float disp(int mat,v3 p,int fine){float d=0,a,b,c;switch(mat){
+ case 0:d=.004f*fbm(mul(p,9),2);if(fine){d+=.0034f*fbm(mul(p,26),4);float wr=fabsf(vn(V(p.x*30,p.y*75,p.z*30)));d-=.0013f*sst(.22f,0,wr)*sst(-.1f,.3f,vn(mul(p,9)));float v=fabsf(fbm(add(mul(p,8),V(4,9,2)),3));d+=.0024f*sst(.035f,0,v);wor(mul(p,95),&a,&b,&c);d-=.00045f*sst(.2f,0,b-a);d+=.0008f*vn(mul(p,210));}break;
+ case 1:d=.012f*vn(V(p.x*13+SEED,p.y*3.2f,p.z*13))+.006f*vn(V(p.x*27,p.y*7,p.z*27+SEED));if(fine){d+=.004f*vn(V(p.x*48,p.y*20,p.z*48));d+=.0004f*(sinf(p.y*820)*.5f+sinf((p.x+p.z)*820)*.5f)+.0016f*fbm(mul(p,90),2);}break;
+ case 2:d=.003f*fbm(mul(p,11),2);if(fine){wor(mul(p,70),&a,&b,&c);d+=.0012f*(b-a);d-=.0018f*sst(.03f,0,fabsf(fbm(mul(p,17),3)));}break;
+ case 3:if(fine){wor(mul(p,17),&a,&b,&c);d+=.0032f*(a-.5f);d+=.0008f*fbm(mul(p,95),3);float s=fabsf(vn(V(p.x*7+p.y*60,p.y*4,p.z*60)));d-=.001f*sst(.05f,0,s);}break;
+ case 4:if(fine){d+=.002f*fbm(V(p.x*40,p.y*22,p.z*40),3);d-=.0024f*sst(.022f,0,fabsf(fbm(add(mul(p,12),V(1,5,2)),3)));wor(mul(p,85),&a,&b,&c);d-=.0014f*sst(.32f,.1f,a);}break;
+ case 5:d=.006f*fbm(mul(p,21),2);if(fine){d+=.005f*fbm(V(p.x*50,p.y*22,p.z*50),3);}break;
+ case 6:d=.014f*vn(V(p.x*15,p.y*2.6f,p.z*15))+.008f*vn(V(p.x*30,p.y*5,p.z*30));if(fine){float r=fabsf(vn(V(p.x*46,p.y*7,p.z*46)));d-=.007f*sst(.3f,0,r);d+=.002f*fbm(mul(p,80),2);}break;
+ case 7:if(fine){wor(mul(p,21),&a,&b,&c);d+=.0024f*(a-.5f);d+=.0005f*fbm(mul(p,120),2);}break;
+ case 8:d=.006f*fbm(mul(p,12),2);if(fine){wor(mul(p,15),&a,&b,&c);d-=.0075f*sst(.13f,0,b-a);wor(mul(p,44),&a,&b,&c);d-=.0028f*sst(.12f,0,b-a);d+=.002f*fbm(mul(p,70),2);}break;
+ case 9:d=.02f*vn(mul(p,7))+.008f*vn(mul(p,17));if(fine)d+=.0016f*fbm(mul(p,40),2);break;
+ case 11:if(fine){d+=.006f*vn(V(p.x*120,p.y*12,p.z*120))+.003f*vn(V(p.x*220,p.y*22,p.z*220));}break;
+ case 12:if(fine){d+=.0012f*sinf(p.y*260+4*vn(mul(p,20)));d+=.0008f*fbm(mul(p,60),2);}break;
+ case 13:if(fine){float r=sqrtf(p.x*p.x+p.z*p.z)+.012f*vn(mul(p,14));d+=.002f*sinf(r*330);d-=.004f*sst(.04f,0,fabsf(vn(V(atan2f(p.x,p.z)*4,0,3))));}break;
+ case 14:d=.02f*vn(V(p.x*11+SEED,p.y*2.6f,p.z*11))+.009f*vn(V(p.x*24,p.y*5,p.z*24));if(fine)d+=.003f*vn(V(p.x*60,p.y*16,p.z*60));break;
+ case 15:d=.004f*fbm(mul(p,10),2);if(fine){wor(V(p.x*30,p.y*24,p.z*30),&a,&b,&c);d+=.0052f*(.5f-a)*1.4f;d-=.002f*sst(.1f,0,b-a);}break;
+ case 16:if(fine){d-=.0016f*sst(.05f,0,fabsf(fbm(mul(p,9),3)));d+=.0006f*fbm(mul(p,60),2);}break;
+ }return d;}
+typedef struct{float d;int mat;v3 col;int layer;}Hit;
+static float field(v3 p,int fine,Hit*H,float*bw){float L[MAXL],mw[MAXL];int lm[MAXL];for(int i=0;i<NL;i++){L[i]=1e3;mw[i]=1e3;lm[i]=0;}static __thread float D[2048];
+ for(int i=0;i<NP;i++){const Prim*q=P+i;float X=p.x-BC[i][0],Y=p.y-BC[i][1],Z=p.z-BC[i][2],lb=X*X+Y*Y+Z*Z,rr=BC[i][3]+.2f,d;if(lb>rr*rr){if(q->op){D[i]=9;continue;}d=sqrtf(lb)-BC[i][3];}else d=prim(q,p);D[i]=d;if(q->op==0){L[q->layer]=smin(L[q->layer],d,q->k);if(d<mw[q->layer]){mw[q->layer]=d;lm[q->layer]=q->mat;}}else{int a=q->layer<0?0:q->layer,b=q->layer<0?NL-1:q->layer;for(int l=a;l<=b;l++)L[l]=-smin(-L[l],d,q->k);}}
+ float best=1e3;int bl=0;for(int l=0;l<NL;l++){float d=L[l];if(d<.06f)d-=disp(lm[l],p,fine);if(d<best){best=d;bl=l;}}
+ if(H){H->d=best;H->layer=bl;float ws=0;v3 c=V(0,0,0);float W[32]={0};float mn=1e3;for(int i=0;i<NP;i++)if(P[i].op==0&&P[i].layer==bl&&D[i]<mn){mn=D[i];H->mat=P[i].mat;}
+  for(int i=0;i<NP;i++){const Prim*q=P+i;if(q->op||q->layer!=bl)continue;float w=expf(-(D[i]-mn)/(.004f+q->k*.22f));if(w<1e-3f)continue;c=add(c,mul(V(q->col[0],q->col[1],q->col[2]),w));ws+=w;}H->col=mul(c,1/ws);
+  if(bw){for(int i=0;i<NP;i++){const Prim*q=P+i;if(q->op||q->layer!=bl)continue;float w=expf(-(D[i]-mn)/(.006f+q->k*.42f));if(w<1e-3f)continue;
+    if(q->b1==-2){ // a skirt: hips above, thighs below, by side
+      float t=sst(q->ya,q->yb,p.y),s=sst(-.09f,.09f,p.x);W[q->b0]+=w*(1-t);W[15]+=w*t*s;W[12]+=w*t*(1-s);}
+    else if(q->b1>=0){float t=sst(q->ya,q->yb,p.y);W[q->b0]+=w*(1-t);W[q->b1]+=w*t;}else W[q->b0]+=w;}
+   memcpy(bw,W,sizeof W);}}
+ return best;}
+void setup(Prim*p,int np,Paint*q,int nq,int nl,float seed){P=p;NP=np;Q=q;NQ=nq;NL=nl;SEED=seed;
+ for(int i=0;i<np;i++){const Prim*e=p+i;const float*a=e->p,*M=e->M;v3 c=V(0,0,0);float R=1;switch(e->type){case 0:c.y=a[0]/2;R=a[0]/2+fmaxf(a[1],a[2])*fmaxf(1,fmaxf(a[3],a[4]));break;case 1:R=fmaxf(a[0],fmaxf(a[1],a[2]));break;case 2:R=sqrtf(a[0]*a[0]*(1+fabsf(a[4]*a[1]))*(1+fabsf(a[4]*a[1]))+a[1]*a[1]+a[2]*a[2])+fabsf(a[5])*a[0]*a[0];break;case 3:R=(a[0]+a[1])*fmaxf(1,fmaxf(a[2],a[3]));break;case 4:case 5:{float m=fmaxf(a[1],a[2])*fmaxf(1,a[4]);R=sqrtf(a[0]*a[0]+m*m)+a[3];break;}case 7:R=fmaxf(a[0],fmaxf(a[1],a[2]))+a[3];break;default:R=1e3;}
+  v3 d=sub(c,V(M[3],M[7],M[11]));BC[i][0]=M[0]*d.x+M[4]*d.y+M[8]*d.z;BC[i][1]=M[1]*d.x+M[5]*d.y+M[9]*d.z;BC[i][2]=M[2]*d.x+M[6]*d.y+M[10]*d.z;BC[i][3]=R;}}
+int psize(){return sizeof(Prim);}
+void grid(float*o,int nx,int ny,int nz,float x0,float y0,float z0,float h){
+ // far blocks are skipped by the distance itself
+ #pragma omp parallel for schedule(dynamic,2)
+ for(int i=0;i<nx;i++)for(int j=0;j<ny;j++)for(int k=0;k<nz;){float d=field(V(x0+i*h,y0+j*h,z0+k*h),0,0,0);int s=1;float a=fabsf(d);if(a>h*4)s=(int)((a-h*2.5f)*.55f/h);if(s<1)s=1;for(int m=0;m<s&&k<nz;m++,k++)o[(i*ny+j)*nz+k]=d;}}
+void verts(const float*p,int n,float*bw,int*layer,int*mat){
+ #pragma omp parallel for schedule(dynamic,64)
+ for(int i=0;i<n;i++){Hit h;field(V(p[i*3],p[i*3+1],p[i*3+2]),0,&h,bw+i*32);layer[i]=h.layer;mat[i]=h.mat;}}
+static v3 grad(v3 p,int fine,float e){float a=field(V(p.x+e,p.y-e,p.z-e),fine,0,0),b=field(V(p.x-e,p.y-e,p.z+e),fine,0,0),c=field(V(p.x-e,p.y+e,p.z-e),fine,0,0),d=field(V(p.x+e,p.y+e,p.z+e),fine,0,0);return nrm(V(a-b-c+d,-a-b+c+d,-a+b-c+d));}
+void normals(const float*p,int n,float*o){
+ #pragma omp parallel for schedule(dynamic,64)
+ for(int i=0;i<n;i++){v3 g=grad(V(p[i*3],p[i*3+1],p[i*3+2]),0,.006f);o[i*3]=g.x;o[i*3+1]=g.y;o[i*3+2]=g.z;}}
+static v3 C(float r,float g,float b){return V(r,g,b);}
+// what the surface is made of: colour, roughness, metal, glow
+static void paint(v3 p,v3 n,int mat,v3 c,float ao,float cv,float*ro,float*me,float*em,v3*out){float a,b,id,r=.8f,m=0,e=0;float n1=fbm(mul(p,6),3),n2=fbm(add(mul(p,24),V(7,1,3)),3),n3=vn(mul(p,150));v3 o=c;float cav=cl(-cv,0,1),edge=cl(cv,0,1);
+ switch(mat){
+ case 0:{o=mix3(c,mul(V(c.x*1.12f,c.y*.92f,c.z*.8f),1.08f),sst(-.1f,.35f,n1));o=mix3(o,V(c.x*.62f,c.y*.5f,c.z*.62f),sst(.06f,.4f,n2)*.75f);// bruises
+   float v=fabsf(fbm(add(mul(p,8),V(4,9,2)),3));o=mix3(o,V(c.x*.5f+.02f,c.y*.55f,c.z*.72f+.03f),sst(.04f,0,v)*.6f);
+   float s=sst(.2f,.4f,fbm(add(mul(p,11),V(SEED,3,8)),5));o=mix3(o,V(.095f,.016f,.012f),s*.8f);o=mix3(o,V(.2f,.15f,.075f),sst(.12f,.4f,fbm(add(mul(p,15),V(9,SEED,1)),4))*.45f);r=.72f-.3f*s+.14f*n2;
+   o=mix3(o,mul(o,.35f),cav*.9f);o=mix3(o,mul(o,1.3f),edge*.5f);o=mul(o,1+.09f*n3);break;}
+ case 1:{float w=sinf(p.y*820)*sinf((p.x+p.z)*820);o=mul(c,1+.05f*w+.28f*n1+.2f*n2);float dirt=sst(.35f,-.1f,p.y+.12f*n1);o=mix3(o,V(.075f,.055f,.035f),dirt*.65f);float st=sst(.18f,.36f,fbm(add(mul(p,7),V(2,SEED,5)),4));o=mix3(o,V(.12f,.022f,.018f),st*.8f);o=mix3(o,mul(o,.32f),cav*.8f);o=mix3(o,mix3(mul(o,1.5f),V(.35f,.3f,.24f),.25f),edge*.5f);r=.93f-.2f*st;break;}
+ case 2:{o=mul(c,1+.35f*n1+.2f*n2);o=mix3(o,mul(o,.3f),cav);o=mix3(o,V(c.x*1.7f+.05f,c.y*1.6f+.035f,c.z*1.5f+.02f),edge*.8f);r=.58f+.2f*n2-.1f*edge;break;}
+ case 3:{float ru=sst(.02f,.34f,fbm(add(mul(p,8),V(SEED,2,6)),5)+cav*.35f-edge*.2f);wor(mul(p,30),&a,&b,&id);o=mul(c,.85f+.3f*n1+.12f*n2);v3 rs=mix3(V(.23f,.085f,.03f),V(.11f,.045f,.022f),sst(-.3f,.3f,n2));o=mix3(o,rs,ru*.85f);o=mix3(o,V(.62f,.63f,.66f),edge*.75f*(1-ru*.5f));o=mix3(o,mul(o,.25f),cav*.8f);m=cl(.95f-ru*.8f,0,1);r=cl(.36f+.4f*ru+.12f*n2-.12f*edge,.15f,1);break;}
+ case 4:{o=mul(c,1+.16f*n1);float dk=sst(.3f,-.25f,n2+.35f*n1);o=mix3(o,V(c.x*.5f,c.y*.4f,c.z*.27f),dk*.7f);o=mix3(o,V(.1f,.066f,.035f),cl(cav*1.1f,0,1));o=mix3(o,V(c.x*1.15f,c.y*1.13f,c.z*1.06f),edge*.6f);r=.66f+.15f*n2;break;}
+ case 5:{o=mix3(V(.32f,.03f,.022f),V(.12f,.012f,.012f),sst(-.3f,.3f,n2));o=mix3(o,V(.5f,.25f,.16f),sst(.25f,.45f,fbm(mul(p,33),3))*.6f);o=mix3(o,mul(o,.3f),cav);r=.24f+.2f*n1;break;}
+ case 6:{float q=fabsf(vn(V(p.x*46,p.y*7,p.z*46)));o=mul(c,.8f+.45f*sst(0,.4f,q)+.3f*n1);o=mix3(o,mul(o,.2f),cl(cav*1.1f+sst(.12f,0,q)*.6f,0,1));o=mix3(o,mul(c,1.75f),edge*.45f);float mo=sst(.05f,.35f,n1+.45f*n.y-.1f+n2*.4f);o=mix3(o,V(.09f,.15f,.03f),mo*.75f);r=.93f;break;}
+ case 7:{o=mul(c,.9f+.22f*n1);o=mix3(o,V(.2f,.09f,.02f),cl(cav*1.2f,0,1)*.85f);o=mix3(o,V(1.f,.83f,.45f),edge*.6f);m=1;r=cl(.27f+.16f*n2-.08f*edge,.12f,1);break;}
+ case 8:{wor(mul(p,15),&a,&b,&id);float k=sst(.12f,.0f,b-a);float a2,b2;wor(mul(p,44),&a2,&b2,&id);k=fmaxf(k,.6f*sst(.09f,0,b2-a2)*sst(-.05f,.3f,n1));float hot=sst(-.08f,.42f,n1+.12f*sst(.9f,.5f,p.y));o=mul(c,.75f+.5f*n2+.3f*n1);o=mix3(o,V(.18f,.14f,.12f),edge*.6f);e=k*hot;o=mix3(o,V(1.f,.23f,.03f),e);r=.78f-.2f*edge;break;}
+ case 9:{o=mix3(c,V(c.x*.45f,c.y*.62f,c.z*.35f),sst(-.3f,.35f,n1));wor(mul(p,16),&a,&b,&id);float bu=sst(.3f,.18f,a)*(id>.55f);o=mix3(o,V(c.x*1.5f+.12f,c.y*1.25f+.1f,c.z*1.4f+.05f),bu*.7f);r=.09f+.08f*n2;e=.16f+.2f*bu;break;}
+ case 10:{o=c;e=1;r=.3f;break;}
+ case 11:{float h=vn(V(p.x*120,p.y*12,p.z*120));o=mul(c,.8f+.5f*h+.3f*n1);o=mix3(o,mul(o,.3f),cav*.7f);r=.82f;break;}
+ case 12:{o=mul(c,.9f+.2f*n1+.15f*n2);o=mix3(o,V(.09f,.06f,.04f),cav*.8f);o=mix3(o,mul(c,1.25f),edge*.4f);r=.45f+.15f*n2;break;}
+ case 13:{float R=sqrtf(p.x*p.x+p.z*p.z)+.012f*vn(mul(p,14));o=mul(c,.85f+.25f*sinf(R*330)+.25f*n1);o=mix3(o,mul(o,.35f),cav);r=.88f;break;}
+ case 14:{o=mul(c,1+.3f*n1+.18f*n2);float f=sst(.9f,.1f,p.y);o=mix3(o,V(c.x*.55f,c.y*.95f,c.z*1.2f),f*.6f);o=mix3(o,mul(o,.4f),cav*.7f);e=.05f+.35f*f*sst(-.2f,.4f,n1)+.25f*edge;r=.85f;break;}
+ case 16:{float v=fabsf(fbm(mul(p,9),3));o=mul(c,.85f+.45f*n1);o=mix3(o,V(c.x*.35f,c.y*.25f,c.z*.35f),sst(.05f,0,v)*.8f);o=mix3(o,V(c.x*1.7f,c.y*1.5f,c.z*1.1f),sst(.1f,.4f,n2)*.4f);r=.6f+.1f*n2;e=.05f;break;}
+ case 15:{wor(V(p.x*30,p.y*24,p.z*30),&a,&b,&id);o=mul(c,.7f+.5f*id+.25f*n1);o=mix3(o,mul(o,.25f),cl(cav+sst(.12f,0,b-a)*.6f,0,1));o=mix3(o,mul(o,1.5f),edge*.5f);r=.42f+.2f*n2;break;}
+ }
+ for(int i=0;i<NQ;i++){Paint*q=Q+i;v3 d=sub(p,V(q->x,q->y,q->z));float l=len(d)/q->r+q->noise*fbm(add(mul(p,26),V(i,0,SEED)),3);float k=sst(1,.55f,l)*q->s;if(k<=0||mat==10)continue;o=mix3(o,V(q->cr,q->cg,q->cb),k);if(q->rough>=0){r=mixf(r,q->rough,k);if(m>0)m*=1-k*.8f;}e*=1-k*.7f;}
+ o=mul(o,mixf(.45f,1,ao));*ro=cl(r,.05f,1);*me=m;*em=cl(e,0,1);*out=V(cl(o.x,0,1),cl(o.y,0,1),cl(o.z,0,1));}
+// for every texel of the unwrapped model: find the real surface and write down what it looks like
+void bake(const float*vp,const float*vnr,const float*uv,const int*tri,int nt,int S,unsigned char*alb,unsigned char*nor,unsigned char*orm,unsigned char*mask){
+ #pragma omp parallel for schedule(dynamic,8)
+ for(int t=0;t<nt;t++){int A=tri[t*3],B=tri[t*3+1],D=tri[t*3+2];v3 pa=V(vp[A*3],vp[A*3+1],vp[A*3+2]),pb=V(vp[B*3],vp[B*3+1],vp[B*3+2]),pc=V(vp[D*3],vp[D*3+1],vp[D*3+2]),na=V(vnr[A*3],vnr[A*3+1],vnr[A*3+2]),nb=V(vnr[B*3],vnr[B*3+1],vnr[B*3+2]),nc=V(vnr[D*3],vnr[D*3+1],vnr[D*3+2]);
+  float ax=uv[A*2]*S,ay=uv[A*2+1]*S,bx=uv[B*2]*S,by=uv[B*2+1]*S,cx=uv[D*2]*S,cy=uv[D*2+1]*S,ar=(bx-ax)*(cy-ay)-(cx-ax)*(by-ay);if(fabsf(ar)<1e-6f)continue;v3 q0=sub(pb,pa),q1=sub(pc,pa);float s0=(bx-ax),t0=(by-ay),s1=(cx-ax),t1=(cy-ay);
+  int x0=fmaxf(0,floorf(fminf(ax,fminf(bx,cx))-1)),x1=fminf(S-1,ceilf(fmaxf(ax,fmaxf(bx,cx))+1)),y0=fmaxf(0,floorf(fminf(ay,fminf(by,cy))-1)),y1=fminf(S-1,ceilf(fmaxf(ay,fmaxf(by,cy))+1));
+  for(int y=y0;y<=y1;y++)for(int x=x0;x<=x1;x++){float px=x+.5f,py=y+.5f,w1=((px-ax)*(cy-ay)-(cx-ax)*(py-ay))/ar,w2=((bx-ax)*(py-ay)-(px-ax)*(by-ay))/ar,w0=1-w1-w2;float ex=-1.2f/sqrtf(fabsf(ar)+1);if(w0<ex||w1<ex||w2<ex)continue;int in=w0>=0&&w1>=0&&w2>=0;int o=y*S+x;if(mask[o]==2||(mask[o]==1&&!in))continue;
+   v3 p=add(add(mul(pa,w0),mul(pb,w1)),mul(pc,w2)),N=nrm(add(add(mul(na,w0),mul(nb,w1)),mul(nc,w2)));float d=0,mv=0;v3 q=p;for(int i=0;i<7;i++){d=field(q,1,0,0);mv-=d*.9f;mv=cl(mv,-.03f,.03f);q=add(p,mul(N,mv));if(fabsf(d)<.0004f)break;}
+   Hit h;field(q,1,&h,0);v3 g=grad(q,1,.0011f);if(dot(g,N)<.15f)g=nrm(add(g,mul(N,.6f-dot(g,N))));float o1=0,sc=1;float ao=0;static const float R[4]={.012f,.035f,.08f,.16f};for(int i=0;i<4;i++){float f=field(add(q,mul(g,R[i])),0,0,0);ao+=cl((R[i]-f)/R[i],0,1)*(.36f-.05f*i);}ao=cl(1-ao*.95f,0,1);
+   float e=.0065f;v3 u=nrm(cross(g,fabsf(g.y)<.9f?V(0,1,0):V(1,0,0))),w=cross(g,u);float lap=field(add(q,mul(u,e)),1,0,0)+field(sub(q,mul(u,e)),1,0,0)+field(add(q,mul(w,e)),1,0,0)+field(sub(q,mul(w,e)),1,0,0)-4*field(q,1,0,0);float cv=cl(lap/e*.75f,-1,1);
+   float ro,me,em;v3 c;paint(q,g,h.mat,h.col,ao,cv,&ro,&me,&em,&c);
+   v3 q1p=cross(q1,N),q0p=cross(N,q0),T=add(mul(q1p,s0),mul(q0p,s1)),Bt=add(mul(q1p,t0),mul(q0p,t1));float sg=dot(cross(q0,q1),N)<0?-1:1;(void)sg;float dt=fmaxf(dot(T,T),dot(Bt,Bt));T=mul(T,1/sqrtf(dt));Bt=mul(Bt,1/sqrtf(dt));
+   // solve g = T*x + B*y + N*z
+   v3 cn=cross(T,Bt);float de=dot(cn,N);float X=dot(cross(g,Bt),N)/de,Y=dot(cross(T,g),N)/de,Z=dot(cn,g)/de;if(!(fabsf(de)>1e-4f)){X=Y=0;Z=1;}float il=1/sqrtf(X*X+Y*Y+Z*Z);X*=il;Y*=il;
+   #define SR(v) (unsigned char)(255*cl(v<=.0031308f?v*12.92f:1.055f*powf(v,1/2.4f)-.055f,0,1)+.5f)
+   alb[o*3]=SR(c.x);alb[o*3+1]=SR(c.y);alb[o*3+2]=SR(c.z);nor[o*2]=cl(X*.5f+.5f,0,1)*255+.5f;nor[o*2+1]=cl(Y*.5f+.5f,0,1)*255+.5f;orm[o*3]=ro*255;orm[o*3+1]=me*255;orm[o*3+2]=em*255;mask[o]=in?2:1;}}}
+// a quick look at the clay: rays through the field, light from above left
+void view(unsigned char*o,int W,int Ht,float yaw,float pitch,float cx,float cy,float cz,float half){v3 f=V(-sinf(yaw)*cosf(pitch),-sinf(pitch),-cosf(yaw)*cosf(pitch)),r=nrm(cross(f,V(0,1,0))),u=cross(r,f),L=nrm(add(add(mul(u,.7f),mul(r,-.55f)),mul(f,-.6f)));
+ #pragma omp parallel for schedule(dynamic,4)
+ for(int y=0;y<Ht;y++)for(int x=0;x<W;x++){float a=(x+.5f-W/2)/(Ht/2)*half,b=-(y+.5f-Ht/2)/(Ht/2)*half;v3 p=add(add(add(V(cx,cy,cz),mul(r,a)),mul(u,b)),mul(f,-2.6f));float t=0,d=1;int i=0;for(;i<110&&t<5.2f;i++){d=field(add(p,mul(f,t)),t>.5f&&d<.03f,0,0);if(d<.0006f)break;t+=d*(d<.05f?.75f:.8f);}unsigned char*q=o+(y*W+x)*3;if(t>=5.2f||d>.004f){q[0]=118+30*b;q[1]=122+30*b;q[2]=130+30*b;continue;}
+  p=add(p,mul(f,t));Hit h;field(p,1,&h,0);v3 g=grad(p,1,.0011f);float ao=0;static const float R[4]={.012f,.035f,.08f,.16f};for(int k=0;k<4;k++){float z=field(add(p,mul(g,R[k])),0,0,0);ao+=cl((R[k]-z)/R[k],0,1)*(.36f-.05f*k);}ao=cl(1-ao*.95f,0,1);float e=.0065f;v3 U=nrm(cross(g,fabsf(g.y)<.9f?V(0,1,0):V(1,0,0))),w=cross(g,U);float cv=cl((field(add(p,mul(U,e)),1,0,0)+field(sub(p,mul(U,e)),1,0,0)+field(add(p,mul(w,e)),1,0,0)+field(sub(p,mul(w,e)),1,0,0)-4*field(p,1,0,0))/e*.75f,-1,1);
+  float ro,me,em;v3 c;paint(p,g,h.mat,h.col,ao,cv,&ro,&me,&em,&c);float sh=1,s=.02f;for(int k=0;k<14&&s<.9f;k++){float z=field(add(p,mul(L,s)),0,0,0);sh=fminf(sh,cl(z*9/s+.05f,0,1));s+=fmaxf(z,.02f);}
+  float df=fmaxf(0,dot(g,L))*sh,hh=fmaxf(0,dot(g,nrm(sub(L,f)))),sp=powf(hh,mixf(120,6,ro))*mixf(2.2f,.1f,ro)*sh,rim=powf(1-fmaxf(0,-dot(g,f)),3)*.25f;v3 sc=me>.3f?mul(c,1.6f):V(1,1,1);v3 l=add(mul(c,(df*2.1f+(.34f+.2f*g.y)*ao+rim*ao)*(1-.45f*me)+em*2.2f),mul(sc,sp+me*.18f*ao*(1+g.y)));
+  q[0]=SR(l.x);q[1]=SR(l.y);q[2]=SR(l.z);}}

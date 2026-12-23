@@ -1,0 +1,397 @@
+from man import *
+R0=np.random.RandomState
+def spikes(f,pts,col=0xb8b0a0,mat=HORN,r=.02,layer='spike',bone='chest'):
+    for a,b in pts:f.cap(a,b,r,.002,mat,col,bone,layer=layer,k=.004)
+def walk():
+    f=Fig(1);o=man(f,tone=0x7a8468,dark=0x4a4f3c,gaunt=.8);J=f.J
+    # the open side with ribs
+    f.cut('ell',(.115,1.17,.05),(.06,.085,.07),layer='body',k=.02);f.ell((.075,1.17,.03),(.06,.09,.06),FLESH,0x4a0a0a,'spine',layer='gore',k=.02,b1='chest',ya=1.12,yb=1.24)
+    for i in range(4):f.path([(.02,1.225-i*.036,.108),(.085,1.215-i*.038,.088),(.128,1.225-i*.038,.035),(.12,1.24-i*.036,-.03)],[.0085]*4,BONE,0xc8b890,'chest',layer='ribs',k=.004,b1='spine',ya=1.2,yb=1.1)
+    # bare bone in the left forearm
+    E,H=J['faL'],J['haL'];D=f.D['faL'];m=E+(H-E)*.55;f.cut('ell',m+A(-.012,0,.02),(.024,.07,.028),layer='body',R=axis(D),k=.012);f.cap(E+(H-E)*.25+A(0,0,.004),H,.0105,.01,BONE,0xc8b890,'faL',layer='ribs');f.ell(m,(.016,.07,.016),FLESH,0x4a0a0a,'faL',layer='gore',R=axis(D),k=.01)
+    wear(f,['pelvis','spine','chest'],.014,CLOTH,0x6b6250,'shirt');hem(f,'shirt',(0,.9,0),(.1,1,0),.09,10);f.cut('ell',(.13,1.17,.07),(.085,.11,.12),layer='shirt',k=.005);f.cut('ell',(-.02,1.44,.12),(.075,.13,.08),layer='shirt',k=.005);f.cut('ell',(0,1.58,0),(.09,.1,.1),layer='shirt',k=.005)
+    for n,t in(('L',.2),('R',.27)):wear(f,['ua'+n,'fa'+n],.017,CLOTH,0x655c4a,'sl'+n);d=f.D['ua'+n];hem(f,'sl'+n,J['ua'+n]+d*t,-d,.05,14)
+    wear(f,['pelvis','thL','thR','shL','shR'],.013,CLOTH,0x3b3a42,'pants',k=.035);hem(f,'pants',(0,.36,0),(.35,1,0),.09,11);f.cut('box',(0,1.2,0),(.4,.175,.3),layer='pants',k=.004);f.cut('ell',(-.1,.55,.09),(.045,.05,.05),layer='pants',k=.004)
+    ring(f,(0,1.0,0),.165,.128,.013,LEATHER,0x4a3220,'pelvis');f.cap((.05,1.0,.13),(.07,.86,.13),.011,.009,LEATHER,0x4a3220,'pelvis',layer='belt',k=.01)
+    r=R0(3)
+    for i in range(34):
+        a=r.uniform(-2.6,2.6)+3.14;p=J['head']+A(math.sin(a)*.07,.125+r.uniform(-.03,.045),-.005+math.cos(a)*.085);e=p+A(math.sin(a)*.03,-r.uniform(.09,.24),math.cos(a)*.03-.01);f.path([p,(p+e)/2+A(math.sin(a)*.018,.01,math.cos(a)*.018),e],[.012,.009,.002],HAIR,0x2a241e,'head',layer='hair',k=.012)
+    for c,rr in(((-.09,1.3,.12),.09),((.1,1.12,.1),.14),((.0,1.48,.09),.08)):f.spot(c,rr,0x3a0806,.85,.35,.9)
+    for n in'LR':f.spot(J['ha'+n]+D*.08,.12,0x380806,.8,.35,.8)
+    return f
+def run():
+    f=Fig(2);o=man(f,tone=0x8f7a6c,dark=0x5a3a34,gaunt=1.15,w=.9,arm=.82,leg=.88,al=1.16,b=.86,claws=.085,jaw=1.15,hands=1.12,eye=0xff3010);J=f.J
+    for i in range(11):y=1.56-i*.055;f.cap((0,y,-.075-.018*math.sin(i*.35)-.006),(0,y+.012,-.135-.02*math.sin(i*.33)),.0165,.004,BONE,0xb8a888,'neck' if i<2 else 'chest' if i<6 else 'spine' if i<9 else 'pelvis',layer='spine',k=.004)
+    for n in'LR':
+        D=f.D['fa'+n];E,H=J['fa'+n],J['ha'+n]
+        for i in range(9):
+            t=.12+i*.095;c=E+(H-E)*t;f.tor(c,.041-.017*t,.0095,CLOTH,0x8a3026 if i%3 else 0x6a5c4a,'fa'+n,R=axis(D+A(.12*math.sin(i*2),0,.1*math.cos(i*3))),layer='wrap',k=.004)
+        for i in range(8):c=J['sh'+n]*(1-i/8)+J['ft'+n]*(i/8)+A(0,-.02,0);f.tor(c,.052-.018*i/8,.0095,CLOTH,0x5c4a3c if i%2 else 0x7a2c24,'sh'+n,R=rot(.1*math.sin(i*2),0,.12*math.cos(i)),layer='wrap',k=.004)
+    skirt(f,.62,1.0,.2,.135,CLOTH,0x5c1814,'loin',sz=.72);hem(f,'loin',(0,.69,0),(0,1,0),.13,9);f.cut('box',(.2,.7,0),(.05,.22,.3),layer='loin',R=rot(0,0,.1),k=.004);f.cut('box',(-.2,.7,0),(.05,.22,.3),layer='loin',R=rot(0,0,-.1),k=.004)
+    ring(f,(0,.99,0),.143,.112,.014,LEATHER,0x3a261a,'pelvis')
+    f.tube((0,1.5,-.01),(0,1.575,.0),.085,.07,CLOTH,0x5c1814,'neck',t=.016,layer='scarf',sz=1.05,k=.02);f.path([(.03,1.53,-.075),(.07,1.42,-.13),(.05,1.26,-.17),(.09,1.1,-.19)],[.022,.03,.026,.006],CLOTH,0x5c1814,'chest',sz=.4,layer='scarf',k=.02)
+    h=J['head'];f.tor(h+A(0,.105,.0),.083,.014,CLOTH,0x5a1512,'head',R=rot(.15,0,.1),layer='wrap2',k=.004);f.tor(h+A(0,.13,-.005),.077,.013,CLOTH,0x74201a,'head',R=rot(.2,0,-.08),layer='wrap2',k=.004)
+    f.spot(h+A(0,-.01,.09),.09,0x4a0806,.9,.3,.8);f.spot((0,1.3,.1),.16,0x4a0a08,.6,.4,1)
+    for n in'LR':f.spot(J['ha'+n],.14,0x420806,.85,.3,.8)
+    return f
+def helm(f,o,c0=0x7d828c,eye=0xff3a10,crest=0,horn=0):
+    c=f.J['head']+A(0,.07,.005);h='head'
+    f.ell(c+A(0,.03,-.008),(.102,.118,.122),IRON,c0,h,layer='helm',k=.01);f.cap(c+A(0,-.03,.02),c+A(0,-.1,.03),.095,.082,IRON,c0,h,layer='helm',k=.03,sz=1.1);f.cut('ell',c+A(0,-.02,.0),(.088,.12,.105),layer='helm',k=.004);f.cut('box',c+A(0,-.19,0),(.2,.06,.2),layer='helm',k=.006)
+    f.cap(c+A(0,.13,.07),c+A(0,-.1,.142),.014,.02,IRON,c0,h,layer='helm',k=.012);f.cap(c+A(0,.155,.06),c+A(0,.12,-.115),.013,.013,IRON,c0,h,layer='helm',k=.012)
+    for s in(-1,1):
+        f.cut('box',c+A(s*.047,.012,.12),(.033,.0085,.06),R=rot(0,0,s*.12),layer='helm',k=.003);f.cap(c+A(s*.012,.03,.137),c+A(s*.085,.04,.095),.0085,.008,IRON,c0,h,layer='helm',k=.004);f.ell(c+A(s*.04,.01,.092),(.02,.011,.008),GLOW,eye,h,layer='eye',k=0)
+        for i in range(4):f.cut('ell',c+A(s*.035,-.045-.018*i,.135),(.007,.005,.05),layer='helm',k=.002)
+        for i in range(3):f.ell(c+A(s*.1,.035-.05*i,.02-.005*i),(.0095,.0095,.0095),IRON,0xa08850,h,layer='rivet',k=0)
+        if horn:
+            for i in range(7):
+                q=lambda t:c+A(s*(.085+.16*math.sin(t*1.7)),.07+.21*t*t,-.0+.07*t);a=i/7;b=(i+1)/7;f.cap(q(a),q(b),(.032-.029*a)*horn,(.032-.029*b)*horn,HORN,0x5a4c3a,h,layer='horn',k=.006)
+    f.ell(c+A(0,.0,.0),(.09,.11,.105),IRON,0x0a0808,h,layer='dark',k=0)
+    if crest:
+        for i in range(12):a=i/11*2.3-.2;p=c+A(0,.03+.125*math.cos(a-.35),-.01-.13*math.sin(a-.35));f.cap(p,p+A(0,.075*math.cos(a-.6),-.085*math.sin(a-.2)-.02),.017,.004,HAIR,crest,h,layer='crest',k=.014)
+def plates(f,o,c0,trim,layer='plate',th=.022):
+    J=f.J;w=o.w
+    wear(f,['spine','chest'],th,IRON,c0,layer,k=.06);f.cut('box',(0,.96,0),(.4,.085,.4),layer=layer,k=.006);f.cut('ell',(0,1.56,0),(.1*w,.1,.1),layer=layer,k=.006)
+    for n,s in(('L',-1),('R',1)):f.cut('ell',J['ua'+n]+A(s*.05,-.01,0),(.075*o.arm,.085*o.arm,.085*o.arm),layer=layer,k=.006)
+    f.cap((0,1.42,.1*w+th),(0,1.1,.115*w+th),.012,.018,IRON,c0,'chest',layer=layer,k=.03,b1='spine',ya=1.2,yb=1.1)
+    for i in range(3):ring(f,(0,1.02-i*.042,0),.155*w+i*.012+th*.6,.118*w+i*.012+th*.6,.024,IRON,c0,'pelvis' if i else 'spine',layer=layer+'f',k=.004)
+    ring(f,(0,1.475,-.005),.112*w,.092*w,.0125,GOLD if trim==1 else IRON,0xa8803a if trim==1 else trim,'chest',layer='trim')
+    for n,s in(('L',-1),('R',1)):
+        a=o.arm;D=f.D['ua'+n];U,E,H=J['ua'+n],J['fa'+n],J['ha'+n];K,An=J['sh'+n],J['ft'+n];R=axis(-D)@rot(0,0,s*.35)
+        for i in range(3):f.dome(U+D*(.0+.045*i)+A(s*.012,.012,0),(.093*a+.004-.006*i,.09*a,.094*a),.012*a,IRON,c0,'ua'+n,R=R,t=.009,layer='pau%d'%i+n)
+        f.ell(U+A(s*.05,.055*a,.03),(.013,.013,.013),IRON,0xb09050,'ua'+n,layer='rivet',k=0)
+        f.cap(E+D*.05,H-D*.02,.055*a,.041*a,IRON,c0,'fa'+n,layer='vam'+n,sz=1.05);f.tor(H-D*.02,.042*a,.008,IRON,trim if trim!=1 else 0xa8803a,'fa'+n,R=axis(D),layer='vam'+n,k=.006);f.ell(E-A(0,0,.02),(.052*a,.05*a,.055*a),IRON,c0,'fa'+n,layer='vam'+n,k=.012);f.cap(E-A(0,0,.06*a),E-A(-s*.03,-.0,.11*a),.018,.004,IRON,c0,'fa'+n,layer='vam'+n,k=.008)
+        l=o.leg;f.cap(K+A(0,-.03,.004),An+A(0,.05,0),.062*l,.046*l,IRON,c0,'sh'+n,layer='gre'+n,k=.01,sz=1.08);f.cap(K+A(0,-.05,.055*l),An+A(0,.06,.045*l),.011,.009,IRON,c0,'sh'+n,layer='gre'+n,k=.02);f.ell(K+A(0,.006,.028),(.058*l,.062*l,.05*l),IRON,c0,'sh'+n,layer='gre'+n,k=.01);f.cap(K+A(0,.01,.07),K+A(0,.02,.105),.02,.004,IRON,c0,'sh'+n,layer='gre'+n,k=.01)
+        f.ell(J['th'+n]+A(s*.03,-.17,.025),(.082*l,.15,.082*l),IRON,c0,'th'+n,layer='cui'+n);f.cut('box',J['th'+n]+A(0,-.02,0),(.2,.055,.2),layer='cui'+n);f.cut('box',J['th'+n]+A(-s*.115,-.17,0),(.05,.3,.2),layer='cui'+n)
+        for i in range(4):f.ell(An+A(s*.006,-.03-.012*i,.01+.036*i),(.05*l,.036-.003*i,.036),IRON,c0,'ft'+n,layer='sab',k=.004)
+        f.ell(H+D*.045,(.036*a**.6,.045,.052*a**.6),IRON,c0,'ha'+n,R=axis(D),layer='gau',k=.004)
+def armor():
+    f=Fig(3);o=man(f,tone=0x5c6652,dark=0x3a4234,nohead=1,w=1.08,b=1.1,arm=1.12,leg=1.1,claws=.03);f.ell((0,1.62,.0),(.05,.08,.05),SKIN,0x3a4234,'neck',k=.02)
+    plates(f,o,0x6c727c,1);helm(f,o,0x767c86,crest=0x5a1414)
+    skirt(f,.6,.97,.235,.17,CLOTH,0x4e1414,'tab',sz=.85);hem(f,'tab',(0,.66,0),(.12,1,0),.12,9)
+    for s in(-1,1):f.cut('box',(s*.25,.7,0),(.085,.25,.4),layer='tab',R=rot(0,0,s*.12),k=.004)
+    wear(f,['thL','thR','uaL','uaR'],.012,IRON,0x3c3e42,'mail',k=.02)
+    # a sword stuck in him from behind
+    f.box((.07,1.27,.24),(.018,.004,.16),IRON,0x8a8e96,'chest',R=rot(1.5708,0,.3)@rot(0,0,0),r=.002,layer='blade');f.cap((.07,1.27,-.12),(.07,1.3,-.36),.012,.012,LEATHER,0x3a2418,'chest',layer='hilt');f.cap((-.02,1.29,-.2),(.16,1.285,-.2),.012,.012,IRON,0x8a7440,'chest',layer='hilt',k=.01);f.ell((.07,1.305,-.38),(.022,.022,.022),IRON,0x8a7440,'chest',layer='hilt',k=.004)
+    f.spot((.07,1.27,.13),.1,0x2c0505,.9,.3,.8);return f
+def brute():
+    f=Fig(4);o=man(f,tone=0x86806a,dark=0x5a4a40,w=1.5,b=2.0,arm=2.15,leg=1.65,belly=.1,gaunt=0,head=.86,sh=1.12,hands=1.75,feet=1.35,claws=.03,al=1.12,jaw=1.35,spread=.72,eye=0xffa020);J=f.J
+    # stitches
+    r=R0(5)
+    for (a,b,bn) in(((-.2,1.42,.13),(.02,1.12,.255),'chest'),((.05,1.36,.17),(.24,1.18,.13),'chest'),((-.02,1.05,.26),(.17,.98,.19),'spine')):
+        a=A(*a);b=A(*b)
+        f.cap(a,b,.006,.006,FLESH,0x4a0a0a,bn,layer='stitch');n=8
+        for i in range(n):p=a+(b-a)*((i+.5)/n);f.cap(p+A(-.022,-.018,.004),p+A(.022,.018,.004),.0045,.0045,LEATHER,0x14100c,bn,layer='stitch')
+    # apron of a butcher
+    f.box((0,.86,.2),(.15,.24,.008),LEATHER,0x4a2c1c,'pelvis',r=.006,bend=2.0,layer='apron',b1='skirt',ya=.95,yb=.65);hem(f,'apron',(0,.66,0),(.1,1,0),.05,11);f.spot((0,.85,.22),.2,0x330604,.9,.35,1)
+    ring(f,(0,1.0,.02),.262,.24,.026,LEATHER,0x33200f,'pelvis',n=20);f.box((0,1.0,.275),(.045,.036,.014),IRON,0x9a8450,'pelvis',r=.008,layer='buckle')
+    wear(f,['pelvis','thL','thR'],.014,CLOTH,0x3a3026,'pants');hem(f,'pants',(0,.55,0),(0,1,0),.08,9);f.cut('box',(0,1.17,0),(.6,.17,.5),layer='pants',k=.004)
+    # chains across the chest, iron on the fists
+    n=26
+    for i in range(n):
+        t=i/(n-1);a=t*6.283;p=A(.3*math.sin(a),1.29+.17*math.sin(a+.5),.02+.215*math.cos(a)*(1 if math.cos(a)>0 else .8));f.tor(p,.021,.0068,IRON,0x74706a,'chest',R=rot(1.57*(i%2),a,.6),layer='chain',k=0,sx=1.2)
+    for N,s in(('L',-1),('R',1)):
+        D=f.D['fa'+N];E,H=J['fa'+N],J['ha'+N]
+        for i in range(3):c=E+(H-E)*(.35+.22*i);f.tor(c,.074-.008*i,.018,IRON,0x5f5c5a,'fa'+N,R=axis(D),layer='cuff',k=.004)
+        for i in range(4):c=E+(H-E)*.35;q=axis(D)@A(math.sin(i*1.57+.8),0,math.cos(i*1.57+.8));f.cap(c+q*.075,c+q*.135,.018,.002,IRON,0x8a8680,'fa'+N,layer='cuff',k=.004)
+        for i in range(3):p=J['ua'+N]+A(s*(.0+.05*i),.115-.03*i,-.01);f.cap(p,p+A(s*(.03+.05*i),.13-.02*i,-.02),.03,.003,HORN,0xb8a884,'ua'+N,layer='spk',k=.008)
+    f.spot(J['jaw']+A(0,-.04,.08),.1,0x3a0806,.9,.3,.8);return f
+def bomber():
+    f=Fig(5);o=man(f,tone=0x6e5a48,dark=0x3a2a22,gaunt=.7,w=1.04,eye=0xffc030);J=f.J
+    wear(f,['spine','chest','pelvis'],.016,LEATHER,0x5a3418,'vest');hem(f,'vest',(0,.9,0),(0,1,0),.04,12);f.cut('ell',(0,1.45,.13),(.06,.2,.09),layer='vest',k=.006)
+    for n in'LR':f.cut('ell',J['ua'+n],(.085,.085,.085),layer='vest',k=.006)
+    wear(f,['thL','thR','shL','shR'],.015,CLOTH,0x3a2e22,'pants',k=.03);hem(f,'pants',(0,.3,0),(-.2,1,0),.06,11);f.cut('box',(0,1.1,0),(.4,.19,.3),layer='pants',k=.004)
+    # a keg on the back with burning fuses
+    c=A(0,1.28,-.265);f.cap(c-A(0,.17,0),c+A(0,.17,0),.118,.118,WOOD,0x6a4426,'chest',layer='keg');f.cut('box',c+A(0,.25,0),(.3,.06,.3),layer='keg');f.cut('box',c-A(0,.25,0),(.3,.06,.3),layer='keg')
+    for y in(-.15,-.05,.05,.15):f.tor(c+A(0,y,0),.12,.011,IRON,0x4c4844,'chest',layer='hoop')
+    f.cap(c+A(0,.19,0),c+A(.03,.29,-.01),.012,.008,CLOTH,0xa08858,'chest',layer='fuse');f.ell(c+A(.032,.3,-.01),(.022,.03,.022),GLOW,0xffb040,'chest',layer='eye',k=0);f.box(c+A(0,0,-.118),(.05,.05,.008),CLOTH,0xa89468,'chest',r=.004,layer='tag');f.spot(c+A(0,0,-.13),.035,0x080606,1,.8,.15)
+    for s in(-1,1):f.path([(s*.09,1.47,-.12),(s*.1,1.49,-.02),(s*.105,1.4,.105),(s*.08,1.15,.13),(s*.1,1.12,-.13)],[.017]*5,LEATHER,0x38200f,'chest',layer='strap',k=.01)
+    for i in range(6):
+        a=(i-2.5)*.36;p=A(math.sin(a)*.172,1.09,math.cos(a)*.137+.02);f.cone(p-A(0,.075,0),p+A(0,.075,0),.022,.022,CLOTH,0xa82a1c,'spine',layer='tnt',rd=.003);f.tor(p+A(0,.02,0),.023,.005,LEATHER,0x2a1a10,'spine',layer='tntb');f.path([p+A(0,.075,0),p+A(.01,.1,.01),p+A(.0,.115,.02)],[.004]*3,CLOTH,0xb8a070,'spine',layer='tntb')
+    ring(f,(0,1.09,.0),.17,.135,.012,LEATHER,0x38200f,'spine',layer='strap')
+    h=J['head']+A(0,.08,.005);f.ell(h+A(0,.045,-.02),(.09,.09,.11),LEATHER,0x4a2c18,'head',layer='cap');f.cut('box',h+A(0,-.03,.09),(.2,.075,.09),layer='cap',R=rot(-.25),k=.006);f.cut('box',h+A(0,-.13,0),(.2,.1,.2),layer='cap',k=.006)
+    for s in(-1,1):f.tor(h+A(s*.034,.055,.092),.026,.0095,IRON,0xa07a3a,'head',R=rot(1.35,0,0)@rot(0,0,0),layer='gog');f.ell(h+A(s*.034,.055,.088),(.024,.024,.012),SCALE,0x2a5a50,'head',layer='lens');f.cap(h+A(s*.045,-.0,.07),h+A(s*.075,-.09,.02),.016,.012,LEATHER,0x4a2c18,'head',layer='cap')
+    f.tor(h+A(0,.05,-.012),.095,.01,LEATHER,0x2a180c,'head',R=rot(.1),layer='gog')
+    for p,q in(((0,1.35,.1),.2),(J['haR'],.13),(J['haL'],.13),((0,1.66,.08),.07)):f.spot(p,q,0x0c0908,.7,.9,1)
+    return f
+def gold():
+    f=Fig(6);o=man(f,mat=GOLD,tone=0xe0a83a,dark=0xc08a24,gaunt=1.0,eye=0x60ffe0,teeth=0xffe090,claws=.04);J=f.J
+    f.tor(J['head']+A(0,.15,-.005),.083,.013,GOLD,0xffc860,'head',R=rot(.1),layer='crown')
+    for i in range(8):a=i/8*6.283;p=J['head']+A(math.sin(a)*.083,.155,-.005+math.cos(a)*.083);f.cap(p,p+A(math.sin(a)*.012,.07 if i%2 else .045,math.cos(a)*.012),.014,.004,GOLD,0xffc860,'head',layer='crown',k=.01);f.ell(p+A(math.sin(a)*.012,0,math.cos(a)*.012),(.0095,.0095,.0095),GLOW if i%2 else SCALE,0x40ffd0 if i%2 else 0x8a1020,'head',layer='gem',k=0)
+    skirt(f,.52,1.0,.24,.145,CLOTH,0x4a1036,'robe',sz=.78);hem(f,'robe',(0,.58,0),(0,1,0),.1,9);f.cut('ell',(0,.6,.2),(.06,.3,.15),layer='robe',k=.004)
+    ring(f,(0,1.0,0),.16,.125,.02,GOLD,0xffc860,'pelvis')
+    r=R0(2)
+    for k in range(3):
+        for i in range(15):a=(i-7)*.2;p=A(math.sin(a)*(.13+.02*k),1.44-.035*k-(.09+.03*k)*math.cos(a)**2,.03+math.cos(a)*(.095+.012*k));f.ell(p,(.018,.018,.006),GOLD,0xffd070,'chest',R=rot(r.uniform(-.4,.4),a,r.uniform(-.5,.5)),layer='coins',k=0)
+    # a sack of treasure on the back
+    f.ell((0,1.22,-.24),(.16,.19,.13),CLOTH,0x6a5236,'chest',layer='sack',k=.03);f.cap((0,1.38,-.2),(.02,1.48,-.17),.05,.075,CLOTH,0x6a5236,'chest',layer='sack',k=.04);f.tor((0,1.405,-.195),.055,.01,LEATHER,0x3a2414,'chest',layer='belt')
+    for i in range(16):f.ell((r.uniform(-.07,.09),1.49+r.uniform(-.02,.05),-.17+r.uniform(-.06,.05)),(.02,.02,.007),GOLD,0xffd070,'chest',R=rot(r.uniform(-2,2),r.uniform(-2,2),0),layer='coins',k=0)
+    return f
+def shaman():
+    f=Fig(7);o=man(f,tone=0x647058,dark=0x3e4636,nohead=1,gaunt=1.0,arm=.85,claws=.07,hands=1.1);J=f.J
+    skirt(f,.06,1.1,.33,.15,CLOTH,0x33254a,'robe',sz=.86,t=.011);hem(f,'robe',(0,.13,0),(0,1,0),.1,8);f.cut('box',(0,.4,.3),(.04,.42,.2),layer='robe',R=rot(0,0,.03),k=.004)
+    skirt(f,.3,1.02,.3,.18,LEATHER,0x4a3626,'over',sz=.84,t=.009);hem(f,'over',(0,.42,0),(.25,1,0),.12,10);f.cut('box',(0,.6,.3),(.13,.5,.24),layer='over',k=.004)
+    wear(f,['spine','chest','pelvis'],.02,CLOTH,0x33254a,'top')
+    for n in'LR':
+        D=f.D['fa'+n];E,H=J['fa'+n],J['ha'+n];wear(f,['ua'+n],.016,CLOTH,0x36264a,'sl'+n);f.tube(E-D*.04,H-D*.02,.05,.098,CLOTH,0x33254a,'fa'+n,t=.009,layer='sv'+n);hem(f,'sv'+n,H-D*.05,-D,.05,13)
+    # mantle of feathers
+    r=R0(4)
+    for k in range(3):
+        for i in range(22):
+            a=i/22*6.283+k*.14;p=A(math.sin(a)*(.1+.045*k),1.53-.035*k,-.01+math.cos(a)*(.085+.035*k));q=p+A(math.sin(a)*.1,-.1-.03*r.rand(),math.cos(a)*.085);f.cap(p,q,.022,.009,HAIR,(0x1c1a22,0x2e2436,0x15131a)[k],'chest',sz=.35,layer='fea%d'%k,k=.004)
+    # the skull of a stag for a face
+    c=J['head']+A(0,.07,.03);hd='head';b=0xd8ccaa
+    f.ell(c+A(0,.03,-.03),(.082,.08,.1),BONE,b,hd,layer='mask',k=.02);f.cap(c+A(0,.02,.05),c+A(0,-.115,.17),.05,.026,BONE,b,hd,layer='mask',k=.03);f.cut('ell',c+A(0,-.12,.185),(.016,.022,.03),layer='mask',k=.006)
+    for s in(-1,1):
+        f.cut('ell',c+A(s*.05,.02,.06),(.026,.022,.03),layer='mask',k=.01);f.ell(c+A(s*.043,.018,.05),(.013,.013,.013),GLOW,0xb060ff,hd,layer='eye',k=0);f.spot(c+A(s*.05,.02,.06),.034,0x080408,.95,.9,.1);f.cap(c+A(s*.05,-.0,.07),c+A(s*.03,-.1,.15),.012,.01,BONE,b,hd,layer='mask',k=.012)
+        P=[c+A(s*.045,.09,-.03),c+A(s*.13,.2,-.07),c+A(s*.2,.33,-.05),c+A(s*.19,.47,.0)];f.path(P,[.021,.018,.014,.004],HORN,0x6a543c,hd,layer='ant',k=.01)
+        for a_,d in((1,(.02,.13,.08)),(1,(.12,.05,-.03)),(2,(.11,.08,.03)),(2,(-.03,.1,.09))):f.path([P[a_],P[a_]+A(s*d[0]*.6,d[1]*.5,d[2]*.6),P[a_]+A(s*d[0],d[1],d[2])],[.014,.011,.003],HORN,0x6a543c,hd,layer='ant',k=.008)
+        for i in range(4):f.cap(c+A(s*.018,-.105-.0,.15-.018*i),c+A(s*.018,-.128,.15-.018*i),.006,.004,HORN,0xc8bc94,hd,layer='tee',k=0)
+    f.dome(c+A(0,.0,-.045),(.125,.17,.135),-.14,CLOTH,0x2a1c3a,hd,layer='hood',t=.012);f.cut('ell',c+A(0,-.02,.1),(.1,.15,.12),layer='hood',k=.01);f.cap((0,1.6,-.05),(0,1.47,-.07),.09,.13,CLOTH,0x2a1c3a,'neck',layer='hood',k=.05)
+    f.ell(c,(.07,.1,.07),SKIN,0x15100f,hd,layer='dark',k=0)
+    for i in range(9):a=(i-4)*.27;p=A(math.sin(a)*.17,1.38-.08*math.cos(a),.05+math.cos(a)*.135);skull(f,p,.3,'chest',layer='neckl',jaw=False,k=.004,R=rot(0,a,0)) if i%2==0 else f.cap(p,p-A(0,.05,0),.008,.004,BONE,0xc8b890,'chest',layer='neckl2')
+    # the staff, held in the right hand
+    f.par[18]=11;H=J['haR']+f.D['haR']*.075;J['e0']=H;up=A(0,1,0);T=.66
+    f.path([H+A(0,-.92,0),H+A(.01,-.4,.0),H+A(-.008,.1,.005),H+A(.0,.75,.0)],[.016,.019,.018,.022],WOOD,0x4a3420,'e0',layer='staff',k=.01)
+    for i in range(5):a=i*1.257;q=lambda t:H+A(math.sin(a+t)*.075*math.sin(t*2.4+.3),.75+.2*t,math.cos(a+t)*.075*math.sin(t*2.4+.3));f.path([q(0),q(.35),q(.7),q(1.05)],[.016,.014,.011,.003],WOOD,0x3a2818,'e0',layer='staff',k=.008)
+    f.ell(H+A(0,.86,0),(.038,.062,.038),GLOW,0xa050ff,'e0',layer='eye',k=0)
+    for i in range(3):f.cap(H+A(.02*(i-1),.68,.02),H+A(.05*(i-1),.5-.03*i,.03),.004,.004,LEATHER,0x2a1c10,'e0',layer='str');f.cap(H+A(.05*(i-1),.5-.03*i,.03),H+A(.055*(i-1),.4-.03*i,.03),.018,.004,HAIR,0x1a1820,'e0',sz=.4,layer='str')
+    return f
+def flyer():
+    f=Fig(8);o=man(f,tone=0x6a4a5c,dark=0x3a2432,gaunt=1.1,w=.92,arm=.85,leg=.86,claws=.08,jaw=1.1,eye=0xffb020,hands=1.1,feet=1.15,al=1.05);J=f.J;hd=J['head']
+    for s in(-1,1):
+        for i in range(6):q=lambda t:hd+A(s*(.05+.07*math.sin(t*2)),.14+.2*t,.02-.13*t*t);f.cap(q(i/6),q((i+1)/6),.02-.017*i/6,.02-.017*(i+1)/6,HORN,0x1e1618,'head',layer='horn',k=.004)
+        f.path([hd+A(s*.075,.075,-.0),hd+A(s*.14,.11,-.04),hd+A(s*.19,.17,-.08)],[.03,.022,.003],SKIN,0x6a4a5c,'head',sz=.35,k=.015)
+    for i in range(12):y=1.6-i*.055;f.cap((0,y,-.08),(0,y+.02,-.13),.014,.003,HORN,0x1e1618,'neck' if i<2 else 'chest' if i<7 else 'spine',layer='ridge',k=.004)
+    # wings: arm, long fingers and skin between them
+    for n,s in(('L',-1),('R',1)):
+        a,b=('e0','e1') if s<0 else('e2','e3');i0=18 if s<0 else 20;f.par[i0+1]=i0;S0=A(s*.07,1.42,-.1);S1=S0+A(s*.42,.3,-.06);S2=S1+A(s*.42,-.02,-.02);J[a]=S0;J[b]=S1
+        f.cap(S0,S1,.036,.024,SKIN,0x55384a,a,layer='wing',k=.02);f.ell(S0+A(s*.08,.05,0),(.06,.05,.045),SKIN,0x55384a,a,layer='wing',k=.03);f.cap(S1,S1+A(s*-.02,.13,.03),.016,.002,HORN,0x1e1618,b,layer='wclaw')
+        tips=[S2+A(s*.36,-.1,0),S2+A(s*.2,-.5,-.01),S1+A(s*.16,-.78,-.02),S1+A(s*-.16,-.8,.0)]
+        f.path([S1,S2,tips[0]],[.02,.015,.003],SKIN,0x4a303e,b,layer='wing',k=.008)
+        for t in tips[1:3]:f.path([S1,(S1+t)/2+A(s*.05,.05,0),t],[.017,.012,.003],SKIN,0x4a303e,b,layer='wing',k=.008)
+        f.path([S1,(S1+tips[3])/2+A(s*.02,0,0),tips[3]],[.015,.011,.003],SKIN,0x4a303e,a,layer='wing',k=.008)
+        # the membrane as a fan of thin plates with a scalloped edge
+        def sail(p,q,r_,bn,b1=None):
+            m=8
+            for i in range(m):
+                t=(i+.5)/m;e=q+(r_-q)*t;sc=1-.16*math.sin(t*math.pi);e=p+(e-p)*sc;f.cap(p+(e-p)*.04,e,.012,.5*np.linalg.norm(r_-q)/m*1.25,MEMB,0x7a2830,bn,sz=.0065/.03,layer='mem',k=.012)
+        sail(S1,tips[0],tips[1],b);sail(S1,tips[1],tips[2],b);sail(S1,tips[2],tips[3],b);sail(S1,tips[3],A(s*.09,1.02,-.09),a);sail(S1,A(s*.09,1.02,-.09),S0+A(0,-.05,0),a)
+    f.path([(0,.92,-.09),(0,.75,-.24),(0,.55,-.34),(0,.42,-.5)],[.04,.028,.018,.008],SKIN,0x55384a,'pelvis',k=.03);f.cap((0,.42,-.5),(0,.4,-.62),.03,.002,HORN,0x1e1618,'pelvis',sz=.3,layer='ridge')
+    skirt(f,.62,.98,.19,.135,LEATHER,0x2a1a18,'loin',sz=.75);hem(f,'loin',(0,.72,0),(0,1,0),.12,10);f.spot(hd+A(0,-.01,.09),.08,0x3a0608,.9,.3,.8);return f
+def spit():
+    f=Fig(9);o=man(f,tone=0x6e7a4a,dark=0x444e2c,w=1.18,b=1.25,arm=.92,leg=1.05,belly=.13,gaunt=0,head=1.12,jaw=1.5,claws=.05,eye=0xe8ff40,feet=1.2);J=f.J;r=R0(7)
+    # sacs that glow from within
+    f.ell((0,1.1,.235),(.15,.165,.1),SLIME,0x6e9c24,'spine',layer='sac',k=.03,b1='chest',ya=1.12,yb=1.3)
+    for i in range(22):
+        a=r.uniform(-1.25,1.25);y=r.uniform(.94,1.4);p=A(math.sin(a)*.21,y,.06+math.cos(a)*(.2 if y<1.25 else .1));q=r.uniform(.016,.04);f.ell(p,(q,q,q),SLIME,0x9cc038,'chest' if y>1.22 else 'spine',layer='sac',k=.02)
+    f.ell(J['neck']+A(0,.0,.09),(.085,.075,.07),SLIME,0x7aa828,'neck',layer='sac2',k=.02)
+    for i in range(46):
+        a=r.uniform(0,6.28);y=r.uniform(.8,1.5);q=r.uniform(.008,.022);w=.2 if y<1.3 else .17;f.ell((math.sin(a)*w,y,-.02+math.cos(a)*.13),(q,q,q),SKIN,0x98a858,'chest' if y>1.22 else 'spine' if y>1.02 else 'pelvis',k=.012)
+    for i in range(9):
+        a=(i-4)*.35;p=J['neck']+A(math.sin(a)*.12,-.02,-.05-math.cos(a)*.05);f.path([p,p+A(math.sin(a)*.05,.06,-.06),p+A(math.sin(a)*.09,.05,-.13)],[.022,.016,.003],SKIN,0x5a6a30,'chest',k=.015)
+    h=J['head'];f.path([h+A(-.03,-.05,.1),h+A(-.034,-.11,.12),h+A(-.03,-.17,.115)],[.009,.007,.01],SLIME,0xb0ff40,'jaw',layer='drip',k=.006);f.path([h+A(.02,-.05,.11),h+A(.022,-.13,.125)],[.008,.009],SLIME,0xb0ff40,'jaw',layer='drip',k=.006)
+    f.spot(h+A(0,-.02,.1),.06,0x9ae030,.7,.1,.7);wear(f,['pelvis','thL','thR'],.014,CLOTH,0x3c3a22,'pants');hem(f,'pants',(0,.6,0),(.2,1,0),.09,10);f.cut('box',(0,1.13,0),(.5,.17,.4),layer='pants',k=.004);return f
+def ram():
+    f=Fig(10);o=man(f,tone=0x74705c,dark=0x4a443a,w=1.55,b=1.95,arm=1.95,leg=1.75,belly=.06,gaunt=0,nohead=1,sh=1.1,hands=1.7,feet=1.4,claws=.03,spread=.66,al=1.1);J=f.J
+    f.cap((0,1.45,0),(0,1.62,.02),.1,.08,SKIN,0x74705c,'neck',k=.05);plates(f,O(o,w=1.52,arm=1.75,leg=1.55),0x5a5652,0x8a6a40,th=.02);helm(f,o,0x5c5854,eye=0xff8020,horn=1.5)
+    wear(f,['pelvis','thL','thR'],.016,CLOTH,0x2e2822,'pants');f.cut('box',(0,1.17,0),(.6,.17,.5),layer='pants',k=.004)
+    f.par[18]=2;c=A(0,1.12,.42);J['e0']=c;z=A(0,0,1)
+    f.cap(c-z*.62,c+z*.62,.125,.13,WOOD,0x5c3e26,'e0',layer='log');f.cut('box',c-z*.75,(.3,.3,.14),layer='log')
+    for i in range(5):f.tor(c+z*(-.5+.25*i),.135,.02,IRON,0x4e4a48,'e0',R=axis(z),layer='bands')
+    for i in range(6):a=i*1.05;f.ell(c+z*.0+A(math.sin(a)*.155,math.cos(a)*.155,0),(.018,.018,.018),IRON,0x8a8480,'e0',layer='bands',k=.004)
+    # the iron head of a ram
+    h=c+z*.72;f.ell(h,(.13,.145,.17),IRON,0x6e6a66,'e0',layer='rh',k=.03);f.cap(h+A(0,.03,.08),h+A(0,-.06,.25),.095,.062,IRON,0x6e6a66,'e0',layer='rh',k=.04)
+    for s in(-1,1):
+        P=[h+A(s*(.1+.13*min(1,t*1.4)),.09+.12*math.sin(t*5.2),-.02-.14*math.cos(t*5.2)+.1) for t in np.linspace(0,1.15,12)];f.path(P,list(np.linspace(.052,.012,12)),IRON,0x8a8274,'e0',layer='rh',k=.01);f.cut('ell',h+A(s*.085,.045,.13),(.026,.018,.03),layer='rh',k=.006);f.ell(h+A(s*.076,.045,.115),(.013,.012,.012),GLOW,0xff6018,'e0',layer='eye',k=0)
+    return f
+def skel():
+    f=Fig(11);b=0xd2c6a2;J=f.J;f.lay('body');S=BONE
+    o=O(dict(tone=b,dark=0xa89a74,mat=BONE,spread=.62,hands=1,feet=1,claws=.0))
+    J.update(pelvis=A(0,.95,0),spine=A(0,1.08,0),chest=A(0,1.27,-.01),neck=A(0,1.5,-.02),head=A(0,1.6,.005),jaw=A(0,1.6,.035))
+    for i in range(16):y=.95+i*.041;zz=-.045+.03*math.sin(i*.42+.6);bn='pelvis' if i<3 else 'spine' if i<7 else 'chest' if i<13 else 'neck';f.ell((0,y,zz),(.026,.0165,.025),S,b,bn,k=.008);f.cap((0,y,zz-.02),(0,y-.012,zz-.055),.009,.005,S,b,bn,k=.006);f.cap((-.035,y,zz-.012),(.035,y,zz-.012),.007,.007,S,b,bn,k=.006)
+    for i in range(10):
+        y=1.47-i*.034;w=.085+.062*math.sin(min(1,(i+1)/6)*1.57)-max(0,i-6)*.008;fr=.1+.02*math.sin(i*.4)
+        for s in(-1,1):
+            P=[(0,y+.02,-.05),(s*w*.75,y+.022,-.085),(s*w*1.02,y-.004,-.02),(s*w*.86,y-.034,.062)]+([(s*.022,y-.042,fr)] if i<7 else []);f.path(P,[.0105,.0105,.0102,.0095,.0085][:len(P)],S,b,'chest',k=.007)
+    f.box((0,1.355,.095),(.018,.085,.0075),S,b,'chest',R=rot(-.12),r=.007,k=.012)
+    for n,s in(('L',-1),('R',1)):
+        d=A(s*math.sin(.62),-math.cos(.62),0);u=A(s*.195,1.445,-.015);J['ua'+n]=u;J['fa'+n]=u+d*.3;J['ha'+n]=J['fa'+n]+(d+A(0,0,.06))*.27
+        for k in('ua','fa','ha'):f.D[k+n]=d
+        J['th'+n]=A(s*.095,.92,0);J['sh'+n]=A(s*.105,.5,.012);J['ft'+n]=A(s*.11,.09,-.012);E,H=J['fa'+n],J['ha'+n]
+        f.path([(0,1.45,.07),(s*.09,1.475,.055),(s*.185,1.48,-.02)],[.0115,.01,.012],S,b,'chest',k=.008);f.box((s*.12,1.38,-.1),(.05,.062,.006),S,b,'chest',R=rot(.12,s*.3,s*.25),r=.006,k=.012,taper=3)
+        f.ell(u,(.031,.031,.031),S,b,'ua'+n,k=.012);f.cap(u,E,.0175,.0155,S,b,'ua'+n,k=.012);f.ell(E,(.031,.024,.026),S,b,'fa'+n,R=axis(d),k=.012);f.cap(E+A(0,0,.012),H+A(0,0,.012),.0125,.011,S,b,'fa'+n,k=.006);f.cap(E-A(0,0,.014),H-A(0,0,.012),.0115,.012,S,b,'fa'+n,k=.006);f.ell(H,(.02,.018,.027),S,b,'ha'+n,R=axis(d),k=.01);hand(f,O(o,hands=.96),n,s)
+        h,K,a=J['th'+n],J['sh'+n],J['ft'+n];f.ell((s*.075,.985,-.015),(.07,.055,.022),S,b,'pelvis',R=rot(.3,s*-.5,s*.35),k=.02);f.cut('ell',(s*.052,.9,.02),(.026,.03,.05),layer='body',k=.012);f.path([(s*.09,.94,.0),(s*.055,.875,.03),(0,.885,.045)],[.02,.014,.015],S,b,'pelvis',k=.014)
+        f.ell(h,(.033,.033,.033),S,b,'th'+n,k=.012);f.path([h,h+A(s*.03,-.045,0),K+A(0,.03,0)],[.018,.021,.0185],S,b,'th'+n,k=.014);f.ell(K+A(0,.014,.0),(.039,.029,.032),S,b,'th'+n,k=.014);f.ell(K+A(0,.01,.038),(.02,.024,.012),S,b,'sh'+n,k=.004);f.ell(K+A(0,-.022,0),(.036,.02,.03),S,b,'sh'+n,k=.012);f.cap(K+A(-s*.006,-.03,.006),a+A(-s*.004,.01,.004),.0175,.014,S,b,'sh'+n,k=.01);f.cap(K+A(s*.026,-.045,-.01),a+A(s*.022,.01,-.004),.0085,.0085,S,b,'sh'+n,k=.006);f.ell(a+A(0,-.012,-.018),(.024,.034,.036),S,b,'ft'+n,k=.014);foot(f,O(o,feet=.9),n,s)
+    skull(f,J['head']+A(0,.075,.01),1.02,'head',layer='sk',eye=0x60c8ff)
+    # hood and rags, quiver, bow
+    c=J['head']+A(0,.075,0);f.dome(c+A(0,.01,-.03),(.112,.13,.135),-.13,CLOTH,0x3e3a30,'head',layer='hood',t=.01);f.cut('ell',c+A(0,-.02,.115),(.086,.12,.1),layer='hood',k=.01)
+    f.tube((0,1.36,-.02),(0,1.57,-.02),.235,.085,CLOTH,0x3e3a30,'chest',t=.012,layer='cape',sz=.8,k=.03);hem(f,'cape',(0,1.38,0),(.15,1,0),.09,10)
+    f.path([(-.0,1.44,-.13),(-.02,1.2,-.17),(0,.98,-.16),(.02,.72,-.2)],[.1,.12,.13,.13],CLOTH,0x36322a,'chest',sz=.1,layer='cloak',k=.03,b1='pelvis',ya=1.2,yb=.95);hem(f,'cloak',(0,.72,0),(.2,1,0),.14,9)
+    skirt(f,.6,1.0,.17,.13,CLOTH,0x4a4030,'loin',sz=.75);hem(f,'loin',(0,.7,0),(0,1,0),.14,10);ring(f,(0,.99,0),.135,.105,.013,LEATHER,0x3a2414,'pelvis')
+    q0=A(.05,1.12,-.23);q1=A(.17,1.5,-.21);f.cone(q0,q1,.036,.048,LEATHER,0x54341c,'chest',layer='quiv');f.tor(q1,.049,.007,IRON,0x8a7440,'chest',R=axis(q1-q0),layer='quivb');u=(q1-q0)/np.linalg.norm(q1-q0);r=R0(1)
+    for i in range(6):
+        p=q1+A(r.uniform(-.026,.026),0,r.uniform(-.026,.026));e=p+u*(.13+.05*r.rand());f.cap(p-u*.05,e,.004,.004,WOOD,0x8a6a44,'chest',layer='arr')
+        for k in range(3):an=k*2.09;v=axis(u)@A(math.sin(an),0,math.cos(an));f.box(e-u*.03+v*.012,(.0125,.03,.0015),HAIR,0x8a1c1c if i%2 else 0xb0a890,'chest',R=axis(u)@rot(0,an+1.57,0),r=.001,layer='arr')
+    f.path([(.13,1.46,-.12),(.06,1.42,.1),(-.1,1.2,.12),(-.14,1.1,-.08)],[.011]*4,LEATHER,0x3a2414,'chest',layer='strap',k=.01)
+    f.par[18]=8;f.par[19]=8;H=J['haL']+f.D['haL']*.075+A(0,0,.02);J['e0']=H;J['e1']=H+A(0,0,-.17)
+    P=[H+A(0,.62*math.sin(t),.62*math.cos(t)*.55-.341-(.05*max(0,abs(t)-1.0)*-6)) for t in np.linspace(-1.25,1.25,15)];P=[p+A(0,0,.0) for p in P];f.path(P,[.009+.0095*math.cos(i/14*3.14-1.57) for i in range(15)],LEATHER,0x5a3a22,'e0',layer='bow',k=.006);f.cap(H-A(0,.05,0),H+A(0,.05,0),.017,.017,LEATHER,0x2a1a10,'e0',layer='bow',k=.006)
+    for e in(P[1],P[-2]):f.cap(e,(e+J['e1']*3)/4,.006,.006,CLOTH,0xd8d0b8,'e0',layer='string');f.cap((e+J['e1']*3)/4,J['e1'],.006,.006,CLOTH,0xd8d0b8,'e1',layer='string')
+    return f
+def shield():
+    f=Fig(12);o=man(f,tone=0x5c6652,dark=0x3a4234,nohead=1,w=1.18,b=1.35,arm=1.35,leg=1.3,claws=.03);J=f.J;f.cap((0,1.45,0),(0,1.62,.02),.075,.065,SKIN,0x3a4234,'neck',k=.04)
+    plates(f,O(o,w=1.16,arm=1.26,leg=1.22),0x454850,0x8a6a3a);helm(f,o,0x4c5058,horn=1.05);wear(f,['thL','thR','uaL','uaR'],.012,IRON,0x35373c,'mail',k=.02)
+    skirt(f,.58,.97,.25,.19,CLOTH,0x2c2a30,'tab',sz=.85);hem(f,'tab',(0,.64,0),(0,1,0),.1,9)
+    # wall of a shield on the left arm
+    f.par[18]=7;D=f.D['faL'];c=J['faL']+D*.14+A(-.02,-.0,.13);J['e0']=c;w0=0x3a3c44
+    for i in range(-3,4):f.box(c+A(i*.088,0,-(i*i)*.0085),(.0455,.56-.028*abs(i),.017),WOOD if 0 else IRON,(0x4a4c54,0x3c3e46)[i%2],'e0',R=rot(0,i*.19,0),r=.008,layer='shd',k=.006)
+    for y in(-.46,-.02,.42):
+        for i in range(-3,4):f.box(c+A(i*.088,y,.013-(i*i)*.0085),(.047,.03,.017),IRON,0x8a7440,'e0',R=rot(0,i*.19,0),r=.007,layer='band',k=.008);f.ell(c+A(i*.088,y,.034-(i*i)*.0085),(.012,.012,.01),IRON,0xb0a070,'e0',layer='riv',k=0)
+    f.ell(c+A(0,.0,.02),(.1,.1,.055),IRON,0x8a7440,'e0',layer='boss',k=.02);f.cap(c+A(0,0,.06),c+A(0,0,.2),.034,.003,IRON,0xa0a4ac,'e0',layer='boss',k=.015);skull(f,c+A(0,.23,.045),1.0,'e0',layer='trophy',jaw=False)
+    for i in range(-3,4):f.cap(c+A(i*.088,.53-.028*abs(i),-(i*i)*.0085),c+A(i*.105,.68-.03*abs(i),-(i*i)*.0085),.024,.003,IRON,0x9a9ea6,'e0',layer='spk',k=.006)
+    # a mace in the right hand
+    f.par[19]=11;H=J['haR']+f.D['haR']*.075;J['e1']=H;z=A(0,0,1);f.cap(H-z*.16,H+z*.5,.016,.014,WOOD,0x3a2616,'e1',layer='mace');m=H+z*.55;f.ell(m,(.07,.07,.08),IRON,0x5c6068,'e1',layer='mace',k=.01)
+    for i in range(14):y=1-2*(i+.5)/14;a=i*2.4;v=A(math.sin(a)*math.sqrt(1-y*y),y,math.cos(a)*math.sqrt(1-y*y));f.cap(m+v*.05,m+v*.125,.018,.002,IRON,0x9a9ea6,'e1',layer='mace',k=.006)
+    return f
+def ghost():
+    f=Fig(13);J=f.J;f.lay('body');b=0x9ab0b8;G=0x7890a4
+    J.update(pelvis=A(0,.95,0),spine=A(0,1.08,0),chest=A(0,1.27,-.01),neck=A(0,1.5,-.02),head=A(0,1.6,.005),jaw=A(0,1.6,.035));o=O(dict(tone=b,dark=0x7a9098,mat=BONE,spread=.62,hands=1.2,feet=1,claws=.09))
+    for n,s in(('L',-1),('R',1)):
+        d=A(s*math.sin(.62),-math.cos(.62),0);u=A(s*.2,1.445,-.01);J['ua'+n]=u;J['fa'+n]=u+d*.32;J['ha'+n]=J['fa'+n]+(d+A(0,0,.06))*.3
+        for k in('ua','fa','ha'):f.D[k+n]=d
+        J['th'+n]=A(s*.1,.8,0);J['sh'+n]=A(s*.1,.45,0);J['ft'+n]=A(s*.1,.1,0);E,H=J['fa'+n],J['ha'+n];f.cap(u,E,.02,.017,BONE,b,'ua'+n,k=.01);f.cap(E+A(0,0,.01),H+A(0,0,.01),.014,.0125,BONE,b,'fa'+n,k=.008);f.cap(E-A(0,0,.014),H-A(0,0,.012),.0125,.0125,BONE,b,'fa'+n,k=.008);f.ell(H,(.022,.02,.028),BONE,b,'ha'+n,k=.01);hand(f,o,n,s)
+        f.tube(u-d*.03,E+d*.16,.075,.135,GHOST,G,'ua'+n,t=.008,layer='gs'+n,b1='fa'+n,ya=float((u+d*.24)[1]),yb=float((u+d*.36)[1]));hem(f,'gs'+n,E+d*.1,-d,.11,9)
+        for i in range(3):f.tor(H-d*(.03+.03*i),.028,.006,IRON,0x5a6a74,'fa'+n,R=axis(d),layer='chn',k=0)
+    # the shroud: a wide cloak that thins out into strips
+    f.par[18]=0;f.par[19]=18;f.par[20]=0;f.par[21]=20;J['e0']=A(0,.7,.06);J['e1']=A(0,.35,.05);J['e2']=A(0,.7,-.08);J['e3']=A(0,.35,-.1)
+    f.cap((0,1.05,-.01),(0,1.36,-.015),.13,.15,GHOST,G,'chest',sx=1.2,sz=.85,layer='gb',k=.06);f.cap((-.17,1.45,-.02),(.17,1.45,-.02),.062,.062,GHOST,G,'chest',layer='gb',k=.06)
+    f.cap((0,.75,-.01),(0,1.1,-.01),.17,.14,GHOST,G,'pelvis',sx=1.15,sz=.95,layer='gb',k=.06,b1='chest',ya=.9,yb=1.15)
+    r=R0(3)
+    for i in range(16):
+        a=i/16*6.283;fr=math.cos(a)>0;b0,b1=('e0','e1') if fr else('e2','e3');p=A(math.sin(a)*.17,.82,-.01+math.cos(a)*.14);L=r.uniform(.45,.78);m=p+A(math.sin(a)*.05,-L*.5,math.cos(a)*.05);e=p+A(math.sin(a)*.02+r.uniform(-.04,.04),-L,math.cos(a)*.03-.03);f.path([p,m,e],[.06,.05,.005],GHOST,0x86a2b8,b0,sz=.3,tw=0,layer='gt',k=.035,b1=b1,ya=.6,yb=.3)
+    c=J['head']+A(0,.08,0);f.dome(c+A(0,.01,-.03),(.125,.155,.15),-.17,GHOST,G,'head',layer='hood',t=.013);f.cut('ell',c+A(0,-.02,.12),(.09,.135,.11),layer='hood',k=.012);f.cap(c+A(0,.13,-.07),c+A(0,.17,-.19),.055,.012,GHOST,G,'head',layer='hood',k=.05);f.cap((0,1.6,-.05),(0,1.45,-.04),.09,.14,GHOST,G,'neck',layer='hood',k=.05)
+    skull(f,c+A(0,.0,-.005),1.0,'head',layer='sk',col=0x8aa4ae,eye=0x80f0ff);return f
+def blob():
+    f=Fig(14);J=f.J;f.lay('body');G=0x4e7c1e;B='pelvis';J.update(pelvis=A(0,.05,0),spine=A(0,.55,0),chest=A(0,.95,.02),neck=A(0,1.15,.03),head=A(0,1.2,.04),jaw=A(0,.86,.2))
+    for n,s in(('L',-1),('R',1)):J['ua'+n]=A(s*.36,.95,.05);J['fa'+n]=A(s*.56,.75,.14);J['ha'+n]=A(s*.68,.55,.24);J['th'+n]=A(s*.25,.2,0);J['sh'+n]=A(s*.3,.1,0);J['ft'+n]=A(s*.35,.02,0)
+    f.ell((0,.42,0),(.52,.42,.48),SLIME,G,'pelvis',k=.12,b1='spine',ya=.25,yb=.6);f.ell((.02,.85,.01),(.38,.34,.35),SLIME,G,'spine',k=.14,b1='chest',ya=.65,yb=.95);f.ell((0,1.2,.03),(.23,.2,.22),SLIME,G,'head',k=.14)
+    r=R0(5)
+    for i in range(13):a=i/13*6.283;q=.42+.1*r.rand();f.ell((math.sin(a)*q,.07,math.cos(a)*q),(.16,.075,.16),SLIME,0x436e1a,'pelvis',k=.08)
+    for n,s in(('L',-1),('R',1)):f.cap(J['ua'+n]-A(s*.12,0,0),J['fa'+n],.13,.1,SLIME,G,'ua'+n,k=.1);f.cap(J['fa'+n],J['ha'+n],.1,.075,SLIME,G,'fa'+n,k=.06);f.ell(J['ha'+n],(.1,.09,.1),SLIME,G,'ha'+n,k=.05);[f.path([J['ha'+n]+A(s*.02,-.02,.04),J['ha'+n]+A(s*(.09+.03*i),-.05-.05*abs(i),.11-.03*i),J['ha'+n]+A(s*(.1+.04*i),-.15-.03*i,.13-.04*i)],[.04,.03,.012],SLIME,0x5a8c24,'ha'+n,k=.03) for i in(-1,0,1)]
+    # a mouth from side to side
+    f.cut('ell',(0,.9,.36),(.24,.085,.2),layer='body',k=.05);f.ell((0,.9,.2),(.24,.12,.13),SLIME,0x1c3008,'spine',layer='maw',k=0,b1='chest',ya=.65,yb=.95)
+    for i in range(11):
+        a=(i-5)*.17;x=math.sin(a)*.235;z=.03+math.cos(a)*.33
+        f.cap((x,.965,z),(x*.97,.965-(.09 if i%2 else .055),z+.01),.017,.004,BONE,0xd8d0a0,'chest',layer='teeth',k=.004)
+        if i%2==0:f.cap((x,.845,z+.015),(x*.97,.915,z+.015),.016,.004,BONE,0xd8d0a0,'jaw',layer='teeth',k=.004)
+    f.ell((0,.82,.29),(.23,.05,.1),SLIME,G,'jaw',k=.05)
+    for s in(-1,1):f.ell((s*.105,1.22,.2),(.05,.05,.04),SLIME,0x24400a,'head',layer='soc',k=0);f.ell((s*.105,1.22,.222),(.033,.033,.03),GLOW,0xe8ff50,'head',layer='eye',k=0);f.cap((s*.05,1.265,.245),(s*.17,1.3,.19),.026,.02,SLIME,0x436e1a,'head',k=.03)
+    # what it has eaten
+    skull(f,(-.27,.52,.34),1.25,'pelvis',layer='eaten',R=rot(-.2,-.6,.5));f.cap((.12,.36,.46),(.4,.62,.27),.026,.024,BONE,0xc8bc90,'pelvis',layer='eaten2');f.ell((.12,.36,.46),(.042,.036,.036),BONE,0xc8bc90,'pelvis',layer='eaten2',k=.02);f.ell((.4,.63,.27),(.045,.036,.036),BONE,0xc8bc90,'pelvis',layer='eaten2',k=.02)
+    f.box((.18,.95,-.34),(.02,.34,.006),IRON,0x8a8e96,'spine',R=rot(-.55,.2,-.35),r=.003,layer='sw');f.cap((.29,1.26,-.51),(.33,1.4,-.58),.016,.016,LEATHER,0x3a2414,'spine',layer='sw');f.cap((.2,1.29,-.52),(.39,1.23,-.52),.016,.016,IRON,0x9a8040,'spine',layer='sw')
+    for i in range(24):a=r.uniform(0,6.28);y=r.uniform(.15,1.05);q=.5-.18*y;f.ell((math.sin(a)*q,y,math.cos(a)*q*.93),(r.uniform(.02,.055),)*3,SLIME,0x78a430,'pelvis' if y<.45 else 'spine',k=.03)
+    return f
+def hound():
+    f=Fig(15);J=f.J;f.lay('body');c=0x241c1a;S=CHAR
+    # slots of a man, put on four legs: the arms are the front legs
+    J.update(pelvis=A(0,.74,-.36),spine=A(0,.78,-.12),chest=A(0,.78,.2),neck=A(0,.9,.4),head=A(0,1.02,.58),jaw=A(0,.98,.62),e0=A(0,.8,-.5),e1=A(0,.72,-.72));f.par[18]=0;f.par[19]=18
+    f.path([(0,.75,-.42),(0,.78,-.2),(0,.77,.02),(0,.75,.24)],[.115,.1,.125,.155],S,c,'pelvis',k=.07);P=f.P[-3:]
+    for q,b,b1,y in((P[0],'pelvis',None,0),(P[1],'spine',None,0),(P[2],'chest',None,0)):q['b0']=BI[b]
+    f.ell((0,.7,.26),(.125,.17,.15),S,c,'chest',k=.06);f.path([(0,.82,.3),(0,.96,.46),(0,1.02,.56)],[.13,.1,.085],S,c,'neck',k=.06)
+    h=A(0,1.03,.6);f.ell(h,(.085,.082,.1),S,c,'head',k=.04);f.cap(h+A(0,.0,.05),h+A(0,-.03,.25),.058,.036,S,c,'head',k=.03,sx=1.05);f.cap(h+A(0,.03,.08),h+A(0,.0,.26),.018,.016,S,c,'head',k=.02);f.ell(h+A(0,-.012,.285),(.024,.02,.018),SKIN,0x0a0808,'head',k=.008)
+    f.path([h+A(-.06,-.045,.01),h+A(-.04,-.085,.13),h+A(0,-.09,.23),h+A(.04,-.085,.13),h+A(.06,-.045,.01)],[.026,.02,.018,.02,.026],S,c,'jaw',layer='jaw',k=.03);f.ell(h+A(0,-.055,.12),(.036,.016,.1),FLESH,0x5a1010,'jaw',layer='mouth',k=0);f.ell(h+A(0,-.045,.1),(.04,.02,.11),GLOW,0xff4a10,'head',layer='throat',k=0)
+    for s in(-1,1):
+        for i in range(7):
+            z=.1+i*.024;l=.05 if i in(5,) else .026;f.cap(h+A(s*(.045-.0035*i),-.04,z),h+A(s*(.045-.0035*i),-.04-l,z+.004),.0085,.0015,HORN,0xd8cca0,'head',layer='teeth',k=0);f.cap(h+A(s*(.038-.0035*i),-.082,z-.004),h+A(s*(.039-.0035*i),-.05,z),.0075,.0015,HORN,0xd8cca0,'jaw',layer='teeth',k=0)
+        f.cap(h+A(s*.02,.052,.07),h+A(s*.07,.05,.04),.02,.018,S,c,'head',k=.015);f.cut('ell',h+A(s*.052,.025,.085),(.022,.016,.026),k=.01);f.ell(h+A(s*.045,.024,.074),(.0165,.0135,.014),GLOW,0xffa020,'head',layer='eye',k=0)
+        f.path([h+A(s*.055,.06,-.03),h+A(s*.09,.14,-.07),h+A(s*.1,.21,-.12)],[.036,.024,.003],S,c,'head',sz=.45,k=.02);f.path([h+A(s*.05,.085,.0),h+A(s*.075,.17,-.06),h+A(s*.06,.24,-.16)],[.02,.014,.002],HORN,0x4a3c30,'head',layer='hor',k=.008)
+        for i in range(6):z=.18-i*.062;f.path([(0,.87-.0*i,z-.02),(s*.105,.83,z-.01),(s*.13,.74,z+.01),(s*.07,.655+.012*i,z+.03)],[.016,.0145,.014,.009],BONE,0x8a7c66,'chest' if i<4 else 'spine',layer='rib',k=.006)
+        n='LR'[s>0]
+        J['ua'+n]=A(s*.125,.76,.27);J['fa'+n]=A(s*.14,.47,.2);J['ha'+n]=A(s*.14,.13,.25);J['th'+n]=A(s*.11,.74,-.4);J['sh'+n]=A(s*.13,.47,-.3);J['ft'+n]=A(s*.13,.17,-.5)
+        def leg(a,b,c_,w,na,nb,nc):
+            f.D[na]=(b-a)/np.linalg.norm(b-a);f.D[nb]=(c_-b)/np.linalg.norm(c_-b);f.D[nc]=A(0,-1,0)
+            f.ell(a+A(0,.01,0),(.062*w,.11*w,.095*w),S,c,na,k=.05);f.cap(a,b,.066*w,.04*w,S,c,na,k=.04);f.cap(b,c_,.04*w,.024,S,c,nb,k=.03);f.ell(b+(c_-b)*.25-A(0,0,.012),(.034*w,.08,.036*w),S,c,nb,R=axis(c_-b),k=.02)
+            t=A(c_[0],.045,c_[2]+.03);f.cap(c_,t,.026,.034,S,c,nc,k=.02);f.ell(t+A(0,-.008,.03),(.05,.034,.058),S,c,nc,k=.02)
+            for i in range(-1,2):q=t+A(i*.03,-.012,.07);f.ell(q,(.019,.02,.032),S,c,nc,k=.012);f.cap(q+A(0,0,.02),q+A(0,-.018,.07),.0105,.0015,HORN,0x1a1412,nc,layer='claw',k=.003)
+        leg(J['ua'+n],J['fa'+n],J['ha'+n],1.1,'ua'+n,'fa'+n,'ha'+n);leg(J['th'+n],J['sh'+n],J['ft'+n],1.25,'th'+n,'sh'+n,'ft'+n)
+    for i in range(13):t=i/12;p=A(0,.99-.12*t+(.1 if i<3 else 0)*(1-i/3),.46-.95*t);l=.15-.06*abs(t-.35)-.03*t;f.cap(p-A(0,.05,0),p+A(0,l*.75,-l*.75),.028,.002,HORN,0x3a302a,'neck' if i<3 else 'chest' if i<7 else 'spine' if i<10 else 'pelvis',layer='spk',k=.012)
+    f.path([(0,.8,-.48),(0,.77,-.62),(0,.7,-.76),(0,.68,-.92),(0,.74,-1.05)],[.045,.034,.027,.02,.006],S,c,'e0',k=.03)
+    for q in f.P[-2:]:q['b0']=BI['e1']
+    for i in range(7):t=i/6;p=A(0,.785-.09*t,-.55-.42*t);f.cap(p,p+A(0,.06-.02*t,-.045),.013,.002,HORN,0x3a302a,'e0' if i<3 else 'e1',layer='spk',k=.006)
+    return f
+def boss():
+    f=Fig(16);o=man(f,tone=0x5e3a3e,dark=0x341c22,w=1.38,b=1.7,arm=1.65,leg=1.5,gaunt=.2,head=1.05,sh=1.12,hands=1.45,feet=1.3,claws=.06,al=1.08,jaw=1.2,eye=0xffd040);J=f.J;hd=J['head']
+    for s in(-1,1):
+        q=lambda t:hd+A(s*(.075+.24*math.sin(t*1.6)),.12+.05*t+.3*t*t,.02+.05*t-.2*math.sin(t*1.4)*(1-t));n=11
+        for i in range(n):f.cap(q(i/n),q((i+1)/n),.043-.038*i/n,.043-.038*(i+1)/n,HORN,0x4a3c30,'head',layer='horn',k=.006);(i<9 and f.tor(q((i+.5)/n),.042-.036*i/n,.006,HORN,0x2c221a,'head',R=axis(q((i+1)/n)-q(i/n)),layer='horn',k=.006))
+        f.cap(hd+A(s*.06,-.04,.06),hd+A(s*.1,-.06,.14),.014,.002,HORN,0xc8b890,'jaw',layer='horn',k=.004)
+    f.tor(hd+A(0,.145,-.005),.09,.016,GOLD,0xd8a040,'head',R=rot(.12),layer='crown')
+    for i in range(9):a=i/9*6.283;p=hd+A(math.sin(a)*.09,.15,-.005+math.cos(a)*.09);f.cap(p,p+A(math.sin(a)*.02,.1 if i%3==0 else .06,math.cos(a)*.02),.015,.003,GOLD,0xd8a040,'head',layer='crown',k=.01)
+    f.ell(hd+A(0,.15,.1),(.016,.02,.012),GLOW,0xff3020,'head',layer='eye',k=0)
+    # iron over the shoulders and belly, a burning wound in the chest
+    c0=0x3c3a40
+    for n,s in(('L',-1),('R',1)):
+        U,E,H=J['ua'+n],J['fa'+n],J['ha'+n];D=f.D['ua'+n];R=axis(-D)@rot(0,0,s*.4)
+        for i in range(4):f.dome(U+D*(.0+.055*i)+A(s*.02,.02,0),(.15-.008*i,.145,.155-.008*i),.02,IRON,c0,'ua'+n,R=R,t=.011,layer='pau%d'%i+n)
+        for i in range(3):p=U+A(s*(.02+.055*i),.14-.035*i,0);f.cap(p,p+A(s*(.05+.05*i),.2-.03*i,-.01),.034,.003,IRON,0x6a666c,'ua'+n,layer='spk'+n,k=.01)
+        f.cap(E+D*.05,H-D*.03,.09,.064,IRON,c0,'fa'+n,layer='vam'+n)
+        for i in range(3):p=E+(H-E)*(.25+.25*i)+A(s*.055,.04,-.02);f.cap(p,p+A(s*.06,.05,-.05),.02,.002,IRON,0x6a666c,'fa'+n,layer='vam'+n,k=.008)
+        K,An=J['sh'+n],J['ft'+n];f.cap(K+A(0,-.02,.006),An+A(0,.05,0),.088,.062,IRON,c0,'sh'+n,layer='gre'+n);f.ell(K+A(0,.01,.035),(.085,.08,.07),IRON,c0,'sh'+n,layer='gre'+n,k=.012);f.cap(K+A(0,.02,.09),K+A(0,.05,.17),.028,.003,IRON,0x6a666c,'sh'+n,layer='gre'+n,k=.01)
+    for i in range(3):ring(f,(0,1.05-i*.055,.01),.222+i*.016,.172+i*.016,.031,IRON,c0,'pelvis' if i else 'spine',layer='belly',k=.004,n=18)
+    f.box((0,1.0,.2),(.055,.06,.02),GOLD,0xb88a3a,'pelvis',r=.012,layer='buck');skull(f,(0,1.005,.225),.62,'pelvis',layer='buck2',jaw=False,col=0xd8ccaa,eye=0xff5020)
+    f.cut('ell',(0,1.29,.17),(.035,.1,.05),layer='body',R=rot(0,0,.25),k=.02);f.ell((0,1.29,.13),(.032,.095,.035),GLOW,0xff4818,'chest',R=rot(0,0,.25),layer='eye',k=0)
+    for i in range(7):a=i*.9;p=A(.03*math.sin(a*2),1.29+.09*math.cos(a),.16);f.path([p,p+A(.05*math.sin(a),.035*math.cos(a),.004),p+A(.09*math.sin(a+.3),.07*math.cos(a+.2),-.012)],[.006,.004,.002],GLOW,0xff4818,'chest',layer='eye',k=.002)
+    skirt(f,.42,.97,.34,.21,CLOTH,0x3a1016,'tab',sz=.86);hem(f,'tab',(0,.5,0),(0,1,0),.13,8)
+    for s in(-1,1):f.cut('box',(s*.33,.6,0),(.1,.3,.5),layer='tab',R=rot(0,0,s*.14),k=.004)
+    # cape on two joints
+    f.par[18]=2;f.par[19]=18;J['e0']=A(0,1.42,-.16);J['e1']=A(0,.95,-.24)
+    for i in range(-5,6):x=i*.052;f.path([(x*.8,1.47,-.13-.0*abs(i)),(x*1.15,1.2,-.21+.004*i*i*.8),(x*1.4,.8,-.25+.006*i*i),(x*1.6,.25,-.27+.008*i*i)],[.035,.045,.052,.055],CLOTH,0x4a0e14 if i%2 else 0x3a0a10,'e0',sz=.32,layer='cape',k=.03,b1='e1',ya=1.05,yb=.8)
+    hem(f,'cape',(0,.3,0),(0,1,0),.18,7)
+    # a cleaver as tall as a man
+    f.par[20]=11;H=J['haR']+f.D['haR']*.1;J['e2']=H;z=A(0,0,1);f.cap(H-z*.24,H+z*.36,.022,.02,LEATHER,0x2a1810,'e2',layer='clv');f.ell(H-z*.27,(.034,.034,.034),IRON,0x8a7440,'e2',layer='clv',k=.01);f.box(H+z*.78+A(0,-.07,0),(.0125,.15,.44),IRON,0x74767e,'e2',r=.006,layer='clb');f.box(H+z*.78+A(0,-.2,0),(.006,.06,.43),IRON,0xa8acb4,'e2',r=.003,layer='clb',k=.02);f.cut('ell',H+z*1.24+A(0,-.27,0),(.1,.16,.16),layer='clb',k=.006)
+    for i in range(4):f.cut('ell',H+z*(.48+.19*i)+A(0,-.27,0),(.1,.022,.03),layer='clb',k=.006)
+    f.cut('ell',H+z*1.08+A(0,.0,0),(.1,.03,.03),layer='clb',k=.004);f.cap(H+z*.36+A(0,.09,0),H+z*.36+A(0,-.16,0),.026,.022,IRON,0x8a7440,'e2',layer='clv',k=.01);f.spot(H+z*.9+A(0,-.22,0),.24,0x3a0604,.85,.3,1);return f
+def chief():
+    f=Fig(17);o=man(f,tone=0x78806a,dark=0x4a4c40,w=1.45,b=1.85,arm=2.0,leg=1.6,belly=.05,gaunt=.1,head=.92,sh=1.15,hands=1.7,feet=1.35,claws=.05,al=1.14,jaw=1.3,spread=.72,eye=0xff4010);J=f.J;hd=J['head'];r=R0(9)
+    # a bear for a hat
+    c=hd+A(0,.2,-.02);f.ell(c+A(0,.03,-.05),(.115,.1,.14),HAIR,0x3a2a1e,'head',layer='bear',k=.04);f.cap(c+A(0,.03,.03),c+A(0,.0,.17),.07,.045,HAIR,0x3a2a1e,'head',layer='bear',k=.04);f.ell(c+A(0,.01,.21),(.026,.022,.02),SKIN,0x0c0a0a,'head',layer='bear',k=.006)
+    for s in(-1,1):f.ell(c+A(s*.085,.12,-.04),(.036,.04,.02),HAIR,0x3a2a1e,'head',layer='bear',k=.015);f.ell(c+A(s*.045,.055,.085),(.014,.012,.012),SCALE,0x0a0808,'head',layer='beye',k=0);[f.cap(c+A(s*(.045-.004*i),-.025,.1+.03*i),c+A(s*(.045-.004*i),-.06-(.02 if i==2 else 0),.105+.03*i),.0095,.002,HORN,0xd8cca0,'head',layer='bt',k=0) for i in range(4)]
+    for k in range(4):
+        for i in range(24):a=i/24*6.283+k*.13;p=A(math.sin(a)*(.13+.05*k),1.56-.035*k,-.03+math.cos(a)*(.1+.036*k));q=p+A(math.sin(a)*.09,-.11-.05*r.rand(),math.cos(a)*.07);f.cap(p,q,.03,.006,HAIR,(0x3a2a1e,0x4a3626,0x2e2118,0x3e2c1e)[k],'chest',sz=.6,layer='fur%d'%k,k=.012)
+    # trophies on the belt, paint, bones on the arms
+    ring(f,(0,.99,.01),.242,.2,.027,LEATHER,0x33200f,'pelvis',n=20)
+    for i in range(5):a=(i-2)*.55;skull(f,(math.sin(a)*.27,.9,.0+math.cos(a)*.235),.78,'pelvis',layer='tr%d'%(i%2),R=rot(.1,a,r.uniform(-.2,.2)),jaw=i%2==0)
+    wear(f,['pelvis','thL','thR'],.015,LEATHER,0x3a2a1c,'pants');hem(f,'pants',(0,.5,0),(0,1,0),.07,10);f.cut('box',(0,1.16,0),(.6,.17,.5),layer='pants',k=.004)
+    for n,s in(('L',-1),('R',1)):
+        E,H=J['fa'+n],J['ha'+n];D=f.D['fa'+n]
+        for i in range(5):an=(i-2)*.7;q=axis(D)@A(math.sin(an)*s,0,math.cos(an));f.cap(E+D*.05+q*.075,H-D*.03+q*.06,.016,.013,BONE,0xc8bc98,'fa'+n,layer='bon',k=.004)
+        for i in range(3):f.tor(E+(H-E)*(.2+.3*i),.082-.012*i,.012,LEATHER,0x33200f,'fa'+n,R=axis(D),layer='bon2')
+        K,An=J['sh'+n],J['ft'+n]
+        for i in range(12):a=i/12*6.283;p=K*.35+An*.65+A(math.sin(a)*.065,.09,math.cos(a)*.07);f.cap(p,p+A(math.sin(a)*.025,-.12,math.cos(a)*.025),.028,.006,HAIR,0x3a2a1e,'sh'+n,sz=.7,layer='boot',k=.012)
+    for a,b in(((-.18,1.38,.14),(.0,1.2,.2)),((.18,1.38,.14),(.02,1.2,.2)),((-.12,1.3,.17),(.12,1.3,.17))):
+        for i in range(9):f.spot(A(*a)+(A(*b)-A(*a))*i/8,.03,0x8a120c,.9,.6,.35)
+    for s in(-1,1):f.spot(hd+A(s*.045,.05,.09),.022,0x8a120c,.9,.6,.4)
+    return f
+def stump():
+    f=Fig(18);J=f.J;f.lay('body');c=0x5a4430;W=WOOD;r=R0(8)
+    J.update(pelvis=A(0,.42,0),spine=A(0,.6,0),chest=A(0,.9,0),neck=A(0,1.1,0),head=A(0,1.12,0),jaw=A(0,.72,.3))
+    f.cap((0,.5,0),(0,1.12,0),.42,.37,W,c,'spine',k=.05,b1='chest',ya=.6,yb=.9);f.cut('box',(0,1.55,0),(.7,.33,.7),layer='body',R=rot(.05,0,-.07),k=.012);f.ell((0,.4,0),(.44,.16,.44),W,c,'pelvis',k=.1)
+    f.cone((0,1.1,0),(.0,1.225,0),.335,.32,RINGS,0xa88458,'chest',layer='top');
+    for i in range(9):a=i*.7+.3;p=A(math.sin(a)*.36,1.1,math.cos(a)*.36);f.cap(p-A(0,.2,0),p+A(math.sin(a)*.03,.12+.13*r.rand(),math.cos(a)*.03),.055,.008,W,c,'chest',k=.03)
+    for i in range(11):a=i*.571;p=A(math.sin(a)*.38,.62+.3*r.rand(),math.cos(a)*.38);(abs(math.sin(a/2))>.5) and f.ell(p,(.06,.07,.05),W,0x4a3626,'spine',k=.05)
+    # a hollow for a mouth, splinters for teeth
+    f.cut('ell',(0,.72,.42),(.23,.105,.2),layer='body',k=.03);f.ell((0,.72,.24),(.24,.13,.1),WOOD,0x140c08,'spine',layer='maw',k=0);f.ell((0,.71,.3),(.1,.04,.06),GLOW,0xff6a18,'spine',layer='throat',k=0)
+    for i in range(9):
+        a=(i-4)*.15;x=math.sin(a)*.42;z=math.cos(a)*.42-.03;f.cap((x,.82-.012*abs(i-4),z),(x*.95+.01,.82-.012*abs(i-4)-(.13 if i%2 else .08),z+.01),.024,.003,WOOD,0xb89a6a,'chest',layer='teeth',k=.004)
+        if 0<i<8:f.cap((x+.02,.615+.008*abs(i-4),z+.01),(x+.02,.615+(.1 if i%2==0 else .06),z+.01),.022,.003,WOOD,0xb89a6a,'jaw',layer='teeth',k=.004)
+    for s in(-1,1):f.cut('ell',(s*.145,.97,.39),(.066,.045,.1),layer='body',R=rot(0,0,s*.4),k=.02);f.ell((s*.14,.965,.325),(.034,.03,.022),GLOW,0xffa030,'chest',layer='eye',k=0);f.cap((s*.05,1.0,.41),(s*.25,1.07,.33),.034,.024,W,c,'chest',k=.03)
+    f.cap((0,.9,.4),(0,.84,.45),.03,.04,W,c,'chest',k=.03)
+    for n,s in(('L',-1),('R',1)):
+        J['ua'+n]=A(s*.37,.92,.02);J['fa'+n]=A(s*.62,.7,.1);J['ha'+n]=A(s*.74,.4,.22);J['th'+n]=A(s*.2,.4,.02);J['sh'+n]=A(s*.31,.22,.08);J['ft'+n]=A(s*.34,.06,.12);U,E,H=J['ua'+n],J['fa'+n],J['ha'+n];f.D['ua'+n]=(E-U)/np.linalg.norm(E-U);f.D['fa'+n]=(H-E)/np.linalg.norm(H-E);f.D['ha'+n]=f.D['fa'+n]
+        f.cap(U-A(s*.1,0,0),E,.1,.066,W,c,'ua'+n,k=.05);f.cap(E,H,.07,.05,W,c,'fa'+n,k=.04);f.path([U+A(0,.05,-.02),(U+E)/2+A(0,.06,.04),E],[.04,.03,.03],W,0x4a3626,'ua'+n,k=.02)
+        for i in range(4):a=(i-1.5)*.5;f.path([H,H+A(s*(.05+.02*i),-.09,.05*math.cos(a)+.09*math.sin(a)),H+A(s*.05*math.cos(a),-.24,.06+.17*math.sin(a))],[.034,.026,.004],W,0x4a3626,'ha'+n,k=.02)
+        f.path([E,E+A(s*.12,.1,-.05),E+A(s*.15,.22,-.03)],[.03,.018,.003],W,0x4a3626,'fa'+n,k=.02)
+        f.cap(J['th'+n],J['sh'+n],.13,.085,W,c,'th'+n,k=.07);f.cap(J['sh'+n],J['ft'+n],.085,.07,W,c,'sh'+n,k=.04)
+        for i in range(5):a=(i-2)*.62+s*.45;p=J['ft'+n];f.path([p,p+A(math.sin(a)*.14,-.01,math.cos(a)*.14),p+A(math.sin(a)*.28,-.055,math.cos(a)*.28)],[.06,.04,.006],W,0x4a3626,'ft'+n,k=.03)
+    for (x,y,z,q) in((.3,.88,-.22,.07),(.36,.8,-.14,.055),(-.38,.78,.1,.065),(-.33,.7,.2,.05),(.1,1.22,-.15,.05),(-.15,1.23,-.1,.06)):f.dome((x,y,z),(q,q*.55,q),-.0,SCALE if 0 else LEATHER,0xb8562a,'chest' if y>.75 else 'spine',t=.012,layer='mush');f.cap((x,y-.05,z),(x,y+.01,z),.016,.014,LEATHER,0xd8c8a0,'chest' if y>.75 else 'spine',layer='mush2')
+    return f
+ALL=dict(walk=walk,run=run,armor=armor,brute=brute,bomber=bomber,gold=gold,shaman=shaman,flyer=flyer,spit=spit,ram=ram,skel=skel,shield=shield,ghost=ghost,blob=blob,hound=hound,boss=boss,chief=chief,stump=stump)
