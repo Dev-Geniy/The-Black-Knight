@@ -5,12 +5,12 @@ import {makeBow} from './bow.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),lerp=(a,b,k)=>a+(b-a)*k,sm=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)},cl=(x,a,b)=>Math.max(a,Math.min(b,x));
 // p grip, d blade direction, x cutting edge, l left hand on the grip, r right hand
 const POSE={
- plant:{p:[0,1.13,.4],d:[0,-1,.02],x:[1,0,0],l:1,r:1},
- lift:{p:[0,1.5,.42],d:[0,-1,.05],x:[1,0,0],l:1,r:1},
- side:{p:[-.44,1.1,.26],d:[.05,-1,.04],x:[1,0,.3],l:0,r:1},
+ plant:{p:[0,1.31,.4],d:[0,-1,.02],x:[1,0,0],l:1,r:1},
+ lift:{p:[0,1.64,.42],d:[0,-1,.05],x:[1,0,0],l:1,r:1},
+ side:{p:[-.44,1.29,.26],d:[.05,-1,.04],x:[1,0,.3],l:0,r:1},
  run:{p:[-.43,.95,-.02],d:[-.2,-.5,-.84],x:[0,.86,-.5],l:0,r:1},
  drag:{p:[-.47,1.02,.08],d:[-.3,-.665,-.685],x:[0,.7,-.66],l:0,r:1},
- rest:{p:[-.41,1.13,.44],d:[0,-1,.02],x:[1,0,0],l:0,r:1,hip:1},
+ rest:{p:[-.41,1.31,.42],d:[0,-1,.02],x:[1,0,0],l:0,r:1,hip:1},
  visor:{p:[-.43,.99,.1],d:[-.14,-.74,.66],x:[0,.66,.74],l:1,r:1,solo:1,lh:[.075,1.85,.235]},
  carry:{p:[-.34,1.27,.34],d:[-.1,.82,-.54],x:[1,0,0],l:0,r:1},
  guard:{p:[-.1,1.13,.4],d:[.2,.78,.58],x:[0,-.5,.8],l:1,r:1},
@@ -46,15 +46,23 @@ for(const s of[...SWING,SLAM,FLICK]){s.f=s.k.map(q=>[...q[1],...V(...q[2]).norma
   s.m=s.f.map((v,i)=>v.map((x,c)=>{const a=s.f[i-1],b=s.f[i+1];if(!a||!b||(b[c]-x)*(x-a[c])<=0)return 0;const m=(b[c]-a[c])/(s.k[i+1][0]-s.k[i-1][0]),l=3*Math.min(Math.abs((b[c]-x)/(s.k[i+1][0]-s.k[i][0])),Math.abs((x-a[c])/(s.k[i][0]-s.k[i-1][0])));return Math.sign(m)*Math.min(Math.abs(m),l)}))}
 const flow=(s,t,o)=>{const K=s.k;let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const h=K[i+1][0]-K[i][0],u=cl((t-K[i][0])/h,0,1),u2=u*u,u3=u2*u,A=s.f[i],B=s.f[i+1],m=s.m[i],n=s.m[i+1];for(let c=0;c<10;c++)o[c]=(2*u3-3*u2+1)*A[c]+(u3-2*u2+u)*h*m[c]+(3*u2-2*u3)*B[c]+(u3-u2)*h*n[c];return o};
 const pose1={p:[-.3,1.6,.6],d:[0,.5,.8],x:[0,1,.2],l:0,r:1};
-const tV=V(0,0,0),tA=V(0,0,0),tB=V(0,0,0),tC=V(0,0,0),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),qf=new THREE.Quaternion(),m4=new THREE.Matrix4();
+const tP=V(0,0,0),tN=V(0,0,0),tH=V(0,0,0),q3=new THREE.Quaternion(),q4=new THREE.Quaternion(),tV=V(0,0,0),tA=V(0,0,0),tB=V(0,0,0),tC=V(0,0,0),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),qf=new THREE.Quaternion(),m4=new THREE.Matrix4();
 function reach(arm,target,pole,w){if(w<=.001)return;const R=arm.rest||(arm.rest=(()=>{const a=arm.joint.position.clone(),b=V(arm.end[0],arm.end[1],0);return{L1:a.length(),L2:b.length()-.03,a:a.normalize(),b:b.normalize()}})());
   tV.copy(target).sub(arm.position);const d=cl(tV.length(),.2,R.L1+R.L2-.004);tV.normalize();const c=(R.L1*R.L1+d*d-R.L2*R.L2)/(2*R.L1*d),s=Math.sqrt(Math.max(0,1-c*c));
   tA.copy(pole).addScaledVector(tV,-pole.dot(tV)).normalize();tB.copy(tV).multiplyScalar(R.L1*c).addScaledVector(tA,R.L1*s); // elbow
   tC.copy(tV).multiplyScalar(d).sub(tB).normalize();tB.normalize();q1.setFromUnitVectors(R.a,tB);q2.setFromUnitVectors(R.b,tC);q2.premultiply(qf.copy(q1).invert());arm.quaternion.slerp(q1,w);arm.joint.quaternion.slerp(q2,w)}
 const basis=(d,x,out)=>{const Y=tA.copy(d).normalize(),X=tB.copy(x).addScaledVector(Y,-x.dot(Y));if(X.lengthSq()<1e-5)X.set(Y.y,-Y.x,.01);X.normalize();tC.crossVectors(X,Y);m4.makeBasis(X,Y,tC);return out.setFromRotationMatrix(m4)};
 // light trail drawn from the real path of the blade
-export function makeKing(king){const TN=96,tg=new THREE.BufferGeometry(),tp=new Float32Array(TN*6),tc=new Float32Array(TN*6);tg.setAttribute('position',new THREE.BufferAttribute(tp,3));tg.setAttribute('color',new THREE.BufferAttribute(tc,3));{const ix=[];for(let i=0;i<TN-1;i++)ix.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);tg.setIndex(ix)}const trail=new THREE.Mesh(tg,basic(0xffffff,{vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));trail.frustumCulled=false;trail.visible=false;scene.add(trail);const path=[];const {body,armL,armR,legL,legR,head,sword}=king;body.add(sword);const bow=makeBow(body);king.bow=bow;
-  const st={bo:[0,0,0,0],p:V(...POSE.guard.p),q:new THREE.Quaternion(),l:1,r:1,still:0,half:0,aim:0,bag:[],long:'',longT:0,hl:V(.1,1.1,.3),dash:0,fly:0,lead:1,was:false,plant:0,planted:false,alert:0,lean:0,yaw:0,look:0,nod:0,gaze:0,gazeT:3,step:0,side:0,phase:0},gp=V(0,0,0),gq=new THREE.Quaternion(),pv=V(0,0,0),dv=V(0,0,0),xv=V(0,0,0),pole=V(0,0,0),hR=V(0,0,0),hL=V(0,0,0),ft=V(0,0,0);basis(V(...POSE.guard.d),V(...POSE.guard.x),st.q);
+// ---- a limb with a real hinge: the roll of the upper part comes from the plane in which the joint bends
+const frm=(y,h,out)=>{const Y=tA.copy(y).negate().normalize(),X=tB.copy(h).addScaledVector(Y,-h.dot(Y)).normalize();tC.crossVectors(X,Y);m4.makeBasis(X,Y,tC);return out.setFromRotationMatrix(m4)};
+const limb=(o,sg)=>o.rest2||(o.rest2=(()=>{const a=o.joint.position.clone(),b=(o.hand||o.foot).position.clone(),x=V(1,0,0);return{L1:a.length(),L2:b.length(),qa:frm(a,x,new THREE.Quaternion()).invert(),qb:frm(b,x,new THREE.Quaternion()).invert(),a:a.normalize(),b:b.normalize(),sg}})());
+// target: where the wrist or the ankle has to be, in the space of the parent
+function bend(o,target,pole,w,sg){if(w<=.001)return;const R=limb(o,sg);tV.copy(target).sub(o.position);const d=cl(tV.length(),.16,R.L1+R.L2-.0015);tV.normalize();const c=cl((R.L1*R.L1+d*d-R.L2*R.L2)/(2*R.L1*d),-1,1),s=Math.sqrt(1-c*c);
+  tP.copy(pole).addScaledVector(tV,-pole.dot(tV));if(tP.lengthSq()<1e-6)tP.set(0,0,sg).addScaledVector(tV,-tV.z*sg);tP.normalize();tN.crossVectors(tP,tV).multiplyScalar(sg);
+  tH.copy(tV).multiplyScalar(R.L1*c).addScaledVector(tP,R.L1*s);const fx=tV.x*d-tH.x,fy=tV.y*d-tH.y,fz=tV.z*d-tH.z;frm(tH,tN,q1).multiply(R.qa);frm(tH.set(fx,fy,fz),tN,q2).multiply(R.qb);q2.premultiply(qf.copy(q1).invert());o.quaternion.slerp(q1,w);o.joint.quaternion.slerp(q2,w)}
+const angle=(q,a)=>{if(q.w<0)q.set(-q.x,-q.y,-q.z,-q.w);const t=2*Math.acos(Math.min(1,q.w));if(t>a)q.slerp(IQ,1-a/t);return q},IQ=new THREE.Quaternion();
+export function makeKing(king){const TN=96,tg=new THREE.BufferGeometry(),tp=new Float32Array(TN*6),tc=new Float32Array(TN*6);tg.setAttribute('position',new THREE.BufferAttribute(tp,3));tg.setAttribute('color',new THREE.BufferAttribute(tc,3));{const ix=[];for(let i=0;i<TN-1;i++)ix.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);tg.setIndex(ix)}const trail=new THREE.Mesh(tg,basic(0xffffff,{vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));trail.frustumCulled=false;trail.visible=false;scene.add(trail);const path=[];const {body,hips,armL,armR,legL,legR,head,sword}=king;body.add(sword);const bow=makeBow(body);king.bow=bow;
+  const st={bo:[0,0,0,0],p:V(...POSE.guard.p),q:new THREE.Quaternion(),l:1,r:1,still:0,half:0,aim:0,bag:[],long:'',longT:0,hl:V(.1,1.1,.3),dash:0,fly:0,lead:1,was:false,plant:0,planted:false,alert:0,lean:0,yaw:0,look:0,nod:0,gaze:0,gazeT:3,step:0,side:0,phase:0},gp=V(0,0,0),hR2=V(0,0,0),hL2=V(0,0,0),gq=new THREE.Quaternion(),pv=V(0,0,0),dv=V(0,0,0),xv=V(0,0,0),pole=V(0,0,0),hR=V(0,0,0),hL=V(0,0,0),ft=V(0,0,0);basis(V(...POSE.guard.d),V(...POSE.guard.x),st.q);
   const bd=V(0,0,1),bA=V(0,0,0),bB=V(0,0,0),bqA=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,.62)),bqB=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,Math.PI)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,0)));
   const im=new THREE.Matrix4(),plant=v=>{body.updateMatrix();return v.applyMatrix4(im.copy(body.matrix).invert())};
   const go=(P,k,dt)=>{st.pose=P;pv.set(...P.p);basis(dv.set(...P.d),xv.set(...P.x),gq);const e=1-Math.exp(-k*dt);st.p.lerp(pv,e);st.q.slerp(gq,e);st.l+=(P.l-st.l)*e;st.r+=(P.r-st.r)*e};
@@ -62,19 +70,22 @@ export function makeKing(king){const TN=96,tg=new THREE.BufferGeometry(),tp=new 
   // o: dt, speed, yaw, grounded state from the game; returns what happened this frame
   return{st,update(o){const {dt,speed,yaw,S,time}=o,ev={};let dy=yaw-st.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));st.yaw=yaw;st.lean+=(cl(dy/Math.max(dt,.001)*.045,-.2,.2)-st.lean)*Math.min(1,dt*7);
     // the pace: feet stay where they are put, the body glides level above them
-    const v=speed/1.2,walk=speed>.4&&!(S.dash>0),amt=walk?Math.min(1,speed/2.2):0;S.amp+=(amt-S.amp)*Math.min(1,dt*(walk?8:6));const f0=.62+.31*Math.min(v,5);if(walk)st.f=f0;S.walk+=dt*Math.PI*2*(walk?f0:(st.f||1)*S.amp*.6);
-    const a=S.amp,w=S.walk,s=Math.sin(w),c=Math.cos(w),half=Math.min(.5,v*.54/f0/2);st.half+=(half-st.half)*Math.min(1,dt*10);
+    const v=speed/1.2,walk=speed>.4&&!(S.dash>0),amt=walk?Math.min(1,speed/1.7):0;S.amp+=(amt-S.amp)*Math.min(1,dt*(walk?8:6));const rn=sm((v-3.4)/2.6);st.rn=(st.rn||0)+(rn-(st.rn||0))*Math.min(1,dt*5);const f0=Math.min(2.35,.66+.335*v)*(S.swim?.55:1);if(walk)st.f=f0;S.walk+=dt*Math.PI*2*(walk?f0:(st.f||1)*S.amp*.6);
+    // which way the king really goes, seen from himself: he can step back and sideways
+    {const p=king.g.parent?king.g.parent.position:king.g.position;if(st.px!==undefined&&dt>.001){const dx=p.x-st.px,dz=p.z-st.pz,l=Math.hypot(dx,dz);if(l>.004&&l<3){const c=Math.cos(yaw),n=Math.sin(yaw),k=Math.min(1,dt*12),mx=(dx*c-dz*n)/l,mz=(dx*n+dz*c)/l;st.mx=(st.mx||0)+(mx-(st.mx||0))*k;st.mz=(st.mz??1)+(mz-(st.mz??1))*k}}st.px=p.x;st.pz=p.z;if(!walk&&S.amp<.05){st.mx=0;st.mz=1}}
+    const duty=.62-.30*st.rn;st.duty=duty;
+    const a=S.amp,w=S.walk,s=Math.sin(w),c=Math.cos(w),half=Math.min(.47,v*duty/f0/2);st.half+=(half-st.half)*Math.min(1,dt*10);
     const swing=S.slash>0&&S.swing?S.swing:null,t=swing?1-S.slash/swing.T:0;st.alert=swing?1.6:Math.max(0,st.alert-dt);st.gait=walk?(st.gait||0)+dt:0;
     const breath=Math.sin(time*1.35);
     [[legL,0],[legR,Math.PI]].forEach(([l],i)=>{const side=i?-1:1;l.rotation.set(0,0,-l.spread*.45+side*.035*(1-a));l.joint.rotation.set(0,0,0)});
     // weight: the body sinks into every step, rolls over the standing leg, the shoulders turn against the hips, the helm stays level and a little lowered
     {const ac=cl((speed-(st.v0??speed))/Math.max(dt,.004),-14,14);st.v0=speed;st.ac=(st.ac||0)+(ac-(st.ac||0))*Math.min(1,dt*6);st.tire=Math.max(0,(st.tire||0)-dt*.14)}
-    const slow=a*(1-Math.min(1,Math.max(0,v-4.4)/5)),cp=((w/Math.PI)%1+1)%1,dip=Math.exp(-cp*4.2)*Math.sin(Math.min(1,cp*2.4)*Math.PI),pant=Math.sin(time*3.5)*(st.tire||0)*(1-a);
-    body.position.set(s*.026*slow,-.05*a-dip*.034*slow+breath*.007*(1-a)+pant*.008,0);body.rotation.set(.03*a+dip*.022*slow+cl(st.ac*.011,-.09,.12)+pant*.022,s*.02*a+c*.085*slow,-st.lean*.16*a-s*.02*slow);head.rotation.set(.035*a-dip*.02*slow-pant*.03,-s*.02*a-c*.07*slow,s*.014*slow);
-    armL.rotation.set(c*.3*a+breath*.01+pant*.05,0,-armL.spread*(.35*a+.25)+.12*a+pant*.03);armL.joint.rotation.set(-.24*a+.14*a*c-.12*(1-a),0,0);armR.rotation.set(0,0,0);armR.joint.rotation.set(0,0,0);
-    const ph=((w/(Math.PI*2))%1+1)%1,f=ph<.5?1:0;if(a>.5&&f!==st.step){st.step=f;ev.step=true}
+    const R_=st.rn*a,slow=a*(1-R_),cp=((w/Math.PI)%1+1)%1,dip=Math.exp(-cp*4.2)*Math.sin(Math.min(1,cp*2.4)*Math.PI),pant=Math.sin(time*3.5)*(st.tire||0)*(1-a),fly=Math.sin(cp*Math.PI*2-2.2);
+    body.position.set(s*.024*slow,-.012*a-dip*.02*slow+R_*(.022*fly-.02)+breath*.006*(1-a)+pant*.008,0);body.rotation.set(.045*slow+.2*R_*Math.max(.2,st.mz??1)+dip*.02*slow+cl(st.ac*.012,-.12,.15)+pant*.022,(c*.12*slow+c*.2*R_)*(st.mz??1),-st.lean*(.16*a+.25*R_)-s*.018*slow);head.rotation.set(.03*a-.13*R_-dip*.018*slow-pant*.03,-(c*.1*slow+c*.17*R_)*(st.mz??1),s*.012*slow+st.lean*.12*R_);
+    {const sw=(c*.36*slow+c*.62*R_)*Math.sign((st.mz??1)+.3);armL.rotation.set(sw+breath*.01+pant*.05-.08*a,0,-armL.spread*.42+.05*a+pant*.03+.05*R_);armL.joint.rotation.set(-.16-.2*slow-.95*R_+Math.min(0,sw)*.45,-.12*a,0)}armR.rotation.set(0,0,0);armR.joint.rotation.set(0,0,0);
+    const ph=((w/(Math.PI*2))%1+1)%1,f=ph<.5?1:0;if(a>.5&&f!==st.step){st.step=f;ev.step=true;king.jolt=.35+.65*Math.min(1,v/6)}
     // soles: a stance that slides back exactly as fast as the king moves, then a clear lift forward
-    st.foot=(l,off)=>{const p=((ph+off)%1+1)%1,H=st.half;let zf,y;if(p<.54)zf=H-2*H*p/.54,y=0;else{const q=(p-.54)/.46,e=q*q*(3-2*q);zf=-H+2*H*e;y=Math.sin(q*Math.PI)*(.13+.05*Math.min(1,v/4))*(1-.25*q)}return[zf,y]};
+    st.foot=(off,o)=>{const p=((ph+off)%1+1)%1,H=st.half,D=st.duty;let z,y=0,t=0,g=1;if(p<D){const q=p/D;z=H-2*H*q;t=q<.16?-.3*slow*(1-q/.16):q>.62?(.62+.35*R_)*Math.pow((q-.62)/.38,1.5):0}else{const q=(p-D)/(1-D),m=-2*H*(1-D)/D,q2=q*q,q3=q2*q;z=(2*q3-3*q2+1)*-H+(q3-2*q2+q)*m+(3*q2-2*q3)*H+(q3-q2)*m;const e=Math.sin(Math.pow(q,.82)*Math.PI);y=e*(.075+.05*Math.min(1,v/3)+.27*R_)*(1-.35*q*R_);t=q<.55?lerp(.62+.35*R_,.12,q/.55):lerp(.12,-.3*slow,(q-.55)/.45);g=0}o.z=z-.03*R_;o.y=y;o.t=t;o.g=g;return o};
     const N=S.nuke,bw=!!N&&!S.room&&(N.st==='aim'||N.st==='draw'||N.st==='fly'&&N.t<.5);st.bw=(st.bw||0)+((bw?1:0)-(st.bw||0))*Math.min(1,dt*(bw?11:7));st.el=(st.el||.5)+((N&&N.st!=='aim'?1.13:.62)-(st.el||.5))*Math.min(1,dt*7);st.pull=N&&N.st==='draw'?Math.max(st.pull||0,sm(N.t/.52)):N&&N.st==='aim'?(st.pull||0)+(.3-(st.pull||0))*Math.min(1,dt*6):(st.pull||0)*Math.exp(-dt*38);
     if(bw){// the left shoulder turns to the target, the string comes to the cheek
       st.still=0;st.planted=false;st.long='';const k=sm(st.bw),e=st.el,Yw=-.98,L=armL.position,q=.6;bd.set(Math.cos(e)*Math.sin(.98),Math.sin(e),Math.cos(e)*Math.cos(.98));go(POSE.bow,13,dt);const lh=[L.x+bd.x*q-.03,L.y+bd.y*q-.04,L.z+bd.z*q],rr=.16+.52*st.pull;st.pose={...POSE.bow,lh,rh:[lh[0]-bd.x*rr,lh[1]-bd.y*rr,lh[2]-bd.z*rr],rp:[-1,.25,-.5]};
@@ -82,13 +93,13 @@ export function makeKing(king){const TN=96,tg=new THREE.BufferGeometry(),tp=new 
     else if(S.vk>0||S.aim){// the sword goes to the left hand, the right one reaches over the shoulder
       st.still=0;st.planted=false;st.long='';go(POSE.draw,16,dt);const k=S.vk;body.rotation.y+=-.16*Math.sin(Math.min(1,k*1.3)*Math.PI);head.rotation.y+=.12*Math.sin(Math.min(1,k)*Math.PI)}
     else if(S.down>0){// wounded: down on one knee, holding on to the sword
-      st.still=0;st.planted=false;const kn=sm((6-S.down)*3)*sm(S.down*2.2);legL.rotation.set(-1.72*kn,0,.08);legL.joint.rotation.set(1.5*kn,0,0);legR.rotation.set(-.1*kn,0,-.06);legR.joint.rotation.set(1.62*kn,0,0);body.position.set(0,-.45*kn+breath*.012,-.04*kn);body.rotation.set(.3*kn+breath*.02,0,0);go({...POSE.plant,p:[0,1.02+.12*kn,.5-.06*kn],d:[0,-1,-.28*kn]},12,dt);head.rotation.set(.34*kn,0,.05*kn)}
+      st.still=0;st.planted=false;const kn=sm((6-S.down)*3)*sm(S.down*2.2);legL.rotation.set(-1.72*kn,0,.08);legL.joint.rotation.set(1.5*kn,0,0);legR.rotation.set(-.1*kn,0,-.06);legR.joint.rotation.set(1.62*kn,0,0);body.position.set(0,-.43*kn+breath*.012,-.04*kn);body.rotation.set(.3*kn+breath*.02,0,0);go({...POSE.plant,p:[0,1.02+.12*kn,.5-.06*kn],d:[0,-1,-.28*kn]},12,dt);head.rotation.set(.34*kn,0,.05*kn)}
     else if(S.sit){st.still=0;st.planted=false;const n=S.sitPose||0,T=[// lean, turn, tilt, then left leg: hip, open, knee; right leg the same; head: nod, turn, tilt
         [.04,0,0, -1.42,.13,1.36, -1.42,-.13,1.36, .05,0,0],
         [-.17,-.1,.12, -1.36,.24,.7, -1.56,-.36,1.5, .13,.12,-.16],
         [.1,.05,-.02, -1.4,.36,1.3, -1.46,-.3,1.52, -.06,-.08,.05]][n],e=1-Math.exp(-dt*4.5);st.sp=st.sp||[...T];for(let i=0;i<T.length;i++)st.sp[i]+=(T[i]-st.sp[i])*e;const s=st.sp;
       const look=n===0?.22*Math.sin(time*.31):n===1?.12*Math.sin(time*.4):.3*Math.sin(time*.27);
-      body.rotation.set(s[0]+breath*.012,s[1],s[2]);body.position.set(Math.sin(s[2])*.95,breath*.006,-Math.sin(s[0])*.95);legL.rotation.set(s[3]-s[0],0,s[4]);legL.joint.rotation.set(s[5],0,0);legR.rotation.set(s[6]-s[0],0,s[7]);legR.joint.rotation.set(s[8]+(n===1?.05*Math.max(0,Math.sin(time*2.1)):0),0,0);head.rotation.set(s[9]-s[0]*.6+breath*.01,s[10]+look,s[11]);go([POSE.sit,POSE.sit1,POSE.sit2][n],6,dt)}
+      body.rotation.set(s[0]+breath*.012,s[1],s[2]);body.position.set(Math.sin(s[2])*.95,breath*.006-.12,-Math.sin(s[0])*.95);legL.rotation.set(s[3]-s[0],0,s[4]);legL.joint.rotation.set(s[5],0,0);legR.rotation.set(s[6]-s[0],0,s[7]);legR.joint.rotation.set(s[8]+(n===1?.05*Math.max(0,Math.sin(time*2.1)):0),0,0);head.rotation.set(s[9]-s[0]*.6+breath*.01,s[10]+look,s[11]);go([POSE.sit,POSE.sit1,POSE.sit2][n],6,dt)}
     else if(swing){st.pose=POSE.guard;st.still=0;st.planted=false;if(st.sw!==swing||t<st.pt){st.sw=swing;st.p0=st.p.clone();st.q0=st.q.clone();st.b0=[...st.bo];st.E=st.E||V(0,1,0)}st.pt=t;
       const o=st.o=st.o||new Array(10).fill(0),t0=swing.k[0][0],fr=1-a;
       if(t<t0){const u=t/t0,e=u*u*(3-2*u),K=swing.f[0];pv.set(K[0],K[1],K[2]);st.p.lerpVectors(st.p0,pv,e);st.p.z+=Math.sin(e*Math.PI)*.1;dv.set(K[3],K[4],K[5]);const N1=swing.f[1];xv.set(N1[3]-K[3],N1[4]-K[4],N1[5]-K[5]);basis(dv,xv,gq);st.q.slerpQuaternions(st.q0,gq,e);for(let c=0;c<4;c++)st.bo[c]=lerp(st.b0[c],K[6+c],e);st.E.copy(xv).normalize()}
@@ -114,8 +125,8 @@ export function makeKing(king){const TN=96,tg=new THREE.BufferGeometry(),tp=new 
       else{if(!st.long||(st.longT-=dt)<=0){// the sword in the ground comes back between all other poses
           if(st.long!=='plant'){st.long='plant';st.longT=13+Math.random()*7}else{if(!st.bag.length)st.bag=['rest','shoulder','inspect','visor','side','rest','vigil','point'].sort(()=>Math.random()-.5);st.long=st.bag.shift();st.longT={rest:11,visor:3.2,point:3.6,inspect:7.5,vigil:8,shoulder:12,side:12}[st.long]}st.t0=st.still;if(st.long!=='side')st.planted=false}
         const n=st.long,t=st.still-st.t0;
-        if(n==='plant'){if(!st.planted){if(t<.5)go(POSE.lift,8,dt);else{go({...POSE.plant,p:[0,1.06,.4]},30,dt);if(st.p.y<1.17){st.planted=true;ev.plant=true;st.nod=1}}}else go(POSE.plant,10,dt)}
-        else go(n==='side'&&t<.35?{...POSE.side,p:[-.25,1.42,.36]}:n==='rest'&&t<.45?{...POSE.rest,p:[-.36,1.5,.44]}:n==='visor'&&t>2.4?POSE.ease:POSE[n],n==='point'?7:5,dt);
+        if(n==='plant'){if(!st.planted){if(t<.5)go(POSE.lift,8,dt);else{go({...POSE.plant,p:[0,1.25,.4]},30,dt);if(st.p.y<1.35){st.planted=true;ev.plant=true;st.nod=1}}}else go(POSE.plant,10,dt)}
+        else go(n==='side'&&t<.35?{...POSE.side,p:[-.25,1.56,.36]}:n==='rest'&&t<.45?{...POSE.rest,p:[-.36,1.64,.42]}:n==='visor'&&t>2.4?POSE.ease:POSE[n],n==='point'?7:5,dt);
         const e=sm(t/.8);if(n==='shoulder'){body.rotation.y=.16*e;body.position.x=.03*e;head.rotation.y=-.1*e;legL.rotation.z+=.06*e}
         if(n==='inspect'){st.gaze=.55*Math.sin(t*.8);st.gazeT=1;st.p.y+=Math.sin(t*.8)*.0006;body.rotation.x+=.05*e}
         if(n==='side'){armL.rotation.x+=.1*e;armL.rotation.z+=.16*e;armL.joint.rotation.x-=.5*e;body.position.x=-.03*e;body.rotation.z=.025*e}
@@ -129,21 +140,70 @@ export function makeKing(king){const TN=96,tg=new THREE.BufferGeometry(),tp=new 
     if(st.still<.02)st.bow=0;if(st.still<.02)st.look*=Math.exp(-dt*4);
     st.was=S.dash>0;
     if(!swing){const e=Math.exp(-dt*10),b=st.bo;for(let c=0;c<4;c++)b[c]*=e;if(Math.abs(b[0])+Math.abs(b[1])>.004){body.rotation.y+=b[0];body.rotation.x+=b[1];body.rotation.z+=b[2];body.position.y-=b[3]*.5;head.rotation.y-=b[0]*.75;head.rotation.x-=b[1]*.5}}
-    // legs of the walk are solved last, so the feet do not slide whatever the body does
-    if(a>.01&&!S.sit&&!(S.down>0)&&st.dash<.5&&st.fly<.3){const W=sm(a)*(1-st.dash*2>0?1-st.dash*2:0);[[legL,0],[legR,.5]].forEach(([l,o],i)=>{const [zf,y]=st.foot(l,o);plant(ft.set(l.position.x*.82,y+.03,zf));reach(l,ft,pole.set((i?-1:1)*.05,.1,1),W)})}
-    if(st.dash>.02&&!S.sit&&!(S.down>0)&&st.lg){const d=sm(st.dash*2.2)*(1-sm(st.fly*1.4));[[st.lg[0],.03,.66],[st.lg[1],.09,-.72]].forEach(([l,y,zz])=>{plant(ft.set(l.position.x*.8,y,zz));reach(l,ft,pole.set(0,.15,1),d)})}
-    // the step of a strike: one foot travels forward low over the ground and lands with the blade, the other pushes off
-    if(!swing){st.lun=0;st.air=0}else if(st.lun>.01||st.air>0){const u=st.lun,W=Math.min(1,u*2.2)*(1-sm(st.air*3)),q=cl((st.sp1-.12)/Math.max(.1,Math.min(.5,swing.hit)-.14),0,1),lift=Math.sin(q*Math.PI)*.13*(1-a);
-      [[legL,0],[legR,1]].forEach(([l,i])=>{const f=(swing.ff||0)===i;plant(ft.set(l.position.x*(.9+.5*u),f?.03+lift:.05+.05*u,(f?.46:-.44)*u));reach(l,ft,pole.set((i?-1:1)*.28,.1,1),W);if(st.air>0){const A=sm(st.air*1.6);l.rotation.x=lerp(l.rotation.x,f?-1.25:-.2,A);l.joint.rotation.x=lerp(l.joint.rotation.x,f?1.5:1.25,A)}})}
+    // ---- from the waist down: the trunk bends at the belt, the hips keep level over the feet
+    const free0=S.sit||S.down>0,F=S.sit?1:Math.max(sm(st.fly),st.air>0?sm(st.air*1.6)*.8:0,S.air||S.swim?.75:0);st.full=(st.full||0)+(F-(st.full||0))*Math.min(1,dt*(F>st.full?30:12));const fl_=S.sit?1:st.full;
+    if(!free0){// the lean turns round the belt, not round the heels
+      const k=1-fl_,sx=Math.sin(body.rotation.x)*1.1,sz=Math.sin(body.rotation.z)*1.1;body.position.z-=sx*.72*k;body.position.x+=sz*.72*k;body.position.y+=(1-Math.cos(body.rotation.x))*.6*k}
+    hips.rotation.set(lerp(body.rotation.x*.32,body.rotation.x,fl_),lerp(body.rotation.y*(swing&&swing.spin?1:.45)-c*.1*slow-c*.12*R_,body.rotation.y,fl_),lerp(body.rotation.z*.3+s*.035*slow,body.rotation.z,fl_));
+    const seat=()=>{hips.position.set(0,1.1,0).applyQuaternion(body.quaternion).add(body.position);hips.position.sub(gp.set(0,1.1,0).applyQuaternion(hips.quaternion))};seat();
+    const foot=st.ft||(st.ft=[0,1].map(i=>({x:0,z:0,y:0,t:0,g:1,yaw:0,h:0,o:{}}))),W0=S.sit||S.down>0?0:(1-sm(st.fly))*(st.air>0?1-sm(st.air*2.4):1)*(S.air?0:1)*(S.swim?0:1);
+    if(W0>.01){const A=sm(a),hy=king.g.parent?king.g.parent.position:null,cy=Math.cos(yaw),sy=Math.sin(yaw),turnH=hips.rotation.y;let low=9;
+      [[legL,0,1],[legR,.5,-1]].forEach(([l,off,q],i)=>{const f=foot[i];
+        // where the pose itself would put this foot
+        gp.copy(l.joint.position).applyQuaternion(l.quaternion);ft.copy(l.foot.position).applyQuaternion(l.joint.quaternion).applyQuaternion(l.quaternion).add(gp).add(l.position);let x=ft.x+q*.012,z=ft.z,y=0,t=0,g=1,yw=q*.16;{const ca=Math.cos(turnH*.55),sa=Math.sin(turnH*.55),x1=x*ca+z*sa;z=z*ca-x*sa;x=x1;yw+=turnH*.55}
+        if(st.bw>.3){z+=q*.12;yw-=.35}
+        if(A>.001){const o=st.foot(off,f.o),mx=st.mx||0,mz=st.mz??1;x=lerp(x,l.position.x*lerp(.86,.62,st.rn)+o.z*mx,A);z=lerp(z,o.z*mz,A);y=o.y*A;t=o.t*A*(mz<-.2?-.4:1);g=o.g;yw=lerp(yw,q*.09,A)}
+        // a strike steps in with one foot, the other pushes off
+        if(swing&&st.lun>.01){const u=st.lun,f1=(swing.ff||0)===i,e=Math.min(1,u*2.2)*(1-A*.8),qq=cl((st.sp1-.12)/Math.max(.1,Math.min(.5,swing.hit)-.14),0,1);x=lerp(x,l.position.x*(1.05+.55*u),e);z=lerp(z,(f1?.40:-.36)*u,e);y+=f1?Math.sin(qq*Math.PI)*.1*(1-A):0;t+=f1?0:.55*u*(1-A);yw+=(f1?0:q*.3)*u}
+        if(st.dash>.02&&st.lg){const d=sm(st.dash*2.2)*(1-sm(st.fly*1.4)),lead=st.lg[0]===l;x=lerp(x,l.position.x*.85,d);z=lerp(z,lead?.42:-.46,d);t=lerp(t,lead?0:.8,d);y*=1-d}
+        // while he stands the foot moves only by a small step
+        if(A<.5&&!swing&&st.dash<.02){const dx=x-f.x,dz=z-f.z,dd=Math.hypot(dx,dz),e=1-Math.exp(-dt*11);f.x+=dx*e;f.z+=dz*e;y=Math.max(y,Math.min(.05,dd*.45))}else{const e=1-Math.exp(-dt*45);f.x+=(x-f.x)*e;f.z+=(z-f.z)*e}
+        f.y=y;f.t+=(t-f.t)*(1-Math.exp(-dt*30));f.g=g;f.yaw+=(yw-f.yaw)*(1-Math.exp(-dt*12));
+        // the ground under this very foot
+        let h=0;f.sl=f.sl||0;let sl=0;if(o.ground&&hy){const wx=hy.x+(f.x*cy+f.z*sy)*1.2,wz=hy.z+(f.z*cy-f.x*sy)*1.2;h=cl((o.ground(wx,wz)-hy.y)/1.2,-.34,.34);sl=cl(Math.atan2(o.ground(wx+sy*.16,wz+cy*.16)-o.ground(wx-sy*.12,wz-cy*.12),.28),-.6,.6)}f.h+=(h-f.h)*Math.min(1,dt*20);f.sl+=(sl-f.sl)*Math.min(1,dt*14);if(g)low=Math.min(low,f.h)});
+      st.low=(st.low||0)+((low>8?0:Math.min(0,low))-(st.low||0))*Math.min(1,dt*9);body.position.y+=st.low*W0;seat();
+      // ankles: the foot rolls from the heel to the toes; the hips come down as far as the legs need
+      let need=0;foot.forEach((f,i)=>{const l=i?legR:legL,t=f.t,py=t>0?-.062:-king.ank,pz=t>0?.135:-.06,cs=Math.cos(t),sn=Math.sin(t);f.ay=king.ank+f.y+f.h+py-(py*cs-pz*sn);f.az=f.z+pz-(py*sn+pz*cs);
+        gp.copy(l.position).applyQuaternion(hips.quaternion).add(hips.position);const dx=gp.x-f.x,dz=gp.z-f.az,R=limb(l,1),Lm=(R.L1+R.L2)*(f.g?.988:.997),rr=Math.max(.02,Lm*Lm-dx*dx-dz*dz);need=Math.max(need,(gp.y-(f.ay+Math.sqrt(rr)))*(f.g?1:.6))});
+      st.need=st.need===undefined?need:need>st.need?st.need+(need-st.need)*Math.min(1,dt*40):st.need+(need-st.need)*Math.min(1,dt*14);const dn=Math.max(need*.9,st.need)*W0;if(dn>0)body.position.y-=dn;seat();
+      hips.updateMatrix();im.copy(hips.matrix).invert();q4.copy(hips.quaternion).invert();
+      foot.forEach((f,i)=>{const l=i?legR:legL,q=i?-1:1;ft.set(f.x,f.ay,f.az).applyMatrix4(im);pole.set(Math.sin(f.yaw)*.8+q*.05,.12,1).applyQuaternion(q4);bend(l,ft,pole,W0,1);
+        q3.setFromEuler(new THREE.Euler(f.t-f.sl*(f.g?1:.4),f.yaw,0,'YXZ')).premultiply(q4);qf.copy(l.quaternion).multiply(l.joint.quaternion).invert();q3.premultiply(qf);angle(q3,1.15);l.foot.quaternion.copy(IQ).slerp(q3,W0);l.toe.rotation.set(-Math.max(0,f.t)*.85*W0,0,0)})}
+    else{st.need=0;for(const l of[legL,legR]){const k=S.sit?0:.5;l.foot.quaternion.slerp(q3.setFromEuler(new THREE.Euler(k,0,0)),1-Math.exp(-dt*12));l.toe.rotation.x*=Math.exp(-dt*9)}
+      if(S.air||S.swim){const t=time*5,sw_=S.swim?1:0;[[legL,0],[legR,Math.PI]].forEach(([l,p],i)=>{l.rotation.set(sw_?Math.sin(t+p)*.42-.1:i?.35:-.75,0,(i?-1:1)*.06);l.joint.rotation.set(sw_?.35+.25*Math.sin(t+p+1.4):i?.9:1.15,0,0)})}
+      if(st.air>0&&swing){const A=sm(st.air*1.6);[[legL,0],[legR,1]].forEach(([l,i])=>{const f=(swing.ff||0)===i;l.rotation.x=lerp(l.rotation.x,f?-1.25:.1,A);l.joint.rotation.x=lerp(l.joint.rotation.x,f?1.5:1.25,A)})}
+      if(S.sit)for(const l of[legL,legR]){hips.updateMatrix();q4.copy(hips.quaternion).multiply(l.quaternion).multiply(l.joint.quaternion).invert();l.foot.quaternion.copy(angle(q3.setFromEuler(new THREE.Euler(0,l===legL?.14:-.14,0)).premultiply(q4),.9))}}
+    if(S.down>0){// on one knee: the left foot is flat, the right shin lies on the ground
+      const kn=sm((6-S.down)*3)*sm(S.down*2.2);hips.rotation.set(body.rotation.x*.25,0,0);seat();hips.updateMatrix();im.copy(hips.matrix).invert();q4.copy(hips.quaternion).invert();
+      bend(legL,ft.set(.15,king.ank,.36*kn).applyMatrix4(im),pole.set(.18,.2,1),1,1);qf.copy(legL.quaternion).multiply(legL.joint.quaternion).invert();legL.foot.quaternion.copy(q3.copy(q4).premultiply(qf));legL.toe.rotation.set(0,0,0);
+      bend(legR,ft.set(-.13,lerp(king.ank,.125,kn),-.5*kn).applyMatrix4(im),pole.set(-.1,-.35,1),1,1);q3.setFromEuler(new THREE.Euler(1.35*kn,0,0)).premultiply(q4);qf.copy(legR.quaternion).multiply(legR.joint.quaternion).invert();legR.foot.quaternion.copy(angle(q3.premultiply(qf),1.1));legR.toe.rotation.set(-1.2*kn,0,0)}
     // the helm turns to whoever comes closer
     {const want=o.look==null||S.aim||S.sit||S.down>0||S.nuke||S.dash>0?0:cl(o.look,-.95,.95);st.tr=(st.tr||0)+(want-(st.tr||0))*(1-Math.exp(-dt*5));if(!swing||!swing.spin)head.rotation.y+=st.tr*(swing?.3:1);if(swing)st.tire=Math.min(1,(st.tire||0)+dt*.22)}
     // ---- the sword and the arms
     sword.position.copy(st.p);sword.quaternion.copy(st.q);const free=S.throwT>0;
     dv.set(0,1,0).applyQuaternion(st.q);const down=dv.y<-.7;hR.copy(st.p).addScaledVector(dv,down?-.1:.05);hL.copy(st.p).addScaledVector(dv,down?-.03:-.11);if(down){hR.x-=.03;hL.x+=.035;hR.z-=.02;hL.z-=.02}
     // the free hand: on the hip, along the blade, or on the grip
-    if(st.pose.hip)xv.set(.33,1.0,.1);else if(st.pose.blade)xv.copy(st.p).addScaledVector(dv,st.pose.blade).add(gp.set(0,-.05,.02));else xv.copy(hL);if(st.pose.solo)0;else if(swing||a>.2||down&&!st.pose.hip)st.hl.copy(xv);else st.hl.lerp(xv,1-Math.exp(-dt*7));const pz=st.pose.hip?-.9:-.35;if(st.pose.lh)st.hl.lerp(xv.set(...st.pose.lh),1-Math.exp(-dt*9));st.hr=st.hr||V(0,1.1,.3);st.rw=(st.rw||0)+((st.pose.rh?1:0)-(st.rw||0))*(1-Math.exp(-dt*7));if(st.pose.rh)st.hr.set(...st.pose.rh);if(st.rw>.01)hR.lerp(st.hr,st.rw);
+    if(st.pose.hip)xv.set(.33,1.0,.1);else if(st.pose.blade)xv.copy(st.p).addScaledVector(dv,st.pose.blade).add(gp.set(0,-.05,.02));else xv.copy(hL);if(st.pose.solo||st.pose.lh)0;else if(swing||a>.2||down&&!st.pose.hip)st.hl.copy(xv);else st.hl.lerp(xv,1-Math.exp(-dt*7));const pz=st.pose.hip?-.9:-.35;if(st.pose.lh)st.hl.lerp(xv.set(...st.pose.lh),1-Math.exp(-dt*9));st.hr=st.hr||V(0,1.1,.3);st.rw=(st.rw||0)+((st.pose.rh?1:0)-(st.rw||0))*(1-Math.exp(-dt*7));if(st.pose.rh)st.hr.set(...st.pose.rh);if(st.rw>.01)hR.lerp(st.hr,st.rw);
     const dk=S.vk||0;{const b=sm((dk-.42)/.5),g2=king.back;bA.set(0,1.3,-.25);bB.set(-.2,1.47,.4);const up=Math.sin(b*Math.PI);g2.position.lerpVectors(bA,bB,b);g2.position.x-=.2*up;g2.position.y+=.34*up;g2.quaternion.copy(bqA).slerp(bqB,b);if(dk>0){const a2=sm(dk/.38);gp.set(0,.2,.09).applyQuaternion(g2.quaternion).add(g2.position);hR.lerp(gp,a2);}}
-    reach(armR,hR,st.pose.rp?pole.set(...st.pose.rp):pole.set(-.9,-.35,-.35),dk>0?1:st.r);if(!free)reach(armL,st.hl,pole.set(.9,-.35*(st.pose.hip?-.2:1),pz),sm(st.l));else{const k=S.throwT/.3;armL.rotation.set(-.3-2.3*k,0,-.1);armL.joint.rotation.set(-1.4*k,0,0)}
+    // the hands close on the grip: the wrist turns with the sword, the shoulders reach after far targets, and the sword never leaves the palm
+    const gR=dk>0||st.rw>.5&&st.pose.rh&&!st.pose.solo?dk>.35&&dk<.6?.6:.85:1,onL=!st.pose.hip&&!st.pose.lh&&!st.pose.blade&&!free&&dk<=0,poseR=st.pose.rp?pole.set(...st.pose.rp):pole.set(-.9,-.45,-.45);
+    const hold=(arm,T,P,w,sgn,wrist)=>{const R=limb(arm,-1),q=arm===armL?1:-1;arm.position.copy(arm.home);
+      gp.copy(T).sub(arm.home);const far=gp.length(),Lx=R.L1+R.L2+.055;if(w>.3){const up=cl((far-Lx*.86)/.12,0,1)*w;arm.position.addScaledVector(gp.normalize(),.062*up);arm.position.y+=.012*up}
+      const over=T.distanceTo(arm.position)-Lx;if(w<=.001){arm.hand.quaternion.slerp(q3.setFromEuler(new THREE.Euler(-.05,0,q*-.06)),1-Math.exp(-dt*10));return 0}
+      // first the arm reaches for the palm, then the wrist settles round the grip
+      tH.copy(T);bend(arm,xv.copy(T).addScaledVector(gp.copy(T).sub(arm.position).normalize(),-.08),P,1,-1);const wq=arm.wq||(arm.wq=new THREE.Quaternion());
+      if(wrist){for(let n=0;n<2;n++){q4.copy(arm.quaternion).multiply(arm.joint.quaternion);// the forearm
+          gp.copy(R.b).applyQuaternion(q4);dv.set(0,1,0).applyQuaternion(st.q);if(sgn<0)dv.negate();const z=hR2.copy(dv),y=hL2.copy(gp).negate().addScaledVector(z,gp.dot(z));if(y.lengthSq()<.02)y.set(0,1,0).applyQuaternion(q4).addScaledVector(z,-y.dot(z));y.normalize();tC.crossVectors(y,z);m4.makeBasis(tC,y,z);q3.setFromRotationMatrix(m4);
+          qf.copy(q4).invert().multiply(q3);angle(qf,1.25);wq.copy(arm.lastW||qf).slerp(qf,n?1:1-Math.exp(-dt*22));q3.copy(q4).multiply(wq);
+          bend(arm,xv.copy(T).sub(gp.copy(arm.palm).applyQuaternion(q3)),P,1,-1)}(arm.lastW||(arm.lastW=new THREE.Quaternion())).copy(wq)}
+      else{wq.copy(arm.lastW||IQ).slerp(q3.setFromEuler(new THREE.Euler(st.pose.hip?.5:-.12,st.pose.hip?q*-.9:0,0)),1-Math.exp(-dt*12));(arm.lastW||(arm.lastW=new THREE.Quaternion())).copy(wq)}
+      // half of the roll of the hand belongs to the forearm
+      const tw=2*Math.atan2(wq.y,wq.w),tr=Math.atan2(Math.sin(tw),Math.cos(tw))*.55;q3.setFromAxisAngle(gp.copy(R.b).negate(),tr);arm.joint.quaternion.multiply(q3);arm.hand.quaternion.copy(q3.invert().multiply(wq));return over};
+    // pull the sword in when one of the palms would not reach it
+    const sg=down?-1:1,wL=sm(st.l);let ex=0;for(let n=0;n<2;n++){ex=0;const L1=.355+.325+.055+.05;gp.copy(hR).sub(armR.home);const a1=gp.length()-L1;if(a1>0&&dk<=0&&st.rw<.5){xv.copy(gp).normalize().multiplyScalar(-a1);st.p.add(xv);hR.add(xv);hL.add(xv);st.hl.add(xv);ex=1}if(onL&&wL>.5){gp.copy(st.hl).sub(armL.home);const a2=gp.length()-L1;if(a2>0){xv.copy(gp).normalize().multiplyScalar(-a2);st.p.add(xv);hR.add(xv);st.hl.add(xv);ex=1}}if(!ex)break}sword.position.copy(st.p);
+    const kR=dk>0?1:st.r,a0=armR.quaternion.clone(),a1=armR.joint.quaternion.clone();hold(armR,hR,poseR,kR,sg,dk<=0&&st.rw<.5);if(kR<.98){armR.quaternion.slerpQuaternions(a0,armR.quaternion.clone(),sm(kR));armR.joint.quaternion.slerpQuaternions(a1,armR.joint.quaternion.clone(),sm(kR))}
+    if(!free){const b0=armL.quaternion.clone(),b1=armL.joint.quaternion.clone();hold(armL,st.hl,pole.set(.9,-.45*(st.pose.hip?-.2:1),pz),wL,sg,onL);if(wL<.98){armL.quaternion.slerpQuaternions(b0,armL.quaternion.clone(),wL);armL.joint.quaternion.slerpQuaternions(b1,armL.joint.quaternion.clone(),wL)}}else{const k=S.throwT/.3;armL.position.copy(armL.home);armL.rotation.set(-.3-2.3*k,0,-.1);armL.joint.rotation.set(-1.4*k,0,0)}
+    {const e=1-Math.exp(-dt*14),fist=king.grip;fist.L+=((onL||st.bw>.3?wL:st.pose.lh?.35:a>.2?.62:.42)-fist.L)*e;fist.R+=((dk>.2&&dk<.4?.3:1)-fist.R)*e;king.wear=st;king.dress(dt)}
     sword.visible=true;bow.g.visible=st.bw>.04;if(bow.g.visible){bow.g.position.copy(st.hl);basis(bA.set(0,-bd.z,bd.y).addScaledVector(bd,-(bA.dot(bd))).normalize(),bB.set(1,0,0),gq);im.lookAt(bd,bA.set(0,0,0),bB.set(0,1,0));bow.g.quaternion.setFromRotationMatrix(im);bow.g.scale.setScalar(.4+.6*sm(st.bw));bow.pull(st.pull||0,bw&&N.st!=='fly')}return ev},
    // after the matrices are final: leave a trail behind the blade
    trail(dt,on,hot=0){const dk=hot?4.6:6;sword.updateWorldMatrix(true,false);const wp=V(0,0,0),wq=new THREE.Quaternion(),ws=V(1,1,1);sword.matrixWorld.decompose(wp,wq,ws);for(const q of path)q[2]-=dt*dk;if(on){const n=st.lp&&path.length?7:1,p0=st.lp||wp,q0=st.lq||wq;for(let i=1;i<=n;i++){const k=i/n,p=p0.clone().lerp(wp,k),q=q0.clone().slerp(wq,k);path.unshift([V(0,(hot?.34:.5)*ws.y,0).applyQuaternion(q).add(p),V(0,(hot?1.5:1.4)*ws.y,0).applyQuaternion(q).add(p),1-dt*dk*(1-k)]);if(path.length>TN)path.pop()}}st.lp=wp;st.lq=wq;while(path.length&&path[path.length-1][2]<=0)path.pop();trail.visible=path.length>1;if(!trail.visible)return;
