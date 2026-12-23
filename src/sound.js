@@ -4,7 +4,7 @@ export const VO={"v_hi":[["v1","Мой король. Карта перед ва�
 export function initSound(ctx,o){if(started)return;started=true;ac=ctx;Object.assign(opts,o);out=ac.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=5;out.connect(ac.destination);mBus=ac.createGain();mBus.gain.value=1;mBus.connect(out);vBus=ac.createGain();vBus.gain.value=1.15;vBus.connect(out);
   // stone hall echo made from decaying noise
   const n=ac.sampleRate*2.2|0,ir=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}const cv=ac.createConvolver();cv.buffer=ir;wet=ac.createGain();wet.gain.value=.32;wet.connect(cv).connect(out);
-  const S=window.SND||{};const isVoice=k=>/^(king|[abcefghimn])\d+$/.test(k),names=Object.keys(S).filter(k=>!isVoice(k));let i=0;const next=()=>{const k=names[i++];if(!k)return;unpack(k,next)};next();next()}
+  const S=window.SND||{};const isVoice=k=>/^(king|[abcefghimn])\d+$/.test(k),first=k=>k==='hall'?0:k==='battle'?1:2,names=Object.keys(S).filter(k=>!isVoice(k)).sort((a,b)=>first(a)-first(b));let i=0;const next=()=>{const k=names[i++];if(!k)return;unpack(k,next)};next();next()}
 function unpack(k,done){const s=atob(window.SND[k]),a=new Uint8Array(s.length);for(let j=0;j<s.length;j++)a[j]=s.charCodeAt(j);const p=ac.decodeAudioData(a.buffer,b=>{buf[k]=b;done()},done);p&&p.catch&&p.catch(()=>{})}
 const fresh=[];function load(ids,done){let n=ids.length;for(const k of ids){if(buf[k]||!window.SND||!window.SND[k]){if(!--n)done();continue}unpack(k,()=>{fresh.push(k);while(fresh.length>24)delete buf[fresh.shift()];if(!--n)done()})}}
 export const has=k=>!!buf[k];

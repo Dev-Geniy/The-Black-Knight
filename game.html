@@ -395,6 +395,10 @@ button.big[data-go=mode]{clip-path:none!important;border:1px solid #000!importan
  box-shadow:inset 0 0 0 1px #8a6a30,inset 0 0 0 2px #000,inset 0 0 0 3px #ffffff14,inset 0 0 26px #000c,0 4px 14px #000c!important}
 button.big[data-go=mode]:hover{filter:brightness(1.2)}button.big[data-go=mode]:active{transform:translateY(1px)}
 
+/* modes that are still being made */
+.two .soon{position:relative;cursor:default!important;filter:saturate(.45) brightness(.8)}.two .soon b{padding-right:128px}.two .soon i{position:absolute;right:16px;top:16px;font:400 15px Philosopher,serif;color:#ffe6b0;padding:4px 10px;background:#000a;border:1px solid #c8963e;border-radius:2px}.two .soon:active{transform:none!important}
+@media (orientation:landscape) and (max-height:560px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}.two .soon i{right:10px;top:10px;font-size:13px;padding:2px 8px}.two .soon b{padding-right:104px}}
+
 </style></head><body><style>
 #boot{position:fixed;inset:0;z-index:1000;overflow:hidden;color:#e8dcc4;font-family:Philosopher,Georgia,serif;user-select:none;-webkit-user-select:none;--d:.8s;--kh:min(99vh,calc(100vw * 1.9))}@supports(height:1svh){#boot{--kh:min(99svh,calc(100vw * 1.9))}}
 #boot *{pointer-events:none}#boot .half{position:absolute;inset:0}
@@ -484,7 +488,7 @@ BOOT(.03);
   <div class="row"><button data-train>Обучение</button><button data-help>Управление</button><button data-go="set">Настройки</button></div></div>
  <div class="set"><h2>Настройки</h2><button data-set="gfx"></button><button data-set="fps"></button><button data-set="music"></button><button data-set="voice"></button><button data-set="guns"></button><button data-set="mute"></button><button data-go="home">Назад</button></div>
  <div class="mode"><header><button data-go="home" aria-label="Назад">←</button><h2>Как будешь сражаться?</h2></header>
-  <div class="two"><button data-go="maps"><b>Одиночная битва</b><span>Ты один против всех волн. Интернет не нужен.</span></button><button data-go="clan"><b>Битва рода</b><span>Один замок на двоих, троих или четверых. Общая казна, общие враги.</span></button></div></div>
+  <div class="two"><button class="soon" disabled><i>В разработке</i><b>Кампания</b><span>Выйди из замка на неизведанный остров: разведка, ресурсы, задания и трофеи.</span></button><button data-go="maps"><b>Одиночная битва</b><span>Ты один против всех волн. Интернет не нужен.</span></button><button data-go="clan"><b>Битва рода</b><span>Один замок на двоих, троих или четверых. Общая казна, общие враги.</span></button><button class="soon" disabled><i>В разработке</i><b>PvP</b><span>Два замка на огромном острове. Найди врага раньше, чем он найдёт тебя.</span></button></div></div>
  <div class="clan"><header><button data-go="mode" aria-label="Назад">←</button><h2>Битва рода</h2></header><p id="clannote"></p>
   <div class="cols"><section><h3>Сейчас сражаются</h3><div id="rooms"></div></section>
   <section class="new"><h3>Ты</h3><label>Имя короля<input id="nick" maxlength="16" autocomplete="nickname" placeholder="Твоё имя"></label><div class="lab">Цвет плаща<div id="colors"></div></div>
@@ -512,7 +516,7 @@ BOOT(.03);
 <div class="screen" id="over"><h1 id="title"></h1><div id="medals"></div><div id="stats"></div><div id="choice"><button id="endless"><u>⚔️</u><b>Бесконечная битва</b><span>Волны идут дальше и становятся сильнее. Замок и войско остаются с тобой</span></button><button id="peace"><u>🏰</u><b>Мирное королевство</b><span>Город вокруг замка ещё строится. Пока отсюда выход в главное меню</span></button></div><div class="row"><button id="retry"></button><button id="again">В меню</button></div></div>
 <script>
 // the game itself is one big file: it is fetched here, so that the progress is real
-(async()=>{const V='530e7eceea',ALL=14305147,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const V='a332f0bf8b',ALL=14304744,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const cfg=add('config.js?v='+Math.floor(Date.now()/3e5)).catch(()=>{});
 const names=[[.08,'Меч входит в горн'],[.3,'Огонь лижет сталь'],[.52,'Руны пробуждаются']];
 // a silent line for 20 seconds counts as a break
