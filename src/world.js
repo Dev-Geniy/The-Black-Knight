@@ -524,7 +524,8 @@ function resize(){stale=false;const w=Math.max(1,innerWidth),h=Math.max(1,innerH
 // sharpness follows the speed of the device: down at once when frames are late, back up slowly while there is room
 export function soften(){if(sharp<.45)return false;roof=Math.max(.4,sharp*.96);sharp=Math.max(.41,sharp*.8);fit();return true}
 export function sharpen(){const n=Math.min(1,sharp*1.12);if(sharp>=1||n>roof)return false;sharp=n;fit();return true}
-export function resharp(){sharp=Math.min(1,sharp/.8);if(sharp>.97)sharp=1;roof=sharp;fit()}
+let half=false;export const lazy=v=>v===undefined?half:(half=v);
+export function resharp(full){if(full){sharp=roof=1;fit();return}sharp=Math.min(1,sharp/.8);if(sharp>.97)sharp=1;roof=sharp;fit()}
 export const sharpness=()=>sharp;
 export function fit(){stale=true;cam.aspect=Math.max(1,innerWidth)/Math.max(1,innerHeight);cam.updateProjectionMatrix()}
 addEventListener('resize',fit);
@@ -534,7 +535,7 @@ const okP=cam.position.clone(),okQ=cam.quaternion.clone();let okF=60,lost=false;
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});canvas.addEventListener('webglcontextrestored',()=>{lost=false;cw=0;if(comp)comp.cw=0;stale=true;shadowDirty=2});
 export const draw=()=>{if(lost)return;const p=cam.position,q=cam.quaternion;
   if(isFinite(p.x+p.y+p.z+q.x+q.y+q.z+q.w)&&cam.fov>1&&cam.fov<170){okP.copy(p);okQ.copy(q);okF=cam.fov}else{p.copy(okP);q.copy(okQ);cam.fov=okF;cam.updateProjectionMatrix()}
-  if(stale)resize();cam.updateMatrixWorld();for(const f of before)f();if(phone){R.shadowMap.autoUpdate=false;odd^=1;if(odd||shadowDirty>0){R.shadowMap.needsUpdate=true;shadowDirty--}}quality>1?comp.render():R.render(scene,cam)};
+  if(stale)resize();cam.updateMatrixWorld();for(const f of before)f();R.shadowMap.autoUpdate=!(phone||half);if(phone||half){odd^=1;if(odd||shadowDirty>0){R.shadowMap.needsUpdate=true;shadowDirty--}}quality>1?comp.render():R.render(scene,cam)};
 const gemM=new THREE.ShaderMaterial({uniforms:portalU,vertexShader:'varying vec3 n,v,o;void main(){o=position;n=normalize(normalMatrix*normal);vec4 q=modelViewMatrix*vec4(position,1.);v=normalize(-q.xyz);gl_Position=projectionMatrix*q;}',fragmentShader:'uniform float t;varying vec3 n,v,o;\n'+NOISE+'void main(){float d=max(0.,dot(normalize(n),v)),f=pow(1.-d,2.2);vec3 r=reflect(-v,normalize(n));float s=pow(max(0.,r.y*.8+r.x*.35+.1),9.);float k=fbm(o.xy*3.4+o.z*2.+v.xy*1.6),w=smoothstep(.05,0.,abs(k-.5));vec3 c=mix(vec3(.30,.11,.01),vec3(.82,.36,.04),k*.6+d*.3);c+=vec3(1.,.72,.28)*(f*.62+w*.26*(.7+.3*sin(t*2.+o.y*3.)))+vec3(1.,.95,.8)*s*1.3;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'});
 const gemC={};export function buildCrystal(){const shard=(k,r,h,p,q)=>{const m=new THREE.Euler(...q),up=V(0,h*.36+r*.9,0).applyEuler(m);k.a(new THREE.CylinderGeometry(r,r*.82,h*.72,6),0xffffff,p,q).a(new THREE.ConeGeometry(r,r*1.8,6),0xffffff,[p[0]+up.x,p[1]+up.y,p[2]+up.z],q)};
   const flatN=g=>{g.deleteAttribute('normal');g.computeVertexNormals();return g};if(!gemC.a){const a=new Kit();a.a(new THREE.CylinderGeometry(.34,.34,.8,6),0xffffff,[0,0,0]).a(new THREE.ConeGeometry(.34,.72,6),0xffffff,[0,.76,0]).a(new THREE.ConeGeometry(.34,.72,6),0xffffff,[0,-.76,0],[Math.PI,0,0]);gemC.a=flatN(a.geo());const b=new Kit();for(const [x,z,r,h,u,w] of[[.55,.2,.17,1.1,.25,-.45],[-.45,.4,.15,.9,.45,.4],[-.2,-.55,.19,1.3,-.4,.2],[.4,-.45,.13,.7,-.45,-.4],[-.7,-.15,.11,.6,-.1,.7],[.15,.7,.1,.55,.7,-.1]])shard(b,r,h,[x,h*.33,z],[u,0,w]);gemC.b=flatN(b.geo());const s=new Kit();for(let i=0;i<9;i++){const t=i*.7;s.a(D(.26+(i%3)*.1),i%2?0x6a6460:0x55504e,[Math.sin(t)*(.45+(i%2)*.4),.06,Math.cos(t)*(.45+(i%2)*.4)],[i,i*2,0],[1,.7,1])}gemC.s=planar(s.geo(),.6)}
