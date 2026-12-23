@@ -10,4 +10,4 @@ snd={f[:-4]:base64.b64encode(open('au/out/'+f,'rb').read()).decode() for f in so
 tx={f[:-5]:'data:image/webp;base64,'+base64.b64encode(open('tx/'+f,'rb').read()).decode() for f in sorted(os.listdir('tx')) if f.endswith('.webp')}
 js='(async()=>{const T='+json.dumps(tx)+',X=window.TX={};await Promise.all(Object.keys(T).map(k=>new Promise(r=>{const i=new Image();i.onload=()=>{X[k]=i;r()};i.onerror=()=>r();i.src=T[k]})));\n'+js+'\n})()'
 h=open('t.html').read().replace('/*FONT*/',font).replace('/*THEME*/',theme).replace('/*PREV*/[]',prev).replace('/*SND*/{}',json.dumps(snd)).replace('/*JS*/',js.replace('</script','<\\/script'))
-open('../index.html','w').write(h);print(len(h)//1024,'KB')
+i=h.index('<script>window.PREV=');open('../game.html','w').write(h[:i]+'<script src="config.js"></script>'+h[i:]);print(len(h)//1024,'KB')

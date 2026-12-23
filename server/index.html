@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+body{margin:0;min-height:100vh;box-sizing:border-box;padding:48px 24px;background:#0b0608;color:#e8dcc4;font:17px/1.5 Georgia,serif}
+main{max-width:720px;margin:0 auto}
+h1{margin:0 0 4px;font-size:34px;color:#fff}
+.ok{color:#8fd07a}
+a.go{display:inline-block;margin:20px 0 32px;padding:14px 34px;background:#8a1018;color:#ffe9b8;text-decoration:none;font-size:20px}
+a.go:hover{background:#a8161f}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid #3a2a20}
+th{font-weight:400;color:#a89878}
+</style>
+</head>
+<body>
+<main>
+<h1>Black Knight</h1>
+<p class="ok">Сервер работает.</p>
+<a class="go" href="<?= site ?>">Открыть игру</a>
+<? if (rooms.length) { ?>
+<table>
+<tr><th>Род</th><th>Глава</th><th>Волна</th><th>Игроки</th></tr>
+<? for (var i = 0; i < rooms.length; i++) { var r = rooms[i]; ?>
+<tr><td><?= r.clan ?><?= r.locked ? ' (с паролем)' : '' ?></td><td><?= r.chief ?></td><td><?= r.wave ?></td><td><?= r.players ?> из <?= r.max ?></td></tr>
+<? } ?>
+</table>
+<? } else { ?>
+<p>Сейчас никто не играет. Создай свой род первым.</p>
+<? } ?>
+</main>
+</body>
+</html>
