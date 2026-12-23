@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js';
 import {makeTable} from './wartable.js';
-import {roomEnv,V,scene,cam,M,basic,mesh,puff,buildGun,Kit,B,C,SP,K,T,CP,O,D,H,rnd,sheet,planar,plateTex,noiseTex,woodTex,plateB,plateR,woodB,metalTex,metalN,metalR,gritN,weaveTex,weaveN,stoneTex,stoneN,rockTex,rockN,dotTex,ember,hemi,sun} from './world.js';
+import {propMesh} from './props.js';import {aged,tx,roomEnv,V,scene,cam,M,basic,mesh,puff,buildGun,Kit,B,C,SP,K,T,CP,O,D,H,rnd,sheet,planar,plateTex,noiseTex,woodTex,plateB,plateR,woodB,metalTex,metalN,metalR,gritN,weaveTex,weaveN,stoneTex,stoneN,rockTex,rockN,dotTex,ember,hemi,sun} from './world.js';
 const PI=Math.PI,L=(pts,n=12)=>new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x,y)),n);
 // places where the king can do something
 export const ROOM={throne:[0,-11.6,1.9],table:[7.2,-25.2,4.5],advisor:[10.95,-21.7,2.3],rune:[-9.4,-38.6,2.7],eye:[-4.1,-42.6,2.5],brew:[-33,-27.5,3],troph:[-10.6,-21.8,2.6],cells:[[-20.6,-30.4],[-25,-30.4],[-29.4,-30.4],[-20.6,-24.6],[-25,-24.6],[-29.4,-24.6]],gold:[-5.6,-4.2,3],exit:[0,15.4,3.2],guns:[0,1,2,3].map(i=>[-13.6-i*3.3,-3.6,1.75]),forge:[-23.4,5.2,3],arms:[-15.6,6.2,3],egg:[23.6,1,3.4]};
@@ -30,9 +30,9 @@ const scaleT=(k,bump)=>sheet(1024,(c,n)=>{const q=EGG[k];c.fillStyle=bump?'#000'
 const crackT=sheet(1024,(c,n)=>{seedR(21);c.fillStyle='#000';c.fillRect(0,0,n,n);c.lineCap='round';for(let i=0;i<15;i++){let x=r()*n,y=n*(.2+r()*.6),a=r()*6.3;const p=[[x,y]];for(let k=0;k<11;k++){a+=r()*1.6-.8;x+=Math.cos(a)*26;y+=Math.sin(a)*26;p.push([x,y])}for(const [w,s] of[[15,'rgba(255,255,255,.16)'],[6,'rgba(255,255,255,.6)'],[2.4,'#fff']]){c.strokeStyle=s;c.lineWidth=w;for(const o of[-n,0,n]){c.beginPath();p.forEach(([X,Y])=>c.lineTo(X+o,Y));c.stroke()}}}});
 
 // ===== small sculptures
-const put=(k,sub,p=[0,0,0],ry=0,s=1)=>{const m=new THREE.Matrix4().compose(V(...p),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)),V(s,s,s));for(const g of sub.l){const q=g.clone();q.applyMatrix4(m);k.l.push(q)}};
+const put=(k,sub,p=[0,0,0],ry=0,s=1)=>{if(sub.sk){(k.sk=k.sk||[]).push([...p,ry,s*.34]);return}const m=new THREE.Matrix4().compose(V(...p),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)),V(s,s,s));for(const g of sub.l){const q=g.clone();q.applyMatrix4(m);k.l.push(q)}};
 const seg=(k,a,b,w,h,c)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...d),q=new THREE.Quaternion().setFromUnitVectors(V(0,0,1),V(...d).normalize()),e=new THREE.Euler().setFromQuaternion(q);k.a(B(w,h,l*1.04),c,[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],[e.x,e.y,e.z])};
-const skull=(c=0xcabf9f)=>new Kit().a(SP(.16,10,8),c,[0,.16,0],[0,0,0],[.9,1,1.12]).a(B(.17,.1,.14),c,[0,.03,.09]).a(SP(.045,7,5),0x0a0606,[.06,.15,.145]).a(SP(.045,7,5),0x0a0606,[-.06,.15,.145]).a(K(.022,.05,4),0x0a0606,[0,.08,.17]).a(B(.13,.012,.02),0x0a0606,[0,.02,.155]);
+const SKULL={sk:1},skull=()=>SKULL;
 const tubeOf=(pts,r0,r1,n=9)=>{const cv=new THREE.CatmullRomCurve3(pts.map(p=>V(...p))),g=new THREE.TubeGeometry(cv,26,1,n),p=g.attributes.position;for(let i=0;i<=26;i++){const t=i/26,c=cv.getPointAt(t),R=r0+(r1-r0)*t;for(let j=0;j<=n;j++){const q=i*(n+1)+j;p.setXYZ(q,c.x+(p.getX(q)-c.x)*R,c.y+(p.getY(q)-c.y)*R,c.z+(p.getZ(q)-c.z)*R)}}g.computeVertexNormals();return g};
 function dragonHead(k,c,c2,p,ry,rx,s,eyes){const h=new Kit();h.a(SP(.2,10,8),c,[0,0,0],[0,0,0],[1,.85,1.15]).a(new THREE.CylinderGeometry(.075,.16,.42,8),c,[0,-.03,.3],[H,0,0],[1.1,1,.75]).a(new THREE.CylinderGeometry(.05,.11,.36,7),c2,[0,-.17,.2],[H+.28,0,0],[1.1,1,.6]);for(const q of[-1,1]){h.a(K(.05,.42,6),c2,[q*.13,.16,-.24],[-1.05,0,-q*.3]).a(K(.035,.22,5),c2,[q*.2,.02,-.18],[-1.3,0,-q*.6]).a(B(.09,.05,.16),c2,[q*.1,.12,.1],[.2,0,-q*.3]);for(let i=0;i<4;i++)h.a(K(.014,.06,4),0xd8d0b8,[q*.07,-.1,.24+i*.07],[PI,0,0])}for(let i=0;i<4;i++)h.a(K(.03,.14,4),c2,[0,.18,-.05-i*.09],[-.5,0,0]);
   const m=new THREE.Matrix4().compose(V(...p),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,0,'YXZ')),V(s,s,s));for(const g of h.l){g.applyMatrix4(m);k.l.push(g)}for(const q of[-1,1])eyes.a(SP(.035*s,7,5),0xffffff,V(q*.115,.06,.13).applyMatrix4(m).toArray())}
@@ -53,11 +53,11 @@ export function buildRoom(){
   const g=new THREE.Group(),arm=new THREE.Group(),cave=new THREE.Group(),hall=new THREE.Group();g.add(hall,arm,cave);
   const st=stoneTex,stB=stoneN,rk=rockTex,rkB=rockN;
   const std=(o,env=.5)=>M(0xffffff,{vertexColors:true,envMapIntensity:env,...o});
-  const wallM=std({map:st,normalMap:stB,roughness:.82}),rockM=std({map:rk,normalMap:rkB,roughness:.95},.25),metal=std({map:plateTex,normalMap:plateB,roughnessMap:plateR,roughness:.68,metalness:.88},1.15),obs=std({map:noiseTex,roughness:.13,metalness:.72},1.7),steel=std({map:metalTex,normalMap:metalN,roughnessMap:metalR,roughness:.55,metalness:.95},1.5),gold=std({map:metalTex,normalMap:metalN,roughnessMap:metalR,roughness:.55,metalness:1},1.7),wood=std({map:woodTex,normalMap:woodB,roughness:.8},.3),cloth=std({map:weaveTex,normalMap:weaveN,roughness:.96},.2),bone=std({map:noiseTex,normalMap:gritN,roughness:.85},.3);
+  const wallM=aged(std({map:st,normalMap:stB,roughness:.78}),0,.35,1.6),rockM=std({map:rk,normalMap:rkB,roughness:.95},.25),metal=std({map:plateTex,normalMap:plateB,roughnessMap:plateR,roughness:.68,metalness:.88},1.15),obs=std({map:noiseTex,roughness:.13,metalness:.72},1.7),steel=std({map:metalTex,normalMap:metalN,roughnessMap:metalR,roughness:.55,metalness:.95},1.5),gold=std({map:metalTex,normalMap:metalN,roughnessMap:metalR,roughness:.55,metalness:1},1.7),wood=std({map:woodTex,normalMap:woodB,roughness:.8},.3),cloth=std({map:weaveTex,normalMap:weaveN,roughness:.96},.2),bone=std({map:noiseTex,normalMap:gritN,roughness:.85},.3);
   rockM.normalScale.setScalar(.6);const fire=basic(new THREE.Color(2.5,.95,.24)),bk=0x4a4f5c,dk=0x2a2d35,ed=0x7a8292,gd=0xe0a83c;
   const kits=()=>({wallM:new Kit(),metal:new Kit(),obs:new Kit(),steel:new Kit(),gold:new Kit(),wood:new Kit(),cloth:new Kit(),bone:new Kit(),rockM:new Kit(),ember:new Kit()});
   const mats={wallM,metal,obs,steel,gold,wood,cloth,bone,rockM,ember},scl={wallM:.2,metal:.5,obs:.6,steel:.8,gold:.7,wood:.45,cloth:.7,bone:1,rockM:.18,ember:1};
-  const flush=(k,p)=>{for(const n in k)if(k[n].l.length){const o=mesh(planar(k[n].geo(),scl[n]),mats[n],0,0,0,p);if(n==='ember')o.castShadow=false;if(n==='wallM'||n==='rockM')o.castShadow=false}};
+  const flush=(k,p)=>{for(const n in k){if(k[n].sk&&k[n].sk.length)p.add(propMesh('skull',k[n].sk));if(k[n].bones)p.add(propMesh('bone',k[n].bones));if(!k[n].l.length)continue;const o=mesh(planar(k[n].geo(),scl[n]),mats[n],0,0,0,p);if(n==='ember')o.castShadow=false;if(n==='wallM'||n==='rockM')o.castShadow=false}};
   const F=[],glowAt=(x,y,z,s,c,o,p)=>{const q=puff(V(x,y,z),c,s,o,true);scene.remove(q);p.add(q);return q};
   const pool=(x,z,s,c,o,p,y=.05)=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(s,s),basic(c,{map:dotTex,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false}));q.rotation.x=-H;q.position.set(x,y,z);p.add(q);return q};
   const candle=(k,x,y,z,h,p)=>{k.bone.a(C(.045,.055,h,7),0xe8dcc0,[x,y+h/2,z]);F.push([x,y+h+.08,z,.3,p])};
@@ -108,7 +108,10 @@ export function buildRoom(){
       m.a(tubeOf([[q*.98,Y+.1,Z+.85],[q*1.15,Y+.35,Z+.95],[q*.98,Y+.75,Z+.75]],.13,.09,7),ed)}
     [[0,4.9,.34,0],[.5,4.3,.3,.05],[.98,3.7,.28,.13],[1.42,3,.26,.24],[1.8,2.3,.23,.38],[2.12,1.6,.2,.55]].forEach(([x,h,R,t],i)=>{for(const q of i?[-1,1]:[1]){o.a(new THREE.ConeGeometry(R,h,5),i%2?0x1d1f27:0x30343f,[q*(x+Math.sin(t)*h*.4),Y+(i<2?1.2:.3)+Math.cos(t)*h/2,Z-1.05-(i%2)*.16],[-.1,i,-q*t],[1,1,.55]);o.a(new THREE.ConeGeometry(R*.6,h*.62,5),0x3e434f,[q*(x+.24+Math.sin(t)*h*.3),Y+.2+Math.cos(t)*h*.31,Z-.8],[-.05,i*2,-q*(t+.12)],[1,1,.6])}});
     for(let i=0;i<26;i++){const a=(i/25-.5)*3.6,q=Math.sin(a),R=2.35+(i%3)*.4;o.a(new THREE.ConeGeometry(.13+(i%4)*.05,.6+((i*7)%5)*.25,5),i%2?0x1d1f27:0x343946,[q*R,Y+.2,Z-.7-Math.cos(a)*R*.42],[-Math.cos(a)*.35,i,-q*.45])}
-    for(let i=0;i<9;i++)put(k.bone,skull(i%2?0xb8ac8c:0xd0c6a6),[(i-4)*.33+(i%2)*.06,Y-.02+(i%3===0?.0:0),Z+1.12+Math.abs(i-4)*-.06],(i-4)*-.16,1);
+    // a heap of heads at the foot of the throne
+    {const L=k.bone.sk=k.bone.sk||[],rr=(i,q)=>{const v=Math.sin(i*127.1+q*311.7)*43758.5;return v-Math.floor(v)};for(let i=0;i<11;i++)L.push([(i-5)*.285+(rr(i,1)-.5)*.07,Y-.015,Z+1.14-Math.abs(i-5)*.045+(rr(i,2)-.5)*.1,[-.06+rr(i,3)*.16,(i-5)*-.13+(rr(i,4)-.5)*.7,(rr(i,5)-.5)*.35],.33+rr(i,6)*.045,[0xffffff,0xd8ccb8,0xf0e4c8,0xb8a890][i%4]]);
+      for(let i=0;i<16;i++){const a=i%2?1:-1,x=a*(1.25+rr(i,7)*1.15);L.push([x,Y+(i>9?.24:-.01),Z+.55+rr(i,8)*.55-(i>9?.12:0),[rr(i,9)*.5-.1,rr(i,10)*6.3,(rr(i,11)-.5)*.9],.31+rr(i,12)*.05,[0xe8dcc4,0xc4b69c,0xffffff][i%3]])}
+      k.bone.bones=[];for(let i=0;i<14;i++){const a=i%2?1:-1;k.bone.bones.push([a*(.9+rr(i,13)*1.7),Y+.01,Z+1.0+rr(i,14)*.5,[0,rr(i,15)*6.3,(rr(i,16)-.5)*.2],.5+rr(i,17)*.12,0xe0d2b4])}}
     k.ember.a(SP(.17,12,9),W,[0,Y+3.62,Z-.5],[0,0,.1],[1.8,.75,.5]);k.gold.a(T(.3,.035,6,22),gd,[0,Y+3.62,Z-.54],[0,0,0],[1.35,.75,1]);for(const q of[-1,1])k.ember.a(B(.03,1.9,.02),W,[q*.79,Y+1.75,Z-.55],[-.07,0,0]).a(B(1.4,.025,.02),W,[0,Y+.4,Z+.815])}
   for(const q of[-1,1])dragonStatue(k.metal,k.ember,q*6.75,0,-15.5,-q*.42,1.2);
   // rose window over the throne
@@ -310,7 +313,7 @@ export function buildRoom(){
       for(const q of lamps){if(q.a&&!near.includes(q.a)){q.k-=dt*4;if(q.k<=0)q.a=null}if(!q.a){const n=near.find(o=>!lamps.some(l=>l.a===o));if(n){q.a=n;q.k=0;q.l.position.set(n[0],n[1],n[2]);q.l.color.set(n[3])}}else if(near.includes(q.a))q.k=Math.min(1,q.k+dt*4);q.l.intensity=q.a?q.a[4]*Math.max(0,q.k)*(1+.09*Math.sin(t*12+q.a[0])+.06*Math.sin(t*19)):0}
       if(egg.visible){const d=egg.userData,p=d.p,b=Math.pow(Math.max(0,Math.sin(t*(2.2+p*2.5))),8),wob=p>.75?(p-.75)*4*Math.max(0,Math.sin(t*.9))*Math.sin(t*23)*.05:0;const s=.6+p*1.75;egg.scale.setScalar(s*(1+b*.012*(1+p*2)));egg.rotation.set(wob,.4,.1-p*.06+wob*.7);shellO.material.emissiveIntensity=Math.max(0,p-.12)*2.6*(.55+.45*b)+b*.12;eggGlow.position.y=FY+.3+s*.6;eggGlow.scale.setScalar(s*(2.5+b*.5));eggGlow.material.opacity=.16+p*.3+b*.14;room.beat=b}}};
   return room}
-const bannerM=M(0xffffff,{map:bannerT,side:THREE.DoubleSide,roughness:.95,envMapIntensity:.2});
+const bannerM=M(0xffffff,{map:tx('drop',1),normalMap:tx('drop_n'),side:THREE.DoubleSide,roughness:.92,envMapIntensity:.25,alphaTest:.5});
 
 // each hall has its own light
 let keep=null;export function roomLight(on){roomEnv(on);if(on){keep=[hemi.color.getHex(),hemi.groundColor.getHex(),hemi.intensity,sun.color.getHex(),sun.intensity,sun.position.toArray()];sun.position.set(-20,46,30);hallMood('hall',1)}else if(keep){hemi.color.set(keep[0]);hemi.groundColor.set(keep[1]);hemi.intensity=keep[2];sun.color.set(keep[3]);sun.intensity=keep[4];sun.position.set(...keep[5]);keep=null}}

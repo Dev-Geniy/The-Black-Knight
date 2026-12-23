@@ -19,21 +19,21 @@ const T0=[0,0,0,1],T1=[0,0,0,1],T2=[0,0,0,1],v0=[0,0,0],v1=[0,0,0];
 let ROWS=64,buf=new Float32Array(W*ROWS*4),tex;const uB={value:null},uTime={value:0},uTex={value:1/W};
 function table(){tex=new THREE.DataTexture(buf,W,ROWS,THREE.RGBAFormat,THREE.FloatType);tex.needsUpdate=true;uB.value=tex}table();
 function grow(){const b=new Float32Array(W*ROWS*2*4);b.set(buf);buf=b;ROWS*=2;tex.dispose();table()}
-const VH=`attribute vec4 skI,skW;attribute float iR;uniform highp sampler2D uB;varying vec3 vRest;flat varying vec4 vHit;flat varying vec4 vTint;
+const VH=`attribute vec4 skI,skW;attribute float iR;uniform highp sampler2D uB;varying float vNk,vSd;varying vec3 vRest;flat varying vec4 vHit;flat varying vec4 vTint;
 mat4 bn(float i){int r=int(iR),c=int(i)*3;vec4 a=texelFetch(uB,ivec2(c,r),0),b=texelFetch(uB,ivec2(c+1,r),0),d=texelFetch(uB,ivec2(c+2,r),0);return mat4(a.x,b.x,d.x,0.,a.y,b.y,d.y,0.,a.z,b.z,d.z,0.,a.w,b.w,d.w,1.);}
-`,VB=`mat4 sk=bn(skI.x)*skW.x+bn(skI.y)*skW.y+bn(skI.z)*skW.z+bn(skI.w)*skW.w;vRest=position;`;
+`,VB=`mat4 sk=bn(skI.x)*skW.x+bn(skI.y)*skW.y+bn(skI.z)*skW.z+bn(skI.w)*skW.w;vRest=position;vNk=dot(skW,step(vec4(3.5),skI)*step(skI,vec4(5.5)));vSd=step(.5,vNk);if(texelFetch(uB,ivec2(66,int(iR)),0).a>1.5){if(vNk>=.5)sk=vNk>.985?sk:bn(4.);else if(vNk>.02)sk=bn(3.);}`;
 function material(k){const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:1,envMapIntensity:k.env||.8});m.transparent=!!k.alpha;if(k.alpha)m.opacity=k.alpha;m.defines={...m.defines,USE_UV:''};
   m.onBeforeCompile=s=>{s.uniforms.uB=uB;s.uniforms.uTime=uTime;s.uniforms.tA=k.tA;s.uniforms.tN=k.tN;s.uniforms.uGlow={value:k.glow||1};
     s.vertexShader=VH+s.vertexShader.replace('#include <beginnormal_vertex>',VB+'vHit=texelFetch(uB,ivec2('+(NB*3)+',int(iR)),0);vTint=texelFetch(uB,ivec2('+(NB*3+1)+',int(iR)),0);vec3 objectNormal=normalize(mat3(sk)*normal);').replace('#include <begin_vertex>','vec3 transformed=(sk*vec4(position,1.)).xyz;');
-    s.fragmentShader=`uniform sampler2D tA,tN;uniform float uTime,uGlow;varying vec3 vRest;flat varying vec4 vHit;flat varying vec4 vTint;vec4 qA,qN;
+    s.fragmentShader=`uniform sampler2D tA,tN;uniform float uTime,uGlow;varying float vNk,vSd;varying vec3 vRest;flat varying vec4 vHit;flat varying vec4 vTint;vec4 qA,qN;
 float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 mat3 tfr(vec3 e,vec3 N,vec2 uv){vec3 q0=dFdx(e),q1=dFdy(e);vec2 s0=dFdx(uv),s1=dFdy(uv);vec3 a=cross(q1,N),b=cross(N,q0),T=a*s0.x+b*s1.x,B=a*s0.y+b*s1.y;float d=max(dot(T,T),dot(B,B)),c=d==0.?0.:inversesqrt(d);return mat3(T*c,B*c,N);}
-`+s.fragmentShader.replace('#include <map_fragment>',`float burn=0.;if(vHit.a>0.){float q=n3(vRest*13.)*.6+n3(vRest*31.)*.4;if(q<vHit.a*1.15-.08)discard;burn=smoothstep(.13,0.,q-(vHit.a*1.15-.08));}qA=texture2D(tA,vUv);qN=texture2D(tN,vUv);diffuseColor.rgb*=min(vec3(1.),qA.rgb*1.38)*mix(vec3(1.),vTint.rgb,.62);`)
+`+s.fragmentShader.replace('#include <map_fragment>',`float burn=0.,hb=vHit.a;if(hb>1.5){hb-=2.;if(vSd>.004&&vSd<.996)discard;burn=smoothstep(.3,.02,abs(vNk-.5))*.8;}if(hb>0.){float q=n3(vRest*13.)*.6+n3(vRest*31.)*.4;if(q<hb*1.15-.08)discard;burn=max(burn,smoothstep(.08,0.,q-(hb*1.15-.08)));}qA=texture2D(tA,vUv);qN=texture2D(tN,vUv);diffuseColor.rgb*=min(vec3(1.),qA.rgb*1.38)*mix(vec3(1.),vTint.rgb,.62);`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=max(.06,qN.b);').replace('#include <metalnessmap_fragment>','float metalnessFactor=qN.a*.82;')
       .replace('#include <normal_fragment_maps>','{vec3 q=vec3(qN.xy*2.-1.,0.);q.xy*=1.15;q.z=sqrt(max(.02,1.-dot(q.xy,q.xy)));normal=normalize(tfr(-vViewPosition,normal,vUv)*q);}')
       .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=qA.rgb*qA.a*uGlow*vTint.a+vHit.rgb*(.35+.65*pow(1.-abs(dot(normalize(vViewPosition),normal)),1.5))+burn*vec3(3.2,.9,.16);{float r=pow(1.-max(0.,dot(normalize(vViewPosition),normal)),3.);totalEmissiveRadiance+=qA.rgb*(r*.3+.035);}`)};
   m.customProgramCacheKey=()=>'foe'+(k.alpha?1:0);return m}
-const depthM=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});depthM.onBeforeCompile=s=>{s.uniforms.uB=uB;s.vertexShader=VH+s.vertexShader.replace('#include <begin_vertex>',VB+'vHit=texelFetch(uB,ivec2('+(NB*3)+',int(iR)),0);vTint=vec4(1.);vec3 transformed=(sk*vec4(position,1.)).xyz;');s.fragmentShader='varying vec3 vRest;flat varying vec4 vHit;flat varying vec4 vTint;\n'+s.fragmentShader.replace('#include <map_fragment>','if(vHit.a>.45)discard;')};
+const depthM=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});depthM.onBeforeCompile=s=>{s.uniforms.uB=uB;s.vertexShader=VH+s.vertexShader.replace('#include <begin_vertex>',VB+'vHit=texelFetch(uB,ivec2('+(NB*3)+',int(iR)),0);vTint=vec4(1.);vec3 transformed=(sk*vec4(position,1.)).xyz;');s.fragmentShader='varying float vNk,vSd;varying vec3 vRest;flat varying vec4 vHit;flat varying vec4 vTint;\n'+s.fragmentShader.replace('#include <map_fragment>','if(vHit.a>1.5?vSd>.004&&vSd<.996||vHit.a>2.45:vHit.a>.45)discard;')};
 // ---- a kind of enemy: its body, its look, how it moves
 const LOOK={ghost:{alpha:.8,glow:1.5,env:.4},blob:{env:1.1,glow:.22},hound:{glow:3.2},gold:{env:1.5,glow:2.4},shaman:{glow:2.8},boss:{glow:2.6},stump:{glow:2.6},bomber:{glow:2.6},spit:{glow:1},skel:{glow:3},walk:{glow:2.2},run:{glow:2.4},armor:{glow:2.6},brute:{glow:2.2},flyer:{glow:1.6},ram:{glow:2.6},shield:{glow:2.6},chief:{glow:2.6}};
 const b64=s=>{const b=atob(s),o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o.buffer};
@@ -114,6 +114,8 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n,G=GAIT[n],p=z.g.position
     if(ak==='back'){tilt-=.25;ax=[-.9,-.9]}
     if(ak==='block'){ax[0]=-1.35;el[0]=-.7;cr+=.1;RT.y-=.08;tilt+=.18;hx+=.2}
     if(z.hy>0){tilt-=.75;ax=[-2,-1.7];az=[-.7,.7];hx=-.4;jaw=.8}
+    const cp=z.cp;if(cp){// held, on its knees, run through: the scene says how
+      const w=cp.w??1,m=(a,q)=>lerp(a,q||0,w);if(cp.ax){ax=ax.map((q,i)=>m(q,cp.ax[i]));ay=ay.map((q,i)=>m(q,cp.ay?cp.ay[i]:0));az=az.map((q,i)=>m(q,cp.az?cp.az[i]:0));el=el.map((q,i)=>m(q,cp.el[i]))}tilt=m(tilt,cp.tilt);tx=m(tx,cp.tx);ty=m(ty,cp.ty);tz=m(tz,cp.tz);hx=m(hx,cp.hx);jaw=m(jaw,cp.jaw);lung=0;RT.x*=1-w;RT.y=cp.kneel?lerp(RT.y,-(H-k.l1-.07)*cp.kneel,w):m(RT.y,cp.y)}
     RT.z+=lung*.55;tilt-=b.sx*.55;tz+=b.sz*.6;
     E(PEL,tilt*(fly?1:.35),b.tw*.3-sin(ph)*.1*go*(run?1.3:1),sin(ph)*G.roll*.5*go+tz*.3+b.sd2*-.08*go);E(SPI,tilt*.35+br+tx,ty*.4+b.tw*.4+sin(ph)*.07*go,-sin(ph)*G.roll*.5*go+tz*.4);E(CHE,tilt*.3-b.sx*.5+tx,ty*.6+b.tw*.5+sin(ph)*.1*go,-sin(ph)*G.roll*.3*go+tz*.4);
     const hl=b.look-ty*.7;E(NEC,-tilt*(fly?.6:.45)+hx*.4+b.lookY*.4+b.sx*.6,hl*.45,sin(t*.71)*.05*(n==='walk'?2.2:1)+b.sz*.4);E(HEA,-tilt*(fly?.5:.4)+hx*.6+b.lookY*.6+b.sx*.5+.03*sin(t*2.3),hl*.55,(n==='walk'?.22*sin(t*.53)+.1:.05*sin(t*.8))+b.sz*.5);b.jaw+=(jaw-b.jaw)*min(1,dt*16);E(JAW,cl(b.jaw,0,1.1)*.55);
@@ -126,12 +128,14 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n,G=GAIT[n],p=z.g.position
     if(n==='boss'){b.cv+=((.12+.5*go+lung*.5)-b.cape)*60*dt-b.cv*7*dt;b.cape+=b.cv*dt;E(E0,.04-tilt*.7+b.cape*.45+.03*sin(t*2.1),0,.03*sin(t*1.3));E(E1,.1+b.cape*.7+.07*sin(t*2.1-1),0,.05*sin(t*1.7))}
     if(n==='ram')E(E0,-tilt*.55+.04*sin(ph*2)*go,0,0);
     carry(k);
+    if(cp&&cp.grab){const c0=cos(yaw),s0=sin(yaw),w=cp.gw??1;for(const i of[0,1]){const g=cp.grab,dx=g.x-p.x,dz=g.z-p.z,q=i?1:-1,U=i?UAR:UAL,F=i?FAR:FAL,D=i?HAR:HAL,o=PW[D].slice(),x=(dx*c0-dz*s0)/s+q*.055,y=(g.y-p.y)/s+(i?.05:-.04),zz=(dx*s0+dz*c0)/s;reach(k,U,F,D,k.a1,k.a2,lerp(o[0],x,w),lerp(o[1],y,w),lerp(o[2],zz,w),q*.9,-.55,-.2);fr(QW[D],-q*.45,.75,.5,0,.3,1);after(k,D)}}
     // the feet stay where they were put; the ground may rise and fall under them
     if(!gh)for(const i of[0,1]){const TH=i?THR:THL,SK=i?SHR:SHL,FT=i?FTR:FTL,q=i?1:-1,u=(b.ph+(i?.5:0))%1,du=G.duty?lerp(.6,G.duty,go):.62,L=min(st*du*.5,.52)*go;let fx=k.J[FT][0]+q*(G.wide||0),fy=ank,fz=k.J[FT][2],pit=0;
       if(fly){fx*=.6;fy=RT.y+.42+.05*sin(t*4.2+i);fz=-.62-.06*i;pit=1.2}
       else{if(u<du){const w=u/du;fz+=lerp(L,-L,w)*b.fw;fx+=lerp(L,-L,w)*b.sd2;pit=w>.72?(w-.72)*2.2*go:w<.12?-(.12-w)*3*go:0;fy+=max(0,w-.72)*.16*go}else{const w=(u-du)/(1-du),e=sm(w);fz+=lerp(-L,L,e)*b.fw;fx+=lerp(-L,L,e)*b.sd2;fy+=sin(w*PI)*G.lift*go+(1-w)*.045*go;pit=(.62*(1-w)-.3*w)*go}
         if(n==='walk'&&i){fy=ank+(fy-ank)*.35;pit*=.4}if(step&&i===(z.mv===1?0:1)){fz+=.3*step;fy+=.05*sin(step*PI)}if(ak==='leap'&&au>.2){fy+=.28;fz-=.25-.35*au;pit=.6}if(z.hy>0){fy+=.18+.1*i;fz+=.15*q;pit=.7}
         if(hOf!==flat){const c0=cos(yaw),s0=sin(yaw),X=p.x+(fx*c0+fz*s0)*s,Z=p.z+(-fx*s0+fz*c0)*s;fy+=cl((hOf(X,Z)-(p.y-(z.hy||0)-(z.alt||0)))/s,-.32,.4)*(1-cl((z.hy||0)*2))}}
+      if(cp&&(cp.hang||cp.kneel)){const h=cp.hang||0,kn=cp.kneel||0,A=PW[TH],L=k.l1+k.l2,sw=(cp.kick||0)*sin(t*(cp.kf||9)+(i?2.6:0));if(h){fx=lerp(fx,A[0]+q*.03,h);fy=lerp(fy,A[1]-L*(.965-.09*abs(sw)),h);fz=lerp(fz,A[2]-.05+.3*sw,h);pit=lerp(pit,.95,h)}if(kn){fx=lerp(fx,A[0]+q*.05,kn);fy=lerp(fy,.1,kn);fz=lerp(fz,A[2]-k.l2*.97,kn);pit=lerp(pit,1.35,kn)}}
       if(n==='stump'){fr(QW[TH],...nz(fx-PW[TH][0],fy-PW[TH][1],fz-PW[TH][2]),0,0,1);sub(k,SK);fr(QW[SK],...nz(fx-PW[SK][0],fy-.02-PW[SK][1],fz-PW[SK][2]),0,0,1);qm(QW[TH],QW[TH],k.Qb[TH]);qm(QW[SK],QW[SK],k.Qb[SK]);sub(k,SK);sub(k,FT);qe(QW[FT],pit*.5,0,0);continue}
       reach(k,TH,SK,FT,k.l1,k.l2,fx,fy,fz,q*.18,fly?-.3:0,1);qe(T1,pit,q*.12,0);for(let j=0;j<4;j++)QW[FT][j]=T1[j];qe(T2,.0,0,0)}
     if(n==='ram'){const e=PW[E0],r=QW[E0];for(const i of[0,1]){const q=i?1:-1;rotv(v0,r,q*.19,-.06+.05*i,-.12+.24*i);reach(k,i?UAR:UAL,i?FAR:FAL,i?HAR:HAL,k.a1,k.a2,e[0]+v0[0],e[1]+v0[1],e[2]+v0[2],q*.9,-.5,-.35);fr(QW[i?HAR:HAL],-q*.5,-.6,.6,0,.5,1);after(k,i?HAR:HAL)}}
@@ -156,7 +160,7 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n,G=GAIT[n],p=z.g.position
   write(b,p,yaw,s,z.g.rotation)}
 const nzv=[0,0,0],nz=(x,y,z)=>{const l=1/(hypot(x,y,z)||1);nzv[0]=x*l;nzv[1]=y*l;nzv[2]=z*l;return nzv};
 // ---- body space → world, smoothed between moves, into the memory of the body
-const R0=[0,0,0,1],Rq=[0,0,0,1],Rp=[0,0,0];
+const Rp4=[0,0,0,1],R0=[0,0,0,1],Rq=[0,0,0,1],Rp=[0,0,0];
 function write(b,p,yaw,s){const M=b.M||(b.M=new Float32Array(NB*12)),k=b.k;qe(R0,0,yaw,0);if(!b.W){b.W=Array.from({length:NB},()=>[0,0,0,1]);b.P=Array.from({length:NB},()=>[0,0,0]);b.fresh=true}const f=b.fresh?1:min(1,(b.dt||.016)*17);b.fresh=false;
   for(let i=0;i<NB;i++){const w=b.W[i],q=QW[i],o=b.P[i],e=PW[i];let d=w[0]*q[0]+w[1]*q[1]+w[2]*q[2]+w[3]*q[3]<0?-1:1,l=0;for(let j=0;j<4;j++){w[j]+=(q[j]*d-w[j])*f;l+=w[j]*w[j]}l=1/Math.sqrt(l);for(let j=0;j<4;j++)w[j]*=l;for(let j=0;j<3;j++)o[j]+=(e[j]-o[j])*f}
   // the joints must not come apart while they catch up
@@ -181,12 +185,12 @@ export function lie(z,dt){const b=z.b,k=b.k,r=b.rag,p=z.g.position,s=z.g.scale.x
   const put=(i,q,P)=>{qm(Rq,q,k.Qc[i]);const x=Rq[0],y=Rq[1],zz=Rq[2],w=Rq[3],J=k.J[i],o=i*12,a=s*(1-2*(y*y+zz*zz)),d=s*2*(x*y-zz*w),e=s*2*(x*zz+y*w),f=s*2*(x*y+zz*w),g=s*(1-2*(x*x+zz*zz)),h=s*2*(y*zz-x*w),l=s*2*(x*zz-y*w),m=s*2*(y*zz+x*w),n=s*(1-2*(x*x+y*y));M[o]=a;M[o+1]=d;M[o+2]=e;M[o+3]=P[0]-(a*J[0]+d*J[1]+e*J[2]);M[o+4]=f;M[o+5]=g;M[o+6]=h;M[o+7]=P[1]-(f*J[0]+g*J[1]+h*J[2]);M[o+8]=l;M[o+9]=m;M[o+10]=n;M[o+11]=P[2]-(l*J[0]+m*J[1]+n*J[2])};
   if(r.bones){const done=new Set();for(const e of r.bones){done.add(e.i);toss(e,dt,s);put(e.i,e.q,e.p)}
     for(const i of k.order)if(!done.has(i)){let q=k.par[i];const src=r.bones.find(e=>e.i===q)||r.bones[0];for(let j=0;j<12;j++)M[i*12+j]=M[src.i*12+j]}p.x=r.bones[0].p[0];p.z=r.bones[0].p[2];return}
-  const {P,O,L}=r;if(r.rest<.5){for(let i=0;i<P.length;i++){const a=P[i],o=O[i],vx=(a[0]-o[0])*.992,vy=(a[1]-o[1])*.995,vz=(a[2]-o[2])*.992;o[0]=a[0];o[1]=a[1];o[2]=a[2];a[0]+=vx;a[1]+=vy-15*dt*dt;a[2]+=vz}
-    let mo=0;for(let n=0;n<7;n++){for(let i=0;i<LK.length;i++){const [u,v]=LK[i],a=P[u],c=P[v],x=c[0]-a[0],y=c[1]-a[1],z_=c[2]-a[2],l=hypot(x,y,z_)||1e-5,e=(l-L[i])/l*.5;a[0]+=x*e;a[1]+=y*e;a[2]+=z_*e;c[0]-=x*e;c[1]-=y*e;c[2]-=z_*e}
+  const {P,O,L}=r;if(r.rest<.5){const tk=min(3,dt/(r.pd||.016)),dq=Math.pow(r.pin?.95:.992,dt*60)*tk;r.pd=dt;for(let i=0;i<P.length;i++){const a=P[i],o=O[i],vx=(a[0]-o[0])*dq,vy=(a[1]-o[1])*dq,vz=(a[2]-o[2])*dq;o[0]=a[0];o[1]=a[1];o[2]=a[2];a[0]+=vx;a[1]+=vy-15*dt*dt;a[2]+=vz}
+    let mo=0;for(let n=0;n<7;n++){if(r.pin)for(const q of r.pin){const a=P[q.i];a[0]=q.p[0];a[1]=q.p[1];a[2]=q.p[2]}for(let i=0;i<LK.length;i++){const [u,v]=LK[i],a=P[u],c=P[v],x=c[0]-a[0],y=c[1]-a[1],z_=c[2]-a[2],l=hypot(x,y,z_)||1e-5,e=(l-L[i])/l*.5;a[0]+=x*e;a[1]+=y*e;a[2]+=z_*e;c[0]-=x*e;c[1]-=y*e;c[2]-=z_*e}
       // knees and elbows do not fold all the way
       for(const [u,v,m] of[[9,11,.55],[12,14,.55],[3,5,.42],[6,8,.42],[2,0,.62]]){const a=P[u],c=P[v],x=c[0]-a[0],y=c[1]-a[1],z_=c[2]-a[2],l=hypot(x,y,z_)||1e-5,w=m*s*(u===2?.62/.62:.8);if(l<w){const e=(l-w)/l*.35;a[0]+=x*e;a[1]+=y*e;a[2]+=z_*e;c[0]-=x*e;c[1]-=y*e;c[2]-=z_*e}}
       for(let i=0;i<P.length;i++){const a=P[i],gy=hOf(a[0],a[2])+(i===0||i===1?.13*r.pad:i===2?.11*r.pad:i===3||i===6||i===9||i===12?.1*r.pad:.055)*s;if(a[1]<gy){a[1]=gy;const o=O[i];o[0]+=(a[0]-o[0])*.45;o[2]+=(a[2]-o[2])*.45;o[1]=min(o[1],gy)}}}
-    for(let i=0;i<P.length;i++)mo+=hypot(P[i][0]-O[i][0],P[i][2]-O[i][2],P[i][1]-O[i][1]);r.rest=mo/P.length<.0016?r.rest+dt:0}
+    for(let i=0;i<P.length;i++)mo+=hypot(P[i][0]-O[i][0],P[i][2]-O[i][2],P[i][1]-O[i][1]);r.rest=!r.pin&&mo/P.length<.0016*min(1,dt*60)?r.rest+dt:0}
   // turns of the bones follow the points
   const turn=(i,d)=>{const o=r.d[i];if(o){arc(T0,...o,...d);const c=r.Wq[i].slice();qm(r.Wq[i],T0,c)}r.d[i]=d},spin=(i,d)=>{const key='s'+i,o=r.d[key],q=r.Wq[i];if(o){arc(T0,...o,...d);const c=q.slice();qm(q,T0,c)}r.d[key]=d};
   const mid=(a,b_)=>[(a[0]+b_[0])/2,(a[1]+b_[1])/2,(a[2]+b_[2])/2],up=N3(mid(P[9],P[12]),P[1]),hh=N3(P[9],P[12]),sh=N3(P[3],P[6]),face=(o,U,X)=>{const zx=X[1]*U[2]-X[2]*U[1],zy=X[2]*U[0]-X[0]*U[2],zz=X[0]*U[1]-X[1]*U[0];fr(o,-U[0],-U[1],-U[2],zx,zy,zz)};
@@ -198,6 +202,7 @@ export function lie(z,dt){const b=z.b,k=b.k,r=b.rag,p=z.g.position,s=z.g.scale.x
           const key='r'+i;if(!r.d[key]){conj(T0,w);r.d[key]=qm([0,0,0,1],T0,r.Wq[i])}qm(r.Wq[i],w,r.d[key]);const gy=hOf(q[0],q[2])+.03*s;if(q[1]<gy)q[1]=gy}}
       else if(i===HAL||i===HAR||i===FTL||i===FTR){const w=r.Wq[pr],key='r'+i;if(!r.d[key]){conj(T0,w);r.d[key]=qm([0,0,0,1],T0,r.Wq[i])}qm(r.Wq[i],w,r.d[key])}pos[i]=q;put(i,r.Wq[i],q)}
   for(const e of r.loose){toss(e,dt,s);put(e.i,e.q,e.p)}
+  if(r.sev){const e=r.sev;if(!e.held)toss(e,dt,s);put(HEA,e.q,e.p);const o=k.off[JAW];rotv(v0,e.q,o[0],o[1],o[2]);qe(T1,(e.jaw??.4)*.55,0,0);qm(Rp4,e.q,T1);put(JAW,Rp4,[e.p[0]+v0[0]*s,e.p[1]+v0[1]*s,e.p[2]+v0[2]*s])}
   p.x=P[0][0];p.z=P[0][2]}
 // ===== drawing: everyone who is seen gets a row in the picture and a place in one of three crowds
 const fru=new THREE.Frustum(),pm=new THREE.Matrix4(),sp=new THREE.Sphere(new THREE.Vector3(),2);
@@ -217,4 +222,12 @@ export const ACTS={leap:.66,charge:1.9,smash:1.25,roar:1.1,cast:.9,back:.42,bloc
 export function foeAnim(z,dt,o){const b=z.b,e=z.own[0].emissive,c=z.own[1].color,h=b.hit;b.dt=dt;h[0]=e.r*2.2;h[1]=e.g*2.2;h[2]=e.b*2.2;b.tint[0]=c.r;b.tint[1]=c.g;b.tint[2]=c.b;if(z.act&&(z.act.t+=dt)>=z.act.T){z.act=null}
   z.fk=(z.fk||0)-dt;const a=z.act,u=a?a.t/a.T:0;b.burn=a&&a.k==='phase'?sm(1-abs(u*2-1))*.95:0;z.ly=a&&a.k==='leap'&&u>.24?sin((u-.24)/.76*PI)*(a.h||.9):a&&a.k==='back'?sin(u*PI)*.35:0;const y=z.g.position.y;z.g.position.y=y+z.ly;pose(z,dt,o);z.g.position.y=y}
 // a fallen one: true when nothing is left of it
-export function foeDead(z,dt,crowded){const b=z.b;if(!z.fell){z.fell=1;z.act=null;const f=1.15;fall(z,z.kv[0]*f,z.hv>0?z.hv*.8:1.1+Math.random(),z.kv[1]*f)}z.dead+=dt;b.hit[0]=b.hit[1]=b.hit[2]=0;const T=crowded?.7:b.k.n==='ghost'?.05:b.k.n==='skel'?1.7:1.5;b.glow=max(0,1-z.dead*1.6);b.burn=cl((z.dead-T)/.95);lie(z,dt);return z.dead>T+1}
+export function foeDead(z,dt,crowded){const b=z.b;if(!z.fell){z.fell=1;z.act=null;const f=1.15;fall(z,z.kv[0]*f,z.hv>0?z.hv*.8:1.1+Math.random(),z.kv[1]*f)}z.dead+=dt;b.hit[0]=b.hit[1]=b.hit[2]=0;const T=crowded?.7:b.k.n==='ghost'?.05:b.k.n==='skel'?1.7:1.5;b.glow=max(0,1-z.dead*1.6);b.burn=cl((z.dead-T)/.95)+(b.rag&&b.rag.sev?2:0);lie(z,dt);return z.dead>T+1}
+
+// ===== what a finishing scene needs to know about a body: where a bone is, how to move the whole body, how to let it fly
+export const BONE={PEL,SPI,CHE,NEC,HEA,UAL,HAL,HAR};
+export function boneAt(z,i,out){const b=z.b,p=z.g.position;if(!b.M){out.copy(p);out.y+=1.2;return out}if(b.rag&&b.rag.P){const j=RJ.indexOf(i);if(j>=0){const q=b.rag.P[j];return out.set(q[0],q[1],q[2])}}const s=z.g.scale.x,P=b.P[i],a=z.g.rotation.y,c=cos(a),n=sin(a);return out.set(p.x+(P[0]*c+P[2]*n)*s,p.y+P[1]*s,p.z+(-P[0]*n+P[2]*c)*s)}
+export const rebake=z=>bake(z.b,z.g.position,z.g.rotation.y,z.g.scale.x);
+export function throwBody(z,x,y,w,spin=0){const r=z.b.rag;if(!r||!r.P)return;r.pin=null;r.rest=0;const d=r.pd||.016,g=r.P[0];r.O=r.P.map((q,i)=>{const e=spin*(q[1]-g[1]);return[q[0]-(x*(1+e))*d,q[1]-y*d,q[2]-(w*(1+e))*d]})}
+// the head comes off: it is a thing of its own from now on
+export function sever(z,v){const r=z.b.rag,p=new THREE.Vector3();if(!r||!r.P)return null;boneAt(z,HEA,p);return r.sev={p:[p.x,p.y,p.z],q:(r.Wq[HEA]||[0,0,0,1]).slice(),v,w:[(Math.random()-.5)*6,5,(Math.random()-.5)*6],jaw:.8}}
