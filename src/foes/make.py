@@ -1,7 +1,7 @@
 # sculpture → game model: surface, fewer triangles, unwrapping, baking, packing
 import sys,json,base64,subprocess,time,io
 from models import *;from skimage import measure;from PIL import Image;import fast_simplification as fs,xatlas
-TRI=dict(walk=7600,run=7200,armor=8600,brute=8400,bomber=8200,gold=7600,shaman=9000,flyer=8600,spit=7400,ram=9400,skel=10500,shield=9800,ghost=7600,blob=5600,hound=8200,boss=12500,chief=10500,stump=7600)
+TRI=dict(troll=19000,walk=7600,run=7200,armor=8600,brute=8400,bomber=8200,gold=7600,shaman=9000,flyer=8600,spit=7400,ram=9400,skel=10500,shield=9800,ghost=7600,blob=5600,hound=8200,boss=12500,chief=10500,stump=7600)
 F=lambda a:a.ctypes.data_as(ctypes.c_void_p);fl=ctypes.c_float
 def bounds(f):
     lo=np.full(3,9.);hi=-lo
@@ -16,7 +16,7 @@ def bounds(f):
         w=R.T@(c-t);h=np.abs(R.T)@e;lo=np.minimum(lo,w-h);hi=np.maximum(hi,w+h)
     return lo-.03,hi+.03
 def make(n,S=1024):
-    t0=time.time();f=ALL[n]();f.on();lo,hi=bounds(f);h=.0062 if n not in('blob','stump','boss') else .0075;d=np.ceil((hi-lo)/h).astype(int);g=np.zeros(d,np.float32);lib.grid(F(g),*[int(x) for x in d],fl(lo[0]),fl(lo[1]),fl(lo[2]),fl(h))
+    t0=time.time();f=ALL[n]();f.on();lo,hi=bounds(f);h=.0062 if n not in('blob','stump','boss','troll') else .0075;d=np.ceil((hi-lo)/h).astype(int);g=np.zeros(d,np.float32);lib.grid(F(g),*[int(x) for x in d],fl(lo[0]),fl(lo[1]),fl(lo[2]),fl(h))
     v,t,_,_=measure.marching_cubes(g,0);v=(v*h+lo).astype(np.float32);t=t[:,::-1].astype(np.int32)
     a=np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]);
     if (a*(v[t].mean(1)-v.mean(0))).sum()<0:t=t[:,::-1].copy()
@@ -36,11 +36,12 @@ def make(n,S=1024):
     from scipy.ndimage import distance_transform_edt as edt
     ix=edt(mk==0,return_distances=False,return_indices=True);ds=edt(mk==0);cov=(mk>0).mean()
     mean=alb[mk==2].mean(0).astype(np.uint8);alb=alb[ix[0],ix[1]];nor=nor[ix[0],ix[1]];orm=orm[ix[0],ix[1]];fa=ds>6;alb[fa]=mean;nor[fa]=128;orm[fa]=(200,0,0)
-    bw=np.zeros((len(v2),32),np.float32);ly=np.zeros(len(v2),np.int32);ma=np.zeros(len(v2),np.int32);lib.verts(F(v2),len(v2),F(bw),F(ly),F(ma));bw=bw[:,:22]
+    bw=np.zeros((len(v2),64),np.float32);ly=np.zeros(len(v2),np.int32);ma=np.zeros(len(v2),np.int32);lib.verts(F(v2),len(v2),F(bw),F(ly),F(ma));bw=bw[:,:22]
     o=np.argsort(-bw,1)[:,:4];w=np.take_along_axis(bw,o,1);w[w<.03]=0;w/=w.sum(1,keepdims=True);wq=np.round(w*255).astype(int);wq[:,0]+=255-wq.sum(1)
     J=np.array([f.J.get(b,f.J['pelvis']) for b in BN]);D=np.array([f.D.get(b,A(0,-1,0)) for b in BN])
     n2[~np.isfinite(n2).all(1)]=0;z=np.abs(n2).sum(1)<1e-6;n2[z]=(0,1,0);n2/=np.linalg.norm(n2,axis=1,keepdims=True);l1=np.abs(n2).sum(1,keepdims=True);q=n2/l1;ox=np.where(q[:,2:]<0,(1-np.abs(q[:,1::-1]))*np.where(q[:,:2]>=0,1,-1),q[:,:2])
     os.makedirs('raw',exist_ok=True);np.savez('raw/'+n+'.npz',v=v2,uv=uv,t=t2,ox=ox,b=o,w=wq,J=J,D=D,par=np.array(f.par))
     Image.fromarray(alb).save('raw/'+n+'_a.png');Image.fromarray(np.concatenate([nor[...,0],nor[...,1]],1)).save('raw/'+n+'_n.png');Image.fromarray(np.concatenate([orm[...,0],orm[...,1],orm[...,2]],1)).save('raw/'+n+'_r.png')
     print(n,'full',full,'tri',len(t2),'vert',len(v2),'charts',at.chart_count,'cover %.2f'%cov,'bad',int(bad.sum()),'%.0fs'%(time.time()-t0),flush=True)
-for n in(sys.argv[1:] or ALL):make(n)
+if __name__=='__main__':
+  for n in(sys.argv[1:] or ALL):make(n,2048 if n=='troll' else 1024)

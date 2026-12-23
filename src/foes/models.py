@@ -394,4 +394,68 @@ def stump():
         for i in range(5):a=(i-2)*.62+s*.45;p=J['ft'+n];f.path([p,p+A(math.sin(a)*.14,-.01,math.cos(a)*.14),p+A(math.sin(a)*.28,-.055,math.cos(a)*.28)],[.06,.04,.006],W,0x4a3626,'ft'+n,k=.03)
     for (x,y,z,q) in((.3,.88,-.22,.07),(.36,.8,-.14,.055),(-.38,.78,.1,.065),(-.33,.7,.2,.05),(.1,1.22,-.15,.05),(-.15,1.23,-.1,.06)):f.dome((x,y,z),(q,q*.55,q),-.0,SCALE if 0 else LEATHER,0xb8562a,'chest' if y>.75 else 'spine',t=.012,layer='mush');f.cap((x,y-.05,z),(x,y+.01,z),.016,.014,LEATHER,0xd8c8a0,'chest' if y>.75 else 'spine',layer='mush2')
     return f
-ALL=dict(walk=walk,run=run,armor=armor,brute=brute,bomber=bomber,gold=gold,shaman=shaman,flyer=flyer,spit=spit,ram=ram,skel=skel,shield=shield,ghost=ghost,blob=blob,hound=hound,boss=boss,chief=chief,stump=stump)
+def troll():
+    "the first of the seven: a hill that got up. A forest on his back, a stone crown grown into his skull"
+    f=Fig(23);o=man(f,tone=0x69705f,dark=0x3a4034,w=1.72,b=2.35,arm=2.75,leg=2.15,belly=.13,gaunt=.0,head=1.42,sh=1.16,hd=(0,.075,.1),mat=BONE,hands=2.35,feet=1.95,claws=.05,al=1.4,jaw=1.75,spread=.5,eye=0xffb030,teeth=0xc8b888);J=f.J;hd=J['head'];r=R0(23);U_=lambda a,b:r.uniform(a,b)
+    ST=(0x6e6c66,0x5a5a56,0x7c786e,0x4c4e4a);MO=(0x3a5a1c,0x2e4a18,0x4c6a22,0x26401a);S=o.mat
+    # a hump under the forest, a neck that cannot be seen
+    f.ell((0,1.4,-.13),(.33,.2,.2),S,o.tone,'chest',k=.09);f.ell((0,1.2,-.12),(.27,.2,.16),S,o.tone,'spine',k=.09,b1='chest',ya=1.12,yb=1.28)
+    # the face: a heavy brow of stone, a nose like a root, tusks, a beard of moss
+    f.cap(hd+A(-.1,.135,.115),hd+A(.1,.135,.115),.04,.04,BONE,ST[1],'head',layer='brow',k=.02);f.ell(hd+A(0,.15,.135),(.034,.034,.034),BONE,ST[0],'head',layer='brow',k=.02)
+    f.path([hd+A(0,.12,.14),hd+A(0,.075,.19),hd+A(.004,.03,.2)],[.03,.04,.05],S,0x7a7464,'head',k=.02);[f.ell(hd+A(s*.04,.035,.175),(.028,.024,.03),S,0x7a7464,'head',k=.015) for s in(-1,1)]
+    for s in(-1,1):
+        q=lambda t:hd+A(s*(.066+.085*math.sin(t*1.7)),-.05+.03*t+.12*t*t,.115+.075*math.sin(t*2.1));[f.cap(q(i/9),q((i+1)/9),.026-.0025*i,.026-.0025*(i+1),HORN,0xc0b088,'jaw',layer='tusk',k=.012) for i in range(9)]
+        f.cap(hd+A(s*.1,.09,0),hd+A(s*.27,.15,-.07),.044,.006,S,0x5e6456,'head',sz=.5,k=.02);f.cap(hd+A(s*.045,-.055,.1),hd+A(s*.052,-.01,.115),.012,.004,HORN,0xc8b888,'jaw',layer='tusk',k=.003)
+    for i in range(34):
+        a=(i%17-8)/8*1.15;k=i//17;p=hd+A(math.sin(a)*(.1+.01*k),-.075-.012*k,.035+math.cos(a)*(.1-.02*k));L=U_(.14,.3)*(1-.35*abs(a)/1.15);f.path([p,p+A(math.sin(a)*.04,-L*.45,.07),p+A(math.sin(a)*.04+U_(-.02,.02),-L,.085)],[.02,.016,.003],HAIR,MO[i%4],'jaw',layer='beard%d'%(i%3),k=.012,sz=.7)
+    # the crown: seven points of black stone, four are broken, between the brows a shard that still burns
+    for i in range(18):
+        a=i/18*6.283;p=hd+A(math.sin(a)*.142,.215+.012*math.sin(a*3),-.012+math.cos(a)*.15);f.box(p,(.029,.036+.01*(i%3),.024),BONE,0x34323a if i%2 else 0x413e46,'head',R=rot(0,a,U_(-.12,.12)),r=.005,layer='crn%d'%(i%2),k=.004)
+    for i in range(7):
+        a=(i/7)*6.283;w=i in(0,2,5);h=(.24 if i==0 else .17) if w else U_(.035,.06);p=hd+A(math.sin(a)*.142,.235,-.012+math.cos(a)*.15);f.cone(p,p+A(math.sin(a)*.03,h,math.cos(a)*.03),.032,.003 if w else .021,BONE,0x34323a,'head',layer='crn0',k=.006)
+    f.ell(hd+A(0,.232,.158),(.025,.044,.016),GLOW,0xff5a18,'head',layer='shard',k=0,R=rot(0,0,.12))
+    for i in range(6):a=i*1.05;p=hd+A(0,.232,.153);f.path([p,p+A(math.sin(a)*.035,math.cos(a)*.03,-.004),p+A(math.sin(a+.4)*.06,math.cos(a+.4)*.048,-.02)],[.0045,.003,.0015],GLOW,0xff5a18,'head',layer='shard',k=.002)
+    # stone has grown over the shoulders, the forearms, the shins and down the back
+    def slab(p,n,sz,b,l):
+        n=n/np.linalg.norm(n);R=axis(n,U_(0,3));f.box(p,(sz*U_(.8,1.15),sz*U_(.35,.5),sz*U_(.75,1.05)),BONE,ST[r.randint(4)],b,R=R@rot(U_(-.2,.2),0,U_(-.2,.2)),r=sz*.13,layer=l,k=.012)
+    for n,s in(('L',-1),('R',1)):
+        U,E,H=J['ua'+n],J['fa'+n],J['ha'+n];D=f.D['ua'+n];K,An=J['sh'+n],J['ft'+n]
+        for i in range(9):a=i*2.4;d=A(s*(.55+.4*math.sin(a)),.75+.2*math.cos(a*.7),.65*math.cos(a));d/=np.linalg.norm(d);slab(U+d*.172+D*.03*(i%3),d,.074,'ua'+n,'sl%d'%(i%3)+n)
+        for i in range(10):a=i*2.1;q=axis(D)@A(math.sin(a),0,math.cos(a));slab(E+(H-E)*(.1+.075*i)+q*(.108-.004*i),q,.052,'fa'+n,'sf%d'%(i%3)+n)
+        for i in range(9):a=(i%3-1)*.75;q=A(math.sin(a),.05,math.cos(a));slab(K+(An-K)*(.02+.1*i)+q*(.1-.004*i),q,.045,'sh'+n,'ss%d'%(i%2)+n)
+        for i in range(4):f.ell(K+A(math.sin(i*1.6-1.6)*.07,.05,.05+.03*math.cos(i*1.6-1.6)),(.04,.036,.032),BONE,ST[i%4],'sh'+n,layer='kn'+n,k=.012)
+        # moss runs down the arms
+        for i in range(16):p=U+(E-U)*U_(-.1,.9)+A(s*.098*U_(.3,1.),.045,U_(-.08,.08));f.cap(p,p+A(s*U_(0,.03),-U_(.06,.16),U_(-.02,.02)),.022,.003,HAIR,MO[i%4],'ua'+n,layer='mo%d'%(i%2)+n,k=.012,sz=.6)
+        for i in range(9):p=E+(H-E)*U_(0,.7)+A(s*.075,.0,U_(-.05,.05));f.cap(p,p+A(0,-U_(.05,.13),0),.018,.003,HAIR,MO[(i+1)%4],'fa'+n,layer='mf'+n,k=.01,sz=.6)
+    for i in range(20):a=(i%5-2)*.42;y=1.52-.1*(i//5)+U_(-.02,.02);q=A(math.sin(a),.35-.14*(i//5),-math.cos(a));q/=np.linalg.norm(q);b='chest' if y>1.24 else 'spine';slab(A(0,y-.06,-.13)+q*A(.33,.16,.2),q,.075,b,'bk%d'%(i%4))
+    # turf over the hump and the shoulders
+    [f.ell(J['ua'+n]+A(-s*.05,.14,-.03),(.13,.045,.12),HAIR,MO[1],'chest',layer='turf',k=.05) for n,s in(('L',-1),('R',1))];f.ell((0,1.5,-.16),(.37,.135,.21),HAIR,MO[1],'chest',layer='turf',k=.05);[f.ell((U_(-.36,.36),U_(1.44,1.6),U_(-.32,-.04)),(U_(.05,.09),U_(.03,.05),U_(.05,.08)),HAIR,MO[i%4],'chest',layer='turf',k=.04) for i in range(16)]
+    for i in range(30):a=U_(-1.5,1.5);p=A(math.sin(a)*.35,U_(1.4,1.52),-.13-math.cos(a)*.17);f.path([p,p+A(math.sin(a)*.02,-.09,-math.cos(a)*.02),p+A(math.sin(a)*.0,-U_(.15,.32),-math.cos(a)*.0)],[.018,.014,.003],HAIR,MO[i%4],'chest',layer='vin%d'%(i%2),k=.01,sz=.6,b1='spine')
+    # the forest: firs, one dead, one birch bent by the wind
+    TR=[(-.24,1.53,-.17,.42),(-.08,1.6,-.21,.56),(.12,1.59,-.19,.47),(.27,1.52,-.15,.36),(-.17,1.5,-.3,.33),(.05,1.5,-.33,.4),(.2,1.46,-.3,.3),(-.35,1.48,-.08,.25),(.38,1.47,-.06,.22)]
+    for j,(x,y,z,h) in enumerate(TR):
+        c=A(x,y,z);t=A(x*.35+U_(-.04,.04),1,-.22+U_(-.05,.05));t/=np.linalg.norm(t);R=axis(t);l='fir%d'%(j%3)
+        if j==6:f.path([c,c+t*h*.5,c+t*h],[.018,.012,.004],WOOD,0x5a5048,'chest',layer='dead',k=.008);[f.path([c+t*h*q,c+t*h*q+R@A(math.sin(a)*.09,.03,math.cos(a)*.09),c+t*h*q+R@A(math.sin(a)*.13,.08,math.cos(a)*.13)],[.008,.005,.0015],WOOD,0x5a5048,'chest',layer='dead',k=.005) for q,a in((.35,0),(.5,2.2),(.62,4.2),(.75,1.1))];continue
+        f.cap(c-t*.02,c+t*h*.9,.017+.012*h,.005,WOOD,0x3e2c1e,'chest',layer='trk',k=.02);m=5
+        for i in range(m):
+            q=i/m;b=c+t*h*(.2+.74*q);w=(.115*h/.42)*(1-q*.82)
+            for e in range(9):a=e/9*6.283+i*.5;d=R@A(math.sin(a),-.42,math.cos(a));f.cap(b+t*h*.1,b+d*w*U_(.85,1.12),.021*h/.42*(1.1-q*.6),.004,HAIR,(0x1e3c1a,0x28481e,0x183018)[(e+i)%3],'chest',layer=l,k=.008,sz=.75)
+    # toadstools, a nest, old steel left in his hide by those who came before
+    for i,(x,y,z,q) in enumerate(((-.3,1.33,-.22,.045),(-.34,1.27,-.17,.035),(.33,1.3,-.2,.04),(.28,1.22,-.24,.05),(-.2,1.12,-.27,.036))):f.dome((x,y,z),(q,q*.6,q),0,LEATHER,0xb0522a,'chest',t=.01,layer='mush');f.cap((x,y-.05,z+.01),(x,y+.01,z),.012,.01,LEATHER,0xd8c8a0,'chest',layer='mush',k=.006)
+    for p,d,b in((A(.14,1.34,.15),A(.35,.5,1),'chest'),(A(-.27,1.5,.0),A(-.5,1,.35),'chest'),(A(-.1,1.12,-.27),A(-.3,.3,-1),'spine'),(A(.12,.72,.15),A(.5,.35,1),'thR')):
+        d=d/np.linalg.norm(d);R=axis(d);f.box(p+d*.05,(.0085,.075,.0028),STEEL,0x8a8c90,b,R=R,r=.0015,layer='swd',k=.002);f.box(p+d*.125,(.026,.0045,.005),IRON,0x7a6a4a,b,R=R,r=.002,layer='swd',k=.002);f.cap(p+d*.125,p+d*.165,.0048,.0042,LEATHER,0x2a1a10,b,layer='swd',k=.002)
+    # a hide round the hips, held by a ship's rope; skulls of men look like beads on it
+    ring(f,(0,.99,.02),.27,.235,.026,LEATHER,0x6a5230,'pelvis',n=22);ring(f,(0,.955,.02),.275,.24,.018,LEATHER,0x5a4426,'pelvis',n=22)
+    for i in range(13):a=(i-6)*.34;skull(f,(math.sin(a)*.29,.925-.012*(i%2),.03+math.cos(a)*.255),.42,'pelvis',layer='tr%d'%(i%2),R=rot(.1,a,U_(-.3,.3)),jaw=i%3!=0)
+    skirt(f,.5,.97,.34,.25,LEATHER,0x4a3826,'tab',sz=.86,z=.01);hem(f,'tab',(0,.56,0),(0,1,0),.13,7);[f.cut('box',(s*.36,.6,0),(.1,.3,.5),layer='tab',R=rot(0,0,s*.16),k=.004) for s in(-1,1)]
+    # the club: an oak torn out with its roots, stones and blades stuck in the wood
+    f.par[20]=11;H=J['haR']+f.D['haR']*.15;J['e2']=H;z=A(0,0,1);q=lambda t:H+A(.02*math.sin(t*4),.018*math.sin(t*5+1),t);n=10
+    for i in range(n):a,b=-.3+1.45*i/n,-.3+1.45*(i+1)/n;w=lambda t:.043+.062*sm_((t+.1)/1.1);f.cap(q(a),q(b),w(a),w(b),WOOD,0x4a3626,'e2',layer='clv',k=.03)
+    for i in range(13):a=i*.483+U_(-.1,.1);d=A(math.sin(a),math.cos(a),0);p=q(1.12)+d*.07;f.path([p,p+d*.09+z*U_(.03,.1),p+d*U_(.14,.2)+z*U_(.05,.2)],[.04,.025,.005],WOOD,0x3c2c1e,'e2',layer='clv',k=.025)
+    for i in range(9):a=i*2.4;t=.55+.065*i;d=A(math.sin(a),math.cos(a),0);f.ell(q(t)+d*(w(t)+.005),(U_(.03,.05),U_(.03,.05),U_(.03,.05)),BONE,ST[i%4],'e2',layer='clr%d'%(i%2),k=.01)
+    for i in range(3):a=1+i*2.1;t=.7+.17*i;d=A(math.sin(a),math.cos(a),.2);f.box(q(t)+d*.15,(.012,.07,.003),STEEL,0x7a7c80,'e2',R=axis(d),r=.0015,layer='clr0',k=.002)
+    f.cap(q(-.1),q(.12),.055,.055,LEATHER,0x3a2818,'e2',layer='grp',k=.008)
+    for i in range(5):f.spot(A(U_(-.2,.2),U_(1.1,1.4),.2),.07,0x3a4a22,.6,.9,.8)
+    return f
+sm_=lambda k:(lambda k:k*k*(3-2*k))(max(0,min(1,k)))
+ALL=dict(troll=troll,walk=walk,run=run,armor=armor,brute=brute,bomber=bomber,gold=gold,shaman=shaman,flyer=flyer,spit=spit,ram=ram,skel=skel,shield=shield,ghost=ghost,blob=blob,hound=hound,boss=boss,chief=chief,stump=stump)

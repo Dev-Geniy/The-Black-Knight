@@ -2,8 +2,9 @@ from clay import *
 class O(dict):
     __getattr__=lambda s,k:s[k]
 def man(f,**q):
-    o=O(dict(w=1,b=1,arm=1,leg=1,belly=0,gaunt=.5,head=1,tone=0x76806a,dark=0x4e5444,spread=.62,al=1,ll=1,sh=1,jaw=1,hands=1,feet=1,claws=.05,face='dead',teeth=0xd8cc9c,eye=0xff5a20,nohead=0,horn=0,mat=SKIN,nose=1));o.update(q);w,b=o.w,o.b;T=o.tone;S=o.mat
+    o=O(dict(w=1,b=1,arm=1,leg=1,belly=0,gaunt=.5,head=1,tone=0x76806a,dark=0x4e5444,spread=.62,al=1,ll=1,sh=1,jaw=1,hands=1,feet=1,claws=.05,face='dead',teeth=0xd8cc9c,eye=0xff5a20,nohead=0,horn=0,mat=SKIN,nose=1,hd=None));o.update(q);w,b=o.w,o.b;T=o.tone;S=o.mat
     J=f.J;sw=.205*w*o.sh;J['pelvis']=A(0,.95,0);J['spine']=A(0,1.08,0);J['chest']=A(0,1.27,-.01);J['neck']=A(0,1.5,-.02);J['head']=A(0,1.6,.005);J['jaw']=A(0,1.6,.035)
+    if o.hd:J['head']=J['head']+A(*o.hd);J['jaw']=J['jaw']+A(*o.hd)
     for n,s in(('L',-1),('R',1)):
         d=A(s*math.sin(o.spread),-math.cos(o.spread),0);u=A(s*sw,1.445,-.01);J['ua'+n]=u;J['fa'+n]=u+d*.3*o.al;J['ha'+n]=J['fa'+n]+(d+A(0,0,.06))*.27*o.al
         for k in('ua','fa','ha'):f.D[k+n]=d
