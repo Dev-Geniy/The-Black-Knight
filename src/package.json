@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "@fontsource/forum": "^5.3.1",
+    "@fontsource/philosopher": "^5.3.1",
+    "@fontsource/pirata-one": "^5.3.1",
+    "@fontsource/russo-one": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.160.0"
+  }
+}

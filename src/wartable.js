@@ -1,0 +1,34 @@
+import * as THREE from 'three';
+import {V,M,basic,YD,MAPS,portals,toW,dotTex} from './world.js';
+// the campaign table: a living copy of the battlefield, made from the same models that stand outside
+const K=.0465,PAWN=()=>new THREE.LatheGeometry([[0,0],[.5,0],[.5,.14],[.3,.24],[.17,.7],[.28,.82],[.14,.9],[.25,1.08],[.25,1.24],[.12,1.4],[0,1.44]].map(([x,y])=>new THREE.Vector2(x,y)),9);
+export function makeTable(parent,y,z){const root=new THREE.Group();root.position.set(0,y,z);root.rotation.y=Math.PI;root.scale.setScalar(K);parent.add(root);let still=null,sig='',heads=[];const A=new THREE.Matrix4(),q0=new THREE.Quaternion(),c=new THREE.Color(),up=V(0,1,0);
+  const inst=(geo,mat,n)=>{const o=new THREE.InstancedMesh(geo,mat,n);o.count=0;o.frustumCulled=false;for(let i=0;i<n;i++)o.setColorAt(i,c.set(0xffffff));root.add(o);return o};
+  const lit=(col,e)=>M(0xffffff,{color:col,metalness:.45,roughness:.35,emissive:e,emissiveIntensity:.55});
+  const foe=inst(PAWN(),lit(0xc0221c,0xb01008),110),ghost=inst(PAWN(),new THREE.MeshBasicMaterial({color:0xff4a3a,transparent:true,opacity:.8,depthWrite:false}),44),ally=inst(PAWN(),lit(0x7fb4c8,0x0c3c4c),40),bar=inst(new THREE.BoxGeometry(1,.5,.9),new THREE.MeshBasicMaterial({color:0xffffff}),14),spark=inst(new THREE.SphereGeometry(.55,8,6),basic(new THREE.Color(3,1.7,.6)),40);
+  const lg=new THREE.BufferGeometry(),lp=new Float32Array(80*6);lg.setAttribute('position',new THREE.BufferAttribute(lp,3));const lines=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xffb050,transparent:true,opacity:.9}));lines.frustumCulled=false;root.add(lines);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(5.2,6.2,40),new THREE.MeshBasicMaterial({color:0xff3a20,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.6;root.add(ring);
+  const crown=new THREE.Group();{const gm=M(0xffc04a,{metalness:.9,roughness:.25,emissive:0x6a3c00}),b=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.35,.8,10,1,true),gm);gm.side=THREE.DoubleSide;crown.add(b);for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.ConeGeometry(.36,1.5,4),gm);s.position.set(Math.sin(i*1.257)*1.4,1,Math.cos(i*1.257)*1.4);crown.add(s)}root.add(crown)}
+  const put=(o,x,y,z,s,sy=s,ry=0)=>{if(o.count>=o.instanceMatrix.count)return;A.compose(V(x,y,z),q0.setFromAxisAngle(up,ry),V(s,sy,s));o.setMatrixAt(o.count++,A)};
+  const sigOf=d=>[d.mapId,d.S.sides,d.slots.map(q=>q.hp>0?q.lv:0),d.pads.map(p=>[p.x|0,p.z|0,p.tower.k,p.tower.lv,p.tower.mod,p.tower.star,!p.slot||p.slot.hp>0]),d.traps.length,d.barrels.map(b=>b.on?1:0)].join('|');
+  function rebuild(d){if(still){root.remove(still);still.traverse(o=>{if(o.isInstancedMesh)o.dispose()});still.userData.own.dispose()}still=new THREE.Group();root.add(still);heads=[];
+    const kids=d.mapGroup.children,gm=kids.find(o=>o.isMesh&&!o.isInstancedMesh),g=new THREE.PlaneGeometry(100,100);g.rotateX(-Math.PI/2);{const p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)/18,p.getZ(i)/18)}still.userData.own=g;still.add(new THREE.Mesh(g,gm.material));
+    const add=(o,s=1,sy=s)=>{const q=o.clone(true);q.visible=true;q.scale.multiply(V(s,sy,s));const drop=[];q.traverse(x=>{x.castShadow=false;if(x.isPoints||x.userData.far)drop.push(x)});drop.forEach(x=>x.parent.remove(x));still.add(q);return q};
+    // roads, barrels, crystals and the paving are taken as they are; layers are lifted so that they do not flicker at this size
+    for(const o of kids){if(o===gm||o.isInstancedMesh||!o.visible)continue;const q=add(o);if(q.isMesh)q.position.y*=6;else if(q.position.lengthSq()<.01)q.children.forEach(x=>{if(x.isMesh&&!x.isInstancedMesh)x.position.y*=6});else q.scale.multiplyScalar(1.5)}
+    for(const q of d.slots)if(q.g&&q.hp>0){const m=add(q.g,1,q.type==='hq'?1.05:1.9);if(q.type==='hq')m.scale.multiplyScalar(1.12)}
+    for(const p of d.pads){if(p.slot&&p.slot.hp<=0)continue;const t=p.tower,m=add(t.g,1.9);m.position.y*=1.8;const a=[],b=[];t.g.traverse(o=>a.push(o));m.traverse(o=>b.push(o));m.scale.y=m.scale.x;const h=b[a.indexOf(t.head)];if(h)heads.push([t.head,h])}
+    for(const t of d.traps)add(t.g,1.35);
+    d.open.forEach(s=>add(portals[s],1.25))}
+  return{root,tick(d,dt,t){const s=sigOf(d);if(s!==sig){sig=s;rebuild(d)}for(const [a,b] of heads)b.rotation.y=a.rotation.y;
+    for(const o of[foe,ghost,ally,bar,spark])o.count=0;let L=0;const live=d.zombies.filter(z=>!z.dead);
+    for(const z of live){const p=z.g.position;foe.setColorAt(foe.count,c.set(z.type==='boss'?0xffb02a:z.type==='gold'?0xffe060:z.slow>0?0x7ac8ff:0xffffff));put(foe,p.x,.35+(z.alt?z.alt*1.2:0)+Math.abs(Math.sin(z.t))*.3,p.z,(z.type==='boss'?4.4:1.9+z.T.size*.95))}
+    // nothing is happening yet: the coming wave marches as red ghosts
+    if(!live.length&&d.S.wave<99){const W=d.next();const n=Math.min(40,W.length);for(let i=0;i<n;i++){const T=d.TYPES[W[Math.floor(i*W.length/n)]],way=d.routes[d.open[i%d.open.length]];let len=0;for(let k=1;k<way.length;k++)len+=Math.abs(way[k][0]-way[k-1][0])+Math.abs(way[k][1]-way[k-1][1]);len-=11;let u=((t*5.5+i*len/n*1.02)%len);const v=u/len;for(let k=1;k<way.length;k++){const l=Math.abs(way[k][0]-way[k-1][0])+Math.abs(way[k][1]-way[k-1][1]);if(u<=l){const f=u/l;put(ghost,way[k-1][0]+(way[k][0]-way[k-1][0])*f,.35+(T.fly?T.fly:0)+Math.abs(Math.sin(t*5+i))*.25,way[k-1][1]+(way[k][1]-way[k-1][1])*f,(1.7+T.size*.95)*Math.min(1,v*9,(1-v)*9)+.01);break}u-=l}}}
+    for(const m of d.squad){ally.setColorAt(ally.count,c.set(0xffffff));put(ally,m.p.x,m.p.y*1.9+.2,m.p.z,1.7)}for(const m of d.troops)if(m.hp>0){ally.setColorAt(ally.count,c.set(0x9affc0));put(ally,m.x,.35,m.z,2)}
+    for(const q of d.slots)if(q.side!==undefined&&d.open.includes(q.side)){const f=q.hp>0?q.hp/q.max:0,[x,z]=toW(q.side,q.u,YD+2.1),w=(q.type==='gate'?4:11);bar.setColorAt(bar.count,c.set(f>.6?0x4ae08a:f>.3?0xffb030:0xff3a20).multiplyScalar(f>0?1:.55+.45*Math.sin(t*6)));A.compose(V(x,.5,z),q0.setFromAxisAngle(up,q.rot),V(w*Math.max(.12,f||1),1,1));bar.setMatrixAt(bar.count++,A)}
+    for(const p of d.pads){const w=p.tower;if((w.kick||0)<.35||!live.length)continue;let b=null,bd=26;for(const z of live){const l=Math.hypot(z.g.position.x-p.x,z.g.position.z-p.z);if(l<bd){bd=l;b=z}}const y=(p.y||0)*1.8+3.2;put(spark,p.x,y,p.z,.7+w.kick*.7);if(b&&L<80){lp.set([p.x,y,p.z,b.g.position.x,1.2,b.g.position.z],L*6);L++}}
+    lg.setDrawRange(0,L*2);lg.attributes.position.needsUpdate=true;
+    ring.visible=d.weak!==null&&d.weak!==undefined;if(ring.visible){const [x,z]=toW(d.weak,0,YD+3),e=(t*.8)%1;ring.position.set(x,.9,z);ring.scale.setScalar(.5+e*1.1);ring.material.opacity=.85*(1-e)}
+    crown.position.set(0,17+Math.sin(t*1.6)*.7,0);crown.rotation.y=t*.8;
+    for(const o of[foe,ghost,ally,bar,spark]){o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true}},reset(){sig=''}}}
