@@ -80,7 +80,7 @@ export function makeFolk(X){const {S,hero,scene,ISL}=X,H=(x,z)=>ISL.H(x,z);
   if(dawn)dawnStep(dt);
   const s=st();if(s.news&&open&&D<60&&!S.cine&&!S.bossOn&&(nearT-=dt)<0){const p=by[s.news];s.news=null;X.talk(`Князь! Пока вас не было, на рассвете дракон унёс ${p.g||p.n}.`,'Мы стреляли из луков. Он ушёл слишком высоко.');X.save()}
   if(!list.length)return;const night=ISL.U.uNight.value>.55;
-  for(const z of list){const p=z.g.position,P=z.p;z.talk=max(0,z.talk-dt);const goHome=(night||z.home)&&!(dawn&&z===dawn.v);
+  for(const z of list){const p=z.g.position,P=z.p;z.talk=max(0,z.talk-dt);const goHome=(night||z.home||S.giantsOn)&&!(dawn&&z===dawn.v);
    if(goHome){const [x,q]=door(P.h,.2);z.tx=x;z.tz=q}
    const dx=z.tx-p.x,dz=z.tz-p.z,d=hypot(dx,dz),sp=(P.sl||1)*(z.fear?2.6:1.05);
    if(dawn&&z===dawn.v&&dawn.grab){foeAnim(z,dt,{});continue}
