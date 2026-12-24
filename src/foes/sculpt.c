@@ -71,6 +71,9 @@ static float disp(int mat,v3 p,int fine){float d=0,a,b,c;switch(mat){
  case 13:if(fine){float r=sqrtf(p.x*p.x+p.z*p.z)+.012f*vn(mul(p,14));d+=.002f*sinf(r*330);d-=.004f*sst(.04f,0,fabsf(vn(V(atan2f(p.x,p.z)*4,0,3))));}break;
  case 14:d=.02f*vn(V(p.x*11+SEED,p.y*2.6f,p.z*11))+.009f*vn(V(p.x*24,p.y*5,p.z*24));if(fine)d+=.003f*vn(V(p.x*60,p.y*16,p.z*60));break;
  case 15:d=.004f*fbm(mul(p,10),2);if(fine){wor(V(p.x*30,p.y*24,p.z*30),&a,&b,&c);d+=.0052f*(.5f-a)*1.4f;d-=.002f*sst(.1f,0,b-a);}break;
+ // the scales of the dragon: 23 small, for the head, 24 for the body: keeled, lying back over each other
+ case 23:d=.0022f*fbm(mul(p,14),2);if(fine){wor(V(p.x*74,p.y*74,p.z*52),&a,&b,&c);d+=.0046f*(.45f-a);d-=.0012f*sst(.12f,0,b-a);float a2,b2;wor(V(p.x*170,p.y*170,p.z*130),&a2,&b2,&c);d+=.0009f*(.5f-a2);}break;
+ case 24:d=.004f*fbm(mul(p,9),2);if(fine){wor(V(p.x*47,p.y*47,p.z*33),&a,&b,&c);d+=.0078f*(.45f-a);d-=.002f*sst(.12f,0,b-a);d+=.0012f*vn(V(p.x*160,p.y*160,p.z*40));}break;
  case 17:if(fine){float q=fbm(add(mul(V(p.x*(p.x<0?-1:1),p.y,p.z),4.2f),V(3,1,7)),3),u=q*11.f,l=fabsf(u-floorf(u)-.5f),mk=sst(-.12f,.12f,vn(add(mul(p,6.3f),V(5,2,1))));d-=.0011f*sst(.11f,.02f,l)*mk;d+=.0005f*sst(.26f,.12f,l)*mk;wor(mul(p,24),&a,&b,&c);d+=.0005f*(a-.5f);d+=.00035f*fbm(mul(p,140),2);d-=.0007f*sst(.02f,0,fabsf(vn(V(p.x*9+p.y*50,p.y*5,p.z*55))));}break;
  case 19:if(fine){d+=ornh(p,&c)*.95f;wor(mul(p,17),&a,&b,&c);d+=.0011f*(a-.5f);d+=.00045f*fbm(mul(p,130),2);float pt=fbm(add(mul(p,95),V(2,8,SEED)),3);d-=.0007f*sst(.2f,.42f,pt);d-=.0008f*sst(.018f,0,fabsf(vn(V(p.x*11+p.y*44,p.y*6,p.z*50))));d-=.0007f*sst(.014f,0,fabsf(vn(V(p.x*40,p.y*9-p.x*22,p.z*8+3))));}break;
  case 20:d=.003f*vn(V(p.x*17,p.y*9,p.z*17+SEED))+.0016f*vn(mul(p,38));if(fine){d+=.0005f*vn(V(p.x*300,p.y*90,p.z*300))+.0007f*fbm(mul(p,75),3);wor(mul(p,150),&a,&b,&c);d+=.0012f*(.6f-a)*sst(.05f,.35f,fbm(mul(p,15),3));}break;
@@ -144,6 +147,9 @@ static void paint(v3 p,v3 n,int mat,v3 c,float ao,float cv,float*ro,float*me,flo
     case 21:{float w,h=ornh(p,&w),on=w>0?sst(.35f,.9f,h/w):0;o=mul(c,.9f+.18f*n1+.2f*vn(V(p.x*260,p.y*14,p.z*200)));o=mix3(o,mul(c,.35f),cav*.85f);o=mix3(o,V(.75f,.79f,.88f),edge*.8f);o=mix3(o,V(.33f,.36f,.42f),on*.4f);float so=sst(.18f,.42f,fbm(add(mul(p,11),V(3,SEED,1)),4));o=mix3(o,V(.05f,.055f,.07f),so*.45f);m=.97f;r=cl(.24f+.1f*n2+.25f*so-.08f*edge,.1f,1);break;}
  case 18:{o=mul(c,.8f+.5f*n2+.3f*n1);o=mix3(o,mul(o,.12f),cl(cav*1.4f,0,1));o=mix3(o,V(.33f,.34f,.38f),edge*.8f);m=.85f;r=.42f+.15f*n2;break;}
  case 16:{float v=fabsf(fbm(mul(p,9),3));o=mul(c,.85f+.45f*n1);o=mix3(o,V(c.x*.35f,c.y*.25f,c.z*.35f),sst(.05f,0,v)*.8f);o=mix3(o,V(c.x*1.7f,c.y*1.5f,c.z*1.1f),sst(.1f,.4f,n2)*.4f);r=.6f+.1f*n2;e=.05f;break;}
+ case 23:case 24:{if(mat==23)wor(V(p.x*74,p.y*74,p.z*52),&a,&b,&id);else wor(V(p.x*47,p.y*47,p.z*33),&a,&b,&id);float up=sst(.0f,.95f,n.y+.25f*n1),lo=sst(.05f,-.75f,n.y+.2f*n1);
+   o=mul(c,.62f+.5f*id+.35f*n1);o=mix3(o,V(c.x*.20f+.004f,c.y*.42f+.004f,c.z*.5f+.006f),up*.86f);o=mix3(o,V(c.x*1.5f+.05f,c.y*2.9f+.03f,c.z*1.6f+.008f),lo*.55f);
+   float mt=sst(.12f,.32f,fbm(add(mul(p,7.5f),V(SEED,1,4)),4));o=mix3(o,mul(o,.42f),mt*.7f);o=mix3(o,mul(o,.2f),cl(cav+sst(.13f,0,b-a)*.75f,0,1));o=mix3(o,V(o.x*1.5f+.035f,o.y*1.55f+.03f,o.z*1.5f+.026f),cl(edge*.6f+sst(.28f,.05f,a)*.28f,0,1));r=.52f+.2f*n2-.1f*sst(.3f,.0f,a)+.12f*mt;break;}
  case 15:{wor(V(p.x*30,p.y*24,p.z*30),&a,&b,&id);o=mul(c,.7f+.5f*id+.25f*n1);o=mix3(o,mul(o,.25f),cl(cav+sst(.12f,0,b-a)*.6f,0,1));o=mix3(o,mul(o,1.5f),edge*.5f);r=.42f+.2f*n2;break;}
  }
  for(int i=0;i<NQ;i++){Paint*q=Q+i;v3 d=sub(p,V(q->x,q->y,q->z));float l=len(d)/q->r+q->noise*fbm(add(mul(p,26),V(i,0,SEED)),3);float k=sst(1,.55f,l)*q->s;if(k<=0||mat==10)continue;o=mix3(o,V(q->cr,q->cg,q->cb),k);if(q->rough>=0){r=mixf(r,q->rough,k);if(m>0)m*=1-k*.8f;}e*=1-k*.7f;}

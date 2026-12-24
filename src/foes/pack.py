@@ -22,7 +22,9 @@ for f in sorted(os.listdir('foes/raw')):
     il=np.zeros((len(v),20),'u1');il[:,:6]=p.view('u1').reshape(-1,6);il[:,6:10]=uv.view('u1').reshape(-1,4);il[:,10:12]=ox.view('u1');il[:,12:16]=b;il[:,16:]=w;open('/tmp/e.bin','wb').write(np.array([len(v),len(idx)],'u4').tobytes()+il.tobytes()+idx.tobytes());subprocess.check_output(['node','enc.mjs','/tmp/e.bin']);raw=open('/tmp/e.bin.enc','rb').read()
     def webp(k,q,size=None):
         im=Image.open(f'foes/raw/{n}_{k}.png');im=im.resize(size,Image.LANCZOS) if size else im;t=io.BytesIO();im.save(t,'WEBP',quality=q,method=6);return t.getvalue()
-    A,N,R=(webp('a',62),webp('n',44,(3072,1536)),webp('r',38,(1728,576))) if n in('troll','queen','raven','sandk','siren','rootk') else (webp('a',64),webp('n',44,(1536,768)),webp('r',40,(1152,384)));e=lambda x:base64.b64encode(x).decode();u='data:image/webp;base64,'
+    A,N,R=(webp('a',62),webp('n',44,(3072,1536)),webp('r',38,(1728,576))) if n in('troll','queen','raven','sandk','siren','rootk','dragonb','dragonh') else (webp('a',64),webp('n',44,(1536,768)),webp('r',40,(1152,384)));e=lambda x:base64.b64encode(x).decode();u='data:image/webp;base64,'
     o[n]=dict(n=len(v),lod=c.tolist(),lo=[round(float(x),5) for x in lo],hi=[round(float(x),5) for x in hi],J=np.round(z['J'],4).tolist(),D=np.round(z['D'],4).tolist(),par=z['par'].tolist(),g=e(raw),a=u+e(A),m=u+e(N),r=u+e(R))
+    if n.startswith('dragon'):
+        import sys as _s;_s.path.insert(0,'foes');import dragon as dg;o[n]['names']=dg.NAMES;o[n]['tips']=[[round(float(x),4) for x in t_] for t_ in dg.TIP]
     s=sum(map(len,(raw,A,N,R)));tot+=s;print(n,len(v),c//3,'geo',len(raw)//1024,'a',len(A)//1024,'n',len(N)//1024,'r',len(R)//1024)
 json.dump(o,open('foes/foes.json','w'),separators=(',',':'));print('total KB',tot//1024,os.path.getsize('foes/foes.json')//1024)
