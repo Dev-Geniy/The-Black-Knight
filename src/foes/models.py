@@ -825,4 +825,5 @@ def raven():
     for i in range(9):a_=2.05+i/8*2.18;d=A(math.sin(a_),0,math.cos(a_));fe(P(0,.06,-.05)+d*A(.06,0,.06),d*.75+A(0,.72+.25*math.cos((i-4)*.6),0),.34+.12*(i%2),.034,'head','qu%d'%(i%2),nrm=-d+A(0,.8,0))
     f.ell(P(0,.11,.058),(.012,.026,.009),GLOW,VI,'head',layer='shard',k=0);return f
 sm_=lambda k:(lambda k:k*k*(3-2*k))(max(0,min(1,k)))
-ALL=dict(rootk=rootk,siren=siren,sandk=sandk,raven=raven,troll=troll,queen=queen,walk=walk,run=run,armor=armor,brute=brute,bomber=bomber,gold=gold,shaman=shaman,flyer=flyer,spit=spit,ram=ram,skel=skel,shield=shield,ghost=ghost,blob=blob,hound=hound,boss=boss,chief=chief,stump=stump)
+from folk import folk,folkw
+ALL=dict(folk=folk,folkw=folkw,rootk=rootk,siren=siren,sandk=sandk,raven=raven,troll=troll,queen=queen,walk=walk,run=run,armor=armor,brute=brute,bomber=bomber,gold=gold,shaman=shaman,flyer=flyer,spit=spit,ram=ram,skel=skel,shield=shield,ghost=ghost,blob=blob,hound=hound,boss=boss,chief=chief,stump=stump)

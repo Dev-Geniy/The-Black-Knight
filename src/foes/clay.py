@@ -6,7 +6,7 @@ lib=ctypes.CDLL(HERE+'/sculpt.so')
 PT=np.dtype([('M','f4',12),('p','f4',6),('e','f4',6),('col','f4',3),('k','f4'),('ya','f4'),('yb','f4'),('type','i4'),('mat','i4'),('layer','i4'),('op','i4'),('b0','i4'),('b1','i4')])
 QT=np.dtype([('x','f4'),('y','f4'),('z','f4'),('r','f4'),('c','f4',3),('s','f4'),('rough','f4'),('noise','f4')])
 assert PT.itemsize==lib.psize()
-SKIN,CLOTH,LEATHER,IRON,BONE,FLESH,WOOD,GOLD,CHAR,SLIME,GLOW,HAIR,HORN,RINGS,GHOST,SCALE,MEMB,STEEL,MAIL,BLACK,WOOL,BLADE,FEATHER,DSCALE,BSCALE=range(25)
+SKIN,CLOTH,LEATHER,IRON,BONE,FLESH,WOOD,GOLD,CHAR,SLIME,GLOW,HAIR,HORN,RINGS,GHOST,SCALE,MEMB,STEEL,MAIL,BLACK,WOOL,BLADE,FEATHER,DSCALE,BSCALE,LSKIN,LCLOTH=range(27)
 BN='pelvis spine chest neck head jaw uaL faL haL uaR faR haR thL shL ftL thR shR ftR e0 e1 e2 e3'.split();BI={n:i for i,n in enumerate(BN)}
 PAR=[-1,0,1,2,3,4,2,6,7,2,9,10,0,12,13,0,15,16,2,2,2,2]
 A=lambda *v:np.array(v,float)
