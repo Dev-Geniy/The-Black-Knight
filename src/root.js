@@ -25,7 +25,7 @@ const ATK={
  // the hands close, and so does the cage
  cage:{T:2.1,K:t=>{const u=sm(t/.6)*(1-sm((t-1.4)/.6)),d=sm((t-.65)/.2)*(1-sm((t-1.4)/.6));return{ax:[-.18-1.25*u,-.62-.75*u],ay:[.55*d,-.5*d],az:[-.12-.75*u+.95*d,.12+.7*u-.8*d],el:[-.45-.35*u,-.5-.3*u],tilt:.12+.12*u+.16*d,hx:.12*u,jaw:.1+.6*u,y:-.06*d,wr:[1.4,0,0]}}}};
 
-export function makeRoot(X){const {S,hero,FX,fx,scene,ISL}=X,KW=X.CINE.SC.wake.K;let z=null,st='sleep',t=0,A=null,cd=2,far=0,cp=null,from=null,last='',al=DEEP,tired=false,caught=false,stag=0,cageT=9,seedT=6,hintT=0,upT=0,spin=0,sdir=1,spT=0,hz=[];
+export function makeRoot(X){let slow=1;const SEEN=new Set();const {S,hero,FX,fx,scene,ISL}=X,KW=X.CINE.SC.wake.K;let z=null,st='sleep',t=0,A=null,cd=2,far=0,cp=null,from=null,last='',al=DEEP,tired=false,caught=false,stag=0,cageT=9,seedT=6,hintT=0,upT=0,spin=0,sdir=1,spT=0,hz=[];
  const v=V(),d=V(),H=(x,y)=>ISL.H(x,y),F=H,stage=()=>S.oph||0,awake=()=>!!z&&!z.dead&&st!=='sleep',arms=[],spk=[],balls=[],buds=[],nodes=[],waves=[],chs=[];let cage=null;
  const home={x:TX,z:TZ,a:GROVE.a,at:(u,n)=>[TX+sin(GROVE.a)*n+cos(GROVE.a)*u,TZ+cos(GROVE.a)*n-sin(GROVE.a)*u]},place=()=>home;
  const vol=(p,k)=>k*cl(1.25-hypot(p.x-hero.position.x,p.z-hero.position.z)/70),lum=()=>1-.72*ISL.U.uNight.value;
@@ -104,7 +104,7 @@ export function makeRoot(X){const {S,hero,FX,fx,scene,ISL}=X,KW=X.CINE.SC.wake.K
  // ---- seeds
  const seedM=new THREE.MeshStandardMaterial({color:0x8a1420,emissive:0xff1c30,emissiveIntensity:1.2,roughness:.5}),budG=joinG([tubeG([V(0,-.2,0),V(.02,.3,0),V(0,.75,0),V(0,1.05,0)],[.3,.46,.4,.03],9,.3,.12),...[0,1,2,3,4].map(i=>{const a=i*1.2566;return tubeG([V(sin(a)*.2,.35,cos(a)*.2),V(sin(a)*.6,.3,cos(a)*.6),V(sin(a)*1.0,-.12,cos(a)*1.0)],[.13,.1,.02],5,.4,.1)})]);
  const pool=(n,f)=>Array.from({length:n},()=>{const o=f();o.visible=false;scene.add(o);return o}),ballP=pool(7,()=>{const o=solid(new THREE.IcosahedronGeometry(.34,1),seedM);return o}),budP=pool(7,()=>{const g=new THREE.Group(),b=solid(budG,barkM),s=new THREE.Mesh(new THREE.SphereGeometry(.3,12,8),seedM.clone());s.position.y=.95;s.scale.set(1,1.35,1);g.add(b,s);g.s=s;return g});
- function toss(x,q){const m=ballP.find(m=>!m.visible);if(!m)return;const p=boneAt(z,BONE.HEA,V());p.y+=2.2;m.visible=true;m.position.copy(p);const T=1.05,y=F(x,q);balls.push({m,x,z:q,t:0,T,p,y});aimAt(x,q,1.2,T)}
+ function toss(x,q){const m=ballP.find(m=>!m.visible);if(!m)return;const p=boneAt(z,BONE.HEA,V());p.y+=2.2;m.visible=true;m.position.copy(p);const T=1.05,y=F(x,q);balls.push({m,x,z:q,t:0,T,p,y});aimAt(x,q,1.2,T).as('shadow')}
  function seedStep(dt){for(let i=balls.length-1;i>=0;i--){const b=balls[i];b.t+=dt;const k=b.t/b.T;if(k>=1){b.m.visible=false;balls.splice(i,1);burst(V(b.x,b.y,b.z),14,3,5,.5,.3);const g=budP.find(m=>!m.visible);if(g){g.visible=true;g.position.set(b.x,b.y,b.z);g.rotation.y=rnd(0,6.28);buds.push({g,x:b.x,z:b.z,t:0,hp:1})}continue}b.m.position.set(b.p.x+(b.x-b.p.x)*k,b.p.y+(b.y-b.p.y)*k+5*4*k*(1-k)*.6,b.p.z+(b.z-b.p.z)*k);b.m.rotation.x+=dt*7}
   for(let i=buds.length-1;i>=0;i--){const b=buds[i];b.t+=dt;const k=cl(b.t/4.2);b.g.scale.setScalar(.35+1.0*sm(k*1.4)+.07*sin(b.t*(5+k*16))*k);b.g.s.material.emissiveIntensity=.8+2*k*(.5+.5*sin(b.t*(5+k*16)));if(k>=1){budOff(b,i);const p=V(b.x,F(b.x,b.z),b.z);burst(p,34,5,7,.8,.25);X.sfx('wraith',vol(p,.4),1.4,.2);if(X.zombies.filter(o=>o.tt==='stump'&&!o.dead).length<5){const o=X.foe('stump',b.x,b.z,{now:1});o.prey=X.KING;o.mine=1}}}}
  const budOff=(b,i)=>{b.g.visible=false;buds.splice(i,1)};
@@ -123,7 +123,7 @@ export function makeRoot(X){const {S,hero,FX,fx,scene,ISL}=X,KW=X.CINE.SC.wake.K
   for(const n of [...nodes])if(n.t>.4&&near(n.x,n.z,1.2)){any=2;n.hp-=all?2:1;n.hit=1;fxAt(n.x-sin(f)*.6,F(n.x,n.z)+1.3,n.z-cos(f)*.6);S.shake=Math.max(S.shake,.25);if(n.hp<=0)nodeCut(n)}
   for(const e of jil)if(!done_(e.i)&&near(e.x,e.z,1.3)){any=2;strikeJil(e,f,all)}
   return any}
- const go=n=>{from=cp?{...cp}:null;st=n;t=0},act=n=>{from=cp;A=ATK[n];z.an=n;st='act';t=0;z.f=0;last=n;z.hn=0;z.ht=0},sub=n=>{from=cp;st=n;t=0;z.f=0;last=n;z.up=0};
+ const go=n=>{from=cp?{...cp}:null;st=n;t=0},act=n=>{slow=SEEN.has(n)?.88:.7;SEEN.add(n);from=cp;A=ATK[n];z.an=n;st='act';t=0;z.f=0;last=n;z.hn=0;z.ht=0},sub=n=>{from=cp;st=n;t=0;z.f=0;last=n;z.up=0};
  function spawn(){scenes();z=X.foe('rootk',TX,TZ,{now:1,keep:7});z.g.rotation.y=home.a;z.bar.visible=false;z.hp=z.max*(1-stage()/3);z.scene=k=>done(k);st='sleep';t=0;al=DEEP;cp=R_ID();z.fy=H(TX,TZ);ROOTU.cut.value=1e9;ROOTU.dry.value=0}
  const wipe=()=>{for(const m of aims)m.visible=false;for(const m of lanes){m.visible=false;m.own=0}for(const m of armPool)m.visible=false;arms.length=0;for(const m of ballP)m.visible=false;balls.length=0;for(const m of budP)m.visible=false;buds.length=0;for(const m of knotP)m.visible=false;nodes.length=0;waves.length=0;chs.length=0;for(const e of spk)e.hold=Math.min(e.hold,Math.max(0,e.t));for(let i=spk.length-1;i>=0;i--)if(spk[i].t<0)spk.splice(i,1);cage=null},clean=()=>{for(const o of X.zombies)if(o.mine&&!o.dead){o.kvb=1;o.dead=1.2;o.g.visible=false}};
  function sleep(){wipe();clean();z.g.position.set(TX,H(TX,TZ)+DEEP,TZ);z.hp=z.max*(1-stage()/3);st='sleep';al=DEEP;S.bossOn=0;S.sapT=0;far=0;tired=caught=false;stag=0}
@@ -141,7 +141,7 @@ export function makeRoot(X){const {S,hero,FX,fx,scene,ISL}=X,KW=X.CINE.SC.wake.K
   stag+=Math.max(0,n);if(st!=='down'&&stag>z.max*.13&&performance.now()>upT){stag=0;fall()}return Math.max(.01,n)}
  function fall(T=3.2){go('down');z.dl=T;stag=0;const p=z.g.position;X.sfx('wraith',vol(p,.7),.55,.3);setTimeout(()=>{if(z&&st==='down'){burst(V(p.x,F(p.x,p.z),p.z),50,6,5,2,.05);X.thud(.9,34);S.shake=Math.max(S.shake,.5)}},240)}
  const tip=k=>{boneAt(z,BONE.HAR,v);boneDir(z,E2,0,0,1,d);return v.addScaledVector(d,LEN*z.g.scale.x*k)};
- function step(dt,D){const p=z.g.position,h=hero.position,ph=stage(),fast=1+.1*ph;t+=dt;z.bar.visible=false;z.hit-=dt;z.own[0].emissive.setHex(z.hit>0?0x240608:0);z.stun=0;z.hy=0;z.slow=0;
+ function step(dt,D){const p=z.g.position,h=hero.position,ph=stage(),fast=1+.1*ph;t+=dt*(st==='act'&&t<.95?slow:1);z.bar.visible=false;z.hit-=dt;z.own[0].emissive.setHex(z.hit>0?0x240608:0);z.stun=0;z.hy=0;z.slow=0;
   const face=Math.atan2(h.x-p.x,h.z-p.z);let turn=0,want=null;
   if(st==='sleep'){z.g.visible=false;p.set(TX,H(TX,TZ)+DEEP,TZ);z.fy=p.y-DEEP;z.act=null;z.hitCd=1;return}z.b.glow=1.05;
   const D0=hypot(h.x-TX,h.z-TZ);if(S.down>0||D0>66){if((far+=dt)>(S.down>0?1.5:7)){sleep();if(S.down<=0)X.banner('Король-Корень ушёл под землю');return}}else far=0;cageT-=dt;seedT-=dt;

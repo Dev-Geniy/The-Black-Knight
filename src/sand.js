@@ -17,7 +17,7 @@ const ATK={
  // he drives the sickle into the ground and calls the hands of those who dug his grave
  call:{T:4.2,K:t=>{const u=sm(t/.7)*(1-sm((t-3.4)/.7)),p=.05*sin(t*22)*u;return{ax:[-.3-1.0*u,-.72-.35*u],ay:[0,0],az:[-.25-.15*u+p,.3-.1*u],el:[-.55-.2*u,-.62+.3*u],tilt:.14+.36*u,hx:-.45*u,jaw:.2+.8*u,y:-.24*u,wr:[.1+1.75*u,0,0]}}}};
 
-export function makeSand(X){const {S,hero,FX,fx,scene,ISL}=X,KW=X.CINE.SC.wake.K;let z=null,st='sleep',t=0,A=null,cd=2,far=0,cp=null,from=null,last='',home=null,al=DEEP,fails=0,tired=false,caught=false,stag=0,gustT=0,pitT=0,hs='',ang=0,hintT=0,upT=0,pour=null;
+export function makeSand(X){let slow=1;const SEEN=new Set();const {S,hero,FX,fx,scene,ISL}=X,KW=X.CINE.SC.wake.K;let z=null,st='sleep',t=0,A=null,cd=2,far=0,cp=null,from=null,last='',home=null,al=DEEP,fails=0,tired=false,caught=false,stag=0,gustT=0,pitT=0,hs='',ang=0,hintT=0,upT=0,pour=null;
  const v=V(),d=V(),H=(x,y)=>ISL.H(x,y),stage=()=>S.sph||0,awake=()=>!!z&&!z.dead&&st!=='sleep',cols=[],mirs=[],waves=[],hands=[],pits=[];
  const place=()=>{if(home)return home;const a=Math.atan2(884,-847);return home={x:TX,z:TZ,a,at:(u,n)=>[TX+sin(a)*n+cos(a)*u,TZ+cos(a)*n-sin(a)*u]}};
  const vol=(p,k)=>k*cl(1.25-p.distanceTo(hero.position)/70),lum=()=>1-.8*ISL.U.uNight.value;
@@ -33,7 +33,7 @@ export function makeSand(X){const {S,hero,FX,fx,scene,ISL}=X,KW=X.CINE.SC.wake.K
  function grainStep(dt){let on=0;const w=dt*17;for(let i=0;i<NG;i++){const o=i*3;if(gl[o]<=0)continue;on=1;gl[o]-=dt;const c=gA[o+2]>1;gv[o+1]-=w*gl[o+2];if(c){const f=Math.max(0,1-dt*1.7);gv[o]*=f;gv[o+1]*=f;gv[o+2]*=f;gA[o]+=dt*1.3}gP[o]+=gv[o]*dt;gP[o+1]+=gv[o+1]*dt;gP[o+2]+=gv[o+2]*dt;const k=gl[o]/gl[o+1];gA[o+1]=gl[o]<=0?0:c?.34*Math.min(1,k*2,(1-k)*8):Math.min(.95,k*3);if(!c&&(i&3)===(gi&3)){const g=H(gP[o],gP[o+2]);if(gP[o+1]<g){gP[o+1]=g+.03;gv[o]*=.2;gv[o+2]*=.2;gv[o+1]=0;gl[o]=Math.min(gl[o],.25)}}}
   grains.visible=!!on;if(on){gM.uniforms.l.value=lum();sandM.emissiveIntensity=mound.material.emissiveIntensity=.55*lum();gM.uniforms.h.value=X.R.domElement.height*.5;gg.attributes.position.needsUpdate=gg.attributes.a.needsUpdate=true}}
  // ---- marks, waves, hands, holes
- const aims=Array.from({length:14},()=>{const m=X.Z.disc(3,0,0xffa040);return m}),lanes=[0,1,2].map(()=>{const m=X.Z.lane(3);m.material.uniforms.tint.value.set(0xffa040);return m});
+ const aims=Array.from({length:14},()=>{const m=X.Z.disc(3,0,0xffa040,'sand');return m}),lanes=[0,1,2].map(()=>{const m=X.Z.lane(3,'none');m.material.uniforms.tint.value.set(0xffa040);return m});
  const sandM=new THREE.MeshStandardMaterial({color:0xb98d54,emissive:0x4a3014,emissiveIntensity:.55,side:THREE.DoubleSide,roughness:1,metalness:0,envMapIntensity:.25});
  const waveG=(()=>{const g=new THREE.PlaneGeometry(1,1,34,12),p=g.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i)*2,w=p.getY(i)+.5,k=Math.pow(Math.max(0,1-u*u),.6),n=.86+.14*sin(u*13+sin(u*29))+.05*sin(u*47),zz=-1.7+w*2.6,h=w<.62?Math.pow(w/.62,1.7):1-Math.pow((w-.62)/.38,2.2)*.96;p.setXYZ(i,u*3.1,h*1.75*k*n-.1,zz+(w>.5?.25*k*h:0)-1.7*u*u)}g.computeVertexNormals();return g})();
  const wavePool=Array.from({length:6},()=>{const m=new THREE.Mesh(waveG,sandM);m.visible=false;m.castShadow=m.receiveShadow=true;scene.add(m);return m});
@@ -51,7 +51,7 @@ export function makeSand(X){const {S,hero,FX,fx,scene,ISL}=X,KW=X.CINE.SC.wake.K
  const aimAt=(x,q,r,T)=>{const m=aims.find(m=>!m.visible)||aims[0];m.visible=true;m.position.set(x,H(x,q),q);m.scale.setScalar(r);m.r=r;m.t=m.T=T;m.lock=0;return m};
  const bite=(n,x,q,up=6,push=.22)=>{if(!X.kingUp()||S.dash>0||S.cine)return false;S.hp-=n*X.DF().d;X.hurt();S.shake=Math.max(S.shake,.6);X.thud(.8,46);if(up){const f=Math.atan2(hero.position.x-x,hero.position.z-q);S.vy=up;S.air=true;S.airT=0;S.dash=push;S.dashAll=push;S.dashDir=f;S.dashHit=S.dashHit||new Set()}return true};
  const gold=(p,n=40)=>{FX.sparks(p,n,[2.6,1.7,.5],9,.11,1);for(let i=0;i<n/3;i++)fx.push({o:X.puff(V(p.x+rnd(-.4,.4),p.y+rnd(-.4,.4),p.z+rnd(-.4,.4)),i%2?0xa8782a:0x5a3c14,rnd(.07,.2),1),t:rnd(.8,1.5),s:0,mat:1,v:V(rnd(-5,5),rnd(1,7),rnd(-5,5))})};
- const go=n=>{from=cp?{...cp}:null;st=n;t=0},act=n=>{from=cp;A=ATK[n];z.an=n;st='act';t=0;z.f=0;last=n;z.hn=0;z.ht=0},sub=n=>{from=cp;st=n;t=0;z.f=0;last=n;z.mk=null;z.up=0};
+ const go=n=>{from=cp?{...cp}:null;st=n;t=0},act=n=>{slow=SEEN.has(n)?.88:.7;SEEN.add(n);from=cp;A=ATK[n];z.an=n;st='act';t=0;z.f=0;last=n;z.hn=0;z.ht=0},sub=n=>{from=cp;st=n;t=0;z.f=0;last=n;z.mk=null;z.up=0};
  function spawn(){scenes();const p=place();z=X.foe('sandk',TX,TZ,{now:1,keep:7});z.g.rotation.y=p.a;z.bar.visible=false;z.hp=z.max*(1-stage()/3);z.scene=k=>done(k);st='sleep';t=0;al=DEEP;cp=R_ID();z.fy=H(TX,TZ);SANDU.cut.value=1e9;SANDU.dry.value=0}
  const wipe=()=>{for(const m of aims)m.visible=false;for(const m of lanes)m.visible=false;for(const w of waves)w.m.visible=false;waves.length=0;for(const h of hands)h.m.visible=false;hands.length=0;pits.length=0;pitB.visible=false;mound.visible=false};
  function sleep(){wipe();z.g.position.set(TX,H(TX,TZ)+DEEP,TZ);z.hp=z.max*(1-stage()/3);st='sleep';al=DEEP;S.bossOn=0;S.sandT=0;far=0;tired=caught=false;fails=0;stag=0;pour=null;raise()}
@@ -76,7 +76,7 @@ export function makeSand(X){const {S,hero,FX,fx,scene,ISL}=X,KW=X.CINE.SC.wake.K
  function rush(x,q,a,k=1){const m=wavePool.find(m=>!m.visible);if(!m)return;m.visible=true;m.rotation.set(0,a,0);waves.push({m,x,z:q,a,t:0,T:2.1,k,hit:0})}
  function out(p,big=1){// he breaks through the surface
   const g=V(p.x,H(p.x,p.z),p.z);burst(g,130*big|0,9,17,2.6);burst(g,40,14,4,3);X.thud(1,28);X.sfx('cannon',vol(p,.7),.5,.1);X.sfx('roar',vol(p,.8),.75,.2);X.rush(.5,1.4,420);S.shake=Math.max(S.shake,cl(1.15-g.distanceTo(hero.position)/45,.25,1));X.ringAt(V(g.x,g.y+.2,g.z),7,0xd8b070,.5)}
- function step(dt,D){const p=z.g.position,h=hero.position,ph=stage(),fast=1+.1*ph;t+=dt;z.bar.visible=false;z.hit-=dt;z.own[0].emissive.setHex(z.hit>0?0x140c04:0);z.stun=0;z.hy=0;z.slow=0;
+ function step(dt,D){const p=z.g.position,h=hero.position,ph=stage(),fast=1+.1*ph;t+=dt*(st==='act'&&t<.95?slow:1);z.bar.visible=false;z.hit-=dt;z.own[0].emissive.setHex(z.hit>0?0x140c04:0);z.stun=0;z.hy=0;z.slow=0;
   const face=Math.atan2(h.x-p.x,h.z-p.z);let turn=0,want=null,wx=null,md=0;
   if(st==='sleep'){z.g.visible=true;z.b.glow=(S.mir||0)>=3?.5:0;p.set(TX,H(TX,TZ)+DEEP,TZ);z.fy=p.y-DEEP;z.cp=cp=R_BUR();z.act=null;z.hitCd=1;foeAnim(z,dt,{});return}z.g.visible=true;z.b.glow=1.1;
   const D0=hypot(h.x-TX,h.z-TZ);if(S.down>0||D0>70){if((far+=dt)>(S.down>0?1.5:7)){sleep();if(S.down<=0)X.banner('Король Песка ушёл в глубину');return}}else far=0;gustT-=dt;pitT-=dt;

@@ -15,7 +15,7 @@ import {buildRoom,ROOM,roomLight,hallMood,NEST} from './hall.js';
 import {makeKing,SWING,SLAM,FLICK} from './kinganim.js';import {makeFinish,trollHands} from './finish.js';import {makeTroll} from './troll.js';import {makeQueen} from './queen.js';import {makeRaven} from './raven.js';import {makeSand} from './sand.js';import {makeSiren} from './siren.js';import {makeRoot} from './root.js';import {makeDragon} from './dragon.js';
 import {kingSmoke,smokeBurst,scrape} from './smoke.js';
 import * as ISL from './isle.js';import {Flora,KIND as TREES} from './isleflora.js';import {Places,tomb,drowned,hunters} from './isleplaces.js';import {Life,airSound} from './islelife.js';import {smokePts} from './smoke.js';import {sun,hemi,flare} from './world.js';
-import {gunSfx,initSound,thud,rush,toll,song,dragon as roarD,sfx,say,voiceStep,hush,track,has,_dbg} from './sound.js';
+import {gunSfx,initSound,thud,rush,toll,song,dragon as roarD,sfx,say,voiceStep,hush,track,has,_dbg,omen} from './sound.js';
 const $=id=>document.getElementById(id),clamp=THREE.MathUtils.clamp;
 let LIM=42+YO;const WH=11.9,WU=14.05,WY=W3.WY,DECK=1.5*WY,STAIRS=[-3,-1,1,3].map(k=>WU+k*MOUNT-1.9);
 // ---- the place of the battle on the island: SITE is [x, y, z] there, WAY knows the land and the ways of the enemy
@@ -200,7 +200,7 @@ function dash(){if(S.cine){CINE.skip();return}if(!canAct()||S.dash>0||S.dashN<1)
 function ringAt(p,r,color,t=.4){if(SITE&&p.y<.3&&off(p.x,p.z))p=G_(p.x,0,p.z);Z.wave(p,r,color,t*1.25)}
 // every ring and every warning is drawn by zones.js
 {const sp=FX.sparks;FX.sparks=(p,n,c,v=6,q=.1,l=.35)=>S.cine?sp(p,Math.ceil(n*.6),c?c.map(x=>x*.45+.55):c,v*1.15,q*.3,l*.7):sp(p,n,c,v,q,l)}
-const Z=makeZones({scene,S,H:(x,z)=>SITE?GY(x,z):Math.max(ISL.H(x,z),ISL.water(x,z)),fx,puff});function waveStep(dt){Z.step(dt)}
+const Z=makeZones({scene,S,H:(x,z)=>SITE?GY(x,z):Math.max(ISL.H(x,z),ISL.water(x,z)),fx,puff,omen:(k,T,p,v)=>{const d=cam.position.distanceTo(p);omen(k,T,v*Math.max(0,Math.min(1,1.25-d/60))*.55)}});function waveStep(dt){Z.step(dt)}
 function landed(){const p=hero.position,a=S.dashDir,f=V(p.x+Math.sin(a)*.6,p.y+.12,p.z+Math.cos(a)*.6);thud(.34,58);S.shake=Math.max(S.shake,.2);if(p.y<.3&&!S.isle)splat(f,0x14100e,.55);for(let i=0;i<4;i++)fx.push({o:puff(V(f.x+rand(-.6,.6),f.y,f.z+rand(-.6,.6)),0x9a8a78,rand(.5,.9),.36),t:rand(.35,.55),s:1.7,mat:1});burst(f,0xffa050,5,3.2,.3);ringAt(f,S.dashHit&&S.dashHit.size?2.6:1.5,0xff5a2a,.32)}
 function disco(){if(!canAct()||S.discoCd>0)return;S.disco=6;S.discoCd=45;S.beat=0;if(GUEST())rpc('disco');else evt(['disco']);banner('ЗОМБИ-ДИСКОТЕКА! 💃');award('disco')}
 const drones=[],ORIGIN=V(0,0,0);
