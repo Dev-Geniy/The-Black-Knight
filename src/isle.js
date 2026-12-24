@@ -32,7 +32,9 @@ const LAY=['needles','leaves','sand','scree','snow','ash','jungle'],WOOD=['fir',
 export const ground=(x,z)=>{const o={};let s=1;LAY.forEach((k,i)=>s-=o[k]=grid(O[i],512,6,x,z)/15);o.grass=Math.max(0,s);return o},lay=(i,x,z)=>grid(O[i],512,6,x,z)/15,wood=(i,x,z)=>grid(D[i],512,6,x,z)/15;
 let RV=new Map();const rk=(x,z)=>Math.floor(x/24)*4096+Math.floor(z/24);
 // height of the water above this point; the sea is 0
-export function water(x,z){const L=INFO.lake;if(Math.hypot(x+L[0],z-L[1])<150)return L[2];for(const p of INFO.pools)if(Math.hypot(x+p[0],z-p[1])<p[2])return p[3];if(Math.hypot(x+300,z-770)<100)return -99;let b=0,bd=1e9;const l=RV.get(rk(x,z));if(l)for(const [px,pz,y,w] of l){const d=(px-x)**2+(pz-z)**2;if(d<bd){bd=d;b=d<w*w*1.9?y:0}}return b}
+// the sea of the drowned bay can fall and rise
+export const tide={v:0};
+export function water(x,z){const L=INFO.lake;if(Math.hypot(x+L[0],z-L[1])<150)return L[2];for(const p of INFO.pools)if(Math.hypot(x+p[0],z-p[1])<p[2])return p[3];if(Math.hypot(x+300,z-770)<100)return -99;let b=tide.v,bd=1e9;const l=RV.get(rk(x,z));if(l)for(const [px,pz,y,w] of l){const d=(px-x)**2+(pz-z)**2;if(d<bd){bd=d;b=d<w*w*1.9?y:tide.v}}return b}
 export const placeOf=id=>INFO.places.find(p=>p.id===id);
 
 // ---- an even place for a castle: the land is changed in numbers and in the picture, and put back afterwards
@@ -128,8 +130,10 @@ export function clock(t){t=((t%1)+1)%1;const day=.68,a=t<day?t/day*Math.PI:Math.
   sun.color.copy(A.s).lerp(B.s,k);sun.intensity=(A.i+(B.i-A.i)*k)*dip;U.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity*.42);hemi.color.copy(A.a).lerp(B.a,k);hemi.groundColor.copy(A.b).lerp(B.b,k);hemi.intensity=A.k+(B.k-A.k)*k;return{e,night:U.uNight.value}}
 let sk='';export function shade(p,wide){const s=wide,q=s*2/(sun.shadow.mapSize.x||2048),d=U.uSun.value,X=Math.round(p.x/(q*24))*q*24,Z=Math.round(p.z/(q*24))*q*24,c=sun.shadow.camera;if(c.right!==s||c.far!==420){c.left=c.bottom=-s;c.right=c.top=s;c.near=2;c.far=420;c.updateProjectionMatrix()}sun.target.position.set(X,p.y,Z);sun.position.set(X+d.x*190,p.y+d.y*190,Z+d.z*190);sun.target.updateMatrixWorld()}
 
-export async function decode(say){const A=window.ISLE;const [h,o,d,p]=await Promise.all([raw(A.h),raw(A.o),raw(A.d),raw(A.p)]);say(.12);await nap();INFO=A.info;if(!INFO.places.some(p=>p.id==='queen'))INFO.places.push({id:'queen',t:'Омут Королевы',e:-850,n:-672,y:0,flat:30,r:30});if(!INFO.places.some(p=>p.id==='sand'))INFO.places.push({id:'sand',t:'Могила без имени',e:884,n:-138,flat:34,r:34});hg=new Float32Array(N*N);
+export async function decode(say){const A=window.ISLE;const [h,o,d,p]=await Promise.all([raw(A.h),raw(A.o),raw(A.d),raw(A.p)]);say(.12);await nap();INFO=A.info;if(!INFO.places.some(p=>p.id==='queen'))INFO.places.push({id:'queen',t:'Омут Королевы',e:-850,n:-672,y:0,flat:30,r:30});if(!INFO.places.some(p=>p.id==='sand'))INFO.places.push({id:'sand',t:'Могила без имени',e:884,n:-138,flat:34,r:34});if(!INFO.places.some(p=>p.id==='siren'))INFO.places.push({id:'siren',t:'Поющая отмель',e:1224,n:110,flat:34,r:36});hg=new Float32Array(N*N);
   {const n=N*N,q=new Int32Array(n);for(let j=0,k=0;j<N;j++)for(let i=0;i<N;i++,k++){let v=h[k]|h[k+n]<<8;v=(v>>>1)^-(v&1);q[k]=(v<<16>>16)+(i?q[k-1]:0)+(j?q[k-N]:0)-(i&&j?q[k-N-1]:0);hg[k]=q[k]*.015-50}mirror(hg,N)}
+  // the singing shoal: flat, knee deep, with three stone islands to climb
+  {const X0=-1224,Z0=110,A0=Math.PI/2-.12;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i-N/2)*3,z=(j-N/2)*3,r=Math.hypot(x-X0,z-Z0);if(r>50)continue;const k=ss(50,31,r),q=j*N+i;let y=-.5+.1*Math.sin(x*.31)*Math.cos(z*.27);for(let n=0;n<3;n++){const a=(n+.5)/3*6.2832,u=Math.sin(a)*20,w=Math.cos(a)*20,cx=X0+Math.sin(A0)*w+Math.cos(A0)*u,cz=Z0+Math.cos(A0)*w-Math.sin(A0)*u,d=Math.hypot(x-cx,z-cz);y+=3.6*ss(7.4,2.4,d)}hg[q]+=(y-hg[q])*k}}
   O=LAY.map((_,i)=>o.subarray(i*262144,(i+1)*262144));D=WOOD.map((_,i)=>d.subarray(i*262144,(i+1)*262144));P=p;for(const a of[...O,...D])mirror(a,512);mirror(P,N);await nap();
   for(const r of INFO.rivers)for(const [e,z,y,w] of r)for(const i of[-24,0,24])for(const j of[-24,0,24]){const k=rk(-e+i,z+j);let l=RV.get(k);if(!l)RV.set(k,l=[]);l.push([-e,z,y,w])}
   // slopes, hollows, and a picture of both

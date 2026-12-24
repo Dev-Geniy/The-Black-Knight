@@ -594,6 +594,73 @@ def sandk():
     n=22;pt=[H+kh(i/n) for i in range(n+1)];w=[.03 if i<6 else .03+.055*math.sin(min(1,(i-6)/9)*1.57)*(1 if i<17 else max(.05,1-(i-17)/5.2)) for i in range(n+1)];f.path(pt,w,BLADE,0x9a8450,'e2',layer='khb',k=.01,sx=.2)
     f.path([pt[i]+A(.0,0,0) for i in range(4,20)],[.0115 if i<18 else .006 for i in range(4,20)],GLOW,AM,'e2',layer='khg',k=.002,sx=1.35)
     return f
+def siren():
+    "the fifth of the seven: the sea took her on the way to her own wedding. A gown of kelp and nets, a crown of coral, an anchor chain, eight arms under the hem"
+    f=Fig(67);T0=0x8fa3a6;o=man(f,tone=T0,dark=0x3c545c,w=.92,b=.78,arm=.82,leg=.7,gaunt=1.05,head=1.0,sh=.98,hands=1.45,feet=.8,claws=.1,al=1.32,jaw=.85,spread=.58,eye=0x58f0ff,teeth=0xc8ccb8);J=f.J;hd=J['head'];r=R0(67);U_=lambda a,b:r.uniform(a,b)
+    KP=(0x1f3a34,0x16302e,0x2a4a3a,0x122624);CL=(0x7a8f90,0x5e7678,0x90a29c,0x4a6064);CO=(0x7c4034,0xa07460,0x5c2c28);PR=0xd8dcd0;GD=0x8a7a48;CY=0x48e4ff;TN=0x5a3c4c;SU=0xb89aa0
+    # eight arms from under the hem, with rows of suckers
+    for i in range(8):
+        a=i/8*6.283+.39+U_(-.12,.12);d=A(math.sin(a),0,math.cos(a));t=A(-d[2],0,d[0]);k=(-1)**i*U_(.1,.24);L=U_(.55,.85);w=U_(.062,.08)
+        P=[A(0,.55,0)+d*.1,A(0,.26,0)+d*.24,A(0,.07,0)+d*.4+t*k*.4,A(0,.045,0)+d*(.4+L*.4)+t*k,A(0,.05,0)+d*(.4+L*.72)+t*k*.4,A(0,.15,0)+d*(.4+L*.92)-t*k*.4,A(0,.27,0)+d*(.4+L*.84)-t*k*.9,A(0,.27,0)+d*(.4+L*.7)-t*k*.8]
+        f.path(P,[w*1.1,w,w*.92,w*.74,w*.54,w*.36,w*.22,.006],SLIME,TN if i%2 else 0x4a3444,'pelvis',layer='tn%d'%(i%4),k=.03,b1='skirt',ya=.75,yb=.35)
+        for j in range(9):
+            u=j/9*4.2+1.6;q=int(u);g=P[q]*(1-u+q)+P[q+1]*(u-q);z=w*(1.0-.125*u);s=-1 if j%2 else 1;f.tor(g+t*s*z*.75+A(0,-z*.05,0),z*.26,z*.13,BONE,SU,'pelvis',R=axis(t*s+A(0,-.2,0))@rot(1.57),layer='tn%d'%(i%4),k=.004,b1='skirt',ya=.75,yb=.35)
+    # the gown: long, wet, torn, two skirts of it, a net and kelp over them
+    skirt(f,.1,1.0,.36,.15,CLOTH,CL[1],'gw',sz=.92);hem(f,'gw',(0,.2,0),(0,1,0),.14,11)
+    for i in range(40):a=i/40*6.2832;q=A(math.sin(a),0,math.cos(a));f.cap(A(0,.98,0)+q*A(.155,0,.135),A(0,.17+.05*math.sin(i*2.3),0)+q*A(.36,0,.33),.0085,.0145,CLOTH,CL[i%4],'pelvis',layer='gw',k=.012,b1='skirt',ya=.88,yb=.4)
+    for i in range(22):a=i/22*6.283+U_(-.1,.1);q=A(math.sin(a),0,math.cos(a));L=U_(.35,.75);f.path([A(0,1.0,0)+q*A(.158,0,.135),A(0,1.0-L*.45,0)+q*A(.235,0,.215),A(0,1.0-L,0)+q*A(.3,0,.28)],[.026,.03,.004],HAIR,KP[i%4],'pelvis',layer='kp%d'%(i%2),k=.008,sz=.35,b1='skirt',ya=.88,yb=.5)
+    for i in range(16):a=i/16*6.283;f.path([A(.17*math.sin(a),.94,.148*math.cos(a)),A(.235*math.sin(a+.35),.72,.21*math.cos(a+.35)),A(.3*math.sin(a),.48,.27*math.cos(a))],[.0045]*3,LEATHER,0x9a8a62,'pelvis',layer='net0',k=.002,b1='skirt',ya=.88,yb=.5);f.path([A(.17*math.sin(a),.94,.148*math.cos(a)),A(.235*math.sin(a-.35),.72,.21*math.cos(a-.35)),A(.3*math.sin(a),.48,.27*math.cos(a))],[.0045]*3,LEATHER,0x9a8a62,'pelvis',layer='net1',k=.002,b1='skirt',ya=.88,yb=.5)
+    for i in range(16):a=U_(0,6.28);y=U_(.3,.85);p=A(math.sin(a)*(.15+.23*(1-y)),y,math.cos(a)*(.135+.215*(1-y)));f.cone(p,p+A(math.sin(a),.25,math.cos(a))*.03,.022,.009,BONE,0xb4b09c,'pelvis',layer='bar',k=.006,b1='skirt',ya=.88,yb=.5)
+    # a corset of whale bone, laced with a chain, pearls run round it
+    for i in range(15):a=(i-7)*.43;q=A(math.sin(a),0,math.cos(a));f.path([A(0,.97,0)+q*A(.15,0,.128),A(0,1.12,0)+q*A(.127,0,.108),A(0,1.27,0)+q*A(.155,0,.128)],[.0125,.0105,.0085],BONE,0xb8b49a,'spine',layer='cor',k=.004,b1='chest',ya=1.14,yb=1.25)
+    f.cap((0,.98,0),(0,1.24,0),.135,.133,CLOTH,0x27383c,'spine',sx=1.1,sz=.92,layer='crs',k=.02,b1='chest',ya=1.14,yb=1.25)
+    ring(f,(0,.99,0),.165,.145,.017,IRON,0x4a4038,'pelvis',n=22,layer='belt');f.ell((0,.98,.15),(.05,.06,.02),IRON,0x3a332c,'pelvis',layer='belt',k=.004);f.ell((0,.98,.168),(.018,.028,.01),GLOW,CY,'pelvis',layer='heart',k=0)
+    # the open throat of the chest: what sings in there
+    f.cut('ell',(0,1.335,.115),(.026,.07,.05),layer='body',k=.016);f.ell((0,1.335,.062),(.026,.06,.03),GLOW,CY,'chest',layer='heart',k=0)
+    for i in range(5):f.cap((-.034,1.385-.026*i,.098),(.034,1.378-.026*i,.098),.0028,.0028,HAIR,0x0c1416,'chest',layer='st',k=.001)
+    for j in range(3):
+        for i in range(15):a=(i-7)*(.2-.012*j);q=A(math.sin(a),0,math.cos(a));p=A(0,1.5-.03*j-(.05+.03*j)*max(0,math.cos(a)),-.012)+q*A(.085+.035*j,0,.078+.022*j);f.ell(p,(.0095+.001*j,)*3,BONE,PR,'chest' if j else 'neck',layer='pr%d'%(j%2),k=.001)
+    # shoulders: shells and coral
+    for n,s in(('L',-1),('R',1)):
+        U,E,H=J['ua'+n],J['fa'+n],J['ha'+n];D=f.D['ua'+n];R=axis(-D)@rot(0,0,s*.4)
+        for i in range(3):f.dome(U+D*(.0+.045*i)+A(s*.012,.016,0),(.098-.01*i,.1,.108-.01*i),.02,BONE if i%2==0 else SCALE,(0x9a8f88,0x5a6a70,0x8a7a78)[i],'ua'+n,R=R,t=.0085,layer='sh%d'%i+n)
+        def cor(p,d,L,w,dep,b,lay):
+            d=d/np.linalg.norm(d);q=p+d*L;f.cap(p,q,w,w*.68,BONE,CO[dep%3],b,layer=lay,k=.008)
+            if dep<3:
+                for e in(-1,1):cor(q-d*L*.12,d+A(U_(-.25,.25)+e*.5,U_(-.05,.3),U_(-.4,.4)),L*U_(.6,.78),w*.68,dep+1,b,lay)
+        for i in range(3):cor(U+A(s*(.02+.045*i),.09-.02*i,-.03),A(s*(.35+.3*i),1,-.3),.075-.008*i,.0135,0,'ua'+n,'co'+n)
+        for i in range(7):t=U_(0,.9);p=E+(H-E)*t+A(s*.02,0,0);f.path([p,p+A(s*.012,-.1,0),p+A(0,-U_(.18,.36),U_(-.03,.03))],[.017,.014,.002],HAIR,KP[i%4],'fa'+n,layer='sl'+n,k=.008,sz=.4)
+        for i in range(8):p=U+(E-U)*U_(.2,1)+A(s*.03,.012,U_(-.03,.03));f.cone(p,p+A(s*.6,.5,U_(-.5,.5))*.028,.014,.006,BONE,0xaaa692,'ua'+n,layer='bar',k=.005)
+    # an anchor chain round the left arm, its end hangs
+    E,H=J['faL'],J['haL'];D=(H-E)/np.linalg.norm(H-E)
+    for i in range(20):a=i*.95;x=axis(D);q=E+D*(.03+.0125*i)+x@A(math.sin(a)*.044,0,math.cos(a)*.044);f.tor(q,.0165,.0052,IRON,0x5a4638,'faL',R=x@rot(1.57*(i%2),a,.4),layer='ch%d'%(i%2),k=.001)
+    for i in range(9):f.tor(H+A(-.02,-.03-.026*i,0),.0165,.0052,IRON,0x5a4638,'faL',R=rot(0,1.57*(i%2),0),sx=.75,layer='ch%d'%(i%2),k=.001)
+    c0=H+A(-.02,-.29,0);f.cap(c0,c0+A(0,-.15,0),.011,.012,IRON,0x4a3a30,'faL',layer='anc',k=.004);f.cap(c0+A(-.045,-.02,0),c0+A(.045,-.02,0),.008,.008,IRON,0x4a3a30,'faL',layer='anc',k=.004)
+    for s in(-1,1):f.path([c0+A(0,-.15,0),c0+A(s*.05,-.14,0),c0+A(s*.085,-.09,0)],[.0125,.0115,.007],IRON,0x4a3a30,'faL',layer='anc',k=.004);f.cone(c0+A(s*.085,-.1,0),c0+A(s*.095,-.055,0),.022,.002,IRON,0x4a3a30,'faL',layer='anc',k=.003,sz=.4)
+    # hair, a river of it, on two joints
+    f.par[18]=4;f.par[19]=18;J['e0']=hd+A(0,.04,-.09);J['e1']=A(0,1.12,-.22)
+    for i in range(46):
+        x=(i%23-11)/11;k=i//23;p=hd+A(math.sin(x*1.5)*.082,.12-.06*abs(x)-.03*k,-.02-.075*math.cos(x*1.45));L=U_(.95,1.4)
+        f.path([p,A(x*.12,1.45,-.15-.03*k),A(x*.17+U_(-.02,.02),1.1,-.23-.03*k),A(x*.21+U_(-.05,.05),1.55-L,-.25+U_(-.05,.04))],[.02,.029,.026,.003],HAIR,KP[(i*7)%4],'e0',layer='hr%d'%(i%4),k=.014,sz=.6,b1='e1',ya=1.3,yb=.95)
+    for s in(-1,1):
+        for i in range(5):f.path([hd+A(s*.06,.13-.02*i,.03-.02*i),hd+A(s*(.1+.004*i),.0,.045-.02*i),A(s*(.105+.012*i),1.38,.09-.03*i),A(s*(.1+.02*i),1.16-U_(0,.12),.125-.03*i)],[.015,.018,.016,.002],HAIR,KP[i%4],'head',layer='hr%d'%(i%4),k=.01,sz=.6,b1='chest',ya=1.55,yb=1.42)
+    f.ell(hd+A(0,.115,-.028),(.086,.078,.09),HAIR,KP[1],'head',layer='hr0',k=.02)
+    # a crown of coral and the ribs of a ship, one blue shard
+    ring(f,hd+A(0,.155,-.008),.085,.095,.0125,GOLD,GD,'head',n=20,layer='crn',tilt=.1)
+    for i in range(9):
+        a=(i-4)*.52;d=A(math.sin(a),0,math.cos(a));p=hd+A(0,.16,-.008)+d*A(.086,0,.095);cor(p,d*.35+A(0,1,0),(.085,.11,.095)[i%3]+(.03 if i==4 else 0),.0125,1 if i%2 else 0,'head','cr%d'%(i%2))
+    f.ell(hd+A(0,.172,.098),(.013,.028,.009),GLOW,CY,'head',layer='shard',k=0)
+    for i in range(9):a=(i-4)*.3;f.ell(hd+A(math.sin(a)*.082,.128,math.cos(a)*.094-.004),(.0075,.011,.0075),BONE,PR,'head',layer='pr0',k=.001)
+    # the trident, grown over with shells
+    f.par[20]=11;H=J['haR']+f.D['haR']*.09;J['e2']=H;z=A(0,0,1);f.cap(H-z*.62,H+z*.78,.0165,.0165,GOLD,0x5a6a58,'e2',layer='td',k=.004)
+    for i in range(9):f.tor(H+z*(-.55+.14*i),.0185,.005,GOLD,GD,'e2',R=rot(1.57),layer='td',k=.002)
+    f.ell(H-z*.65,(.026,.026,.045),GOLD,GD,'e2',layer='td',k=.008);b=H+z*.78;f.ell(b,(.035,.05,.04),GOLD,GD,'e2',layer='td',k=.012)
+    f.path([b,b+z*.2,b+z*.44],[.017,.02,.002],BLADE,0x8a9a98,'e2',layer='tb',k=.006,sx=.55)
+    for s in(-1,1):f.path([b,b+A(0,s*.1,.02),b+A(0,s*.145,.12),b+A(0,s*.13,.36)],[.018,.018,.0175,.002],BLADE,0x8a9a98,'e2',layer='tb',k=.006,sx=.55);f.path([b+A(0,s*.13,.3),b+A(0,s*.165,.24)],[.011,.002],BLADE,0x8a9a98,'e2',layer='tb',k=.004)
+    f.path([b+z*.03,b+z*.2,b+z*.34],[.007,.008,.002],GLOW,CY,'e2',layer='tg',k=.001,sx=2.4)
+    for i in range(9):p=H+z*(.25+.05*i)+A(U_(-.014,.014),U_(-.016,.016),0);f.cone(p,p+A(U_(-1,1),U_(-1,1),0)*.024,.014,.006,BONE,0xaaa692,'e2',layer='td',k=.005)
+    for i in range(4):p=H+z*(.6+.05*i);f.path([p,p+A(.01,-.12,0),p+A(0,-U_(.2,.34),.02)],[.013,.012,.002],HAIR,KP[i],'e2',layer='td',k=.006,sz=.5)
+    print(len(f.L),'layers');return f
 def raven():
     "the fourth of the seven: a king who gave his face to the birds. Wings on his back, a skull with a beak, other kings' gold on his belt"
     f=Fig(41);o=man(f,tone=0x3c3a44,dark=0x201e28,w=.9,b=.86,arm=.8,leg=.72,gaunt=1.25,sh=1.04,hands=1.6,feet=0,claws=.12,al=1.36,spread=.6,nohead=1);J=f.J;hd=J['head'];r=R0(41);U_=lambda a,b:r.uniform(a,b)
@@ -671,4 +738,4 @@ def raven():
     for i in range(9):a_=2.05+i/8*2.18;d=A(math.sin(a_),0,math.cos(a_));fe(P(0,.06,-.05)+d*A(.06,0,.06),d*.75+A(0,.72+.25*math.cos((i-4)*.6),0),.34+.12*(i%2),.034,'head','qu%d'%(i%2),nrm=-d+A(0,.8,0))
     f.ell(P(0,.11,.058),(.012,.026,.009),GLOW,VI,'head',layer='shard',k=0);return f
 sm_=lambda k:(lambda k:k*k*(3-2*k))(max(0,min(1,k)))
-ALL=dict(sandk=sandk,raven=raven,troll=troll,queen=queen,walk=walk,run=run,armor=armor,brute=brute,bomber=bomber,gold=gold,shaman=shaman,flyer=flyer,spit=spit,ram=ram,skel=skel,shield=shield,ghost=ghost,blob=blob,hound=hound,boss=boss,chief=chief,stump=stump)
+ALL=dict(siren=siren,sandk=sandk,raven=raven,troll=troll,queen=queen,walk=walk,run=run,armor=armor,brute=brute,bomber=bomber,gold=gold,shaman=shaman,flyer=flyer,spit=spit,ram=ram,skel=skel,shield=shield,ghost=ghost,blob=blob,hound=hound,boss=boss,chief=chief,stump=stump)
