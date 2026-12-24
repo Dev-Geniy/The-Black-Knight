@@ -74,7 +74,7 @@ export function makeSiren(X){let slow=1;const SEEN=new Set();const {S,hero,FX,fx
  function sleep(){wipe();want_=0;z.g.position.set(TX,H(TX,TZ)+DEEP,TZ);z.hp=z.max*(1-stage()/3);st='sleep';al=DEEP;S.bossOn=0;S.seaT=0;far=0;tired=caught=false;fails=0;stag=0}
  function wake(){if(!z||z.dead||st!=='sleep'||S.cine)return;X.CINE.start('sirenwake',z,1)}
  function done(k){caught=tired=false;fails=0;stag=0;const p=z.g.position;want_=0;for(const e of arms)e.gone=1;if(k==='sirenwake'){const h=hero.position;al=0;p.y=H(p.x,p.z);go('idle');cd=1;S.bossOn=1;tideT=9;songT=5;S.camYaw=Math.atan2(p.x-h.x,p.z-h.z);S.camPitch=.12;X.talk('Щупальце поднимается и замирает над вами, прежде чем упасть. Запоёт — бейте в колокол, она его не выносит!');return}
-  if(k==='siren3'){S.bossOn=0;S.seaT=0;return}
+  if(k==='siren3'){S.bossOn=0;S.seaT=0;[0,1,2].forEach(i=>setTimeout(()=>{const e=bells[i];if(e)swing(e,.9-.2*i)},900+i*1300));setTimeout(()=>X.song(.35,3.4,.8),4800);return}
   S.wph=stage()+1;z.hp=z.max*(1-S.wph/3);al=0;p.y=H(p.x,p.z);go('idle');cd=1.1;tideT=3;songT=9;X.save();X.talk(S.wph===1?'Её голос сорван! Теперь она зовёт море. Уйдёт вода — бегите на каменный остров.':'Сердце пробито! Ещё раз, мой король: поймайте её тень у колокола.')}
  // the end of a part: she goes round under the water, and only her shadow is seen. A bell struck over the shadow will throw her out
  function hunt(){wipe();fails=0;sub('hunt');z.hs='sink';z.hp=Math.max(z.hp,z.max*(1-(stage()+1)/3)+1);X.sfx('wraith',.8,.7,.2);X.rush(.5,2.4,500);X.banner('Ударь в колокол, когда её тень рядом с ним');harass=1.5}
