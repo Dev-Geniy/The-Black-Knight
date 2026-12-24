@@ -1,7 +1,7 @@
 // ===== the people of Solvik: fourteen who lived through the Night of Ash, and two who came to the bell.
 // They have names, homes and work. From the end of the second act the dragon takes one of them at dawn.
 import * as THREE from 'three';
-import {zombieModel,foeAnim} from './foes.js';
+import {zombieModel,foeAnim,boneAt,BONE} from './foes.js';
 import {makeRig} from './dragonrig.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},rnd=(a,b)=>a+Math.random()*(b-a),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),{sin,cos,hypot,PI,min,max}=Math;
 // the houses of the village that still stand: x, z, turn, width, depth, height (as the place builds them)
@@ -33,7 +33,7 @@ export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
  const by={};PEOPLE.forEach(p=>by[p.id]=p);let list=[],built=null,dawn=null,lastDay=null,nearT=0,said=null;
  const C0=()=>X.isleP('village'),local=(h,a,b)=>{const [x,z,r]=HOUSES[h],q=cos(r),n=sin(r),c=C0();return[c[0]+x+a*q+b*n,c[1]+z-a*n+b*q]},door=(h,f=1.4)=>local(h,0,HOUSES[h][4]/2+f);
  const st=()=>S.folk||(S.folk={gone:[],news:null});
- const gone=id=>st().gone.includes(id),alive=()=>PEOPLE.filter(p=>!gone(p.id));
+ const gone=id=>st().gone.includes(id)||(st().dead||[]).includes(id),alive=()=>PEOPLE.filter(p=>!gone(p.id));
  // inside a house or a ruin there is no way
  function blocked(x,z){const c=C0();for(const [hx,hz,r,w,d] of[...HOUSES,...RUINS]){const dx=x-(c[0]+hx),dz=z-(c[1]+hz),q=cos(r),n=sin(r),a=dx*q-dz*n,b=dx*n+dz*q;if(Math.abs(a)<w/2+.5&&Math.abs(b)<d/2+.5)return true}const w=[c[0]+1,c[1]+1];if(hypot(x-w[0],z-w[1])<1.9)return true;return hypot(x-c[0],z-c[1])>27}
  // ---- what stands by their doors: a post, a lamp that burns while they live, their thing hung there when they are gone, then a stone
@@ -71,13 +71,34 @@ export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
   if(d.t>3&&d.t<9&&Math.random()<dt*2)X.sfx('wraith',.12,rnd(1.3,1.9),.4);
   if(d.t>14){take(d.id);R.show(false);for(const z of list){z.fear=0;z.home=0}dawn=null;const p=by[d.id];X.banner(`Дракон унёс ${p.g||p.n}`);setTimeout(()=>X.talk(`${p.n}, ${p.r}. Его больше нет, князь.`.replace('Его',p.k==='folkw'?'Её':'Его'),'Мы ничего не смогли сделать. Он уходит слишком высоко.'),1500)}}
  function take(id){const s=st();if(!s.gone.includes(id))s.gone.push(id);const i=list.findIndex(z=>z.p.id===id);if(i>=0){const z=list[i];scene.remove(z.g);z.own.forEach(m=>m.dispose());list.splice(i,1)}if(!dawn||!dawn.seen)s.news=id;marks();X.save()}
+ let crowd=null,marchT=0,gear=[];const KIDS=['arne','solveig','tora','gunnar','ingrid'],TURN=['hakon','astrid','eyvind'],FALL=['oddny','geir','signe','ranveig','astrid','eyvind','brand','bjorn'];
  let sea=null,memoT=0,walkT=0,roots=null,knots=[],grabT=0,stumpT=0;
  const trouble=()=>!S.isle?'':S.deed>=20&&S.deed<=22&&!S.sandDead&&!S.memory?'sand':S.deed>=25&&S.deed<=27&&!S.sirenDead&&!S.walked?'sea':S.deed===31&&!S.undroot?'roots':'';
  function seaAt(){if(sea!==null)return sea;const c=C0();sea=false;for(let r=30;r<=400&&!sea;r+=10)for(let i=0;i<24;i++){const a=i/24*6.283,x=c[0]+sin(a)*r,q=c[1]+cos(a)*r;if(ISL.water(x,q)>H(x,q)+.4){sea=[x,q];break}}return sea}
+ // ---- pitchforks and torches: the people go up to the dragon with the king
+ const stickG=new THREE.CylinderGeometry(.025,.03,1.7,5),woodM=new THREE.MeshStandardMaterial({color:0x5a4430,roughness:1}),flameG=new THREE.ConeGeometry(.12,.38,6),flameM=new THREE.MeshBasicMaterial({color:0xffa040}),prongG=new THREE.CylinderGeometry(.012,.006,.34,4),ironM=new THREE.MeshStandardMaterial({color:0x6a6a70,roughness:.6,metalness:.6});
+ function arm(z,i){const g=new THREE.Group(),st_=new THREE.Mesh(stickG,woodM);g.add(st_);if(i%2){const f=new THREE.Mesh(flameG,flameM);f.position.y=.95;g.add(f);g.fire=f}else for(let k=-1;k<=1;k++){const pr=new THREE.Mesh(prongG,ironM);pr.position.set(k*.06,.98,0);g.add(pr)}scene.add(g);z.gear=g;gear.push(g)}
+ function march(){if(crowd)return;crowd=list.filter(z=>!KIDS.includes(z.p.id));crowd.forEach((z,i)=>{z.slot=i;z.back=0;z.dying=0;z.home=0;z.fear=0;arm(z,i)});for(const z of list)if(KIDS.includes(z.p.id)){z.home=1;z.g.visible=false}S.march=1;marchT=0;crowd.d0=null;crowd.turned=0;
+  X.banner('Хватит ждать');X.talk('Торстейн: «Хватит ждать, князь. Он забрал наших. Мы пойдём с тобой».','Люди берут вилы и факелы. Ведите их к двору драконоборцев у подножия хребта.');X.save()}
+ function endMarch(){if(!crowd)return;for(const g of gear)scene.remove(g);gear=[];crowd=null;despawn();if(S.march===1)S.march=2}
+ function marchStep(dt){const h=hero.position,f=hero.rotation.y,y=X.yard||[496,185],Dy=hypot(h.x-y[0],h.z-y[1]),c=C0();marchT+=dt;if(crowd.d0===null)crowd.d0=hypot(c[0]-y[0],c[1]-y[1]);const pr=1-Dy/crowd.d0;
+  // on the way some turn back. Nobody blames them
+  if(crowd.turned<2&&pr>(crowd.turned?.6:.3)){const z=crowd.find(q=>TURN.includes(q.p.id)&&!q.back)||crowd.find(q=>!q.back&&!FALL.includes(q.p.id)&&q.p.id!=='kari'&&q.p.id!=='torstein');crowd.turned++;if(z){z.back=1;X.talk(`${z.p.n}: «${{hakon:'У меня дети, князь! Простите.',bjorn:'Я пастух, а не воин. Простите меня.',astrid:'Не могу. Ноги не идут. Простите.',eyvind:'Я вернусь к лодке. Простите, князь.'}[z.p.id]||'Простите, князь. Я не могу.'}»`)}}
+  // at the foot of the ridge the dragon comes down on the crowd
+  if(S.deed===36&&X.dragonSt&&X.dragonSt()==='yard'&&!crowd.hit)crowd.hit=marchT;
+  if(crowd.hit){const k=marchT-crowd.hit,who=crowd.filter(q=>!q.back&&!q.dying&&FALL.includes(q.p.id));if((k>1.5&&crowd.burnt!==1&&crowd.burnt!==2||k>4&&crowd.burnt===1)&&who.length){const z=who[0];z.dying=1;crowd.burnt=(crowd.burnt||0)+1;const p=z.g.position;FX.sparks(V(p.x,p.y+1,p.z),90,[3,1.1,.25],9,.16,1.2);for(let i=0;i<14;i++)X.fx&&X.fx.push({o:X.puff(V(p.x+rnd(-1,1),p.y+rnd(0,2),p.z+rnd(-1,1)),0x2a2420,rnd(.6,1.2),.6),t:rnd(1,2),s:1,mat:1,v:V(0,rnd(1,3),0)});X.thud(.9,30);const s_=st();s_.dead=s_.dead||[];s_.dead.push(z.p.id);X.banner(`${z.p.n} ${z.p.k==='folkw'?'погибла':'погиб'} в огне`);X.save()}else if(k>4&&!who.length&&!crowd.burnt)crowd.burnt=2;
+   if(k>6.5&&!crowd.told){crowd.told=1;X.talk('Кари отдаёт вам факел: «Дальше мы не пойдём, князь. Мы унесём раненых. А вы... вернитесь».','Наверх вы пойдёте один.');for(const z of crowd)z.back=1}}
+  if(S.dragDead||S.deed>37||crowd.told&&marchT-crowd.hit>20)return endMarch();
+  for(const z of crowd){const p=z.g.position;if(z.dying){z.dying+=dt;z.cp={w:1,kneel:1,ax:[-1.6,-1.6],az:[-.4,.4],el:[-1,-1],tilt:.7,hx:.6,jaw:.6,y:0};foeAnim(z,dt,{});if(z.dying>2)z.g.visible=false;gearAt(z);continue}
+   let tx,tq,sp=6.5;if(z.back){tx=c[0];tq=c[1];sp=2.4;if(hypot(p.x-h.x,p.z-h.z)>45){z.g.visible=false;if(z.gear)z.gear.visible=false;continue}}else{const i=z.slot,row=Math.floor(i/3),col=i%3-1;tx=h.x-sin(f)*(3.2+row*1.6)+cos(f)*col*1.4;tq=h.z-cos(f)*(3.2+row*1.6)-sin(f)*col*1.4}
+   const dx=tx-p.x,dq=tq-p.z,d=hypot(dx,dq);if(d>45&&!z.back){p.x=tx;p.z=tq}else if(d>.4){const a=Math.atan2(dx,dq);z.g.rotation.y+=wrap(a-z.g.rotation.y)*min(1,dt*6);const s2=min(d,sp*dt*cl(d/2,.3,1.2));p.x+=sin(a)*s2;p.z+=cos(a)*s2}
+   p.y=H(p.x,p.z);z.g.visible=true;z.cp={w:.75,ax:[-.25,-1.25],az:[-.15,.2],el:[-.3,-1.05],tilt:.05,hx:-.05,jaw:0,y:0};foeAnim(z,dt,{});gearAt(z)}}
+ function gearAt(z){const g=z.gear;if(!g)return;g.visible=z.g.visible;const p=boneAt(z,BONE.HAR,V());g.position.set(p.x,p.y+.45,p.z);g.rotation.set(.15,z.g.rotation.y,0);if(g.fire){g.fire.scale.setScalar(1+.25*sin(performance.now()/60+z.slot));if(Math.random()<.08)FX.sparks(V(p.x,p.y+1.4,p.z),2,[2.6,1.2,.3],2,.05,.5)}}
  const due=()=>S.dragDead?0:Math.min(PREY.length,DUE.filter(n=>S.deed>=n).length);
  // ---- what they say
  function words(z){if(trouble()==='sand'&&!(S.memo||[]).includes(z.p.id))return'Я... не помню. Песок забрал имена. Даже лица.';const p=z.p,s=st(),g=s.gone.map(i=>by[i]).filter(Boolean),L=p.l.slice();if(g.length){const q=g[g.length-1];L.push(p.id==='gunnar'?'Пока ты ходишь по острову, он берёт наших людей.':`${q.n} не вернётся. Кто следующий, князь?`)}if(S.dragDead&&g.length)L.push('Мы поставили камни у дверей тех, кого он унёс.');return L[z.line++%L.length]}
  function near(h){if(!list.length||dawn)return null;const tr=trouble();
+  if(S.deed===35&&!S.march&&!crowd){const b=X.bell?X.bell():null;if(b&&hypot(h.x-b[0],h.z-b[1])<5)return{x:b[0],z:b[1],t:'Повести людей к Дракону',go:march}}
   // first: one held by roots, then one walking in his sleep
   for(const z of list){const p=z.g.position,d=hypot(p.x-h.x,p.z-h.z);if(z.grab&&d<2.8)return{x:p.x,z:p.z,t:`Вырвать из корней: ${z.p.n}`,go:()=>free(z,1)};if(z.sleep&&!z.carry&&d<2.6)return{x:p.x,z:p.z,t:`Унести домой: ${z.p.n}`,go:()=>{z.carry=1;z.ct=0;X.sfx('door',.2,1.6,.2)}}}
   let b=null,bd=2.8;for(const z of list){if(z.home||z.sleep||z.grab)continue;const p=z.g.position,d=hypot(p.x-h.x,p.z-h.z);if(d<bd){bd=d;b=z}}if(!b)return null;const p=b.g.position;const ask=tr==='sand'&&!(S.memo||[]).includes(b.p.id);return{x:p.x,z:p.z,t:ask?`Спросить имя: ${b.p.n}`:`Поговорить: ${b.p.n}, ${b.p.r}`,go:()=>{b.talk=2.6;b.wait=Math.max(b.wait,3);b.tx=p.x;b.tz=p.z;if(ask)carve(b);else X.talk(words(b))}}}
@@ -98,12 +119,15 @@ export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
  const knot={step(dt,D,z){if(!z||z.dead)return;const t=performance.now()/1000;z.cp={w:1,ax:[-2.5+.3*sin(t*1.3),-2.5+.3*cos(t*1.1)],az:[-.6,.6],el:[-.2,-.2],tilt:.1*sin(t*.7),hx:-.3,jaw:.4,y:0};foeAnim(z,dt,{})},hurt:(n)=>n,get on(){return!!roots&&knots.some(k=>!k.dead)},frac(){let a=0;for(const k of knots)a+=k.dead?0:max(0,k.hp)/k.max;return knots.length?a/knots.length:0}};
  const night_=()=>ISL.U.uNight.value>.55;
  function step(dt){const h=hero.position,c=C0(),D=hypot(h.x-c[0],h.z-c[1]),open=S.isle&&S.deed>=4&&!S.ev;
-  if(!open||D>210){if(list.length)despawn();if(R&&!dawn)R.show(false)}else{build();if(!list.length&&D<170)spawn()}
+  if(!open||D>210&&!crowd){if(list.length)despawn();if(R&&!dawn)R.show(false)}else{build();if(!list.length&&D<170)spawn()}
   // dawn: the island day turns over
-  const day=Math.floor(S.clock||0);if(lastDay===null)lastDay=day;if(day>lastDay&&S.isle){lastDay=day;const s=st(),n=due();if(s.gone.length<n&&!dawn&&!S.cine){const id=PREY[s.gone.length];startDawn(id,open&&D<170&&list.some(z=>z.p.id===id))}}
+  const day=Math.floor(S.clock||0);if(lastDay===null)lastDay=day;if(day>lastDay&&S.isle){lastDay=day;const s=st(),n=due();if(s.gone.length<n&&!dawn&&!S.cine){const id=PREY.find(i=>!gone(i));if(id)startDawn(id,open&&D<170&&list.some(z=>z.p.id===id))}}
   if(dawn)dawnStep(dt);
   {const s=st();if(s.news2&&!night_()&&open&&D<60&&!S.cine){const p=by[s.news2];s.news2=null;X.talk(`${p.n} ушёл ночью к морю. Утром ${p.k==='folkw'?'её':'его'} нашли на берегу без сознания.`.replace('ушёл',p.k==='folkw'?'ушла':'ушёл'))}}
   const s=st();if(s.news&&open&&D<60&&!S.cine&&!S.bossOn&&(nearT-=dt)<0){const p=by[s.news];s.news=null;X.talk(`Князь! Пока вас не было, на рассвете дракон унёс ${p.g||p.n}.`,'Мы стреляли из луков. Он ушёл слишком высоко.');X.save()}
+  if(crowd){marchStep(dt);return}
+  if(S.dragDead&&!S.buried&&open&&D<60&&!S.cine&&list.length){S.buried=1;marks();X.talk('В логове дракона нашли кости и вещи тех, кого он унёс.','Мы похоронили их у их дверей, князь. Под каждым именем теперь камень.');X.save()}
+  if(S.deed===35&&!S.march&&open&&D<60&&!S.cine&&!S.marchTold&&list.length){S.marchTold=1;X.talk('Князь, люди собрались у колокола.','Торстейн говорит за всех: «Хватит ждать. Поведи нас к нему».')}
   const tr=trouble();if(tr==='roots'&&open)rootsStep(dt,D);else if(roots&&tr!=='roots'){roots=null}
   if(built&&!memo&&S.deed>=20){const [x,q]=[c[0]+6,c[1]-4];memo=new THREE.Mesh(new THREE.BoxGeometry(1.2,2.2,.5),new THREE.MeshStandardMaterial({color:0x8a8478,roughness:1,flatShading:true}));memo.position.set(x,H(x,q)+1,q);memo.castShadow=true;built.g.add(memo)}
   if(built&&!built.tree&&S.rootDead){const [x,q]=[c[0]-5,c[1]+5],g=new THREE.Group(),tr_=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,4,7),new THREE.MeshStandardMaterial({color:0x5a3a22,roughness:1}));tr_.position.y=2;g.add(tr_);for(let i=0;i<6;i++){const l=new THREE.Mesh(new THREE.IcosahedronGeometry(1.3,0),new THREE.MeshStandardMaterial({color:i%2?0x4a8a3a:0x6aa04a,roughness:1,flatShading:true}));l.position.set(sin(i)*1.1,4+(i%3)*.6,cos(i)*1.1);g.add(l)}g.position.set(x,H(x,q),q);built.g.add(g);built.tree=g}
@@ -127,6 +151,6 @@ export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
    const hx=h.x-p.x,hz=h.z-p.z,hd=hypot(hx,hz);if(hd<6&&d<.3&&!z.fear)z.g.rotation.y+=wrap(Math.atan2(hx,hz)-z.g.rotation.y)*min(1,dt*3);
    if(hd<.7&&hd>.01){h.x=p.x+hx/hd*.7;h.z=p.z+hz/hd*.7}
    if(!z.fear)z.cp=null;foeAnim(z,dt,hd<9&&!z.fear?{at:[h.x,h.y,h.z]}:{})}}
- return{knot,step,near,marks,despawn,trouble,get list(){return list},get dawn(){return dawn},due,gone,
-  test(id){const c=C0(),h=hero.position;id=id||PREY[st().gone.length];if(!id)return false;startDawn(id,hypot(h.x-c[0],h.z-c[1])<170&&list.some(z=>z.p.id===id));return true},
-  clear(){despawn();dawn=null;lastDay=null;if(R)R.show(false)}}}
+ return{knot,step,near,marks,despawn,trouble,march,get crowd(){return crowd},endMarch,get list(){return list},get dawn(){return dawn},due,gone,
+  test(id){const c=C0(),h=hero.position;id=id||PREY.find(i=>!gone(i));if(!id)return false;startDawn(id,hypot(h.x-c[0],h.z-c[1])<170&&list.some(z=>z.p.id===id));return true},
+  clear(){if(crowd){for(const g of gear)scene.remove(g);gear=[];crowd=null}despawn();dawn=null;lastDay=null;if(R)R.show(false)}}}
