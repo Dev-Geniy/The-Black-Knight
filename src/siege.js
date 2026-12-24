@@ -6,7 +6,7 @@ const N8=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414
 // a small heap of [distance, cell]
 class Heap{constructor(){this.k=new Float32Array(70000);this.v=new Int32Array(70000);this.n=0}push(k,v){if(this.n>=this.k.length)return;let i=this.n++;const K=this.k,V=this.v;while(i>0){const p=(i-1)>>1;if(K[p]<=k)break;K[i]=K[p];V[i]=V[p];i=p}K[i]=k;V[i]=v}pop(){const K=this.k,V=this.v,r=V[0];this.top=K[0];const k=K[--this.n],v=V[this.n];let i=0;for(;;){let c=i*2+1;if(c>=this.n)break;if(c+1<this.n&&K[c+1]<K[c])c++;if(K[c]>=k)break;K[i]=K[c];V[i]=V[c];i=c}K[i]=k;V[i]=v;return r}}
 const heap=new Heap();
-export function makeSiege({YD,YO,toW,fl,pl}){const R0=YD+1.3;let P=null;const base=new Float32Array(NN),add=new Float32Array(NN),hh=new Float32Array(NN),dist=[0,1,2,3].map(()=>null);
+export function makeSiege({YD,YO,toW,fl,pl}){const R0=YD+1.3;let P=null;const base=new Float32Array(NN),add=new Float32Array(NN),hh=new Float32Array(NN),dng=new Float32Array(NN),dist=Array(12).fill(null),jobs=[];
  const h=(x,z)=>ISL.H(x+P.x,z+P.z)-P.y,Y=(x,z)=>{const m=Math.max(Math.abs(x),Math.abs(z));return m<R0?0:h(x,z)};
  // ---- what the land itself allows: slopes, water, houses and rocks
  function survey(){for(let k=0;k<NN;k++)hh[k]=ISL.Hq(cx(k)+P.x,cz(k)+P.z)-P.y;const q={x:0,y:0,z:0};
@@ -18,10 +18,11 @@ export function makeSiege({YD,YO,toW,fl,pl}){const R0=YD+1.3;let P=null;const ba
  function builds(traps,pads){add.fill(0);for(const t of traps){const w=HARD[t.k];if(!w)continue;const c=Math.cos(t.rot),s=Math.sin(t.rot),L=t.L||2.1;for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const k=ix(t.x+i*C,t.z+j*C),dx=cx(k)-t.x,dz=cz(k)-t.z,u=dx*c-dz*s,v=dx*s+dz*c,D=Math.hypot(Math.max(0,Math.abs(u)-L),v);if(D<1.25)add[k]=Math.max(add[k],w)}}
   for(const p of pads){if(p.slot)continue;const k0=ix(p.x,p.z);for(const [i,j]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const k=k0+i+j*W;if(k>=0&&k<NN&&Math.hypot(cx(k)-p.x,cz(k)-p.z)<1.5)add[k]=Math.max(add[k],55)}}}
  const goal=s=>toW(s,0,15+YO);
- function flow(s){const D=dist[s]||(dist[s]=new Float32Array(NN));D.fill(1e9);const [gx,gz]=goal(s),g=ix(gx,gz);D[g]=0;heap.n=0;heap.push(0,g);while(heap.n){const k=heap.pop(),d=heap.top;if(d>D[k]+1e-3)continue;const i=k%W,j=(k/W)|0;for(const [a,b,l]of N8){const x=i+a,z=j+b;if(x<1||z<1||x>=W-1||z>=W-1)continue;const q=z*W+x;if(base[q]>=1e5)continue;let w=add[q];if(l>1){const u=j*W+x,v=z*W+i;if(base[u]>=1e5||base[v]>=1e5)continue;w=Math.max(w,add[u],add[v])}if(Math.abs(hh[q]-hh[k])>1.25*C*l)continue;const n=d+l*C*(base[q]+base[k])*.5+w;if(n<D[q]-1e-3){D[q]=n;heap.push(n,q)}}}return D}
- const at=(s,x,z)=>dist[s]?dist[s][ix(x,z)]:1e9;
+ // role 0 goes the short way, 1 keeps away from guns and traps, 2 breaks through what stands in front of him
+ function flow(s,role=0){const KA=role===2?.3:1,KD=WD[role],D=dist[s+role*4]||(dist[s+role*4]=new Float32Array(NN));D.fill(1e9);const [gx,gz]=goal(s),g=ix(gx,gz);D[g]=0;heap.n=0;heap.push(0,g);while(heap.n){const k=heap.pop(),d=heap.top;if(d>D[k]+1e-3)continue;const i=k%W,j=(k/W)|0;for(const [a,b,l]of N8){const x=i+a,z=j+b;if(x<1||z<1||x>=W-1||z>=W-1)continue;const q=z*W+x;if(base[q]>=1e5)continue;let w=add[q]<50?add[q]*KA:add[q];if(l>1){const u=j*W+x,v=z*W+i;if(base[u]>=1e5||base[v]>=1e5)continue;w=Math.max(w,add[u]<50?add[u]*KA:add[u],add[v]<50?add[v]*KA:add[v])}w+=dng[q]*KD*l;if(Math.abs(hh[q]-hh[k])>1.25*C*l)continue;const n=d+l*C*(base[q]+base[k])*.5+w;if(n<D[q]-1e-3){D[q]=n;heap.push(n,q)}}}return D}
+ const at=(s,x,z,r=0)=>{const D=dist[s+r*4]||dist[s];return D?D[ix(x,z)]:1e9};
  // where to go from here: a point a few steps down the field
- function next(s,x,z,n,out){const D=dist[s];let k=ix(x,z);for(let t=0;t<n;t++){let b=k,bd=D[k];const i=k%W,j=(k/W)|0;for(const [a,c]of N8){const X=i+a,Z=j+c;if(X<0||Z<0||X>=W||Z>=W)continue;const q=Z*W+X;if(D[q]<bd){bd=D[q];b=q}}if(b===k)break;k=b}out[0]=cx(k);out[1]=cz(k);return D[k]}
+ function next(s,x,z,n,out,r=0){const D=dist[s+r*4]||dist[s];let k=ix(x,z);for(let t=0;t<n;t++){let b=k,bd=D[k];const i=k%W,j=(k/W)|0;for(const [a,c]of N8){const X=i+a,Z=j+c;if(X<0||Z<0||X>=W||Z>=W)continue;const q=Z*W+X;if(D[q]<bd){bd=D[q];b=q}}if(b===k)break;k=b}out[0]=cx(k);out[1]=cz(k);return D[k]}
  function trail(s,x,z){const o=[[x,z]],q=[0,0];let X=x,Z=z;for(let i=0;i<120;i++){const d=next(s,X,Z,3,q);if(q[0]===X&&q[1]===Z)break;X=q[0];Z=q[1];o.push([X,Z]);if(d<=0)break}
   // smooth it a little
   for(let r=0;r<2;r++)for(let i=1;i<o.length-1;i++)o[i]=[(o[i-1][0]+o[i][0]*2+o[i+1][0])/4,(o[i-1][1]+o[i][1]*2+o[i+1][1])/4];const g=goal(s);o[o.length-1]=g;o.push(toW(s,0,3));return o}
@@ -37,6 +38,11 @@ export function makeSiege({YD,YO,toW,fl,pl}){const R0=YD+1.3;let P=null;const ba
   for(let i=0;i<900&&crystals.length<9;i++){const a=rnd(i+50)*6.283,r=26+rnd(i+951)*52,x=Math.round(Math.sin(a)*r),z=Math.round(Math.cos(a)*r);if(free(x,z)&&crystals.every(c=>Math.hypot(c[0]-x,c[1]-z)>17)&&barrels.flat().every(c=>Math.hypot(c[0]-x,c[1]-z)>4))crystals.push([x,z])}
   return{portals,routes,barrels,crystals}}
  // something was built or broken: the ways change
- function rebuild(traps,pads,sides){builds(traps,pads);for(const s of sides)flow(s)}
+ // guns: [x,z,reach,weight]; how much each role fears them. The straight ways are counted at once, the others one a frame
+ let WD=[0,0,0];function rebuild(traps,pads,sides,guns=[],fear=[0,0,0]){builds(traps,pads);WD=fear;dng.fill(0);if(fear[1])for(const [gx,gz,r,w] of guns){const n=Math.ceil(r/C),i0=Math.round((gx+M)/C),j0=Math.round((gz+M)/C);for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const a=i0+i,b=j0+j;if(a<0||b<0||a>=W||b>=W)continue;const d=Math.hypot(i,j)*C;if(d<=r)dng[b*W+a]+=w*(1.25-.6*d/r)}}
+  jobs.length=0;for(const s of sides)flow(s);if(fear[1])for(const s of sides)jobs.push([s,1],[s,2]);else dist.fill(null,4)}
+ const work=()=>{const j=jobs.shift();if(j)flow(...j)},danger=(x,z)=>dng[ix(x,z)];
+ // how far from the goal the first gun reaches the straight way
+ function edge(s,x,z){const q=[x,z];let e=0;for(let i=0;i<90;i++){const d=next(s,q[0],q[1],2,q);if(dng[ix(q[0],q[1])]>0){e=d;break}if(d<2)break}return e}
  const blocked=(x,z)=>base[ix(x,z)]>=1e5;
- return{open,settle,rebuild,next,at,trail,Y,h,blocked,flow,goal,get P(){return P},cost:(x,z)=>base[ix(x,z)]}}
+ return{open,settle,rebuild,work,edge,danger,next,at,trail,Y,h,blocked,flow,goal,get P(){return P},cost:(x,z)=>base[ix(x,z)]}}

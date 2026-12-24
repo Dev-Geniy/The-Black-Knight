@@ -1,6 +1,6 @@
 // ===== what stands on the island: ruins, bones, giants of stone, the castle on the shore
 import * as THREE from 'three';
-import {propMesh,propMat} from './props.js';import {aged,clothMat,flagG,dropG,_bt as brickTex,brickB,V,M,Kit,B,C,SP,K,T,CP,D,planar,tx,stoneTex,stoneN,woodTex,woodB,rockTex,rockN,buildPart,toW,ROT,YD,basic,dotTex,metalTex,metalN} from './world.js';
+import {propMesh,propMat} from './props.js';import {aged,clothMat,flagG,dropG,_bt as brickTex,brickB,V,M,Kit,B,C,SP,K,T,CP,D,planar,tx,stoneTex,stoneN,woodTex,woodB,rockTex,rockN,buildPart,toW,ROT,YD0 as YD,basic,dotTex,metalTex,metalN} from './world.js';
 import {H,atmo,INFO,U,water} from './isle.js';
 import {G,crown,limbs,hang,hsh,U_,seed,dirA,sideOf} from './isleflora.js';
 const Hf=Math.PI/2,mk=({k,...o},s)=>{const [ms,di]=o.age||[0,.35];delete o.age;const m=aged(atmo(M(0xffffff,{vertexColors:true,...o})),ms,di,1.2);o.k=k;m.sc=s;m.color.setScalar(o.k||1.5);return m};
@@ -25,7 +25,7 @@ export class Places{constructor(fl){this.fl=fl;this.g=new THREE.Group();this.L=[
   wall(x,z,hx,hz,r=0,top=99){this.box.push([x,z,hx,hz,Math.cos(r),Math.sin(r),top])}
   post(x,z,r,top=99){this.fl.solid.push([x,z,r,top])}
   *make(){const fl=this.fl;for(const p of INFO.places){seed(p.id.length*97+p.id.charCodeAt(0)*13+p.id.charCodeAt(1));const f=this['p_'+p.id]||this['p_'+p.id.replace(/\d+$/,'')];if(f)f.call(this,p,fl);yield p.t}this.wild(fl);fl.finish()}
-  p_castle(p){const g=new THREE.Group(),add=(t,l,x,z,r,o)=>{const q=buildPart(t,l);q.g.position.set(x,0,z);q.g.rotation.y=r;if(t==='gate')q.door&&(q.door.visible=false);q.g.traverse(m=>{if(m.isMesh&&m.material.isMeshStandardMaterial&&!m.material.onBeforeCompile.toString().includes('ft')){m.material=m.material.clone();atmo(m.material)}});g.add(q.g);return q};
+  p_castle(p){const g=new THREE.Group(),add=(t,l,x,z,r,o)=>{const q=buildPart(t,l,null,true);q.g.position.set(x,0,z);q.g.rotation.y=r;if(t==='gate')q.door&&(q.door.visible=false);q.g.traverse(m=>{if(m.isMesh&&m.material.isMeshStandardMaterial&&!m.material.onBeforeCompile.toString().includes('ft')){m.material=m.material.clone();atmo(m.material)}});g.add(q.g);return q};
     const s0=1.25,X=-p.e,Z=p.n;for(let s=0;s<4;s++){for(const [t,u] of[['gate',0],['wall',8.1],['wall',-8.1]]){const [x,z]=toW(s,u,YD);add(t,t==='gate'?2:2,x,z,ROT[s]);if(t==='wall'){const w=toW(s,u,YD);this.wall(X+w[0]*s0,Z+w[1]*s0,(s%2?1.1:5.9)*s0,(s%2?5.9:1.1)*s0)}else for(const q of[-2.3,2.3]){const w=toW(s,q,YD);this.post(X+w[0]*s0,Z+w[1]*s0,.7)}}}for(const [x,z] of[[1,1],[-1,1],[-1,-1],[1,-1]]){add('corner',2,x*(YD+.6),z*(YD+.6),Math.PI/4);this.post(X+x*(YD+.6)*s0,Z+z*(YD+.6)*s0,2.6)}add('hq',7,0,0,0);this.post(X,Z,4.6*s0);g.scale.setScalar(s0);this.add(p,g,0,1600);
     // fires along the way to the gates
     const s=new Set_();for(const [x,z] of[[4,24],[-4,24],[5,34],[-5,34],[6,45],[-6,45]]){s.a('stone',C(.28,.4,1.5,8),0x8a8a90,[x,.75,z]).a('metal',C(.55,.25,.4,10),0x55504a,[x,1.65,z]);this.fires.push([X+x,p.n+z,2.4,H(X,Z+30),0,1.1,1.62]);this.post(X+x,Z+z,.5)}this.add({...p,y:H(X,Z+30)},s,0,300);
