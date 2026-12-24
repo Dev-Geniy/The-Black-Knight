@@ -506,6 +506,94 @@ def queen():
         for i in range(5):p=g(.3+.14*i);f.path([p,p+A(0,-.07,.005),p+A(U_(-.02,.02),-U_(.12,.24),0)],[.008,.007,.0015],HAIR,LF[i%3],'head',layer='mos',k=.006,sz=.5)
     for i in range(9):a=(i-4)*.36;p=hd+A(math.sin(a)*.08,.165,-.008+math.cos(a)*.088);f.cap(p,p+A(math.sin(a)*.02,.05+.05*(i%2)+.05*(i==4),math.cos(a)*.02),.009,.0015,BONE,0xb8b48c,'head',layer='crn',k=.006)
     f.ell(hd+A(0,.172,.094),(.0135,.026,.009),GLOW,0x7cff40,'head',layer='shard',k=0);return f
+def sandk():
+    "the fourth of the seven: he ordered the desert to bury his name with him, and it did. A mummy under a broken mask of gold"
+    f=Fig(53);T0=0x7a5c3a;o=man(f,tone=T0,dark=0x3a2818,w=1.1,b=1.12,arm=1.0,leg=.92,gaunt=1.2,sh=1.16,hands=1.45,feet=1.15,claws=.07,al=1.2,spread=.6,nohead=1);J=f.J;hd=J['head'];r=R0(53);U_=lambda a,b:r.uniform(a,b)
+    LN=(0x9c8862,0x86724c,0x705c3c,0xa8966e);GD=0xa8782a;DK=0x16202e;AM=0xffa828;BC=0xc8b48c
+    # strips of linen: they go round the arms, the legs and the body, some hang loose
+    def wrap(a,b,ra,rb,n,bone,lay,sz=1,skip=.12):
+        a=np.asarray(a,float);b=np.asarray(b,float);d=b-a;L=np.linalg.norm(d);d/=L;R=axis(d)
+        for i in range(n):
+            if U_(0,1)<skip:continue
+            t=(i+.5)/n;c=a+(b-a)*t;q=ra+(rb-ra)*t;Q=R@rot(U_(-.28,.28),0,U_(-.28,.28));P=[c+Q@A(math.sin(k/12*6.2832)*q,0,math.cos(k/12*6.2832)*q*sz) for k in range(13)];f.path(P,[L/n*.44]*13,CLOTH,LN[i%4],bone,layer=lay+str(i%2),k=.004,sx=.34)
+    def loose(p,d,L,bone,lay='ls',w=.022):
+        p=np.asarray(p,float);d=np.asarray(d,float);f.path([p,p+d*L*.35+A(0,-.12*L,0),p+d*L*.55+A(0,-.55*L,0),p+d*L*.5+A(0,-L,0)],[w,w*.95,w*.8,w*.3],CLOTH,LN[int(U_(0,3.9))],bone,layer=lay,k=.004,sz=.28)
+    for n,s in(('L',-1),('R',1)):
+        U,E,H=J['ua'+n],J['fa'+n],J['ha'+n];D=f.D['ua'+n];wrap(U+D*.13,E-D*.02,.056,.046,7,'ua'+n,'wu'+n);wrap(E+D*.05,H-D*.0,.047,.034,8,'fa'+n,'wf'+n,skip=.05)
+        k_=J['sh'+n];an=J['ft'+n];h=J['th'+n];wrap(h+A(0,-.16,0),k_+A(0,.05,0),.083,.062,7,'th'+n,'wt'+n,1.08);wrap(k_+A(0,-.05,0),an+A(0,.05,0),.058,.038,8,'sh'+n,'ws'+n,1.1,.06)
+        for i in range(3):loose(E+D*(.04+.07*i)+A(s*.02,-.02,0),A(s*.25,0,U_(-.4,.2)),U_(.2,.42),'fa'+n)
+        loose(k_+A(s*.04,-.06,-.02),A(s*.3,0,-.4),.26,'sh'+n)
+        # gold on the arms: a wide bracelet, a ring over the elbow, shoulders of scale plates
+        f.plate(E+(H-E)*.8,axis(H-E),.055,.053,.045,GOLD,GD,'fa'+n,ang=6.2,layer='gb',bead=.006);f.plate(E+(H-E)*.8,axis(H-E),.018,.056,.05,GOLD,DK,'fa'+n,ang=6.2,layer='gb2')
+        f.plate(U+(E-U)*.62,axis(E-U),.03,.06,.056,GOLD,GD,'ua'+n,ang=6.2,layer='gb',bead=.005)
+        R=axis(-D)@rot(0,0,s*.45)
+        for i in range(4):f.dome(U+D*(-.005+.043*i)+A(s*.016,.018,0),(.112-.004*i,.115,.12-.005*i),.018,GOLD if i%2==0 else IRON,GD if i%2==0 else 0x2a2a30,'ua'+n,R=R,t=.0085,layer='pd%d'%i+n)
+        for i in range(3):p=U+A(s*(.03+.045*i),.1-.03*i,-.01);f.cap(p,p+A(s*(.045+.04*i),.15-.025*i,-.02),.021,.002,HORN,0x2a221a,'ua'+n,layer='sp',k=.008)
+        # sandals of gold and iron
+        f.ell(an+A(s*.01,-.055,.05),(.052,.016,.13),LEATHER,0x3a2414,'ft'+n,layer='snd',k=.006);f.plate(an+A(0,-.02,-.006),rot(),.05,.052,.055,GOLD,GD,'ft'+n,ang=4.4,layer='gb')
+        K=k_;f.plate(K+(an-K)*.45+A(0,0,.012),axis(an-K),.13,.062,.05,GOLD,GD,'sh'+n,ang=3.0,layer='gr',keel=.012,bead=.006);f.ell(K+A(0,.01,.05),(.045,.055,.03),GOLD,GD,'sh'+n,layer='gr',k=.01)
+    wrap((0,1.0,0),(0,1.24,0),.148,.16,7,'spine','wb',.78,.1)
+    for i in range(3):f.path([A(-.16,1.2+.06*i,.075),A(-.05,1.27+.05*i,.125),A(.08,1.33+.03*i,.118),A(.17,1.4,.05)],[.021]*4,CLOTH,LN[i],'chest',layer='wx',k=.004,sz=.32)
+    # the breast is torn open: ribs and a heart of hot sand
+    f.cut('ell',(.0,1.25,.125),(.05,.085,.06),layer='body',k=.018);f.ell((0,1.25,.062),(.044,.066,.034),GLOW,AM,'chest',layer='heart',k=0)
+    for s in(-1,1):
+        for i in range(4):y=1.305-.036*i;f.path([A(s*.09,y+.012,.095),A(s*.045,y+.004,.132),A(s*.008,y-.008,.133)],[.0095,.0085,.0045],BONE,BC,'chest',layer='ribs',k=.006)
+    for i in range(8):a=i*.785;p=A(.045*math.sin(a),1.25+.072*math.cos(a),.118);f.path([p,p+A(.045*math.sin(a),.045*math.cos(a),.004),p+A(.085*math.sin(a+.25),.085*math.cos(a+.2),-.02)],[.0055,.004,.0015],GLOW,AM,'chest',layer='heart',k=.002)
+    # the broad collar of a pharaoh, five rows of gold and dark enamel
+    for j in range(5):
+        for i in range(26):
+            a=(i+.5*(j%2))/26*6.2832;q=A(math.sin(a),0,math.cos(a));p=A(0,1.52-.024*j-.012*max(0,math.cos(a))*j,-.015)+q*A(.082+.033*j,0,.072+.022*j);R=axis(q*A(1,0,1)*.95+A(0,-.62-.06*j,0));f.box(p,(.0125+.0022*j,.0185,.0052),GOLD,(GD,DK,GD,0x7a1c14,GD)[j],'chest' if j else 'neck',R=R,r=.004,layer='co%d'%(j%2),k=.002)
+    for i in range(13):a=(i-6)*.2;q=A(math.sin(a),0,math.cos(a));p=A(0,1.385-.05*math.cos(a),-.015)+q*A(.222,0,.168);f.ell(p,(.0085,.016,.0085),GOLD,GD,'chest',layer='co0',k=.002)
+    # belt, a scarab, a pleated kilt with a stiff golden front and torn linen
+    ring(f,(0,1.0,0),.172,.142,.02,GOLD,GD,'pelvis',n=24,layer='belt');ring(f,(0,.965,0),.178,.148,.013,LEATHER,0x241810,'pelvis',n=24,layer='belt')
+    c0=A(0,.985,.165);f.ell(c0,(.042,.05,.022),GOLD,0x1c3440,'pelvis',layer='scb',k=.004);f.ell(c0+A(0,.045,.004),(.026,.018,.018),GOLD,GD,'pelvis',layer='scb',k=.006);f.ell(c0+A(0,.0,.02),(.012,.016,.008),GLOW,AM,'pelvis',layer='heart',k=0)
+    for s in(-1,1):
+        for i in range(3):f.path([c0+A(s*.03,.024-.024*i,.004),c0+A(s*.065,.04-.034*i,.006),c0+A(s*.08,.02-.045*i,.0)],[.007,.006,.002],GOLD,GD,'pelvis',layer='scb',k=.004)
+        for i in range(6):t=i/5;f.path([c0+A(s*.035,.02,-.002),c0+A(s*(.12+.02*i),.06-.028*i,-.02),c0+A(s*(.19-.012*i),.05-.04*i,-.055)],[.0085,.0085,.003],GOLD,(GD,DK)[i%2],'pelvis',layer='wn%d'%(i%2),k=.002,sz=.4)
+    skirt(f,.46,.975,.262,.17,CLOTH,0xa8916a,'kl',sz=.84);hem(f,'kl',(0,.52,0),(0,1,0),.1,9)
+    for i in range(34):a=i/34*6.2832;q=A(math.sin(a),0,math.cos(a));f.cap(A(0,.95,0)+q*A(.182,0,.155),A(0,.56,0)+q*A(.252,0,.215),.0085,.011,CLOTH,LN[i%4],'pelvis',layer='kl',k=.008,b1='skirt',ya=.88,yb=.5)
+    for i in range(7):y=.9-.062*i;w=.05+.006*i;f.box(A(0,y,.168+.012*i),(w,.0275,.006),GOLD,(GD,DK,GD,0x7a1c14)[i%4],'pelvis',R=rot(-.17),r=.004,layer='pn%d'%(i%2),k=.002)
+    for i in range(12):a=1.1+i/11*4.1;q=A(math.sin(a),0,math.cos(a));loose(A(0,.9-.05*(i%3),0)+q*A(.2,0,.17),q*.25,U_(.4,.7),'pelvis','lk',.032)
+    # a train of rotten cloth on two joints
+    f.par[18]=2;f.par[19]=18;J['e0']=A(0,1.42,-.15);J['e1']=A(0,.95,-.24)
+    for i in range(-5,6):x=i*.056;f.path([(x*.75,1.46,-.125),(x*1.1,1.2,-.205+.004*i*i*.8),(x*1.45,.8,-.255+.006*i*i),(x*1.75,.2+.03*abs(i),-.3+.009*i*i)],[.036,.046,.054,.05],CLOTH,(0x4a3420,0x5a4228)[i%2],'e0',sz=.3,layer='cape',k=.03,b1='e1',ya=1.05,yb=.8)
+    hem(f,'cape',(0,.3,0),(0,1,0),.24,8)
+    for p,w in(((.12,.62,-.3),.05),((-.16,.75,-.28),.045),((-.04,.5,-.32),.06),((.2,.9,-.24),.035)):f.cut('ell',p,(w*.6,w*1.7,.12),layer='cape',k=.01)
+    # the skull, half of it under a mask of gold that is cracked down the middle
+    skull(f,hd+A(0,.085,.012),1.13,'head',col=BC,eye=0);c=hd+A(0,.085,.012);P=lambda x,y,z:c+A(x,y,z)*1.13
+    f.cap(hd+A(0,.0,-.02),A(0,1.48,-.03),.05,.062,SKIN,T0,'neck',layer='body',k=.03)
+    for s in(-1,1):f.ell(P(s*.031,-.003,.07),(.0165,.014,.0145),GLOW,AM,'head',layer='eye',k=0)
+    M_=dict(layer='msk',k=.012);f.ell(P(.03,.02,.02),(.075,.105,.1),GOLD,GD,'head',**M_);f.ell(P(.026,-.045,.055),(.055,.07,.066),GOLD,GD,'head',**M_);f.cap(P(.004,.03,.108),P(.006,-.028,.128),.0095,.0125,GOLD,GD,'head',**M_);f.path([P(.012,.035,.118),P(.045,.044,.108),P(.078,.024,.068)],[.007,.009,.005],GOLD,DK,'head',**M_)
+    f.ell(P(.018,-.062,.108),(.022,.009,.012),GOLD,GD,'head',**M_);f.cut('ell',P(0,-.02,.0),(.077,.12,.082),layer='msk',k=.004);f.cut('box',P(-.112,0,.05),(.12,.3,.2),R=rot(0,0,.1),layer='msk',k=.002);f.cut('ell',P(.034,.0,.115),(.026,.0135,.05),layer='msk',k=.004)
+    for i in range(6):f.cut('ell',P(-.004+.012*(i%2),.1-.036*i,.09),(.013,.02,.06),layer='msk',k=.002)
+    for a,b in((P(.02,.09,.1),P(.05,.05,.1)),(P(.05,.05,.1),P(.045,.03,.112)),(P(.05,-.03,.095),P(.075,-.07,.05)),(P(.075,-.07,.05),P(.055,-.1,.06))):f.cut('cap',a,b,.0028,.0022,layer='msk',k=.001)
+    # the striped hood
+    H_=lambda x,y,z:hd+A(x,y+.09,z)
+    f.ell(H_(0,.045,-.022),(.118,.105,.122),CLOTH,DK,'head',layer='nm',k=.01)
+    for s in(-1,1):f.path([H_(s*.098,.06,.0),H_(s*.15,-.03,-.02),H_(s*.165,-.13,-.02),H_(s*.12,-.2,.03)],[.04,.05,.05,.026],CLOTH,DK,'head',layer='nm',k=.03,sz=.6);f.path([H_(s*.11,-.17,.05),H_(s*.1,-.25,.105),H_(s*.092,-.36,.125)],[.032,.034,.03],CLOTH,DK,'neck',layer='nm',k=.02,sz=.4)
+    f.cut('ell',H_(0,-.02,.07),(.088,.135,.105),layer='nm',k=.008);f.cut('box',H_(0,-.2,.0),(.075,.12,.2),layer='nm',k=.01)
+    for i in range(9):
+        a=.35+i*.24;y=.045+.115*math.cos(a*.92);q=.128*math.sin(a*.92)+.004;f.path([H_(-math.sin(k*.35)*q*1.02,y-.012*abs(k)*.3,-.022+math.cos(k*.35)*q*1.04*(-1 if a>1.75 else 1)) for k in range(-4,5)],[.0075]*9,GOLD,GD,'head',layer='nms',k=.002)
+    for s in(-1,1):
+        for i in range(6):y=-.0-.034*i;x=.128+.036*math.sin(i*.5);f.path([H_(s*(x-.022),y+.004,.03),H_(s*(x+.006),y,.032),H_(s*(x+.027),y-.006,.012),H_(s*(x+.03),y-.012,-.03)],[.006,.0072,.0072,.005],GOLD,GD,'head',layer='nms',k=.002)
+        for i in range(4):f.box(H_(s*.095,-.24-.034*i,.118),(.03,.0085,.012),GOLD,GD,'neck',r=.003,layer='nms',k=.002)
+    # the crown: a black iron ring with tall blades, a rearing cobra of gold, a shard that burns
+    ring(f,H_(0,.055,-.01),.112,.122,.0165,IRON,0x26262c,'head',n=26,layer='crn',tilt=.1);ring(f,H_(0,.083,-.013),.108,.118,.007,GOLD,GD,'head',n=26,layer='crn',tilt=.1)
+    for i in range(13):
+        a_=i/13*6.2832;d=A(math.sin(a_),0,math.cos(a_));p=H_(0,.075,-.012)+d*A(.11,0,.12);h=(.17,.27,.13)[i%3]*(1.0 if i!=5 else .4);b=abs(math.cos(a_))
+        if d[2]>.86:continue
+        f.path([p,p+A(0,h*.5,0)+d*.03,p+A(0,h,0)+d*.022],[.019,.0135,.002],IRON,0x2c2c34,'head',layer='crn',k=.006,sz=.6);f.cap(p+A(0,.01,0)+d*.012,p+A(0,h*.4,0)+d*.036,.004,.002,GOLD,GD,'head',layer='crn',k=.002)
+    q=[H_(0,.05,.112),H_(0,.09,.142),H_(0,.14,.13),H_(0,.195,.122),H_(0,.222,.136),H_(0,.226,.165)];f.path(q,[.011,.0125,.014,.012,.0115,.0095],GOLD,GD,'head',layer='cob',k=.012);f.ell(H_(0,.15,.127),(.034,.05,.0095),GOLD,GD,'head',layer='cob',k=.012);f.ell(H_(0,.226,.172),(.0135,.0095,.021),GOLD,GD,'head',layer='cob',k=.008);f.ell(H_(0,.152,.139),(.0095,.024,.0075),GLOW,AM,'head',layer='shard',k=0)
+    # the sickle sword, longer than a man
+    f.par[20]=11;H=J['haR']+f.D['haR']*.095;J['e2']=H;z=A(0,0,1);f.cap(H-z*.3,H+z*.3,.021,.021,LEATHER,0x2a1a10,'e2',layer='kh')
+    for i in range(7):f.tor(H+z*(-.27+.09*i),.022,.005,GOLD,GD,'e2',R=rot(1.57),layer='kh',k=.002)
+    f.ell(H-z*.335,(.034,.034,.045),GOLD,GD,'e2',layer='kh',k=.008);f.cap(H+z*.31+A(0,.06,0),H+z*.31+A(0,-.06,0),.028,.028,GOLD,GD,'e2',layer='kh',k=.01)
+    def kh(t):
+        if t<.3:u=t/.3;return A(0,.0,.33+.42*u)
+        u=(t-.3)/.7;a=-.15+u*2.75;return A(0,.36-.36*math.cos(a)-.02-.0*u,.75+.4*math.sin(a)+.1*u)
+    n=22;pt=[H+kh(i/n) for i in range(n+1)];w=[.03 if i<6 else .03+.055*math.sin(min(1,(i-6)/9)*1.57)*(1 if i<17 else max(.05,1-(i-17)/5.2)) for i in range(n+1)];f.path(pt,w,BLADE,0x9a8450,'e2',layer='khb',k=.01,sx=.2)
+    f.path([pt[i]+A(.0,0,0) for i in range(4,20)],[.0115 if i<18 else .006 for i in range(4,20)],GLOW,AM,'e2',layer='khg',k=.002,sx=1.35)
+    return f
 def raven():
     "the fourth of the seven: a king who gave his face to the birds. Wings on his back, a skull with a beak, other kings' gold on his belt"
     f=Fig(41);o=man(f,tone=0x3c3a44,dark=0x201e28,w=.9,b=.86,arm=.8,leg=.72,gaunt=1.25,sh=1.04,hands=1.6,feet=0,claws=.12,al=1.36,spread=.6,nohead=1);J=f.J;hd=J['head'];r=R0(41);U_=lambda a,b:r.uniform(a,b)
@@ -583,4 +671,4 @@ def raven():
     for i in range(9):a_=2.05+i/8*2.18;d=A(math.sin(a_),0,math.cos(a_));fe(P(0,.06,-.05)+d*A(.06,0,.06),d*.75+A(0,.72+.25*math.cos((i-4)*.6),0),.34+.12*(i%2),.034,'head','qu%d'%(i%2),nrm=-d+A(0,.8,0))
     f.ell(P(0,.11,.058),(.012,.026,.009),GLOW,VI,'head',layer='shard',k=0);return f
 sm_=lambda k:(lambda k:k*k*(3-2*k))(max(0,min(1,k)))
-ALL=dict(raven=raven,troll=troll,queen=queen,walk=walk,run=run,armor=armor,brute=brute,bomber=bomber,gold=gold,shaman=shaman,flyer=flyer,spit=spit,ram=ram,skel=skel,shield=shield,ghost=ghost,blob=blob,hound=hound,boss=boss,chief=chief,stump=stump)
+ALL=dict(sandk=sandk,raven=raven,troll=troll,queen=queen,walk=walk,run=run,armor=armor,brute=brute,bomber=bomber,gold=gold,shaman=shaman,flyer=flyer,spit=spit,ram=ram,skel=skel,shield=shield,ghost=ghost,blob=blob,hound=hound,boss=boss,chief=chief,stump=stump)
