@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {foeAnim,boneAt,boneDir,BONE} from './foes.js';
 import {tk} from './finish.js';
+import {makeEdge} from './edge.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),rnd=(a,b)=>a+Math.random()*(b-a);
 const SLEEP={w:1,kneel:1,ax:[.3,.25],ay:[0,0],az:[-.12,.12],el:[-.55,-.5],tilt:.66,tx:0,ty:0,tz:.05,hx:.75,jaw:.12,club:.12};
 const KNEE={w:1,kneel:1,ax:[-.55,-.1],ay:[0,0],az:[-.15,.25],el:[-.5,-.35],tilt:.42,tx:0,ty:0,tz:0,hx:.3,jaw:.5,club:.2};
@@ -21,7 +22,7 @@ export function makeTroll(X){let slow=1;const SEEN=new Set();const {S,hero,FX,fx
  const place=()=>{if(home)return home;const p=ISL.placeOf('troll'),x=-p.e,q=p.n,a=p.face;return home={x,z:q,a,at:(u,n)=>[x+Math.sin(a)*n+Math.cos(a)*u,q+Math.cos(a)*n-Math.sin(a)*u]}};
  const BIG=1.38,den=()=>place().at(-44,-32),turnP=()=>place().at(-30,-4);let rage=null,path=null,om=0,told2=0,swayT=0,rushA=0,held=null,strips=[],barks=[];const broken=new Set(),logs=[],own={};
  const H=(x,y)=>ISL.H(x,y),stage=()=>S.tph||0,awake=()=>!!z&&!z.dead&&st!=='sleep';
- const pool=[0,1,2,3].map(()=>X.Z.disc(0,1)),aim=X.Z.disc(0,0,undefined,'shadow'),rockG=new THREE.DodecahedronGeometry(1,1);{const a=rockG.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),q=a.getZ(i),k=1+.16*Math.sin(x*7+y*3)*Math.cos(q*6-y*5);a.setXYZ(i,x*k,y*k*.86,q*k)}rockG.computeVertexNormals()}
+ const EDGE=makeEdge(X,{kind:'rocks',R:62,W:12,c:()=>place().at(0,-10),H:(x,y)=>ISL.H(x,y)}),pool=[0,1,2,3].map(()=>X.Z.disc(0,1)),aim=X.Z.disc(0,0,undefined,'shadow'),rockG=new THREE.DodecahedronGeometry(1,1);{const a=rockG.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),q=a.getZ(i),k=1+.16*Math.sin(x*7+y*3)*Math.cos(q*6-y*5);a.setXYZ(i,x*k,y*k*.86,q*k)}rockG.computeVertexNormals()}
  const rockM=new THREE.MeshStandardMaterial({color:0x8d8a82,map:X.rockTex,normalMap:X.rockN,roughness:.95});const rock=new THREE.Mesh(rockG,rockM);rock.castShadow=true;rock.visible=false;scene.add(rock);
  const puffs=(x,y,q,n,r,big=1)=>{for(let i=0;i<n;i++){const a=i/n*6.283+rnd(-.2,.2),k=r*rnd(.6,1.1);fx.push({o:X.puff(V(x+Math.sin(a)*k,y+.4,q+Math.cos(a)*k),i%3?0x8a7a62:0x6a5c48,rnd(1.2,2.4)*big,.5),t:rnd(.6,1.3),s:2.4,mat:1,v:V(Math.sin(a)*2.4,rnd(.4,1.4),Math.cos(a)*2.4)})}};
  // a stone chip or a clod: thrown up, falls back
@@ -125,7 +126,7 @@ export function makeTroll(X){let slow=1;const SEEN=new Set();const {S,hero,FX,fx
   let want=null,mv=0,face=Math.atan2(h.x-p.x,h.z-p.z),turn=0;const ph=stage(),fast=1+.13*ph;
   if(st==='sleep'){const b=Math.sin(performance.now()/1000*.9);cp={...SLEEP,tilt:.66+.035*b,jaw:.12+.18*cl(b),hx:.75-.03*b};z.b.glow=Math.max(0,z.b.glow-dt*2);if((snore-=dt)<=0){snore=6.9;if(D<90){X.sfx('roar',.34*cl(1.2-D/90),.34,.1);const q=boneAt(z,BONE.HEA,V());fx.push({o:X.puff(q.add(V(Math.sin(z.g.rotation.y)*1.4,-.8,Math.cos(z.g.rotation.y)*1.4)),0xb0a890,1.4,.3),t:1.6,s:1.8,mat:1})}}z.cp=cp;foeAnim(z,dt,{});return}
   z.b.glow=1;
-  if(S.down>0||D>115){if((far+=dt)>(S.down>0?1.5:8)){sleep();if(S.down<=0)X.banner('Король-Тролль вернулся в лес');return}}else far=0;
+  if(S.down>0||D>115){if((far+=dt)>(S.down>0?1.5:8)){const h0=z.hp;sleep();if(S.down<=0&&z)z.hp=Math.min(z.hp,h0+z.max*.12);if(S.down<=0)X.banner('Король-Тролль вернулся в лес');return}}else far=0;
   if(ready&&st!=='knee'&&!S.cine){ready=false;stag=0;z.hp=Math.min(z.hp+z.max*.05,z.max*(1-stage()/3))}
   if(rage&&st==='idle'&&t>.35){const f=rage;rage=null;f()}
   if(st==='idle'){cd-=dt*fast;o.at=[h.x,h.y,h.z];turn=1;const go_=D>8;mv=marching()||cd>50?0:go_?(D>24?8.5:ph>1?6:4.9):0;if(cd>50){if(!logs.some(o=>o.st==='fly'||o.st==='roll')&&!S.air&&S.down<=0){cd=.2;march()}}
@@ -168,7 +169,7 @@ export function makeTroll(X){let slow=1;const SEEN=new Set();const {S,hero,FX,fx
   if(aim.visible&&!rocks.find(q=>q.big))aim.k=.5}
  return{get z(){return z},get on(){return awake()&&st!=='omen'},get st(){return st},get t(){return t},get ready(){return canClimb()},ATK,setA:n=>{setA(n)},chips,puffs,wave,stage,place,wake,climb,hurt,step,rock,
   ignite(){fire=1},
-  tick(dt){const h=hero.position,q=place();if(z&&!X.zombies.includes(z)){z=null}const D=Math.hypot(h.x-q.x,h.z-q.z);if(!z&&!S.trollDead&&D<190)spawn();if(z&&st==='sleep'&&D>250&&!S.cine){const i=X.zombies.indexOf(z);if(i>=0)X.zombies.splice(i,1);scene.remove(z.g);z=null}
+  tick(dt){EDGE.step(dt,awake()&&st!=='omen');const h=hero.position,q=place();if(z&&!X.zombies.includes(z)){z=null}const D=Math.hypot(h.x-q.x,h.z-q.z);if(!z&&!S.trollDead&&D<190)spawn();if(z&&st==='sleep'&&D>250&&!S.cine){const i=X.zombies.indexOf(z);if(i>=0)X.zombies.splice(i,1);scene.remove(z.g);z=null}
    const k=Math.min(1,dt*4);if(dt>0&&this.px!==undefined&&z){z.kx=(z.kx||0)+((h.x-this.px)/dt-(z.kx||0))*k;z.kz=(z.kz||0)+((h.z-this.pz)/dt-(z.kz||0))*k}this.px=h.x;this.pz=h.z;things(dt);if(X.fl()){logStep(dt);birdStep(dt)}
    if(z&&st==='sleep'&&!z.dead&&!S.trollDead&&!S.cine&&S.down<=0&&!S.map&&!S.swim){const c=q.at(0,9);if(Math.hypot(h.x-c[0],h.z-c[1])<25||z.g.position.distanceTo(h)<17)omen()}if(z&&fire&&(!z.dead||z.dead<2.4))burn(dt)},
   den,crush,omen,logs,broken,get hurls(){return hurls},

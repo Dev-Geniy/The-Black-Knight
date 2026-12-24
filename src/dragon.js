@@ -118,7 +118,7 @@ export function makeDragon(X){let slow=1;const SEEN=new Set();const {S,hero,FX,f
  const face=()=>Math.atan2(hero.position.x-C.x,hero.position.z-C.z);
  // ===== the fight
  function step(dt,D){if(!R||!z)return;const p=z.g.position,h=hero.position,ph=stage(),fast=1+.08*ph;t+=dt*(st==='act'&&t<.95?slow:1);z.bar.visible=false;z.hit-=dt;z.stun=0;z.hy=0;z.slow=0;z.act=null;z.hitCd=1;z.burn=0;D=hypot(h.x-C.x,h.z-C.z);
-  if(!awake())return;const D0=hypot(h.x-TX,h.z-TZ);if(S.down>0||D0>75){if((far+=dt)>(S.down>0?1.5:6)){sleep();if(S.down<=0)X.banner('Дракон вернулся в небо');return}}else far=0;airT-=dt;rainT-=dt;calm();lookKing();
+  if(!awake())return;const D0=hypot(h.x-TX,h.z-TZ);if(S.down>0||D0>75){if((far+=dt)>(S.down>0?1.5:6)){const h0=z.hp;sleep();if(S.down<=0&&z)z.hp=Math.min(z.hp,h0+z.max*.12);if(S.down<=0)X.banner('Дракон вернулся в небо');return}}else far=0;airT-=dt;rainT-=dt;calm();lookKing();
   if(st==='idle'){C.fly=max(0,C.fly-dt*2.5);C.alt=0;cd-=dt*fast;const a=face(),e=wrap(a-C.yaw);
    // he does not stand still: he goes round, head to the king, as a cat goes round a mouse
    if(D>13.5)move(dt,a,D>19?6.2:3.8);else if(D<7.5&&abs(e)<1)move(dt,a+side*1.25,2.6);else move(dt,a+side*(abs(e)<.9?.95:.25),2.9);if(Math.random()<dt*.16)side*=-1;C.head=[3.6,2.7+.25*sin(now()*.9),1.4*side*cl(1-abs(e))];C.tilt=.10*sin(now()*.6);C.jaw=.06+.05*max(0,sin(now()*1.1));C.wingUp=.12*ph;
