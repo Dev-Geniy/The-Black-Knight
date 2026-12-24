@@ -17,11 +17,11 @@ const ATK={
  // he is too heavy to leap: he lowers his head and runs
  rush:{T:4.2,far:75,near:14,K:t=>{const w=sm(t/.8)*(1-sm((t-1.0)/.25)),r=sm((t-.95)/.3)*(1-sm((t-3.0)/.35)),q=Math.sin(t*9.5),b=sm((t-3.0)/.3)*(1-sm((t-3.5)/.7));return{ax:[-.3+.5*w+(-.7+.55*q)*r-.7*b,-.2+.5*w+(-.6-.55*q)*r-.6*b],az:[-.25-.3*b,.3+.3*b],el:[-.6-.5*r,-.5-.4*r],tilt:.3-.35*w+.62*r-.2*b,ty:.16*q*r,tz:.05*q*r,hx:.1*w-.5*r,jaw:.3+.9*w+.6*r,y:-.05*w-.07*r-.14*b,club:.3}}}};
 
-export function makeTroll(X){const {S,hero,FX,fx,scene,ISL}=X;let z=null,st='sleep',t=0,A=null,hitN=false,cd=2,stag=0,far=0,near=0,home=null,snore=2,foot=0,fire=0,lastA='',ready=false,blend=0,from=null,cp=null,told=0;const v=V(),w=V(),d=V(),waves=[],rocks=[];
+export function makeTroll(X){let slow=1;const SEEN=new Set();const {S,hero,FX,fx,scene,ISL}=X;let z=null,st='sleep',t=0,A=null,hitN=false,cd=2,stag=0,far=0,near=0,home=null,snore=2,foot=0,fire=0,lastA='',ready=false,blend=0,from=null,cp=null,told=0;const v=V(),w=V(),d=V(),waves=[],rocks=[];
  const place=()=>{if(home)return home;const p=ISL.placeOf('troll'),x=-p.e,q=p.n,a=p.face;return home={x,z:q,a,at:(u,n)=>[x+Math.sin(a)*n+Math.cos(a)*u,q+Math.cos(a)*n-Math.sin(a)*u]}};
  const BIG=1.38,den=()=>place().at(-44,-32),turnP=()=>place().at(-30,-4);let rage=null,path=null,om=0,told2=0,swayT=0,rushA=0,held=null,strips=[],barks=[];const broken=new Set(),logs=[],own={};
  const H=(x,y)=>ISL.H(x,y),stage=()=>S.tph||0,awake=()=>!!z&&!z.dead&&st!=='sleep';
- const pool=[0,1,2,3].map(()=>X.Z.disc(0,1)),aim=X.Z.disc(0),rockG=new THREE.DodecahedronGeometry(1,1);{const a=rockG.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),q=a.getZ(i),k=1+.16*Math.sin(x*7+y*3)*Math.cos(q*6-y*5);a.setXYZ(i,x*k,y*k*.86,q*k)}rockG.computeVertexNormals()}
+ const pool=[0,1,2,3].map(()=>X.Z.disc(0,1)),aim=X.Z.disc(0,0,undefined,'shadow'),rockG=new THREE.DodecahedronGeometry(1,1);{const a=rockG.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),q=a.getZ(i),k=1+.16*Math.sin(x*7+y*3)*Math.cos(q*6-y*5);a.setXYZ(i,x*k,y*k*.86,q*k)}rockG.computeVertexNormals()}
  const rockM=new THREE.MeshStandardMaterial({color:0x8d8a82,map:X.rockTex,normalMap:X.rockN,roughness:.95});const rock=new THREE.Mesh(rockG,rockM);rock.castShadow=true;rock.visible=false;scene.add(rock);
  const puffs=(x,y,q,n,r,big=1)=>{for(let i=0;i<n;i++){const a=i/n*6.283+rnd(-.2,.2),k=r*rnd(.6,1.1);fx.push({o:X.puff(V(x+Math.sin(a)*k,y+.4,q+Math.cos(a)*k),i%3?0x8a7a62:0x6a5c48,rnd(1.2,2.4)*big,.5),t:rnd(.6,1.3),s:2.4,mat:1,v:V(Math.sin(a)*2.4,rnd(.4,1.4),Math.cos(a)*2.4)})}};
  // a stone chip or a clod: thrown up, falls back
@@ -31,7 +31,7 @@ export function makeTroll(X){const {S,hero,FX,fx,scene,ISL}=X;let z=null,st='sle
  // the ground itself strikes: a ring runs out, only those who stand on it are hurt
  const wave=(x,q,max,dmg,sp=15)=>{const m=pool.find(m=>!m.visible)||pool[0];m.visible=true;waves.push({m,x,z:q,r:1.2,max,dmg,sp,hit:false})};
  const quake=(p,n,r)=>{S.shake=Math.max(S.shake,cl(1.15-p.distanceTo(hero.position)/60,0,.95));X.thud(1,30);X.sfx('cannon',vol(p,.6),.5,.1);puffs(p.x,p.y,p.z,n,r,1.2);chips(p.x,p.y,p.z,9);FX.sparks(V(p.x,p.y+.3,p.z),26,[2.4,1.2,.4],9,.12,.6)};
- const setA=n=>{A=ATK[n];lastA=n;st='act';t=0;hitN=false;z.an=n;from=cp};
+ const setA=n=>{slow=SEEN.has(n)?.88:.7;SEEN.add(n);A=ATK[n];lastA=n;st='act';t=0;hitN=false;z.an=n;from=cp};
  const go=n=>{from=cp?{...cp}:null;st=n;t=0;blend=0};
  function spawn(){scenes();const p=place(),q=den();z=X.foe('troll',q[0],q[1],{now:1,keep:7});z.g.rotation.y=p.a;z.sight=0;z.bar.visible=false;z.b.glow=0;st='sleep';t=0;S.tph=S.tph||0;z.hp=z.max*(1-S.tph/3);z.scene=(k,ok)=>done(k,ok);z.fy=H(...q);fire=S.tph>1?1:0;ready=false;stag=0;cp=SLEEP;hurls=0}
 
@@ -52,7 +52,7 @@ export function makeTroll(X){const {S,hero,FX,fx,scene,ISL}=X;let z=null,st='sle
  const tear=()=>{const f=F(),p=z.g.position,L=f.reach({x:p.x,y:p.y,z:p.z},17,()=>true).filter(e=>e.tree&&[0,1,2,3,4].includes(e.a[e.q+6])),e=L.find(e=>e.t.h*e.s>12)||L[0];if(e){f.dead.add(e.id);broken.add(e.id);f.dirty=2;chips(e.x,e.y,e.z,10,8);puffs(e.x,e.y,e.z,8,1.5);const k=e.a[e.q+6];return newLog(k===1?0:k,k===1?1:Math.min(1.35,e.s))}return newLog(0,1.15)};
  const stripG=()=>{const g=new THREE.PlaneGeometry(1,1,2,14);g.rotateX(-Math.PI/2);g.userData=g.attributes.position.array.slice();return g};
  // the red band on the ground: here it falls
- const strip=(x,q,ux,uz,w,L)=>{let m=strips.find(m=>!m.visible);if(!m){m=X.Z.lane(0);strips.push(m)}m.material.opacity=.9;return m.lay(x,q,ux,uz,w,L)};
+ const strip=(x,q,ux,uz,w,L,kind='shadow')=>{let m=strips.find(m=>!m.visible);if(!m){m=X.Z.lane(0);strips.push(m)}m.material.opacity=.9;return m.lay(x,q,ux,uz,w,L).as(kind)};
  // off it goes. roll: it lands across and rolls on
  const launch=(o,from,roll=0,off=0)=>{const h=hero.position,T=cl(from.distanceTo(h)/33,1.25,1.85),vx=cl((z.kx||0),-9,9),vz=cl((z.kz||0),-9,9);let ex=h.x+vx*T*.8,ez=h.z+vz*T*.8;let ux=ex-from.x,uz=ez-from.z,l=Math.hypot(ux,uz)||1;ux/=l;uz/=l;ex+=uz*off;ez-=ux*off;if(roll){ex-=ux*15;ez-=uz*15}
   Object.assign(o,{st:'fly',t:0,T,f:.5,p0:from.clone(),ex,ez,ux,uz,roll,up:roll?6:7.5,a0:roll?Math.PI/2:.35,dx:roll?uz:ux,dz:roll?-ux:uz});o.ey=H(ex,ez)+.35;const sl=Math.atan2(H(ex+o.dx*o.h*.5,ez+o.dz*o.h*.5)-H(ex-o.dx*o.h*.5,ez-o.dz*o.h*.5),o.h);o.a1=Math.PI/2-sl+(roll?0:Math.PI*2);o.mark=strip(ex,ez,o.dx,o.dz,roll?3:4.6,o.h+1);logs.push(o);X.sfx('sword',.75,.32,.1);X.sfx('wraith',.12,.4,.1)};
@@ -121,7 +121,7 @@ export function makeTroll(X){const {S,hero,FX,fx,scene,ISL}=X;let z=null,st='sle
  function climb(){if(!canClimb())return false;S.aim=false;S.vk=0;return X.CINE.start('troll'+(stage()+1),z,1)}
  // the boulders of the gates: he goes round them
  const gate=(x,q)=>{const p=place(),a=x-p.x,b=q-p.z,n=a*Math.sin(p.a)+b*Math.cos(p.a),u=a*Math.cos(p.a)-b*Math.sin(p.a);return n<-6&&n>-29&&Math.abs(u)<23};
- function step(dt,D){if(st==='omen'){if(S.down>0){sleep();return}omenStep(dt);return}const p=z.g.position,h=hero.position,s=z.g.scale.x,o={at:null};t+=dt;z.g.visible=true;z.bar.visible=false;blend=Math.min(1,blend+dt*3);z.hit-=dt;z.own[0].emissive.setHex(z.hit>0?0x1c0a06:0);z.stun=0;z.hy=0;z.slow=0;
+ function step(dt,D){if(st==='omen'){if(S.down>0){sleep();return}omenStep(dt);return}const p=z.g.position,h=hero.position,s=z.g.scale.x,o={at:null};t+=dt*(st==='act'&&t<.95?slow:1);z.g.visible=true;z.bar.visible=false;blend=Math.min(1,blend+dt*3);z.hit-=dt;z.own[0].emissive.setHex(z.hit>0?0x1c0a06:0);z.stun=0;z.hy=0;z.slow=0;
   let want=null,mv=0,face=Math.atan2(h.x-p.x,h.z-p.z),turn=0;const ph=stage(),fast=1+.13*ph;
   if(st==='sleep'){const b=Math.sin(performance.now()/1000*.9);cp={...SLEEP,tilt:.66+.035*b,jaw:.12+.18*cl(b),hx:.75-.03*b};z.b.glow=Math.max(0,z.b.glow-dt*2);if((snore-=dt)<=0){snore=6.9;if(D<90){X.sfx('roar',.34*cl(1.2-D/90),.34,.1);const q=boneAt(z,BONE.HEA,V());fx.push({o:X.puff(q.add(V(Math.sin(z.g.rotation.y)*1.4,-.8,Math.cos(z.g.rotation.y)*1.4)),0xb0a890,1.4,.3),t:1.6,s:1.8,mat:1})}}z.cp=cp;foeAnim(z,dt,{});return}
   z.b.glow=1;
@@ -140,7 +140,7 @@ export function makeTroll(X){const {S,hero,FX,fx,scene,ISL}=X;let z=null,st='sle
    if(n==='roar'){if(u<.3)z.sm=0;if(u>.55&&!z.sm){z.sm=1;X.sfx('roar',vol(p,.95),.45,.5);S.shake=Math.max(S.shake,.6);X.ringAt(p,9,0xffb060,.7);if(ph>0&&X.zombies.filter(o=>!o.dead&&o.keep===8).length<3)for(let i=0;i<(ph>1?2:3);i++){const a=z.g.rotation.y+2.2+i*1.0,x=p.x+Math.sin(a)*7,q=p.z+Math.cos(a)*7,k=X.foe('stump',x,q,{now:1,keep:8});k.prey=X.KING;k.hp=k.max*=.6;puffs(x,H(x,q),q,6,1);chips(x,H(x,q),q,3,4)}}}
    if(n==='hurl'){if(u<.5)z.sm=0;if(u>.95&&!held&&!z.sm){held=tear();X.thud(1,32);X.sfx('hit',vol(p,.9),.36,.08);X.sfx('cannon',vol(p,.4),.9,.1);S.shake=Math.max(S.shake,.4)}
      if(held){boneAt(z,BONE.HAL,v);const a=z.g.rotation.y,k=sm((u-.95)/.6);held.f=.3;held.x=v.x;held.y=v.y;held.z=v.z;held.dx=Math.sin(a);held.dz=Math.cos(a);held.a=1.35-2.0*k;if(u>=2.02){z.sm=1;const o=held;held=null;const b=show(o);v3.set(b[0]+o.dx*Math.sin(o.a)*o.h*.5,b[1]+Math.cos(o.a)*o.h*.5,b[2]+o.dz*Math.sin(o.a)*o.h*.5);launch(o,v3,z.roll?1:0);if(z.roll&&marching())X.banner('Ствол катится! Прыгай!');X.sfx('roar',vol(p,.6),.6,.2)}}}
-   if(n==='rush'){if(u<.5){z.sm=0;z.rm=null;z.rl=0}if(u>.72&&!z.rm){rushA=Math.atan2(h.x+(z.kx||0)*1.5-p.x,h.z+(z.kz||0)*1.5-p.z);z.rl=cl(Math.hypot(h.x+(z.kx||0)*1.5-p.x,h.z+(z.kz||0)*1.5-p.z)+8,16,58);const q=[p.x+Math.sin(rushA)*z.rl*.5,p.z+Math.cos(rushA)*z.rl*.5];z.rm=strip(q[0],q[1],Math.sin(rushA),Math.cos(rushA),6.4,z.rl);X.sfx('roar',vol(p,.9),.55,.2)}
+   if(n==='rush'){if(u<.5){z.sm=0;z.rm=null;z.rl=0}if(u>.72&&!z.rm){rushA=Math.atan2(h.x+(z.kx||0)*1.5-p.x,h.z+(z.kz||0)*1.5-p.z);z.rl=cl(Math.hypot(h.x+(z.kx||0)*1.5-p.x,h.z+(z.kz||0)*1.5-p.z)+8,16,58);const q=[p.x+Math.sin(rushA)*z.rl*.5,p.z+Math.cos(rushA)*z.rl*.5];z.rm=strip(q[0],q[1],Math.sin(rushA),Math.cos(rushA),6.4,z.rl,'none');X.sfx('roar',vol(p,.9),.55,.2)}
      if(z.rm&&z.rm.visible)z.rm.material.opacity=.3+.25*Math.abs(Math.sin(t*14));if(u>1.0&&u<3.0&&z.rl>0){z.g.rotation.y=rushA;const m=(z.rl>30?26:19)*sm((u-1)/.35)*(1-.6*sm((u-2.7)/.3))*dt*fast,nx=p.x+Math.sin(rushA)*m,nz=p.z+Math.cos(rushA)*m,g=H(nx,nz);crush(nx+Math.sin(rushA)*3,nz+Math.cos(rushA)*3,4.6,Math.sin(rushA),Math.cos(rushA));if(ISL.water(nx,nz)-g<1.4&&(!gate(nx,nz)||gate(p.x,p.z))){p.x=nx;p.z=nz;z.rl-=m;steps(.6)}else z.rl=0;if(!z.sm&&Math.hypot(h.x-p.x-Math.sin(rushA)*1.6,h.z-p.z-Math.cos(rushA)*1.6)<4.3&&h.y-p.y<3.4&&bite(42,p.x,p.z,9,.34))z.sm=1}
      if(u>3.0&&z.rm){z.rm.visible=false;z.rm=null;quake(p,16,4)}}
    if(t>=at){if(z.rm){z.rm.visible=false;z.rm=null}aim.visible=!!rocks.find(q=>q.big);go('idle');cd=marching()?.35:rnd(.7,1.5)-.25*ph+(n==='roar'?-.4:0);if(ph>0&&Math.random()<.16&&n!=='roar')cd=.1}}

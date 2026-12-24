@@ -14,7 +14,7 @@ const ATK={
  claw:{T:2.35,live:[[.5,.76,1],[1.0,1.28,0]],K:t=>({ax:[tk(t,[[0,-.3],[.75,-.7],[.98,-1.45],[1.26,-.95],[2.3,-.3]]),tk(t,[[0,-.3],[.46,-1.45],[.74,-.95],[1.2,-.5],[2.3,-.3]])],ay:[tk(t,[[.7,0],[.98,-1.0],[1.26,1.0,'i'],[2,0]]),tk(t,[[0,0],[.46,1.0],[.74,-1.0,'i'],[1.4,0]])],az:[tk(t,[[0,-.3],[.98,-.8],[1.26,-.1],[2.3,-.3]]),tk(t,[[0,.3],[.46,.8],[.74,.1],[2.3,.3]])],el:[-.35,-.35],tilt:tk(t,[[0,.2],[.46,.4],[1.3,.62],[2.3,.2]]),ty:tk(t,[[0,0],[.46,.75],[.74,-.7,'i'],[.98,-.8],[1.26,.75,'i'],[2.3,0]]),hx:-.15,jaw:.8,y:-.12*sm(t/.4)*(1-sm((t-1.4)/.6)),wg:[.45,-.15,0]})},
  storm:{T:2.9,K:t=>{const u=sm(t/.6)*(1-sm((t-2.3)/.6)),p=t*11;return{ax:[-.9*u-.2,-.9*u-.2],az:[-1.0*u-.2,1.0*u+.2],el:[-.6,-.6],tilt:.2-.3*u,hx:-.35*u,jaw:.2+.9*u,y:.03*u,wg:[.15+.85*u,.75*sin(p)*u,.6*sin(p-.9)*u]}}}};
 
-export function makeRaven(X){const {S,hero,FX,fx,scene,ISL}=X,KW=X.CINE.SC.wake.K;let z=null,st='sleep',t=0,A=null,cd=2,far=0,cp=null,from=null,last='',home=null,al=0,fails=0,tired=false,win=false,caught=false,stag=0,darkT=0,real=0,ang=0,hintT=0,upT=0;
+export function makeRaven(X){let slow=1;const SEEN=new Set();const {S,hero,FX,fx,scene,ISL}=X,KW=X.CINE.SC.wake.K;let z=null,st='sleep',t=0,A=null,cd=2,far=0,cp=null,from=null,last='',home=null,al=0,fails=0,tired=false,win=false,caught=false,stag=0,darkT=0,real=0,ang=0,hintT=0,upT=0;
  const v=V(),d=V(),H=(x,y)=>ISL.H(x,y),stage=()=>S.rph||0,awake=()=>!!z&&!z.dead&&st!=='sleep',blades=[],whirls=[],ghosts=[],fires=[];
  const place=()=>{if(home)return home;const a=Math.atan2(-22,-55);return home={x:TX,z:TZ,a,at:(u,n)=>[TX+sin(a)*n+cos(a)*u,TZ+cos(a)*n-sin(a)*u]}};
  const vol=(p,k)=>k*cl(1.25-p.distanceTo(hero.position)/70);
@@ -51,7 +51,7 @@ export function makeRaven(X){const {S,hero,FX,fx,scene,ISL}=X,KW=X.CINE.SC.wake.
  const down_=(p,n,s=1.4,u=3)=>{for(let i=0;i<n;i++)fx.push({o:X.puff(V(p.x+rnd(-s,s),p.y+rnd(-s,s),p.z+rnd(-s,s)),i%3?0x0c0c14:0x23233a,rnd(.12,.42),.85),t:rnd(.6,1.6),s:.2,mat:1,v:V(rnd(-u,u),rnd(-1,u),rnd(-u,u))})};
  const dust=(x,q,n,r=2)=>{const y=H(x,q);for(let i=0;i<n;i++){const a=i/n*6.283,k=r*rnd(.4,1);fx.push({o:X.puff(V(x+sin(a)*k,y+.3,q+cos(a)*k),i%3?0x6a6456:0x3a3640,rnd(.8,1.8),.42),t:rnd(.5,1.1),s:2,mat:1,v:V(sin(a)*3,rnd(.5,2),cos(a)*3)})}};
  const shoot=(p,dir,sp,k=0)=>{const m=pool.find(m=>!m.visible);if(!m)return;m.visible=true;m.position.copy(p);const o={m,v:dir.clone().multiplyScalar(sp),t:0,k,st:0};m.lookAt(v.copy(p).add(dir));blades.push(o);return o};
- const go=n=>{from=cp?{...cp}:null;st=n;t=0},act=n=>{from=cp;A=ATK[n];z.an=n;st='act';t=0;z.f=0;last=n},fly=n=>{from=cp;st=n;t=0;z.f=0;last=n;z.d0=null};
+ const go=n=>{from=cp?{...cp}:null;st=n;t=0},act=n=>{slow=SEEN.has(n)?.88:.7;SEEN.add(n);from=cp;A=ATK[n];z.an=n;st='act';t=0;z.f=0;last=n},fly=n=>{from=cp;st=n;t=0;z.f=0;last=n;z.d0=null};
  function spawn(){scenes();const p=place(),q=p.at(0,9);z=X.foe('raven',q[0],q[1],{now:1,keep:7});z.g.rotation.y=p.a;z.bar.visible=false;z.hp=z.max*(1-stage()/3);z.scene=k=>done(k);st='sleep';t=0;al=0;cp=R_ID();z.fy=H(...q);z.g.visible=false}
  const purge=()=>{for(const g of ghosts)if(!g.dead){g.dead=1;g.gone_=1;const i=X.zombies.indexOf(g);if(i>=0)X.zombies.splice(i,1);scene.remove(g.g)}ghosts.length=0;whirls.length=0};
  function sleep(){purge();for(const b of blades)b.m.visible=false;blades.length=0;for(const m of aims)m.visible=false;const q=place().at(0,9);z.g.position.set(q[0],H(...q),q[1]);z.hp=z.max*(1-stage()/3);st='sleep';al=0;S.bossOn=0;S.gloomT=0;far=0;tired=false;win=false;caught=false;fails=0;stag=0;z.g.visible=false;mode('perch')}
@@ -71,7 +71,7 @@ export function makeRaven(X){const {S,hero,FX,fx,scene,ISL}=X,KW=X.CINE.SC.wake.
  const PH={on:false,hurt(n,by,g){if(!g.gone_){g.gone_=1;const p=g.g.position;burst(V(p.x,p.y+3,p.z),34,9);down_(V(p.x,p.y+3,p.z),20,1.6);X.sfx('wraith',.5,1.6,.05);X.sfx('hit',.3,.7,.05);g.pop=1}return 0},step(){}};
  function eclipse(){fly('dark');z.f=0;S.gloomT=1;X.banner('Тьма! Ищи того, у кого горят глаза');X.sfx('horn',.5,.45,.5);X.sfx('wraith',.8,.6,.3);const p=z.g.position,n=2+stage();burst(V(p.x,p.y+3,p.z),90,12);for(let i=0;i<n;i++){const g=X.foe('raven',p.x,p.z,{now:1,keep:9});g.phan=1;g.bar.visible=false;g.cpg=R_ID();ghosts.push(g)}real=Math.random()*(n+1)|0;ang=rnd(0,6.28);z.lt=1.4;z.lw=-1}
  const clampIn=(p,R=27)=>{const x=p.x-TX,q=p.z-TZ,l=hypot(x,q);if(l>R){p.x=TX+x/l*R;p.z=TZ+q/l*R}else if(l<3.4){p.x=TX+x/(l||1)*3.4;p.z=TZ+q/(l||1)*3.4}};
- function step(dt,D){const p=z.g.position,h=hero.position,ph=stage(),fast=1+.1*ph;t+=dt;z.bar.visible=false;z.hit-=dt;z.own[0].emissive.setHex(z.hit>0?0x0c0618:0);z.stun=0;z.hy=0;z.slow=0;
+ function step(dt,D){const p=z.g.position,h=hero.position,ph=stage(),fast=1+.1*ph;t+=dt*(st==='act'&&t<.95?slow:1);z.bar.visible=false;z.hit-=dt;z.own[0].emissive.setHex(z.hit>0?0x0c0618:0);z.stun=0;z.hy=0;z.slow=0;
   const face=Math.atan2(h.x-p.x,h.z-p.z);let turn=0,want=null,wx=null;
   if(st==='sleep'){z.g.visible=!!S.cine;return}z.g.visible=true;z.b.glow=1.15;
   const D0=hypot(h.x-TX,h.z-TZ);if(S.down>0||D0>75){if((far+=dt)>(S.down>0?1.5:7)){sleep();if(S.down<=0)X.banner('Стая вернулась на дерево');return}}else far=0;darkT-=dt;
