@@ -45,7 +45,7 @@ export function makeFolk(X){const {S,hero,scene,ISL}=X,H=(x,z)=>ISL.H(x,z);
   marks()}
  function marks(){if(!built)return;for(const id of PREY){const o=built.posts[id],t=gone(id);o.lamp.material=t?darkM:lampM;o.item.visible=t;o.rock.visible=t&&!!S.dragDead}}
  // ---- the people themselves: bodies from the same clay as the dead, but alive
- function spawn(){for(const p of alive()){const z=zombieModel(p.k,null,false),[x,q]=door(p.h,1.2+rnd(0,2.5));z.g.position.set(x+rnd(-1,1),H(x,q),q+rnd(-1,1));z.g.rotation.y=rnd(0,6.28);z.g.scale.setScalar((p.s||1)*1.0);scene.add(z.g);z.own[1].color.setRGB(...p.c);
+ function spawn(){const away=X.away?X.away():[];for(const p of alive()){if(away.includes(p.id))continue;const z=zombieModel(p.k,null,false),[x,q]=door(p.h,1.2+rnd(0,2.5));z.g.position.set(x+rnd(-1,1),H(x,q),q+rnd(-1,1));z.g.rotation.y=rnd(0,6.28);z.g.scale.setScalar((p.s||1)*1.0);scene.add(z.g);z.own[1].color.setRGB(...p.c);
    Object.assign(z,{p,tx:x,tz:q,wait:rnd(0,4),talk:0,fear:0,home:0,line:0});list.push(z)}}
  function despawn(){for(const z of list){scene.remove(z.g);z.own.forEach(m=>m.dispose())}list=[]}
  function pick(z){const p=z.p,c=C0();for(let i=0;i<6;i++){let x,q;if(Math.random()<.6){const [dx,dz]=door(p.h,1.5+rnd(0,3.5));x=dx+rnd(-2.5,2.5);q=dz+rnd(-2.5,2.5)}else{const a=rnd(0,6.28),r=rnd(4.5,10);x=c[0]+1+sin(a)*r;q=c[1]+1+cos(a)*r}if(!blocked(x,q)){z.tx=x;z.tz=q;return}}}
