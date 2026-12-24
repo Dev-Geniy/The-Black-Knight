@@ -24,7 +24,7 @@ export const PEOPLE=[
  {id:'geir',n:'Гейр',g:'Гейра',r:'охотник',k:'folk',h:3,c:[.85,.9,.75],l:['На хребте я видел кости. Большие, как лодки.','Вороны сидят над стеной и смотрят вниз. Не нравится мне это.']},
  {id:'oddny',n:'Оддни',r:'ткачиха',k:'folkw',h:3,c:[.7,.6,.9],l:['Я соткала вам знамя, князь. Чёрное, как вы хотели.','Нитки кончаются, а зима близко.']}];
 // whom the dragon takes, in this order; when: after the camp of the dead, then after every king
-export const PREY=['brand','eyvind','astrid','ranveig','signe','geir','oddny'],DUE=[6,10,15,20,25,30,35];
+export const PREY=['brand','eyvind','astrid','ranveig','signe','geir','oddny'],DUE=[5,9,14,19,24,29,34];
 const POST={brand:[1,-1.6],eyvind:[0,1.6],astrid:[2,1.6],ranveig:[3,-1.6],signe:[0,-1.6],geir:[3,1.6],oddny:[3,2.9]};
 const ITEM={brand:0x6a5a40,eyvind:0x3a5a6a,astrid:0xc8b890,ranveig:0x5a7a3a,signe:0x2a4a6a,geir:0x5a4030,oddny:0x6a2a4a};
 export function makeFolk(X){const {S,hero,scene,ISL}=X,H=(x,z)=>ISL.H(x,z);
