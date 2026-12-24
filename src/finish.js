@@ -6,7 +6,7 @@ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm
 const ez={s:sm,i:u=>u*u*u,o:u=>1-(1-u)*(1-u)*(1-u),l:u=>u};
 export const tk=(t,K)=>{let i=0;while(i<K.length-1&&t>=K[i+1][0])i++;const a=K[i],b=K[i+1];if(!b||t<=a[0])return a[1];const u=(ez[b[2]]||sm)((t-a[0])/(b[0]-a[0]));return Array.isArray(a[1])?a[1].map((x,j)=>x+(b[1][j]-x)*u):a[1]+(b[1]-a[1])*u};
 const B=(Y,L=0,Z=0,C=0)=>[Y,L,Z,C];
-export const NAMES={rise:'Лес проснулся',throat:'Рука короля',head:'Обезглавлен',impale:'Вознесение',verdict:'Приговор',blind:'Не глядя',giant:'Падение исполина',whirl:'Круг смерти',wake:'Король-Тролль',troll1:'Первая трещина',troll2:'Пожар на горе',troll3:'Король-Тролль повержен',queenwake:'Королева Топи',queen1:'Сломанный рог',queen2:'Открытое сердце',queen3:'Топь без хозяйки'};
+export const NAMES={rise:'Лес проснулся',throat:'Рука короля',head:'Обезглавлен',impale:'Вознесение',verdict:'Приговор',blind:'Не глядя',giant:'Падение исполина',whirl:'Круг смерти',wake:'Король-Тролль',troll1:'Первая трещина',troll2:'Пожар на горе',troll3:'Король-Тролль повержен',queenwake:'Королева Топи',queen1:'Сломанный рог',queen2:'Открытое сердце',queen3:'Топь без хозяйки',crowwake:'Вороний король',raven1:'Сломанное крыло',raven2:'Треснувший клюв',raven3:'Стая свободна'};
 
 /* A scene: T length, warp time speed, K the pose of the king (places round him, he looks along +z, his height is 2),
    V the enemy, ev what happens and when, cam shots: [time, angle from → to, height, distance, look: 0 king 1 enemy, look height, lens] */
@@ -98,7 +98,7 @@ export function makeFinish(X){const {S,hero,king,cam,zombies,settings}=X;let c=n
  const cap=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.07,14,8),new THREE.MeshStandardMaterial({color:0x1a0605,roughness:.7,emissive:0xff4a12,emissiveIntensity:.9}));m.scale.y=.35;m.visible=false;m.castShadow=false;X.scene.add(m);return m});
  const small=['throat','head','impale','verdict','blind'],KIND={hound:['impale','verdict'],skel:['throat','head'],shield:['throat','head','impale','verdict']};
  // which scenes suit this enemy
- const fit=z=>{const n=z.type;if(z.cine||z.alt||z.hide||z.born<1||n==='blob'||n==='blobs'||n==='ghost'||n==='bomber'||n==='flyer'||n==='troll'||n==='queen'||z.tt==='stump'||!z.b||!z.b.M)return null;return z.g.scale.x>1.4?['giant']:KIND[n]||small};
+ const fit=z=>{const n=z.type;if(z.cine||z.alt||z.hide||z.born<1||n==='blob'||n==='blobs'||n==='ghost'||n==='bomber'||n==='flyer'||n==='troll'||n==='queen'||n==='raven'||z.tt==='stump'||!z.b||!z.b.M)return null;return z.g.scale.x>1.4?['giant']:KIND[n]||small};
  const pick=l=>{const key=l.join();let b=bags[key];if(!b||!b.length)b=bags[key]=l.slice().sort(()=>Math.random()-.5);if(b.length>1&&b[0]===last)b.push(b.shift());return b.shift()};
  const mode=()=>settings.cine??0; // 0 often, 1 seldom, 2 never
  const can=()=>!c&&!X.net()&&mode()<2&&S.started&&!S.over&&!S.room&&!S.aim&&!S.sit&&S.down<=0&&!S.nuke&&!S.swim&&!S.air&&!S.tut&&!S.map&&S.build<0&&(S.isle||hero.position.y<.8);

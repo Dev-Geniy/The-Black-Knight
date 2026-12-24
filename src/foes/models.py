@@ -506,5 +506,81 @@ def queen():
         for i in range(5):p=g(.3+.14*i);f.path([p,p+A(0,-.07,.005),p+A(U_(-.02,.02),-U_(.12,.24),0)],[.008,.007,.0015],HAIR,LF[i%3],'head',layer='mos',k=.006,sz=.5)
     for i in range(9):a=(i-4)*.36;p=hd+A(math.sin(a)*.08,.165,-.008+math.cos(a)*.088);f.cap(p,p+A(math.sin(a)*.02,.05+.05*(i%2)+.05*(i==4),math.cos(a)*.02),.009,.0015,BONE,0xb8b48c,'head',layer='crn',k=.006)
     f.ell(hd+A(0,.172,.094),(.0135,.026,.009),GLOW,0x7cff40,'head',layer='shard',k=0);return f
+def raven():
+    "the fourth of the seven: a king who gave his face to the birds. Wings on his back, a skull with a beak, other kings' gold on his belt"
+    f=Fig(41);o=man(f,tone=0x3c3a44,dark=0x201e28,w=.9,b=.86,arm=.8,leg=.72,gaunt=1.25,sh=1.04,hands=1.6,feet=0,claws=.12,al=1.36,spread=.6,nohead=1);J=f.J;hd=J['head'];r=R0(41);U_=lambda a,b:r.uniform(a,b)
+    F=(0x15151f,0x1d1e2e,0x0f0f17,0x272a44);BC=0xb4aa94;VI=0xb070ff;T=.0075
+    # one feather: a flat blade with a quill; r is half of its width
+    def fe(p,d,L,w,b,lay,c=None,nrm=None,**q):
+        d=np.asarray(d,float);d=d/np.linalg.norm(d);p=np.asarray(p,float);n=A(0,0,1) if nrm is None else np.asarray(nrm,float);x=np.cross(d,n);x/=np.linalg.norm(x)+1e-9;z=np.cross(x,d);R=np.stack([x,d,z],1);c=F[int(U_(0,3.99))] if c is None else c
+        f.add(0,p,R,(L*.62,w*.72,w,1,T/w),FEATHER,c,b,layer=lay,k=.004,**q);f.add(0,p+d*L*.6,R,(L*.4,w,w*.16,1,T/w),FEATHER,c,b,layer=lay,k=.004,**q);f.cap(p+z*.004,p+d*L*.8+z*.004,.0062,.003,HORN,0x3a3a48,b,layer=lay,k=.003,**q)
+    # wings
+    for n,s in(('L',-1),('R',1)):
+        a,b=('e0','e1') if s<0 else('e2','e3');i0=18 if s<0 else 20;f.par[i0]=2;f.par[i0+1]=i0;S0=A(s*.075,1.41,-.1);S1=S0+A(s*.46,.2,-.05);S2=S1+A(s*.48,.06,.02);S3=S2+A(s*.2,-.02,.01);J[a]=S0;J[b]=S1
+        f.cap(S0,S1,.047,.032,SKIN,0x2c2a34,a,layer='wa'+n,k=.02);f.cap(S1,S2,.033,.024,SKIN,0x2c2a34,b,layer='wa'+n,k=.02);f.cap(S2,S3,.024,.012,SKIN,0x2c2a34,b,layer='wa'+n,k=.02);f.ell(S1,(.042,.042,.036),BONE,BC,b,layer='wa'+n,k=.01)
+        for i in range(3):f.path([S2+A(s*(.02+.03*i),.01,.01),S2+A(s*(.03+.05*i),.09,.03),S2+A(s*(.06+.06*i),.15,.07)],[.012,.009,.0015],HORN,0x15131a,b,layer='claw',k=.004)
+        # flight feathers: nine long ones at the hand, then a row down the arm, two rows of coverts over them
+        for i in range(10):t=i/9;ang=-.02-1.25*t;p=S3*(1-t)+S2*t if t<1 else S2;fe(p+A(0,0,-.006*i),A(s*math.cos(ang),math.sin(ang),0),.86-.16*abs(t-.25),.044,b,'p%d'%(i%3)+n)
+        for i in range(9):t=i/8;p=S2+(S1-S2)*t;fe(p+A(0,0,-.012-.003*(i%2)),A(s*(.3-.26*t),-1,0),.72-.05*t,.05,b,'s%d'%(i%3)+n)
+        for i in range(9):t=(i+.3)/9;p=S1+(S0-S1)*t;fe(p+A(0,0,-.012-.003*(i%2)),A(s*(.02-.12*t),-1,-.02),.7+.06*t,.054,a,'s%d'%(i%3)+n)
+        for i in range(17):t=i/16;p=S3+(S1-S3)*t;fe(p+A(0,.0,.016),A(s*(.62-.6*t),-1+.45*(1-t),0),.33,.036,b,'c%d'%(i%2)+n)
+        for i in range(12):t=(i+.3)/12;p=S1+(S0-S1)*t;fe(p+A(0,.0,.016),A(s*(.05-.1*t),-1,0),.35,.038,a,'c%d'%(i%2)+n)
+        for i in range(22):t=i/21;q=S3+(S1-S3)*(t*2) if t<.5 else S1+(S0-S1)*(t*2-1);fe(q+A(0,.02,.03),A(s*.25,-1,.05),.16,.028,b if t<.5 else a,'d%d'%(i%2)+n)
+        # an arm of bone plates and rags of feathers
+        U,E,H=J['ua'+n],J['fa'+n],J['ha'+n];D=f.D['ua'+n]
+        for j in range(4):
+            for i in range(9):ph=(i/8-.5)*3.0;c0=U+A(s*(.015+.02*j),.05-.03*j,0);d=A(s*(.5+.1*j)*math.cos(ph*.55),-.55-.12*j,math.sin(ph)*.8);fe(c0+A(s*.03*math.cos(ph),.0,.055*math.sin(ph)),d,.2+.035*j,.027,'ua'+n,'m%d'%(j%4)+n,nrm=A(s*math.cos(ph)*.7,.7,math.sin(ph)))
+        for i in range(8):t=.12*i;p=E+(H-E)*t+A(s*.02,0,-.012);fe(p,A(s*.35,-1,-.45),.24-.012*i,.026,'fa'+n,'f%d'%(i%2)+n,nrm=A(s*.4,0,1))
+        f.plate(E+(H-E)*.5,axis(H-E),.09,.044,.034,IRON,0x3a3a46,'fa'+n,ang=4.2,layer='br')
+        # legs of a bird
+        k_=J['sh'+n];an=J['ft'+n]
+        for i in range(7):p=k_+(an-k_)*(.18+.12*i)+A(0,0,.03-.012*i/7);f.ell(p,(.032,.022,.022),SCALE,0x4a4650,'sh'+n,layer='body',k=.008)
+        for x,z,l in((-.05,.15,1),(.0,.19,1),(.055,.15,1),(.0,-.12,.8)):
+            p0=an+A(0,-.03,0);p1=an+A(x*.6,-.045,z*.5);p2=an+A(x*1.3,-.066,z);f.path([p0,p1,p2],[.026,.022,.015],SCALE,0x4a4650,'ft'+n,layer='body',k=.012);dz=np.sign(z);f.path([p2,p2+A(x*.3,.012,dz*.05),p2+A(x*.5,-.02,dz*.1)],[.014,.01,.0015],HORN,0x121016,'ft'+n,layer='claw',k=.004)
+        for i in range(12):a_=i/12*6.283;t=.1+.05*(i%3);p=J['th'+n]+(k_-J['th'+n])*t+A(math.sin(a_)*.055,0,math.cos(a_)*.06);fe(p,A(math.sin(a_)*.25,-1,math.cos(a_)*.25),.3,.03,'th'+n,'lg%d'%(i%2),nrm=A(math.sin(a_),.2,math.cos(a_)))
+    # ruff round the neck, feathers down the breast and back, a tail to the ground
+    for j in range(3):
+        for i in range(20):a_=(i+.5*(j%2))/20*6.283;q=A(math.sin(a_),0,math.cos(a_));fe(A(0,1.53-.035*j,-.02)+q*A(.06+.03*j,0,.055+.024*j),q*(.7-.05*j)+A(0,.75-.62*j,0),.2+.035*j,.033,'chest' if j else 'neck','ru%d'%j,nrm=A(-q[0]*.3,1,-q[2]*.3) if j<2 else q+A(0,.4,0))
+    for j in range(4):
+        for i in range(9):a_=(i-4+.5*(j%2))*.27;q=A(math.sin(a_),0,math.cos(a_)*.8);abs(i-4)>(1 if j<3 else 0) and fe(A(0,1.4-.075*j,-.005)+q*A(.145,0,.115),A(q[0]*.2,-1,q[2]*.12),.17,.028,'chest' if j<2 else 'spine','bf%d'%(j%2),nrm=q)
+        for i in range(8):a_=3.14+(i-3.5)*.26;q=A(math.sin(a_),0,math.cos(a_)*.8);fe(A(0,1.4-.08*j,-.01)+q*A(.15,0,.13),A(q[0]*.15,-1,q[2]*.15),.2,.034,'chest' if j<2 else 'spine','bk%d'%(j%2),nrm=q)
+    for j in range(3):
+        for i in range(18):a_=(i+.5*(j%2))/18*6.283;q=A(math.sin(a_),0,math.cos(a_)*.85);fr=max(0,math.cos(a_));L=(.62 if j<2 else .4)*(1-.35*fr)+U_(-.05,.05);fe(A(0,1.0-.03*j,0)+q*A(.135+.014*j,0,.125+.014*j),A(q[0]*.34,-1,q[2]*.34),L,.04,'pelvis','sk%d'%j,nrm=q)
+    for i in range(7):fe(A((i-3)*.028,.98,-.12),A((i-3)*.09,-.85,-.55),.95-.05*abs(i-3),.045,'pelvis','tl%d'%(i%2),nrm=A(0,.5,-1))
+    # an iron collar bone, a heart of cold light under the ribs
+    f.cut('ell',(0,1.27,.115),(.042,.082,.06),layer='body',k=.02);f.ell((0,1.27,.05),(.04,.06,.034),GLOW,VI,'chest',layer='heart',k=0)
+    for s in(-1,1):
+        for i in range(5):y=1.335-.034*i;f.path([A(s*.088,y+.014,.08),A(s*.045,y+.006,.12),A(s*.006,y-.008,.121)],[.0095,.0085,.0045],BONE,BC,'chest',layer='ribs',k=.006)
+    # the gold he stole: rings and small crowns on a chain
+    ring(f,(0,1.02,0),.142,.128,.012,LEATHER,0x1c1612,'pelvis',n=22,layer='belt')
+    for i in range(7):
+        a_=(i-3)*.46;p=A(math.sin(a_)*.158,.985-.016*math.cos(a_*2),math.cos(a_)*.145);R=rot(.25,a_,U_(-.25,.25))
+        if i%2:
+            c0=p+A(0,-.06,.02);pts=[c0+R@A(math.sin(k/10*6.283)*.046,0,math.cos(k/10*6.283)*.046) for k in range(11)];f.path(pts,[.0075]*11,GOLD,0xd8a83a,'pelvis',layer='gold',k=.003)
+            for k in range(7):q=k/7*6.283;v=R@A(math.sin(q)*.046,0,math.cos(q)*.046);f.cap(c0+v,c0+v*1.15+R@A(0,.036,0),.0065,.002,GOLD,0xd8a83a,'pelvis',layer='gold',k=.003)
+        else:f.tor(p+A(0,-.05,.008),.026,.0068,GOLD,0xc89830,'pelvis',R=R@rot(1.57,0,0),layer='gold',k=.003)
+        f.cap(p,p+A(0,-.03,.005),.0055,.0055,IRON,0x5a5a60,'pelvis',layer='gold',k=.003)
+    # the head: a bird's skull the size of a helm
+    P=lambda x,y,z:hd+A(x,y+.085,z+.0);SK='sk';B_=dict(layer=SK,k=.02)
+    f.ell(P(0,.035,-.03),(.078,.078,.1),BONE,BC,'head',**B_);f.ell(P(0,.0,.04),(.056,.055,.07),BONE,BC,'head',**B_)
+    q=lambda t:P(0,.018-.004*t-.105*t*t*t,.07+.33*t);n=9
+    for i in range(n):a_,b_=i/n,(i+1)/n;f.cap(q(a_),q(b_),.046*(1-a_)**.62+.004,.046*(1-b_)**.62+.002,HORN if i>1 else BONE,0x2a2630 if i>1 else 0x8a8274,'head',sx=.72,layer=SK,k=.012)
+    f.cap(P(0,.066,.02),q(.4)+A(0,.03,0),.013,.006,BONE,BC,'head',layer=SK,k=.016)
+    q=lambda t:P(0,-.034-.014*t-.045*t*t,.05+.27*t)
+    for i in range(7):a_,b_=i/7,(i+1)/7;f.cap(q(a_),q(b_),.03*(1-a_)**.6+.004,.03*(1-b_)**.6+.002,HORN if i else BONE,0x2a2630 if i else 0x8a8274,'jaw',sx=.8,layer='jw',k=.01)
+    for s in(-1,1):
+        f.path([P(s*.05,-.015,-.03),P(s*.045,-.036,.03),P(s*.02,-.04,.07)],[.014,.013,.012],BONE,BC,'jaw',layer='jw',k=.01)
+        f.cut('ell',P(s*.054,.026,.03),(.026,.029,.032),layer=SK,k=.009);f.spot(P(s*.05,.026,.03),.04,0x050308,.95,.9,.1);f.ell(P(s*.04,.026,.03),(.0165,.0165,.0165),GLOW,VI,'head',layer='eye',k=0)
+        f.path([P(s*.038,.066,.078),P(s*.07,.064,.035),P(s*.078,.05,-.02)],[.01,.0135,.008],BONE,BC,'head',layer=SK,k=.012)
+        f.cut('ell',P(s*.03,.024,.125),(.008,.008,.022),layer=SK,k=.005);f.spot(P(s*.03,.022,.125),.018,0x050308,.9,.9,.1)
+        f.cut('ell',P(s*.074,-.004,-.05),(.016,.02,.028),layer=SK,k=.01)
+    f.cap(P(0,.01,-.06),A(0,1.5,-.04),.05,.055,SKIN,0x24222c,'neck',layer='body',k=.03)
+    for i in range(9):t=i/8;f.path([P(U_(-.05,.05),.06+.02*t,.0-.08*t),P(U_(-.05,.05),.07,.02-.1*t)],[.0035,.002],SKIN,0x0c0a10,'head',layer='heart',k=.002)
+    # the crown: black iron, tall and broken, with quills standing out of it
+    ring(f,P(0,.083,-.03),.074,.086,.013,IRON,0x26262e,'head',n=20,layer='crn',tilt=.1)
+    for i in range(13):
+        a_=i/13*6.283;d=A(math.sin(a_),0,math.cos(a_));p=P(0,.085,-.03)+d*A(.074,0,.086);h=(.13,.2,.1)[i%3]*(1.25 if d[2]>.8 else 1)*(1 if i!=4 else .4);f.path([p,p+A(0,h*.5,0)+d*.022,p+A(0,h,0)+d*.03],[.0125,.0095,.0018],IRON,0x2a2a34,'head',layer='crn',k=.006,sz=.7)
+    for i in range(9):a_=2.05+i/8*2.18;d=A(math.sin(a_),0,math.cos(a_));fe(P(0,.06,-.05)+d*A(.06,0,.06),d*.75+A(0,.72+.25*math.cos((i-4)*.6),0),.34+.12*(i%2),.034,'head','qu%d'%(i%2),nrm=-d+A(0,.8,0))
+    f.ell(P(0,.11,.058),(.012,.026,.009),GLOW,VI,'head',layer='shard',k=0);return f
 sm_=lambda k:(lambda k:k*k*(3-2*k))(max(0,min(1,k)))
-ALL=dict(troll=troll,queen=queen,walk=walk,run=run,armor=armor,brute=brute,bomber=bomber,gold=gold,shaman=shaman,flyer=flyer,spit=spit,ram=ram,skel=skel,shield=shield,ghost=ghost,blob=blob,hound=hound,boss=boss,chief=chief,stump=stump)
+ALL=dict(raven=raven,troll=troll,queen=queen,walk=walk,run=run,armor=armor,brute=brute,bomber=bomber,gold=gold,shaman=shaman,flyer=flyer,spit=spit,ram=ram,skel=skel,shield=shield,ghost=ghost,blob=blob,hound=hound,boss=boss,chief=chief,stump=stump)
