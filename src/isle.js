@@ -35,6 +35,13 @@ let RV=new Map();const rk=(x,z)=>Math.floor(x/24)*4096+Math.floor(z/24);
 export function water(x,z){const L=INFO.lake;if(Math.hypot(x+L[0],z-L[1])<150)return L[2];for(const p of INFO.pools)if(Math.hypot(x+p[0],z-p[1])<p[2])return p[3];if(Math.hypot(x+300,z-770)<100)return -99;let b=0,bd=1e9;const l=RV.get(rk(x,z));if(l)for(const [px,pz,y,w] of l){const d=(px-x)**2+(pz-z)**2;if(d<bd){bd=d;b=d<w*w*1.9?y:0}}return b}
 export const placeOf=id=>INFO.places.find(p=>p.id===id);
 
+// ---- an even place for a castle: the land is changed in numbers and in the picture, and put back afterwards
+let was=null;export function unlevel(gr){if(!was)return;const g=U.tG.value.image.data;for(const [k,h,p,s,a,b,c,d] of was.v.reverse()){hg[k]=h;P[k]=p;SL[k]=s;g[k*4]=a;g[k*4+1]=b;g[k*4+2]=c;g[k*4+3]=d}U.tG.value.needsUpdate=true;if(gr)for(const [x,z,r] of was.at)gr.redo(x,z,r);was=null}
+// at: [x, z, half size, how far it fades, height or nothing, how much earth is worn: 0..15, square]
+export function level(at,gr){const V=new Map(),g=U.tG.value.image.data,box=[];for(const [x,z,half,out,y0,worn,sq] of at){let y=y0;if(y===undefined){let s=0,n=0;for(let a=0;a<16;a++)for(const r of[0,half*.6,half]){s+=Hq(x+Math.sin(a*.393)*r,z+Math.cos(a*.393)*r);n++}y=s/n}
+  const i0=Math.floor((x-out)/CELL+N/2),i1=Math.ceil((x+out)/CELL+N/2),j0=Math.floor((z-out)/CELL+N/2),j1=Math.ceil((z+out)/CELL+N/2);box.push([i0,i1,j0,j1]);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*N+i,dx=(i-N/2)*CELL-x,dz=(j-N/2)*CELL-z,d=sq?Math.max(Math.abs(dx),Math.abs(dz))*.82+Math.hypot(dx,dz)*.18*(1/1.2):Math.hypot(dx,dz);if(!V.has(k))V.set(k,[k,hg[k],P[k],SL[k],g[k*4],g[k*4+1],g[k*4+2],g[k*4+3]]);const w=1-ss(half,out,d);hg[k]+=(y-hg[k])*w;const e=1-ss(half+2,half+(out-half)*.55,d+(n8(dx*.23+9,dz*.23)-.5)*7);P[k]=Math.max(P[k],Math.round(worn*e))}}
+ for(const [i0,i1,j0,j1] of box)for(let j=j0-1;j<=j1+1;j++)for(let i=i0-1;i<=i1+1;i++){const k=j*N+i,gx=(hg[k+1]-hg[k-1])/6,gz=(hg[k+N]-hg[k-N])/6,l=1/Math.sqrt(1+gx*gx+gz*gz),e=v=>Math.sign(v)*Math.sqrt(Math.abs(v))*.5+.5;if(!V.has(k))V.set(k,[k,hg[k],P[k],SL[k],g[k*4],g[k*4+1],g[k*4+2],g[k*4+3]]);SL[k]=Math.min(255,Math.hypot(gx,gz)*64);g[k*4]=e(-gx*l)*255;g[k*4+1]=e(-gz*l)*255;g[k*4+3]=P[k]*17}
+ U.tG.value.needsUpdate=true;was={v:[...(was?was.v:[]),...V.values()],at:[...(was?was.at:[]),...at.map(a=>[a[0],a[1],a[3]+8])]};if(gr)for(const a of at)gr.redo(a[0],a[1],a[3]+8)}
 // ---- the ground: pictures
 const tex=(a,n,f,t,lin=true)=>{const q=new THREE.DataTexture(a,n,n,f,t);q.magFilter=q.minFilter=lin?THREE.LinearFilter:THREE.NearestFilter;q.needsUpdate=true;return q};
 const pic=s=>new Promise((r,x)=>{const i=new Image();i.onload=()=>r(i);i.onerror=x;i.src=s});
@@ -75,6 +82,7 @@ export class Ground{constructor(){this.g=new THREE.Group();this.m=groundMat();th
   build(t,l){const q=LV[l],n=q+1,s=TS/q,a=new Float32Array((n*n+4*n)*3);let k=0,lo=1e9,hi=-1e9;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=t.x+i*s,z=t.z+j*s,h=l<2?H(x,z):Hq(x,z);a[k++]=x;a[k++]=h;a[k++]=z;if(h<lo)lo=h;if(h>hi)hi=h}
     const sk=(o,d)=>{a[k++]=a[o*3];a[k++]=a[o*3+1]-d;a[k++]=a[o*3+2]},d=3+s*1.2;for(let i=0;i<n;i++)sk(i,d);for(let i=0;i<n;i++)sk(q*n+i,d);for(let i=0;i<n;i++)sk(i*n,d);for(let i=0;i<n;i++)sk(i*n+q,d);
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));g.setIndex(IDX[l]||(IDX[l]=idx(q)));g.boundingSphere=new THREE.Sphere(V(t.x+TS/2,(lo+hi)/2,t.z+TS/2),Math.hypot(TS*.71,(hi-lo)/2+d));if(!t.m){t.m=new THREE.Mesh(g,this.m);t.m.receiveShadow=true;t.m.matrixAutoUpdate=false;this.g.add(t.m)}else{t.m.geometry.dispose();t.m.geometry=g}t.l=l;t.m.castShadow=l<1&&hi-lo>14;t.m.visible=hi>-40}
+  redo(x,z,r){for(const t of this.t)if(t.x<x+r&&t.x+TS>x-r&&t.z<z+r&&t.z+TS>z-r)t.l=-1}
   // ms: how long it may work now
   update(p,ms){const t0=performance.now();let b=null,bs=0;for(const t of this.t){const dx=Math.max(t.x-p.x,0,p.x-t.x-TS),dz=Math.max(t.z-p.z,0,p.z-t.z-TS),d=Math.hypot(dx,dz);let w=0;while(w<3&&d>LD[w]*(t.l>=0&&t.l<=w?1.12:1))w++;t.want=w;t.d=d}const L=this.t.filter(t=>t.l!==t.want).sort((a,b)=>(a.l<0?-1e5:0)+a.d-(b.l<0?-1e5:0)-b.d);let n=0;for(const t of L){this.build(t,t.want);n++;if(performance.now()-t0>ms)break}return L.length-n}}
 // ---- water

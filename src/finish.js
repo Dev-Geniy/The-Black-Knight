@@ -104,7 +104,7 @@ export function makeFinish(X0){
  const fit=z=>{const n=z.type;if(z.cine||z.alt||z.hide||z.born<1||n==='blob'||n==='blobs'||n==='ghost'||n==='bomber'||n==='flyer'||n==='troll'||n==='queen'||n==='raven'||z.tt==='stump'||!z.b||!z.b.M)return null;return z.g.scale.x>1.4?['giant']:KIND[n]||small};
  const pick=l=>{const key=l.join();let b=bags[key];if(!b||!b.length)b=bags[key]=l.slice().sort(()=>Math.random()-.5);if(b.length>1&&b[0]===last)b.push(b.shift());return b.shift()};
  const mode=()=>settings.cine??0; // 0 often, 1 seldom, 2 never
- const can=()=>!c&&!X.net()&&mode()<2&&S.started&&!S.over&&!S.room&&!S.aim&&!S.sit&&S.down<=0&&!S.nuke&&!S.swim&&!S.air&&!S.tut&&!S.map&&S.build<0&&(S.isle||hero.position.y<.8);
+ const can=()=>!c&&!X.net()&&mode()<2&&S.started&&!S.over&&!S.room&&!S.aim&&!S.sit&&S.down<=0&&!S.nuke&&!S.swim&&!S.air&&!S.tut&&!S.map&&S.build<0&&(S.isle||hero.position.y-X.ground(hero.position.x,hero.position.z)<.8);
  const v4=V(),q0=new THREE.Quaternion(),im=new THREE.Matrix4();
  function start(kind,z,dmg){if(c)return false;const D=SC[kind],h=hero.position,f=z?Math.atan2(z.g.position.x-h.x,z.g.position.z-h.z):hero.rotation.y;last=kind;
   c={kind,D,z,t:0,real:0,f,f0:hero.rotation.y,s:z?z.g.scale.x:1,h,h0:h.clone(),hp:S.hp,n:0,sh:-1,dmg,v1:V(),v2:V(),vp:z?z.g.position.clone():h.clone(),v00:z?z.g.position.clone():null,gy:z?z.g.position.y-h.y:0,look:V(),wrist:V(),wound:V(),K:null,sd:Math.random()*9,mir:1,base:V(),
