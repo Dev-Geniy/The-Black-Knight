@@ -55,7 +55,7 @@ export function makeDruids(X){const {S,hero,scene,FX,fx,ISL}=X,H=(x,z)=>ISL.H(x,
   if(go){const gx=go[0]-p.x,gq=go[1]-p.z,gd=hypot(gx,gq);if(gd>.3){const an=Math.atan2(gx,gq);a.g.rotation.y+=wrap(an-a.g.rotation.y)*min(1,dt*6);const k=min(gd,sp*dt);p.x+=sin(an)*k;p.z+=cos(an)*k}}
   p.y=H(p.x,p.z);if(st==='lead'&&d<1.2)start();foeAnim(a,dt,near||st==='fight'?{}:{at:[h.x,h.y,h.z]})}
  function tick(dt){t+=dt;spikeStep(dt);const h=hero.position;
-  const want=S.isle&&S.deed===31&&!S.druids;if(!want&&st!=='done'){if(st!=='off'){stopFight();drop(arne);drop(girl);arne=girl=null;st='off'}return}
+  const want=S.isle&&S.deed===30&&!S.druids;if(!want&&st!=='done'){if(st!=='off'){stopFight();drop(arne);drop(girl);arne=girl=null;st='off'}return}
   const s=find(),D=hypot(h.x-s.x,h.z-s.q);
   if(st==='off'){if(D<420){build();arne=kidModel('folk',.72,[1,1,1]);st='wait'}return}
   if(D>480&&st!=='done'){stopFight();drop(arne);drop(girl);arne=girl=null;st='off';return}

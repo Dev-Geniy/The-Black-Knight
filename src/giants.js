@@ -53,7 +53,7 @@ export function makeGiants(X){const {S,hero,scene,FX,fx,ISL}=X,H=(x,z)=>ISL.H(x,
  function hurt(n,by,z){if(z&&z.st==='act'&&z.a&&(z.a.k==='raise'||z.a.k==='mend'))z.took+=n;return n*(z&&z.role==='throw'&&z.st==='act'?1.25:1)}
  // the whole fight, every frame
  function tick(dt){const h=hero.position,c=C0(),D=hypot(h.x-c[0],h.z-c[1]);rockStep(dt);
-  if(!on&&!ended&&S.isle&&S.deed===6&&!S.giants&&D<95&&!S.ev&&!S.cine&&!S.bossOn)start();
+  if(!on&&!ended&&S.isle&&S.deed===5&&!S.giants&&D<95&&!S.ev&&!S.cine&&!S.bossOn)start();
   if(!on)return;if(D>220||!S.isle){stop();return}
   for(let i=gs.length-1;i>=0;i--){const z=gs[i];if(z.dead){if(z.log){scene.remove(z.log);z.log=null}const p=z.g.position;dead.push({role:z.role,x:p.x,q:p.z});gs.splice(i,1);const left=gs.filter(q=>!q.dead);for(const q of left)q.rage=1;if(left.length){X.banner(left.length===2?'Братья в ярости':'Последний в ярости');X.sfx('roar',.9,.5,.1)}}}
   if(!gs.length){on=false;ended=true;S.giantsOn=0;S.giants=1;for(const m of aims)m.visible=false;X.save();X.quest&&X.quest();X.banner('Сыновья Тролля мертвы');X.talk('Три великана мертвы, и камни больше не летят.','Но у них есть отец, князь. Король-Тролль узнает, кто убил его детей.')}}
