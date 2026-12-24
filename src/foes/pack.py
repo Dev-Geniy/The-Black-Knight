@@ -8,7 +8,7 @@ for f in sorted(os.listdir('foes/raw')):
         t=z['t'];b0=z['b'][:,0][t];tb=np.where(b0[:,1]==b0[:,2],b0[:,1],b0[:,0]);key=t.astype(np.int64)*32+tb[:,None];u,i=np.unique(key,return_inverse=True);z['t']=i.reshape(-1,3).astype('i4');vi=(u//32).astype(int);bb=(u%32).astype(int)
         for q in('v','uv','ox'):z[q]=z[q][vi]
         z['b']=np.zeros((len(vi),4),int);z['b'][:,0]=bb;z['w']=np.zeros((len(vi),4),int);z['w'][:,0]=255
-    LO=dict(ram=[18],shaman=[18],shield=[18,19],boss=[20],troll=[20],sandk=[20],siren=[20]).get(n)
+    LO=dict(ram=[18],shaman=[18],shield=[18,19],boss=[20],troll=[20],sandk=[20],siren=[20],rootk=[20]).get(n)
     if LO:# what is held in the hands is not grown into them
         b,w,t=z['b'],z['w'],z['t']
         for q in LO:
@@ -22,7 +22,7 @@ for f in sorted(os.listdir('foes/raw')):
     il=np.zeros((len(v),20),'u1');il[:,:6]=p.view('u1').reshape(-1,6);il[:,6:10]=uv.view('u1').reshape(-1,4);il[:,10:12]=ox.view('u1');il[:,12:16]=b;il[:,16:]=w;open('/tmp/e.bin','wb').write(np.array([len(v),len(idx)],'u4').tobytes()+il.tobytes()+idx.tobytes());subprocess.check_output(['node','enc.mjs','/tmp/e.bin']);raw=open('/tmp/e.bin.enc','rb').read()
     def webp(k,q,size=None):
         im=Image.open(f'foes/raw/{n}_{k}.png');im=im.resize(size,Image.LANCZOS) if size else im;t=io.BytesIO();im.save(t,'WEBP',quality=q,method=6);return t.getvalue()
-    A,N,R=(webp('a',62),webp('n',44,(3072,1536)),webp('r',38,(1728,576))) if n in('troll','queen','raven','sandk','siren') else (webp('a',64),webp('n',44,(1536,768)),webp('r',40,(1152,384)));e=lambda x:base64.b64encode(x).decode();u='data:image/webp;base64,'
+    A,N,R=(webp('a',62),webp('n',44,(3072,1536)),webp('r',38,(1728,576))) if n in('troll','queen','raven','sandk','siren','rootk') else (webp('a',64),webp('n',44,(1536,768)),webp('r',40,(1152,384)));e=lambda x:base64.b64encode(x).decode();u='data:image/webp;base64,'
     o[n]=dict(n=len(v),lod=c.tolist(),lo=[round(float(x),5) for x in lo],hi=[round(float(x),5) for x in hi],J=np.round(z['J'],4).tolist(),D=np.round(z['D'],4).tolist(),par=z['par'].tolist(),g=e(raw),a=u+e(A),m=u+e(N),r=u+e(R))
     s=sum(map(len,(raw,A,N,R)));tot+=s;print(n,len(v),c//3,'geo',len(raw)//1024,'a',len(A)//1024,'n',len(N)//1024,'r',len(R)//1024)
 json.dump(o,open('foes/foes.json','w'),separators=(',',':'));print('total KB',tot//1024,os.path.getsize('foes/foes.json')//1024)

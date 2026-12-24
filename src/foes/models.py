@@ -661,6 +661,93 @@ def siren():
     for i in range(9):p=H+z*(.25+.05*i)+A(U_(-.014,.014),U_(-.016,.016),0);f.cone(p,p+A(U_(-1,1),U_(-1,1),0)*.024,.014,.006,BONE,0xaaa692,'e2',layer='td',k=.005)
     for i in range(4):p=H+z*(.6+.05*i);f.path([p,p+A(.01,-.12,0),p+A(0,-U_(.2,.34),.02)],[.013,.012,.002],HAIR,KP[i],'e2',layer='td',k=.006,sz=.5)
     print(len(f.L),'layers');return f
+def rootk():
+    "the sixth of the seven: a king who asked to stay with his land for ever, and the land agreed. Roots, bark, a split breast full of red sap, a boulder on a handle"
+    f=Fig(83);o=man(f,tone=0x54432f,dark=0x2a2016,w=1.2,b=1.35,arm=1.45,leg=1.35,gaunt=.9,sh=1.16,hands=1.95,feet=0,claws=.1,al=1.42,spread=.56,nohead=1,mat=WOOD);J=f.J;hd=J['head'];r=R0(83);U_=lambda a,b:r.uniform(a,b)
+    W=WOOD;BK=(0x4a3a28,0x5c4a34,0x382a1c,0x6a563c);RT=(0x3e2e20,0x57442e,0x2c2016,0x6b5538);MO=(0x3a5a1c,0x2e4a18,0x4c6a22,0x26401a);SP=0xff2038;ST=(0x6e6c66,0x5a5a56,0x7c786e);LF=(0x8e1c1c,0xa83020,0x6e1418)
+    def twist(a,b,ra,rb,n,bone,lay,out=.0,turns=1.2,**q):
+        D=(b-a)/np.linalg.norm(b-a);X=axis(D);L=np.linalg.norm(b-a)
+        for i in range(n):
+            ph=i/n*6.283+U_(-.2,.2);w=U_(.75,1.25);tw=turns*(1 if i%3 else -.6);pts=[];rr=[]
+            for j in range(7):t=j/6;g=ph+tw*t*3.0;R_=ra+(rb-ra)*t+out*math.sin(t*3.14);pts.append(a+D*L*t+X@A(math.sin(g)*R_,0,math.cos(g)*R_));rr.append((.3*ra+(.3*rb-.3*ra)*t)*w)
+            f.path(pts,rr,W,RT[i%4],bone,layer=lay+str(i%2),k=.014,**q)
+    # the body is a trunk wound with roots
+    twist(A(0,.95,0),A(0,1.24,0),.125,.135,11,'spine','tr',b1='chest',ya=1.14,yb=1.25)
+    for i in range(26):
+        a=i/26*6.283;q=A(math.sin(a),0,math.cos(a));
+        if abs(math.sin(a))<.34 and math.cos(a)>0:continue
+        y=1.4+U_(-.05,.05);f.path([A(0,y,-.01)+q*A(.2,0,.13),A(0,y-.1,-.01)+q*A(.205,0,.15)+A(U_(-.02,.02),0,0),A(0,y-.24,0)+q*A(.155,0,.128)],[.03,.032,.018],W,BK[i%4],'chest',layer='bk%d'%(i%2),k=.016,b1='spine',ya=1.24,yb=1.14)
+    # the breast is split from top to bottom; the sap of the island shines in it
+    f.cut('ell',(0,1.31,.17),(.045,.145,.12),layer='body',k=.02);f.ell((0,1.31,.07),(.055,.13,.045),GLOW,SP,'chest',layer='heart',k=0)
+    for i in range(6):
+        for s in(-1,1):y=1.415-.043*i;f.path([A(s*.12,y+.02,.115),A(s*.065,y+.006,.158),A(s*.012,y-.022,.128)],[.019,.0135,.004],W,RT[(i+(s>0))%4],'chest',layer='rib%d'%(i%2),k=.006)
+    for i in range(7):a=U_(-.9,.9);p=A(math.sin(a)*.15,U_(1.12,1.4),.09+.055*math.cos(a));f.path([p,p+A(U_(-.03,.03),-.05,.012),p+A(U_(-.04,.04),-.12,.006)],[.0045,.0055,.0015],GLOW,SP,'chest' if p[1]>1.2 else 'spine',layer='sap',k=.002)
+    # a hump: the broken trunk that he was once
+    f.cap((0,1.3,-.13),(.03,1.66,-.27),.15,.1,W,BK[0],'chest',layer='body',k=.07)
+    for i in range(12):a=i/12*6.283;q=A(math.sin(a)*.085,0,math.cos(a)*.085);c=A(.03,1.65,-.27);f.cone(c+q-A(0,.07,0),c+q*1.15+A(0,U_(.03,.17),0),.034,.004,W,BK[i%4],'chest',layer='stp',k=.012)
+    f.cut('ell',(.03,1.74,-.27),(.07,.12,.07),layer='body',k=.02)
+    for i in range(8):a=i/8*6.283;p=A(math.sin(a)*.12,1.42+.03*(i%3),-.17+math.cos(a)*.11);f.ell(p,(U_(.06,.09),U_(.03,.045),U_(.05,.08)),HAIR,MO[i%4],'chest',layer='turf',k=.03)
+    for i in range(18):a=U_(-1.7,1.7);p=A(math.sin(a)*.24,U_(1.36,1.5),-.09-math.cos(a)*.12);f.path([p,p+A(math.sin(a)*.03,-.12,-.02*math.cos(a)),p+A(math.sin(a)*.02,-U_(.24,.5),0)],[.017,.014,.003],HAIR,MO[i%4],'chest',layer='vin%d'%(i%2),k=.01,sz=.6,b1='spine')
+    # shelves of fungus
+    for i,(x,y,z,q,b) in enumerate(((-.19,1.3,-.14,.055,'chest'),(-.2,1.23,-.11,.045,'chest'),(.2,1.34,-.13,.05,'chest'),(.16,1.12,-.1,.045,'spine'),(.11,1.56,-.3,.045,'chest'),(-.04,1.52,-.37,.05,'chest'))):f.dome((x,y,z),(q,q*.42,q),0,LEATHER,(0xc47a3a,0xa85a2c)[i%2],b,t=.011,layer='mush');f.dome((x,y-.012,z),(q*.86,q*.3,q*.86),0,LEATHER,0xe0c898,b,t=.008,layer='mush')
+    # arms: the left one is not an arm any more, it is a bundle of roots with claws
+    for n,s in(('L',-1),('R',1)):
+        U,E,H=J['ua'+n],J['fa'+n],J['ha'+n];D=f.D['ua'+n];big=n=='L';m=1.45 if big else 1.0
+        twist(U-D*.02,E,.06*m,.054*m,9,'ua'+n,'ua'+n);twist(E-D*.02,H,.058*m,.045*m,9,'fa'+n,'fa'+n)
+        for i in range(7):a=i*2.4;d=A(s*(.5+.4*math.sin(a)),.75,.6*math.cos(a));d/=np.linalg.norm(d);p=U+d*.075*m;f.path([p-d*.03,p+d*.05+A(s*.03,0,0),p+d*U_(.09,.15)+A(s*.07,U_(-.03,.06),0)],[.036*m,.022*m,.003],W,BK[i%4],'ua'+n,layer='sh%d'%(i%2)+n,k=.02)
+        f.ell(U+A(0,.06,-.01),(.085*m,.04,.08*m),HAIR,MO[1],'ua'+n,layer='turf',k=.03)
+        for i in range(6):p=E+(H-E)*U_(.0,.8)+A(s*.05*m,0,-.02);f.path([p,p+A(s*.05,.03,-.04),p+A(s*U_(.06,.12),U_(.05,.13),-.06)],[.022*m,.014,.002],W,RT[i%4],'fa'+n,layer='th'+n,k=.012)
+        for i in range(8):p=U+(H-U)*U_(.1,.95)+A(s*.045*m,-.02,U_(-.04,.04));f.path([p,p+A(0,-.08,.01),p+A(U_(-.02,.02),-U_(.12,.26),0)],[.012,.01,.002],HAIR,MO[i%4],'ua'+n if i<4 else 'fa'+n,layer='mo'+n,k=.008,sz=.6)
+        q=axis(D)
+        if big:
+            for i in range(9):
+                a=(i-4)*.33;L=U_(.2,.3);d=D+q@A(math.sin(a)*.8,0,math.cos(a)*.5);d/=np.linalg.norm(d);x=q@A(math.sin(a)*.06,0,.02);f.path([H-D*.03+x,H+d*L*.45+x*.8,H+d*L*.85+A(0,0,.05),H+d*L*1.15+A(0,-.02,.12)],[.034,.029,.02,.002],W,RT[i%4],'ha'+n,layer='cl%d'%(i%2),k=.012)
+            for i in range(4):a=i*1.5;x=q@A(math.sin(a)*.07,0,math.cos(a)*.07);f.path([E+x,E+(H-E)*.5+x*1.12,H+x],[.003,.0065,.003],GLOW,SP,'fa'+n,layer='sap',k=.002)
+        # legs: pillars of roots that hold the ground
+        T_,K,An=J['th'+n],J['sh'+n],J['ft'+n];twist(T_+A(0,-.05,0),K,.09,.075,9,'th'+n,'lg');twist(K,An+A(0,-.03,0),.072,.07,9,'sh'+n,'lg',turns=.9)
+        for i in range(10):
+            a=i/10*6.283;d=A(math.sin(a),0,math.cos(a));p=An+A(0,.0,0)+d*.04;L=U_(.13,.24)*(1.15 if math.cos(a)>.2 else .85);f.path([p+A(0,.09,0),An+d*.1+A(0,-.03,0),An+d*(.1+L*.55)+A(0,-.066,0),An+d*(.1+L)+A(U_(-.03,.03),-.085,U_(-.03,.03))],[.036,.036,.024,.004],W,RT[i%4],'ft'+n,layer='ft%d'%(i%2),k=.018)
+    # a skirt of roots and bark, leaves of the red forest held in it
+    for i in range(30):
+        a=i/30*6.283+U_(-.08,.08);q=A(math.sin(a),0,math.cos(a));L=U_(.42,.74);f.path([A(0,1.02,0)+q*A(.165,0,.14),A(0,1.0-L*.45,0)+q*A(.235,0,.215),A(0,1.0-L,0)+q*A(.27+U_(-.02,.04),0,.255)],[.027,.025,.003],W,RT[i%4],'pelvis',layer='sk%d'%(i%2),k=.012,b1='skirt',ya=.9,yb=.52)
+    for i in range(12):a=i/12*6.283+.2;q=A(math.sin(a),0,math.cos(a));y=.9+.02*(i%2);f.box(A(0,y-.06,0)+q*A(.205,0,.185),(.045,.095,.014),W,BK[i%4],'pelvis',R=rot(0,a)@rot(-.18,0,U_(-.12,.12)),r=.01,layer='pl%d'%(i%2),k=.008,b1='skirt',ya=.9,yb=.6)
+    def leaf(p,d,z_,b,c,lay='lf'):
+        d=d/np.linalg.norm(d);x=axis(d);f.box(p+d*z_*.5,(z_*.3,z_*.5,.0035),HAIR,c,b,R=x@rot(0,U_(0,3),0),r=.003,layer=lay,k=.002)
+    ring(f,(0,1.0,0),.185,.16,.02,W,RT[3],'pelvis',n=20,layer='belt')
+    # the head: a mask that the tree grew over his face. Two hollow eyes, a mouth like a split
+    f.ell(hd+A(0,.05,.0),(.1,.135,.112),W,BK[1],'head',layer='hd',k=.03);f.cap(hd+A(0,-.02,.04),hd+A(0,.12,.06),.062,.082,W,BK[1],'head',layer='hd',k=.03)
+    f.cap(J['neck']+A(0,-.02,0),hd+A(0,-.02,-.02),.075,.07,W,BK[0],'neck',layer='body',k=.04)
+    for s in(-1,1):
+        f.path([hd+A(s*.012,.098,.142),hd+A(s*.05,.118,.13),hd+A(s*.1,.155,.075)],[.02,.024,.012],W,BK[2],'head',layer='brw',k=.012);f.cut('ell',hd+A(s*.043,.075,.135),(.03,.021,.04),layer='hd',k=.01,R=rot(0,0,s*.35));f.ell(hd+A(s*.042,.073,.098),(.0125,.0095,.01),GLOW,SP,'head',layer='eye',k=0)
+        f.path([hd+A(s*.058,.045,.118),hd+A(s*.064,-.005,.108),hd+A(s*.04,-.07,.09)],[.018,.02,.012],W,BK[3],'head',layer='chk',k=.012)
+        f.path([hd+A(s*.045,.06,.128),hd+A(s*.05,.02,.13),hd+A(s*.046,-.03,.118)],[.0018,.0026,.0008],GLOW,SP,'head',layer='sap',k=.001)
+    f.path([hd+A(0,.1,.135),hd+A(0,.05,.165),hd+A(.003,.018,.16)],[.014,.02,.017],W,BK[3],'head',layer='chk',k=.012)
+    f.cut('ell',hd+A(0,-.022,.125),(.042,.026,.05),layer='hd',k=.012);f.ell(hd+A(0,-.022,.07),(.042,.024,.03),W,0x140a08,'head',layer='maw',k=0);f.ell(hd+A(0,-.022,.082),(.022,.01,.012),GLOW,SP,'jaw',layer='heart',k=0)
+    f.ell(hd+A(0,-.075,.055),(.062,.035,.06),W,BK[0],'jaw',layer='jw',k=.02)
+    for i in range(7):x=(i-3)*.0125;f.cap(hd+A(x,.004,.118),hd+A(x,-.016+.004*abs(i-3),.12),.0055,.0012,W,0xb89a6a,'head',layer='teeth',k=.002);f.cap(hd+A(x*.9,-.052,.108),hd+A(x*.9,-.034,.112),.0055,.0012,W,0xb89a6a,'jaw',layer='teeth',k=.002)
+    # a beard of thin roots down to the belt
+    for i in range(30):
+        a=(i%15-7)/7*1.05;k=i//15;p=hd+A(math.sin(a)*(.066+.008*k),-.07-.012*k,.02+math.cos(a)*(.075-.01*k));L=U_(.22,.44)*(1-.45*abs(a));f.path([p,p+A(math.sin(a)*.06,-L*.3,.09),p+A(math.sin(a)*.06+U_(-.02,.02),-L*.72,.115),p+A(math.sin(a)*.04+U_(-.04,.04),-L,.1+U_(0,.04))],[.0145,.013,.009,.0015],W,RT[i%4],'jaw',layer='bd%d'%(i%3),k=.006,b1='chest',ya=1.5,yb=1.36)
+    # the crown: his own branches, a shard at the brow, the last red leaves
+    ring(f,hd+A(0,.145,-.005),.105,.115,.017,W,RT[2],'head',n=18,layer='crn',tilt=.08);f.ell(hd+A(0,.162,.112),(.015,.03,.011),GLOW,SP,'head',layer='shard',k=0)
+    def br(p,d,L,w,dep,lay):
+        d=d/np.linalg.norm(d);m=p+d*L*.5+A(U_(-.02,.02),.01,U_(-.02,.02));q=p+d*L;f.path([p,m,q],[w,w*.85,w*.62 if dep<2 else .002],W,RT[(dep+1)%4],'head',layer=lay,k=.007)
+        if dep<2:
+            for e in(-1,1):br(q-d*L*.08,d+A(e*U_(.35,.65),U_(-.05,.35),U_(-.45,.45)),L*U_(.55,.78),w*.62,dep+1,lay)
+        if dep>0:[leaf(p+d*L*U_(.3,1),A(U_(-1,1),U_(-.6,.8),U_(-1,1)),U_(.028,.042),'head',LF[int(U_(0,2.99))]) for _ in range(2)]
+    for i in range(9):a=(i-4)*.66;d=A(math.sin(a),0,math.cos(a));back=abs(a)>1.2;br(hd+A(0,.145,-.005)+d*A(.105,0,.115),d*(.55 if back else .3)+A(0,1,0),(.2 if back else .1)*U_(.85,1.15),.018 if back else .0125,0 if back else 1,'cr%d'%(i%2))
+    for i in range(20):a=U_(0,6.28);p=A(math.sin(a)*.25,U_(.5,.9),math.cos(a)*.24);leaf(p,A(math.sin(a),-.4,math.cos(a)),U_(.035,.055),'pelvis',LF[i%3],'lf')
+    # the maul: a boulder that a young tree picked up from the ground and never let go
+    f.par[20]=11;H=J['haR']+f.D['haR']*.11;J['e2']=H;z=A(0,0,1);q=lambda t:H+A(.012*math.sin(t*5),.012*math.sin(t*6+1),t)
+    n=10
+    for i in range(n):a,b=-.42+1.24*i/n,-.42+1.24*(i+1)/n;f.cap(q(a),q(b),.027+.004*math.sin(i*2.),.027+.004*math.sin(i*2.+2),W,BK[2],'e2',layer='hdl',k=.012)
+    c=q(.93);f.ell(c,(.15,.165,.13),BONE,ST[1],'e2',layer='bld',k=.02);[f.box(c+A(math.sin(i*2.4)*.075,math.cos(i*2.4)*.085,U_(-.05,.05)),(U_(.07,.1),U_(.07,.1),U_(.06,.09)),BONE,ST[i%3],'e2',R=rot(U_(0,3),U_(0,3),U_(0,3)),r=.02,layer='bld',k=.03) for i in range(9)]
+    for i in range(9):
+        a=i/9*6.283+.2;d=A(math.sin(a),math.cos(a),0);w=1.0;f.path([q(.62)+d*.02,q(.76)+d*.115,c+d*A(.19,.2,0),c+d*A(.13,.14,0)+z*.125,c+d*.03+z*.155],[.024,.026,.021,.016,.004],W,RT[i%4],'e2',layer='grw%d'%(i%2),k=.012)
+    for i in range(5):a=i*1.3+.5;d=A(math.sin(a),math.cos(a),0);f.path([c+d*A(.155,.17,0)-z*.06,c+d*A(.17,.18,0)+z*.02,c+d*A(.13,.14,0)+z*.1],[.003,.006,.002],GLOW,SP,'e2',layer='sap2',k=.002)
+    for i in range(6):a=i*1.1;f.ell(c+A(math.sin(a)*.12,.12*math.cos(a),-.07),(.05,.045,.035),HAIR,MO[i%4],'e2',layer='bmo',k=.012)
+    for i in range(6):p=q(-.38+.06*i);f.path([p,p+A(U_(-.06,.06),-.05,0),p+A(U_(-.08,.08),-U_(.1,.2),0)],[.009,.007,.0015],W,RT[i%4],'e2',layer='hdl',k=.006)
+    print(len(f.L),'layers');return f
 def raven():
     "the fourth of the seven: a king who gave his face to the birds. Wings on his back, a skull with a beak, other kings' gold on his belt"
     f=Fig(41);o=man(f,tone=0x3c3a44,dark=0x201e28,w=.9,b=.86,arm=.8,leg=.72,gaunt=1.25,sh=1.04,hands=1.6,feet=0,claws=.12,al=1.36,spread=.6,nohead=1);J=f.J;hd=J['head'];r=R0(41);U_=lambda a,b:r.uniform(a,b)
@@ -738,4 +825,4 @@ def raven():
     for i in range(9):a_=2.05+i/8*2.18;d=A(math.sin(a_),0,math.cos(a_));fe(P(0,.06,-.05)+d*A(.06,0,.06),d*.75+A(0,.72+.25*math.cos((i-4)*.6),0),.34+.12*(i%2),.034,'head','qu%d'%(i%2),nrm=-d+A(0,.8,0))
     f.ell(P(0,.11,.058),(.012,.026,.009),GLOW,VI,'head',layer='shard',k=0);return f
 sm_=lambda k:(lambda k:k*k*(3-2*k))(max(0,min(1,k)))
-ALL=dict(siren=siren,sandk=sandk,raven=raven,troll=troll,queen=queen,walk=walk,run=run,armor=armor,brute=brute,bomber=bomber,gold=gold,shaman=shaman,flyer=flyer,spit=spit,ram=ram,skel=skel,shield=shield,ghost=ghost,blob=blob,hound=hound,boss=boss,chief=chief,stump=stump)
+ALL=dict(rootk=rootk,siren=siren,sandk=sandk,raven=raven,troll=troll,queen=queen,walk=walk,run=run,armor=armor,brute=brute,bomber=bomber,gold=gold,shaman=shaman,flyer=flyer,spit=spit,ram=ram,skel=skel,shield=shield,ghost=ghost,blob=blob,hound=hound,boss=boss,chief=chief,stump=stump)
