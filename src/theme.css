@@ -150,6 +150,7 @@ body.touch.building #panel .ok small,body.touch.building #panel .no small,body.t
 body.touch.building #panel .ok{width:158px!important;right:calc(var(--e) + var(--sr));bottom:calc(var(--e) + var(--sb))}
 body.touch.building #panel .no{width:76px!important;right:calc(var(--e) + 82px + var(--sr));bottom:calc(var(--e) + 64px + var(--sb))}
 body.touch.building #panel .tab{width:76px!important;right:calc(var(--e) + var(--sr));bottom:calc(var(--e) + 64px + var(--sb))}
+body.touch.building #panel .tab.turn{bottom:calc(var(--e) + 128px + var(--sb))}
 body.touch.mapopen .round,body.touch.mapopen .zone,body.touch.mapopen #quest,body.touch.nuking #quest{display:none!important}
 body.touch.nuking #army,body.touch.nuking #disco,body.touch.nuking #gren,body.touch.nuking #dash{opacity:.25!important;pointer-events:none}
 body.touch.nuking #panel,body.touch.nuking #hint,body.touch.nuking #buffs,body.touch.aiming #buffs,body.touch.mapopen #buffs,body.touch.mapopen #hammer,body.touch.mapopen #shopbtn,body.touch.mapopen #dronebtn{display:none!important}
