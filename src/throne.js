@@ -32,7 +32,7 @@ export function makePrologue(X){const {scene,cam,room}=X,O=V(-2100,620,-2100),rg
  return{T:34.5,men,K,get t(){return t},set t(x){t=x},step(dt,fx){t+=dt;let q=SHOT[SHOT.length-1];for(const s of SHOT)if(t<s[1]){q=s;break}const k=cl((t-q[0])/(q[1]-q[0])),e=k*.35+sm(k)*.65;
    v.set(...q[2]).lerp(w.set(...q[3]),e).add(O);v.y+=sin(t*.9)*.012;v.x+=sin(t*.7)*.014;const l=V(...q[4]).lerp(w.set(...q[5]),e).add(O);cam.position.copy(v);cam.lookAt(l);cam.updateMatrixWorld();
    rg.visible=true;rg.position.copy(O);at.copy(cam.position).sub(O);at.y=0;room.tick(dt,t<6.5?{x:0,y:0,z:3-t}:t<17?{x:0,y:0,z:0}:{x:0,y:0,z:-9});X.hallMood('hall',1);X.hemi.intensity=.62;X.sun.intensity=.42;scene.fog.color.setRGB(.022,.012,.01);scene.fog.near=13;scene.fog.far=46;
-   rig.update({look:null,dt,speed:0,yaw:0,S:f,time:performance.now()/1000});const hk=sm((t-27.2)/1.5);K.head.rotation.y-=hk*.62;K.head.rotation.x+=hk*.1;K.g.updateMatrixWorld();K.wave&&K.wave(performance.now()/1000,0,dt,O.y);
+   rig.update({look:null,dt,speed:0,yaw:0,S:f,time:performance.now()/1000});const hk=sm((t-27.2)/1.5);K.head.rotation.y-=hk*.62;K.head.rotation.x+=hk*.1;K.g.updateMatrixWorld();K.dress(0);K.g.updateMatrixWorld();K.wave&&K.wave(performance.now()/1000,0,dt,O.y);
    eye.intensity=8+2.5*sin(t*3);spot.intensity=7*sm((t-26.4)/1.5);key.intensity=44+4*sin(t*9)+2*sin(t*17);for(const m of men){m.g.visible=true;foeAnim(m,dt,{})}
    if(t>17&&t<26.5&&t-beat>1.35){beat=t;X.beep(44,.32,'sine',.3,.6);X.beep(40,.3,'sine',.18,.55)}
    if(t<21&&random()<dt*9)fx.push({o:X.puff(V(O.x+(random()-.5)*1.4,O.y+1.4+random()*1.4,O.z-13+(random()-.5)*.8),0x120e10,.5+random()*.8,.45),t:1.4+random(),s:.5,mat:1,v:V((random()-.5)*.3,.3+random()*.4,.15)});return t<34.5},
