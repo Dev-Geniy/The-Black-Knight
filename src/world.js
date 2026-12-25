@@ -562,8 +562,9 @@ const smokes={};export function puff(p,color,size,o=.6,add=false){const key=colo
 export const LENS={on:false,blur:0,ab:0,x:.5,y:.5,v:0};let lens;let comp,bloom,crisp,shadowDirty=2;export let quality=1,steady=null;export const freshShadow=()=>shadowDirty=2;
 export const moving=[];const heard=[];export const onQuality=f=>{heard.push(f)};
 // ease: what a high level gives up first when the video card is late: 1 = no extra points, 2 = half the looks at every edge
-let ease=0,quick=null;const post=()=>phone?quality>1:quality>0;
-export function relax(back){if(back){ease=0;return true}if(phone||quality<2||ease>1)return false;ease++;setQuality(quality,true);return true}
+// lean: the share of points drawn afresh in a frame from the middle level up; the picture is still built up to every point of the screen
+let ease=0,lean=1,quick=null;const post=()=>phone?quality>1:quality>0;
+export function relax(back,k=.75){if(back==='up'){if(lean>=1)return false;lean=Math.min(1,lean*1.18);stale=true;return true}if(back){ease=0;lean=1;stale=true;return true}if(phone||!quality)return false;if(quality>1&&ease<2){ease++;setQuality(quality,true);if(k>.7)return true}if(lean<.36)return false;lean=Math.max(.34,lean*k);stale=true;return true}
 export function setQuality(q,still){if(q!==quality)ease=q<quality&&q===2?1:0;quality=q;if(!still)for(const f of heard)f(q);DET.grain.value=q>0?1:0;DET.depth.value=q>2?1:q>1?.8:0;sun.castShadow=q>0;const s=q>2?ease||R.capabilities.maxTextureSize<8192?4096:6144:q>1?2048:1024;sun.shadow.normalBias=q>2?.03:.05;if(sun.shadow.mapSize.x!==s){sun.shadow.mapSize.set(s,s);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
   shadowDirty=2;if(post()&&!comp){comp=new EffectComposer(R,new THREE.WebGLRenderTarget(4,4,phone?{type:THREE.HalfFloatType,samples:4}:{type:THREE.HalfFloatType,depthBuffer:false}));if(phone)comp.addPass(new RenderPass(scene,cam));else{steady=new SteadyPass(scene,cam,R);steady.movers=()=>moving;comp.addPass(steady)}bloom=new UnrealBloomPass(new THREE.Vector2(4,4),.42,.6,.86);
     // one broken pixel must not be spread over the whole screen by the glow
@@ -574,7 +575,7 @@ export const phone=matchMedia('(pointer:coarse)').matches;let sharp=1,roof=1;
 // all of them from the middle level up, more than all on the highest, and only the fastest level may draw fewer when the computer is late
 let stale=true,cw=0,ch=0,cr=0;const MOST=[1.15e6,2.7e6,4.2e6,8.4e6];
 function ratio(){const px=innerWidth*innerHeight;return phone?Math.min(devicePixelRatio,Math.max(.9,Math.sqrt([.75e6,1.25e6,1.5e6][quality]*sharp/px))):Math.min(devicePixelRatio,Math.sqrt((quality?8.4e6:MOST[0]*sharp)/px))}
-function grain(){const all=innerWidth*innerHeight*cr*cr;return Math.min(quality>2&&!ease?Math.min(1.4,Math.max(1,Math.sqrt(6.2e6/all))):1,Math.sqrt(MOST[quality]/all))}
+function grain(){const all=innerWidth*innerHeight*cr*cr;return Math.min(quality>2&&!ease?Math.min(1.4,Math.max(1,Math.sqrt(6.2e6/all))):1,Math.sqrt(MOST[quality]/all))*Math.sqrt(quality?lean:1)}
 // what the menu may tell: the size of the screen, the size that is drawn in every frame and their ratio
 export const picture=()=>{const S=[innerWidth,innerHeight].map(v=>Math.round(v*devicePixelRatio)),d=phone||!quality?[innerWidth,innerHeight].map(v=>Math.round(v*cr)):steady?[steady.iw,steady.ih]:S;return{screen:S,drawn:d,percent:Math.round(d[0]/S[0]*100)}};
 function resize(){stale=false;const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight),r=ratio();if(w!==cw||h!==ch||Math.abs(r-cr)>.001){cw=w;ch=h;cr=r;R.setDrawingBufferSize(w,h,r)}if(comp&&post()&&(comp.cw!==w||comp.ch!==h||comp.cr!==r)){comp.cw=w;comp.ch=h;comp.cr=r;comp._pixelRatio=r;comp.setSize(w,h);crisp.uniforms.px.value.set(1/(w*r),1/(h*r))}if(steady&&post())steady.zoom(grain());cam.aspect=w/h;cam.updateProjectionMatrix()}

@@ -1,7 +1,7 @@
 // ===== the island of the campaign: a world of its own, 3 by 3 kilometres. x runs west, z runs north, 1 is one metre
 import * as THREE from 'three';
 import {fine,fineKey,PLAIN} from './detail.js';
-import {R,scene,cam,sun,hemi,NOISE,phone,V,basic} from './world.js';
+import {R,scene,cam,sun,hemi,NOISE,phone,V,basic,onQuality,quality} from './world.js';
 export const N=1024,CELL=3,SIZE=N*CELL;const cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const nap=()=>new Promise(r=>setTimeout(r,0));
 let hg,O,D,P,SL;export let INFO;
@@ -50,7 +50,9 @@ export function level(at,gr){const V=new Map(),g=U.tG.value.image.data,box=[];fo
 // ---- the ground: pictures
 const tex=(a,n,f,t,lin=true)=>{const q=new THREE.DataTexture(a,n,n,f,t);q.magFilter=q.minFilter=lin?THREE.LinearFilter:THREE.NearestFilter;q.needsUpdate=true;return q};
 const pic=s=>new Promise((r,x)=>{const i=new Image();i.onload=()=>r(i);i.onerror=x;i.src=s});
-function layers(imgs,n){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true}),d=new Uint8Array(n*n*4*imgs.length);imgs.forEach((m,k)=>{x.drawImage(m,0,0,n,n);d.set(x.getImageData(0,0,n,n).data,k*n*n*4)});const t=new THREE.DataArrayTexture(d,n,n,imgs.length);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=phone?2:8;t.needsUpdate=true;return t}
+function layers(imgs,n){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true}),d=new Uint8Array(n*n*4*imgs.length);imgs.forEach((m,k)=>{x.drawImage(m,0,0,n,n);d.set(x.getImageData(0,0,n,n).data,k*n*n*4)});const t=new THREE.DataArrayTexture(d,n,n,imgs.length);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=phone?2:sl_;t.needsUpdate=true;SLANT.push(t);return t}
+// how many times a picture is read where the ground runs away from the eye: the finest levels keep all eight
+let sl_=8;const SLANT=[],slant=q=>{if(phone)return;const n=sl_=[1,2,6,8][q],g=R.getContext(),e=g.getExtension('EXT_texture_filter_anisotropic');if(e)for(const t of SLANT){t.anisotropy=n;const w=R.properties.get(t).__webglTexture;if(!w)continue;g.bindTexture(g.TEXTURE_2D_ARRAY,w);g.texParameterf(g.TEXTURE_2D_ARRAY,e.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(n,R.capabilities.getMaxAnisotropy()));g.bindTexture(g.TEXTURE_2D_ARRAY,null)}R.resetState()};onQuality(slant);
 let LQ=phone;export const low=v=>{LQ=v||phone};
 export const ROCKG=`uniform highp sampler2DArray tA,tN;vec3 lin(vec3 c){return c*c*(c*.305306+.682171)+c*.012523;}
 vec4 rockTri(vec3 p,vec3 n,float k,float lay,out vec3 nn){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;vec4 c=vec4(0.);vec3 m=vec3(0.);
@@ -59,29 +61,42 @@ vec4 rockTri(vec3 p,vec3 n,float k,float lay,out vec3 nn){vec3 w=pow(abs(n),vec3
  if(w.z>.05){vec2 u=vec2(p.x,p.y)*k;vec3 q=texture(tN,vec3(u,lay)).xyz;c+=w.z*vec4(lin(texture(tA,vec3(u,lay)).rgb),q.z);q.xy=q.xy*2.-1.;m+=w.z*vec3(q.x,q.y,0.);}
  nn=m;return c;}
 `;
-function groundMat(){const m=new THREE.MeshStandardMaterial({roughness:.95,metalness:0,envMapIntensity:0});m.fog=false;m.onBeforeCompile=s=>{wire(s,['tA','tN','tO1','tO2','tG','tW']);
+// colour and size of the nine pictures of the ground
+const KG=[[1.75,1.7,1.5,.27],[1.7,1.75,1.7,.25],[1.7,1.75,1.55,.24],[.96,.95,.98,.13],[1.5,1.5,1.5,.085],[1.12,1.12,1.12,.24],[.60,.61,.64,.11],[1.9,1.9,1.9,.12],[1.75,1.8,1.7,.2]].map(a=>new THREE.Vector4(...a));
+function groundMat(){const m=new THREE.MeshStandardMaterial({roughness:.95,metalness:0,envMapIntensity:0});const gq=q=>{m.defines={...m.defines,GQ:q};m.needsUpdate=true};gq(quality);onQuality(gq);m.fog=false;m.onBeforeCompile=s=>{wire(s,['tA','tN','tO1','tO2','tG','tW']);s.uniforms.uKG={value:KG};
   s.vertexShader='varying vec3 vW;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);').replace('#include <project_vertex>','#include <project_vertex>\nvW=transformed;');
   s.fragmentShader=`varying vec3 vW;uniform sampler2D tO1,tO2,tG,tW;
-`+AIR+ROCKG+`const float KS[9]=float[9](.27,.25,.24,.13,.085,.24,.11,.12,.2);const vec3 GAIN[9]=vec3[9](vec3(1.75,1.7,1.5),vec3(1.7,1.75,1.7),vec3(1.7,1.75,1.55),vec3(.96,.95,.98),vec3(1.5),vec3(1.12),vec3(.60,.61,.64),vec3(1.9),vec3(1.75,1.8,1.7));
-vec3 gN,gC;float gR;
+`+AIR+ROCKG+`vec3 gN,gC;float gR;
+// GQ: the level of the picture. The two lighter ones look at fewer pictures of the ground: the far one takes over sooner, the grain ends nearer to the eye
+#define NEAR_ ${phone?'26.':'(GQ<2?15.:26.)'}
+#define FAR_ ${LQ?'40.':'(GQ<2?52.:95.)'}
+#define BAND_ ${phone?'.405':'(GQ<1?.2:GQ<2?.28:.405)'}
+uniform vec4 uKG[9];
+void kind(vec2 p,vec2 dx,vec2 dy,float L,float near,float far,bool grain,out vec3 col,out vec4 nh){vec4 G=uKG[int(L)];float k=G.w;vec2 u=p*k,gx=dx*k,gy=dy*k;vec3 q=vec3(.5);col=vec3(0.);
+ if(far<.998${phone?'||true':''}){q=textureGrad(tN,vec3(u,L),gx,gy).xyz;${phone?'':'q=mix(q,vec3(.5),smoothstep(.8,.998,far));'}col=lin(textureGrad(tA,vec3(u,L),gx,gy).rgb);}
+${phone?'':' float f2=GQ<2?far:.35+.65*far;if(f2>.004){vec2 u2=vec2(p.y,-p.x)*k*.137+.37;col=mix(col,lin(textureGrad(tA,vec3(u2,L),gx.yx*.137,gy.yx*.137).rgb),f2);}'}
+${LQ?'':'#ifndef TONE_MAPPING\n if(near>.01&&grain){const mat2 M=mat2(.8,.6,-.6,.8);vec2 u3=M*u*5.3,g3=M*gx*5.3,h3=M*gy*5.3;vec3 d=lin(textureGrad(tA,vec3(u3,L),g3,h3).rgb),m=lin(textureLod(tA,vec3(u3,L),7.).rgb);const vec3 Y=vec3(.3,.55,.15);col*=mix(1.,clamp(dot(d,Y)/max(dot(m,Y),.004),.35,2.1),near*.62);q.xy+=(textureGrad(tN,vec3(u3,L),g3,h3).xy*2.-1.)*near*.35;}\n#endif'}
+ col*=G.rgb;nh=vec4((q.xy*2.-1.)*(1.-far*.75),q.z*.7+.3,0.);}
 void lay9(){vec2 p=vW.xz,uv=(p/3.+512.5)/1024.;vec4 a=texture(tO1,uv),b=texture(tO2,uv),g=texture(tG,uv);vec3 N;N.xz=g.xy*2.-1.;N.xz*=abs(N.xz)*1.0+.0;N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));N=normalize(N);
- float dist=length(vW-cameraPosition),near=1.-smoothstep(4.,26.,dist),far=smoothstep(14.,${LQ?'40.':'95.'},dist),mac=texture(tW,p*.0031).r,mic=texture(tW,p*.021+.3).r,sl=length(N.xz)/N.y;
- float w[9];w[1]=a.r;w[2]=a.g;w[3]=a.b;w[5]=a.a;w[6]=b.r;w[7]=b.g;w[8]=b.b;w[0]=max(0.,1.-dot(a,vec4(1.))-dot(b.rgb,vec3(1.)));w[4]=0.;
- float rk=smoothstep(.72+w[6]*.7+w[3]*.15,1.02+w[6]*.9+w[3]*.15,sl+(mic-.5)*.55);float pt=g.w*smoothstep(.12,.62,g.w+(mic-.5)*.6);for(int i=0;i<9;i++)w[i]*=(1.-rk)*(1.-pt);w[4]=rk;w[5]+=pt*(1.-rk);
- vec3 dpx=dFdx(vW),dpy=dFdy(vW),c[9];float h[9],mx=0.;vec2 nn[9];
- for(int i=0;i<9;i++){h[i]=0.;c[i]=vec3(0.);nn[i]=vec2(0.);if(i==4||w[i]<.03)continue;float k=KS[i],L=float(i);vec2 u=p*k,gx=dpx.xz*k,gy=dpy.xz*k;vec3 q=textureGrad(tN,vec3(u,L),gx,gy).xyz;vec3 col=lin(textureGrad(tA,vec3(u,L),gx,gy).rgb);
-${phone?'':'  vec2 u2=vec2(p.y,-p.x)*k*.137+.37;col=mix(col,lin(textureGrad(tA,vec3(u2,L),gx.yx*.137,gy.yx*.137).rgb),.35+.5*far);'}
-${LQ?'':'#ifndef TONE_MAPPING\n  vec2 fine_=vec2(0.);if(near>.01){vec2 u3=mat2(.8,.6,-.6,.8)*u*5.3,g3=mat2(.8,.6,-.6,.8)*gx*5.3,h3=mat2(.8,.6,-.6,.8)*gy*5.3;vec3 d=lin(textureGrad(tA,vec3(u3,L),g3,h3).rgb),m=lin(textureLod(tA,vec3(u3,L),7.).rgb);const vec3 Y=vec3(.3,.55,.15);col*=mix(1.,clamp(dot(d,Y)/max(dot(m,Y),.004),.35,2.1),near*.62);fine_=(textureGrad(tN,vec3(u3,L),g3,h3).xy*2.-1.)*near*.7;}q.xy+=fine_*.5;\n#endif'}
-  c[i]=col*GAIN[i];nn[i]=(q.xy*2.-1.)*(1.-far*.75);h[i]=q.z*.7+.3;mx=max(mx,w[i]+h[i]*.35);}
- if(rk>.03){vec3 rn;vec4 r=rockTri(vW,N,.085,4.,rn);
+ float dist=length(vW-cameraPosition),near=1.-smoothstep(4.,NEAR_,dist),far=smoothstep(14.,FAR_,dist),mac=texture(tW,p*.0031).r,mic=texture(tW,p*.021+.3).r,sl=length(N.xz)/N.y;
+ // of the nine kinds of ground only the three strongest can show at one point: they are found first, and only their pictures are read.
+ // (a walk over all nine with tables was more than half of the whole frame)
+ float w0=max(0.,1.-dot(a,vec4(1.))-dot(b.rgb,vec3(1.)));
+ float rk=smoothstep(.72+b.r*.7+a.b*.15,1.02+b.r*.9+a.b*.15,sl+(mic-.5)*.55),pt=g.w*smoothstep(.12,.62,g.w+(mic-.5)*.6),lf=(1.-rk)*(1.-pt);vec3 B3=vec3(0.),K3=vec3(0.);
+#define PUT(v,id) {float x=v;if(x>B3.x){B3=vec3(x,B3.xy);K3=vec3(id,K3.xy);}else if(x>B3.y){B3.yz=vec2(x,B3.y);K3.yz=vec2(id,K3.y);}else if(x>B3.z){B3.z=x;K3.z=id;}}
+ PUT(w0*lf,0.)PUT(a.r*lf,1.)PUT(a.g*lf,2.)PUT(a.b*lf,3.)PUT(a.a*lf+pt*(1.-rk),5.)PUT(b.r*lf,6.)PUT(b.g*lf,7.)PUT(b.b*lf,8.)
+ // a kind so much weaker than the strongest never shows
+ float wm=max(.03,max(B3.x,rk)-BAND_);vec3 dpx=dFdx(vW),dpy=dFdy(vW),c0=vec3(0.),c1=c0,c2=c0,cr=c0;vec4 q0=vec4(0.),q1=q0,q2=q0;float hr=0.;
+ if(B3.x>wm)kind(p,dpx.xz,dpy.xz,K3.x,near,far,true,c0,q0);if(B3.y>wm)kind(p,dpx.xz,dpy.xz,K3.y,near,far,GQ>1||B3.y>wm+.1,c1,q1);if(B3.z>wm)kind(p,dpx.xz,dpy.xz,K3.z,near,far,GQ>1,c2,q2);
+ if(rk>.03){vec3 rn=vec3(0.);
 #if ${PLAIN}
-vec3 r2=rn*.4;vec4 q=r;
+vec4 r=rockTri(vW,N,.085,4.,rn),q=r;vec3 r2=rn*.4;
 #else
-vec3 r2;vec4 q=rockTri(vW+7.,N,.019,4.,r2);
+vec3 r2;vec4 q=rockTri(vW+7.,N,.019,4.,r2),r=q;if(far<.998)r=rockTri(vW,N,.085,4.,rn);
 #endif
-c[4]=mix(r.rgb,q.rgb,.45)*GAIN[4]*mix(.8,1.25,mac);c[4]=mix(c[4],c[4]*vec3(1.9,1.35,.86),smoothstep(.1,.5,a.b));c[4]=mix(c[4],c[4]*vec3(.5,.45,.47),smoothstep(.1,.6,b.g));h[4]=r.a*.7+.3;mx=max(mx,w[4]+h[4]*.35);N=normalize(N+(rn*(1.-far*.6)+r2*.9)*rk*.85);}
- mx-=.16;gC=vec3(0.);vec2 t=vec2(0.);float W=0.;for(int i=0;i<9;i++){if(w[i]<.03)continue;float q=max(w[i]+h[i]*.35-mx,0.);gC+=c[i]*q;t+=nn[i]*q;W+=q;}gC/=W;t/=W;
- gC*=mix(.72,1.3,mac)*mix(.86,1.14,mic);gC=mix(gC,gC*vec3(1.22,1.06,.7),smoothstep(.55,.85,texture(tW,p*.0013+.6).r)*w[0]);
+cr=mix(r.rgb,q.rgb,.45)*1.5*mix(.8,1.25,mac);cr=mix(cr,cr*vec3(1.9,1.35,.86),smoothstep(.1,.5,a.b));cr=mix(cr,cr*vec3(.5,.45,.47),smoothstep(.1,.6,b.g));hr=r.a*.7+.3;N=normalize(N+(rn*(1.-far*.6)+r2*.9)*rk*.85);}
+ vec4 e=vec4(B3.x>wm?B3.x+q0.z*.35:0.,B3.y>wm?B3.y+q1.z*.35:0.,B3.z>wm?B3.z+q2.z*.35:0.,rk>.03?rk+hr*.35:0.);float mx=max(max(e.x,e.y),max(e.z,e.w))-.16;e=max(e-mx,0.);e/=e.x+e.y+e.z+e.w;gC=c0*e.x+c1*e.y+c2*e.z+cr*e.w;vec2 t=q0.xy*e.x+q1.xy*e.y+q2.xy*e.z;
+ gC*=mix(.72,1.3,mac)*mix(.86,1.14,mic);gC=mix(gC,gC*vec3(1.22,1.06,.7),smoothstep(.55,.85,texture(tW,p*.0013+.6).r)*w0*lf);
  // under the far woods it is dark and green
  float sh=b.a*smoothstep(${LQ?'260.,520.':'620.,1150.'},dist);gC=mix(gC,vec3(.024,.042,.016)*(.7+.9*mic),sh*.85);gC*=mix(1.,.72,b.a*(1.-far));
  gC*=.45+.75*g.z;float wet=smoothstep(.75,.05,vW.y+(mic-.5)*.6);gR=mix(.96,.42,wet);gC*=mix(1.,.52,wet);gN=normalize(vec3(N.x+t.x*.85,N.y,N.z+t.y*.85));}
@@ -96,7 +111,7 @@ export class Ground{constructor(){this.g=new THREE.Group();this.m=groundMat();th
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));g.setIndex(IDX[l]||(IDX[l]=idx(q)));g.boundingSphere=new THREE.Sphere(V(t.x+TS/2,(lo+hi)/2,t.z+TS/2),Math.hypot(TS*.71,(hi-lo)/2+d));if(!t.m){t.m=new THREE.Mesh(g,this.m);t.m.receiveShadow=true;t.m.matrixAutoUpdate=false;this.g.add(t.m)}else{t.m.geometry.dispose();t.m.geometry=g}t.l=l;t.m.castShadow=l<1&&hi-lo>14;t.m.visible=hi>-40}
   redo(x,z,r){for(const t of this.t)if(t.x<x+r&&t.x+TS>x-r&&t.z<z+r&&t.z+TS>z-r)t.l=-1}
   // ms: how long it may work now
-  update(p,ms){const t0=performance.now();let b=null,bs=0;for(const t of this.t){const dx=Math.max(t.x-p.x,0,p.x-t.x-TS),dz=Math.max(t.z-p.z,0,p.z-t.z-TS),d=Math.hypot(dx,dz);let w=0;while(w<3&&d>LD[w]*(t.l>=0&&t.l<=w?1.12:1))w++;t.want=w;t.d=d}const L=this.t.filter(t=>t.l!==t.want).sort((a,b)=>(a.l<0?-1e5:0)+a.d-(b.l<0?-1e5:0)-b.d);let n=0;for(const t of L){this.build(t,t.want);n++;if(performance.now()-t0>ms)break}return L.length-n}}
+  update(p,ms){const t0=performance.now();let b=null,bs=0;for(const t of this.t){const dx=Math.max(t.x-p.x,0,p.x-t.x-TS),dz=Math.max(t.z-p.z,0,p.z-t.z-TS),d=Math.hypot(dx,dz);let w=0;while(w<3&&d>LD[w]*(t.l>=0&&t.l<=w?1.12:1))w++;t.want=w;t.d=d;if(t.m)t.m.renderOrder=1+d*1e-3}const L=this.t.filter(t=>t.l!==t.want).sort((a,b)=>(a.l<0?-1e5:0)+a.d-(b.l<0?-1e5:0)-b.d);let n=0;for(const t of L){this.build(t,t.want);n++;if(performance.now()-t0>ms)break}return L.length-n}}
 // ---- water
 const WVS=`attribute vec3 aF;varying vec3 vW;varying vec3 vF;uniform float uT;uniform sampler2D tH;void main(){vec3 p=(modelMatrix*vec4(position,1.)).xyz;vF=aF;float d=length(p-cameraPosition),dep=p.y-texture2D(tH,(p.xz/3.+512.5)/1024.).r;if(aF.z<.5){float a=.34*smoothstep(260.,30.,d)*smoothstep(.2,7.,dep);p.y+=a*(sin(p.x*.17+uT*1.1)+sin(p.z*.23-uT*.9+p.x*.08)*.8+sin((p.x+p.z)*.41+uT*1.7)*.35);}vW=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
 export const waterMat=()=>new THREE.ShaderMaterial({uniforms:Object.fromEntries(['uSun','uSunC','uHor','uZen','uGlow','uNight','uT','uFog','tH','tW','uKing'].map(k=>[k,U[k]])),transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:WVS,fragmentShader:`varying vec3 vW,vF;uniform sampler2D tH,tW;uniform vec3 uKing;
@@ -138,7 +153,7 @@ float v=smoothstep(.47,.74,k);float li=clamp((k-e)*3.4+.55,0.,1.);vec3 cl=mix(uZ
  gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
-}`});const o=new THREE.Mesh(new THREE.SphereGeometry(3000,40,24),m);o.frustumCulled=false;o.renderOrder=-5;return o}
+}`});const o=new THREE.Mesh(new THREE.SphereGeometry(3000,40,24),m);o.frustumCulled=false;o.renderOrder=40;return o}
 // ---- the clock: one island day lasts 24 minutes, the night is short
 const C=h=>new THREE.Color(h),K=[{e:-.22,z:C(0x050914).multiplyScalar(.9),h:C(0x0e1a30),g:C(0x000000),s:C(0x5f80c8),i:.75,a:C(0x2c4268),b:C(0x1c2028),k:2.5,f:1/1250},{e:-.02,z:C(0x141d40),h:C(0xb0522c),g:C(0xff6a2a).multiplyScalar(1.5),s:C(0xff7a3a),i:.5,a:C(0x5a5a88),b:C(0x54403a),k:2.1,f:1/1350},{e:.16,z:C(0x325488),h:C(0xd89a68),g:C(0xffa858).multiplyScalar(1.2),s:C(0xffc080),i:3.1,a:C(0x9aa8c8),b:C(0x6a5a48),k:1.75,f:1/1500},{e:.5,z:C(0x2e66a6),h:C(0x9cc4dc),g:C(0xffe0b0).multiplyScalar(.6),s:C(0xffefd4),i:3.7,a:C(0xb8d0ec),b:C(0x7a7260),k:1.9,f:1/1850}];
 export function clock(t){t=((t%1)+1)%1;const day=.68,a=t<day?t/day*Math.PI:Math.PI+(t-day)/(1-day)*Math.PI,e=Math.sin(a),x=Math.cos(a);let i=0;while(i<2&&e>K[i+1].e)i++;const A=K[i],B=K[i+1],k=cl((e-A.e)/(B.e-A.e),0,1);
