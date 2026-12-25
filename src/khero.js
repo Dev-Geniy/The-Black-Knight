@@ -6,6 +6,7 @@ import {makeChains} from './chains.js';
 import {makeEyes} from './eye.js';
 import {scene,cam,puff,M,buildGun,R,MENV,onQuality} from './world.js';
 import {HDV} from './khdver.js';
+import {kingHands} from './kinghand.js';
 const D=window.KHERO,IX={},{yoke:YOKE,bar:BAR}=D.line;D.names.forEach((n,i)=>IX[n]=i);export const J=n=>D.J[IX[n]];const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Vj=n=>V(...J(n)),sub=(a,b)=>Vj(a).sub(Vj(b));
 const load=u=>{const t=new THREE.TextureLoader().load(u);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
 // ---- one skin for every king in the world
@@ -20,7 +21,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 mat3 tfr(vec3 e,vec3 N,vec2 uv){vec3 q0=dFdx(e),q1=dFdy(e);vec2 s0=dFdx(uv),s1=dFdy(uv);vec3 a=cross(q1,N),b=cross(N,q0),T=a*s0.x+b*s1.x,B=a*s0.y+b*s1.y;float d=max(dot(T,T),dot(B,B)),c=d==0.?0.:inversesqrt(d);return mat3(T*c,B*c,N);}
 `;
 // the hands and forearms by the numbers of their bones
-const HNDS=D.names.map((n,i)=>/^(ha|fa|fi|f\d|th|gl|cuff)/.test(n)?`step(abs(i-${i}.),.5)`:'').filter(x=>x).join('+')||'0.';
+const HNDS=D.names.map((n,i)=>/^(ha|fa[LR]|fg|th1)/.test(n)?`step(abs(i-${i}.),.5)`:'').filter(x=>x).join('+')||'0.';
 function skin(core){const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:1,envMapIntensity:1.15});m.defines={...m.defines,USE_UV:'',...(HD.on?{KHD:''}:{})};
   m.onBeforeCompile=s=>{s.uniforms.tA=tA;s.uniforms.tN=tN;s.uniforms.tD=tD;s.uniforms.uCore={value:core.color};s.uniforms.uFrost=core.frost;s.uniforms.uBld=core.bld;s.vertexShader='varying vec3 vP;varying vec2 vBh;float isH(float i){return '+HNDS+';}\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;vBh=vec2(dot(skinWeight,vec4(isH(skinIndex.x),isH(skinIndex.y),isH(skinIndex.z),isH(skinIndex.w))),dot(skinWeight,step(abs(skinIndex-'+IX.sword+'.),vec4(.5))));');s.fragmentShader=FR+s.fragmentShader.replace('#include <map_fragment>','qA=texture2D(tA,vUv);qN=texture2D(tN,vUv);diffuseColor.rgb*=min(vec3(1.),qA.rgb*2.15/(1.+qA.rgb*1.35));')
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=max(.07,qN.b),ao_=min(1.,qA.a*2.),em_=max(0.,qA.a*2.-1.16)*1.19;').replace('#include <metalnessmap_fragment>','float metalnessFactor=qN.a*.97;')
@@ -90,10 +91,11 @@ export function buildKing(){const g=new THREE.Group(),body=new THREE.Group(),hip
   const sw=new THREE.Group();body.add(sw);o.sword=sw;
   // ---- the armour follows the joints
   const B=n=>bones[IX[n]],one=V(1,1,1),I=new THREE.Quaternion(),qb=new THREE.Quaternion(),qh=new THREE.Quaternion(),q0=new THREE.Quaternion(),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),p0=V(),p1=V(),p2=V(),eu=new THREE.Euler(),AX=V(1,0,0),AZ=V(0,0,1);
-  const zero=V(1e-4,1e-4,1e-4),set=(n,p,q)=>{const b=B(n);b.matrix.compose(p,q,o.off&&o.off(n)||n==='sword'&&!sw.visible?zero:one);b.matrixWorldNeedsUpdate=true},bodyP=(v,out)=>out.copy(v).applyQuaternion(qb).add(body.position),hipP=(v,out)=>out.copy(v).applyQuaternion(qh).add(hips.position);
+  const HAND=kingHands(o,g),OLD=/^(ha|fg1|fg2|th1)[LR]$/;/* the old mitten is folded away: kinghand.js draws the hands */
+  const zero=V(1e-4,1e-4,1e-4),set=(n,p,q)=>{const b=B(n);b.matrix.compose(p,q,OLD.test(n)||o.off&&o.off(n)||n==='sword'&&(!sw.visible||o.holds)?zero:one);b.matrixWorldNeedsUpdate=true},bodyP=(v,out)=>out.copy(v).applyQuaternion(qb).add(body.position),hipP=(v,out)=>out.copy(v).applyQuaternion(qh).add(hips.position);
   const sp=()=>({a:0,v:0}),SP={},spring=(n,to,dt,K=120,C=11,kick=0,lo=-2,hi=2)=>{const s=SP[n]||(SP[n]=sp());s.v+=(K*(to-s.a)-C*s.v+kick)*dt;s.a+=s.v*dt;if(s.a<lo){s.a=lo;s.v*=-.25}if(s.a>hi){s.a=hi;s.v*=-.25}return s.a},turn=(q,x,y,z)=>q.setFromEuler(eu.set(x,y,z));
   const lim=(q,a)=>{const w=Math.min(1,Math.abs(q.w)),t=2*Math.acos(w);return t>a?q.slerp(I,1-a/t):q},H0={p:V(),v:V(),ok:false},vb=V(),ab=V(),pw=V();o.grip={L:1,R:1};o.jolt=0;
-  o.dress=dt=>{dt=Math.min(dt,.04);qb.copy(body.quaternion);qh.copy(hips.quaternion);
+  o.dress=dt=>{dt=Math.min(dt,.04);o.fingers.visible=mesh.visible;qb.copy(body.quaternion);qh.copy(hips.quaternion);
     // how the trunk is thrown about: this is what shakes the loose things
     hipP(p0.set(0,1.05,0),p0).applyMatrix4(g.matrixWorld);if(!H0.ok||p0.distanceTo(H0.p)>1.5){H0.p.copy(p0);H0.v.set(0,0,0);H0.ok=true}if(dt>0){vb.copy(p0).sub(H0.p).divideScalar(dt);ab.copy(vb).sub(H0.v).divideScalar(dt).clampLength(0,45);H0.v.lerp(vb,.5);H0.p.copy(p0)}g.getWorldQuaternion(q0).invert();ab.applyQuaternion(q0);const ax=ab.x*.9,ay=ab.y*.7,az=ab.z*.9,n=dt>0?Math.max(1,Math.ceil(dt/.017)):0,h=n?dt/n:0;o.jolt*=Math.exp(-dt*9);
     const S=(k,to,K,C,kick,lo,hi)=>{let a=SP[k]?SP[k].a:0;for(let i=0;i<n;i++)a=spring(k,to,h,K,C,kick,lo,hi);return a};
@@ -106,7 +108,7 @@ export function buildKing(){const g=new THREE.Group(),body=new THREE.Group(),hip
       p2.copy(a.position).sub(a.home);q1.copy(I).slerp(a.quaternion,.12);bodyP(p0.copy(Vj('scap'+q)).addScaledVector(p2,.6),p1);set('scap'+q,p1,q0.copy(qb).multiply(q1));
       const lift=S('pl'+q,0,170,13,-ay*2.2-jl*26,-.16,.3);for(let i=0;i<4;i++){q1.copy(I).slerp(a.quaternion,[.2,.36,.54,.74][i]);lim(q1,[.62,.85,1.15,1.6][i]);q1.premultiply(turn(q2,0,0,s*(-.02+lift*(.55+.2*i))));bodyP(p0.copy(a.position).add(sub('pa'+(i+1)+q,'ua'+q)),p1);set('pa'+(i+1)+q,p1,q0.copy(qb).multiply(q1))}
       const qa=q1.copy(qb).multiply(a.quaternion).clone(),pa=bodyP(a.position,V());set('ua'+q,pa,qa);const pe=a.joint.position.clone().applyQuaternion(qa).add(pa),qf=qa.clone().multiply(a.joint.quaternion);set('fa'+q,pe,qf);q0.copy(I).slerp(a.joint.quaternion,.5).premultiply(qa);set('ec'+q,pe,q0);
-      const ph=a.hand.position.clone().applyQuaternion(qf).add(pe),qg=qf.clone().multiply(a.hand.quaternion);set('ha'+q,ph,qg);const op=1-o.grip[q],F=(n,x,y,z)=>{set(n+q,sub(n+q,'ha'+q).applyQuaternion(qg).add(ph),q0.copy(qg).multiply(turn(q2,x,y,z)))};
+      const ph=a.hand.position.clone().applyQuaternion(qf).add(pe),qg=qf.clone().multiply(a.hand.quaternion);set('ha'+q,ph,qg);HAND(q,ph,qg,dt,!!(o.off&&o.off('ha'+q)));const op=1-o.grip[q],F=(n,x,y,z)=>{set(n+q,sub(n+q,'ha'+q).applyQuaternion(qg).add(ph),q0.copy(qg).multiply(turn(q2,x,y,z)))};
       F('fg1',0,0,s*op*.62);q2.setFromEuler(eu.set(0,0,s*op*.62));{const k=sub('fg2'+q,'fg1'+q).applyQuaternion(q2).add(sub('fg1'+q,'ha'+q)).applyQuaternion(qg).add(ph);set('fg2'+q,k,q0.copy(qg).multiply(turn(q2,0,0,s*op*1.55)))}F('th1',-op*.1,0,s*-op*.12);
       // thigh, knee, shin, foot, toes
       const ql=qh.clone().multiply(l.quaternion),pl=hipP(l.position,V());set('thg'+q,pl,ql);const pk=l.joint.position.clone().applyQuaternion(ql).add(pl),qs=ql.clone().multiply(l.joint.quaternion);set('shn'+q,pk,qs);q0.copy(I).slerp(l.joint.quaternion,.46).premultiply(ql);set('kc'+q,pk,q0);const pf=l.foot.position.clone().applyQuaternion(qs).add(pk),qt=qs.clone().multiply(l.foot.quaternion);set('ft'+q,pf,qt);set('toe'+q,l.toe.position.clone().applyQuaternion(qt).add(pf),q0.copy(qt).multiply(l.toe.quaternion));
