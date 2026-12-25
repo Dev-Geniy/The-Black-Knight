@@ -467,6 +467,68 @@ select option{background:#15110f;color:#f0e0c0}
 *{scrollbar-width:thin;scrollbar-color:#8a6a30 #0c0908}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#0c0908}::-webkit-scrollbar-thumb{background:linear-gradient(#c89a4a,#6a4a1c);border-radius:4px;border:1px solid #000}
 ::selection{background:#8a1a14;color:#fff0d0}
+
+/* ===== every kind of choice has its own look ===== */
+/* rarity of a bonus on level-up: common stays as it was */
+#levelup[data-kind=level] #cards button.r1{box-shadow:0 14px 34px #000c,0 0 0 2px #4a6a8a,0 0 26px #5a8ac866!important}
+#levelup[data-kind=level] #cards button.r1 u{box-shadow:0 0 0 2px #000,0 0 0 6px #9ab8d8,0 0 0 7px #000,0 0 0 9px #3a5a7a,inset 0 0 20px #000,0 0 22px #6aa0e0aa!important}
+#levelup[data-kind=level] #cards button.r2{scale:1.07;z-index:2;background:radial-gradient(circle at 50% 26%,#ffb03a66,#0000 55%),radial-gradient(circle at 50% 110%,#7a1aa055,#0000 60%),linear-gradient(#ffffff14,#0009),var(--iron)!important;box-shadow:0 18px 44px #000,0 0 0 2px #e0a83c,0 0 46px #ffb03a88,0 0 90px #b04ad855!important;animation:hang .55s cubic-bezier(.2,1.2,.4,1) backwards,epicGlow 1.8s ease-in-out .6s infinite alternate}
+#levelup[data-kind=level] #cards button.r2 u{width:104px;height:104px;background:radial-gradient(circle at 35% 28%,#fff3c8,#ffb03a 30%,#8a2a0a 72%,#2a0a04);box-shadow:0 0 0 2px #000,0 0 0 6px #ffd36a,0 0 0 7px #000,0 0 0 10px #b04ad8,inset 0 0 18px #3a0a00,0 0 34px #ffb03a!important}
+#levelup[data-kind=level] #cards button.r2 u .ic{background:#2a0a04!important;width:60px;height:60px}
+#levelup[data-kind=level] #cards button.r2 b{color:#fff2c0;text-shadow:0 0 12px #ffb03a,0 2px 0 #000}
+#levelup[data-kind=level] #cards button.r2 i{background:linear-gradient(#fff6,#0000 50%,#0006),linear-gradient(90deg,#8a3a0a,#e0a83c,#8a3a0a)!important;color:#2a0a04!important}
+#cards .tier{position:absolute;top:-14px;left:50%;translate:-50% 0;padding:3px 12px;font:700 11px Philosopher,serif;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;border-radius:2px;box-shadow:0 0 0 1px #000;pointer-events:none;z-index:3}
+#cards .r1 .tier{background:linear-gradient(#9ab8d8,#3a5a7a);color:#06101c}
+#cards .r2 .tier{background:linear-gradient(#ffe9a8,#e0a83c 50%,#b04ad8);color:#1c0606;box-shadow:0 0 0 1px #000,0 0 14px #ffb03a}
+#cards .r2 .tier:before,#cards .r2 .tier:after{content:"✦";margin:0 5px}
+@keyframes epicGlow{from{filter:brightness(1)}to{filter:brightness(1.18) saturate(1.15)}}
+
+/* the king's decree: three documents on parchment, one gets signed */
+#levelup[data-kind=decree]{background:radial-gradient(ellipse at 50% 40%,#3a2410ee,#0a0604f8 75%)!important}
+#levelup[data-kind=decree] #lvtitle{font-family:"Pirata One",Forum,serif!important;color:#e8c890;letter-spacing:.04em}
+#levelup[data-kind=decree] #cards button{border:0!important;border-image:none!important;border-radius:3px!important;padding:34px 20px 70px!important;background:radial-gradient(ellipse at 30% 20%,#fff8,#0000 50%),radial-gradient(ellipse at 80% 90%,#7a4a1a44,#0000 55%),var(--parch)!important;box-shadow:0 16px 36px #000,inset 0 0 40px #6a3a1066,inset 0 0 0 1px #8a6030!important;transform-origin:50% 0;animation:unroll .6s cubic-bezier(.2,1,.4,1) backwards}
+#levelup[data-kind=decree] #cards button:before,#levelup[data-kind=decree] #cards button:after{display:block!important;top:auto;left:-10px;right:-10px;width:auto;height:16px;border-radius:8px;background:linear-gradient(#e8c890,#8a5a26 45%,#4a2a0c)!important;box-shadow:0 3px 6px #000a}
+#levelup[data-kind=decree] #cards button:before{top:-8px}
+#levelup[data-kind=decree] #cards button:after{bottom:-8px}
+#levelup[data-kind=decree] #cards u{order:9;position:absolute;right:14px;bottom:16px;width:52px!important;height:52px!important;margin:0;border-radius:46% 54% 50% 50%;background:radial-gradient(circle at 35% 30%,#e04040,#8a0a10 60%,#4a0006)!important;box-shadow:0 2px 0 #3a0004,0 3px 8px #0008,inset 0 0 0 4px #a01418,inset 0 0 0 5px #5a0008!important}
+#levelup[data-kind=decree] #cards u .ic{width:28px!important;height:28px!important;background:#ffd0a0!important;opacity:.85}
+#levelup[data-kind=decree] #cards b{color:#3a0a0c!important;text-shadow:none!important;font-family:"Pirata One",Forum,serif!important;font-size:26px!important;border-bottom:1px solid #6a3a1888;padding-bottom:6px;width:100%}
+#levelup[data-kind=decree] #cards b:before{content:"Указ";display:block;font:400 11px Philosopher,serif;letter-spacing:.3em;text-transform:uppercase;color:#7a4a20;margin-bottom:4px}
+#levelup[data-kind=decree] #cards span{color:#2a180a!important;font-style:italic;opacity:1!important}
+#levelup[data-kind=decree] #cards span .ic{background:#6a1016}
+#levelup[data-kind=decree] #cards i{left:16px;right:74px;bottom:20px;padding:4px 0 2px;background:none!important;box-shadow:none!important;clip-path:none;color:#5c0c12!important;font:700 14px Philosopher,serif!important;text-align:left;border-bottom:1.5px dashed #5a3010}
+#levelup[data-kind=decree] #cards button .sig{position:absolute;left:22px;bottom:40px;font:400 30px "Pirata One",serif;color:#1a0a30;pointer-events:none;clip-path:inset(0 100% 0 0);rotate:-6deg}
+#levelup[data-kind=decree] #cards button.sign .sig{animation:sign .6s ease-out forwards}
+#levelup[data-kind=decree] #cards button.sign u{animation:stamp .35s .35s cubic-bezier(.3,1.6,.5,1) backwards}
+#levelup[data-kind=decree] #cards button:hover,#levelup[data-kind=decree] #cards button:focus-visible{translate:0 -6px;box-shadow:0 22px 44px #000,0 0 36px #ffd08a66,inset 0 0 40px #6a3a1066!important}
+#levelup[data-kind=decree] #cards button:nth-child(2){animation-delay:.1s}#levelup[data-kind=decree] #cards button:nth-child(3){animation-delay:.2s}
+@keyframes unroll{from{opacity:0;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(-30px -30px -30px -30px)}}
+@keyframes sign{to{clip-path:inset(0 0 0 0)}}
+@keyframes stamp{from{scale:2.2;opacity:0}to{scale:1;opacity:1}}
+
+/* a contract for the next wave: a pact on black leather sealed in blood */
+#levelup[data-kind=contract] #cards button{border:0!important;border-image:none!important;border-radius:6px!important;background:radial-gradient(circle at 50% 24%,#8a0a1866,#0000 50%),repeating-linear-gradient(115deg,#ffffff05 0 2px,#0000 2px 5px),linear-gradient(#2a1414,#120808)!important;box-shadow:0 14px 34px #000,inset 0 0 0 2px #000,inset 0 0 0 4px #6a1016,inset 0 0 0 5px #000,inset 0 0 0 7px #3a2a1a!important}
+#levelup[data-kind=contract] #cards button:before,#levelup[data-kind=contract] #cards button:after{display:none}
+#levelup[data-kind=contract] #cards b{color:#ff9a8a!important;text-shadow:0 0 10px #b3131f,0 2px 0 #000!important}
+#levelup[data-kind=contract] #cards span{color:#d8b8a8!important}
+#levelup[data-kind=contract] #cards u{border-radius:50% 50% 50% 0;rotate:-45deg;background:radial-gradient(circle at 30% 30%,#ff5050,#8a0010 60%,#3a0006)!important;box-shadow:0 0 0 2px #000,0 0 22px #b3131f!important}
+#levelup[data-kind=contract] #cards u .ic{rotate:45deg}
+
+/* a choice of fate in the story: tall stones with glowing runes */
+#levelup[data-kind=fate]{background:radial-gradient(ellipse at 50% 70%,#3a0a04ee,#050203fa 70%)!important}
+#levelup[data-kind=fate] #lvtitle{color:#ffcf8a;text-shadow:0 0 20px #ff6a1a,0 2px 0 #000}
+#levelup[data-kind=fate] #cards button{border:0!important;border-image:none!important;border-radius:46% 46% 6px 6px/22% 22% 6px 6px!important;padding:40px 18px 64px!important;background:radial-gradient(ellipse at 50% 30%,#ff6a1a33,#0000 55%),repeating-radial-gradient(circle at 30% 40%,#ffffff06 0 1px,#0000 1px 4px),linear-gradient(#3a3438,#16121a)!important;box-shadow:0 18px 40px #000,inset 0 0 0 2px #000,inset 0 0 30px #000,inset 0 -40px 60px #ff4a0a22!important;animation:rise .7s cubic-bezier(.2,1,.4,1) backwards}
+#levelup[data-kind=fate] #cards button:before,#levelup[data-kind=fate] #cards button:after{display:none}
+#levelup[data-kind=fate] #cards u{background:radial-gradient(circle,#ffcf8a,#ff6a1a 45%,#5a1000 75%)!important;box-shadow:0 0 0 2px #000,0 0 40px #ff6a1a,0 0 80px #ff4a0a88!important;animation:ember 2.2s ease-in-out infinite alternate}
+#levelup[data-kind=fate] #cards u .ic{background:#1a0600!important}
+#levelup[data-kind=fate] #cards b{color:#ffe0b0!important;text-shadow:0 0 14px #ff6a1a,0 2px 0 #000!important}
+#levelup[data-kind=fate] #cards span{color:#c8b8b0!important}
+#levelup[data-kind=fate] #cards i{left:8px;right:8px;bottom:14px;border-radius:3px;background:linear-gradient(90deg,#0000,#5a1000 20% 80%,#0000)!important;box-shadow:none!important;clip-path:none;color:#ffcf8a!important}
+#levelup[data-kind=fate] #cards button:hover,#levelup[data-kind=fate] #cards button:focus-visible{translate:0 -8px;box-shadow:0 24px 50px #000,0 0 50px #ff6a1a88,inset 0 0 30px #000!important}
+#levelup[data-kind=fate] #cards button:nth-child(2){animation-delay:.15s}#levelup[data-kind=fate] #cards button:nth-child(3){animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(80px)}to{opacity:1;transform:none}}
+@keyframes ember{from{filter:brightness(.9)}to{filter:brightness(1.25)}}
+@media (max-width:820px),(max-height:520px){#levelup[data-kind=decree] #cards button,#levelup[data-kind=fate] #cards button{padding:22px 10px 56px!important}#levelup[data-kind=decree] #cards b{font-size:20px!important}#levelup[data-kind=decree] #cards u{width:40px!important;height:40px!important;right:8px;bottom:10px}#levelup[data-kind=decree] #cards i{right:54px;left:10px;bottom:14px}#levelup[data-kind=level] #cards button.r2{scale:1.04}#levelup[data-kind=level] #cards button.r2 u{width:66px;height:66px}#levelup[data-kind=level] #cards button.r2 u .ic{width:40px;height:40px}}
 </style></head><body><style>
 #boot{position:fixed;inset:0;z-index:1000;overflow:hidden;color:#e8dcc4;font-family:Philosopher,Georgia,serif;user-select:none;-webkit-user-select:none;--d:.8s;--kh:min(99vh,calc(100vw * 1.9))}@supports(height:1svh){#boot{--kh:min(99svh,calc(100vw * 1.9))}}
 #boot *{pointer-events:none}#boot .half{position:absolute;inset:0}
@@ -582,7 +644,7 @@ BOOT(.03);
 <script>
 // the game itself is one big file: it is fetched here, so that the progress is real
 window.ISLEV='3c8a9e8c3a';window.ISLEN=5819676;
-(async()=>{const V='0664678d52',ALL=54474989,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const V='4cdd36c30b',ALL=54475642,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const cfg=add('config.js?v='+Math.floor(Date.now()/3e5)).catch(()=>{});
 const names=[[.08,'Меч входит в горн'],[.3,'Огонь лижет сталь'],[.52,'Руны пробуждаются']];
 // a silent line for 20 seconds counts as a break
