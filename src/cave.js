@@ -37,6 +37,8 @@ const onLaid=(x,z)=>hypot(x-HALL[0],z-HALL[1])<8.1||LAID().some(p=>hypot(p[0]-x,
 // ---- how a lying man moves: he slides along the rock, never climbs a wall and never goes into it
 const room_=(x,y,z)=>-air(x,y+.4,z,.25),HO=[[0,-5.6,2.35]];for(let i=0;i<8;i++){const a=(i+.5)/8*2*PI;HO.push([sin(a)*7.1,cos(a)*7.1,.75])}
 const free=(x,z)=>{const hx=x-HALL[0],hz=z-HALL[1];if(hypot(hx,hz)>8)return true;for(const [a,b,r] of HO)if(hypot(hx-a,hz-b)<r)return false;return true};
+// how much room the camera has: inside the laid passages the stone rings stand closer than the rock behind them
+export function eyeAir(x,y,z){const d=air(x,y,z);if(hypot(x-HALL[0],z-HALL[1])<8.1)return d;let b=1e9,q=null;const L=LAID();for(const p of L){const e=hypot(p[0]-x,p[2]-z);if(e<b){b=e;q=p}}if(!q||b>1.3)return d;const i=L.indexOf(q);let lat=b;for(const o of[L[i-1],L[i+1]])if(o){const dx=o[0]-q[0],dz=o[2]-q[2],l=dx*dx+dz*dz;if(l>9||!l)continue;const u=cl(((x-q[0])*dx+(z-q[2])*dz)/l);lat=min(lat,hypot(q[0]+dx*u-x,q[2]+dz*u-z))}return max(d,lat-.8,y-q[1]-1.38)}
 export function creep(p,yaw,s){const r0=room_(p.x,p.y,p.z);let ok=false;for(const o of[0,.3,-.3,.65,-.65,1.05,-1.05,1.45,-1.45]){const l=s*(1-.35*abs(o)),x=p.x+sin(yaw+o)*l,z=p.z+cos(yaw+o)*l,y=groundY(x,z,p.y+.5),r=room_(x,y,z);if(y-p.y>(onLaid(x,z)?.34:l*1.1+.05)||!free(x,z))continue;if(r>.235||r>r0+.0005){p.x=x;p.z=z;p.y=y;ok=true;break}}
  // away from the walls, a little at a time
  const r=room_(p.x,p.y,p.z);if(r<.31){const e=.08,a=room_(p.x+e,p.y,p.z)-r,b=room_(p.x,p.y,p.z+e)-r,l=hypot(a,b)||1,k=min(.02,(.31-r)*.3),x=p.x+a/l*k,z=p.z+b/l*k,y=groundY(x,z,p.y+.5);if(y-p.y<.06&&free(x,z)){p.x=x;p.z=z}}
