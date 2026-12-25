@@ -95,19 +95,22 @@ SC.queen3={T:5.0,D:3,hits:[{at:.8,from:.5,till:1.5,out:.25,L:.95,b:'heart'}],big
 const S_walk=(c,t)=>{c.walk=sm((t-2.35)/.4)};let X_={earth(){},crown(){},bubbles(){},splash(){},bits(){},floor:()=>0};
 export const trollHands=o=>{X_=o};
 
+// without a scene nobody waits for the last pose
+const LE={throat:2.4,head:2.62,impale:2.58,verdict:1.98,blind:1.98,giant:2.55,whirl:1.5};
 export function makeFinish(X0){
  // in a scene fire only hints: the eye must see the blade, the body and the place where they meet
- const X={...X0,flashAt:(p,v,q)=>X0.flashAt(p,Math.min(5,v*.14),q),puff:(p,q,s,o=.6,add=false)=>add?X0.puff(p,q,s*.42,o*.55,true):X0.puff(p,q,s,o,false)};const {S,hero,king,cam,zombies,settings}=X;let c=null,cool=6,last=null,blend=0,bags={},firstTip=0;const c0={p:V(),q:new THREE.Quaternion(),f:60},bars=document.createElement('div');bars.id='cinebars';bars.innerHTML='<i></i><i><b></b><em></em></i>';document.body.appendChild(bars);
+ const X={...X0,flashAt:(p,v,q)=>X0.flashAt(p,Math.min(5,v*.14),q),puff:(p,q,s,o=.6,add=false)=>add?X0.puff(p,q,s*.42,o*.55,true):X0.puff(p,q,s,o,false)};const {S,hero,king,cam,zombies,settings}=X;let c=null,cool=6,lc=2,last=null,blend=0,bags={},firstTip=0;const c0={p:V(),q:new THREE.Quaternion(),f:60},bars=document.createElement('div');bars.id='cinebars';bars.innerHTML='<i></i><i><b></b><em></em></i>';document.body.appendChild(bars);
  const cap=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.07,14,8),new THREE.MeshStandardMaterial({color:0x1a0605,roughness:.7,emissive:0xff4a12,emissiveIntensity:.9}));m.scale.y=.35;m.visible=false;m.castShadow=false;X.scene.add(m);return m});
  const small=['throat','head','impale','verdict','blind'],KIND={hound:['impale','verdict'],skel:['throat','head'],shield:['throat','head','impale','verdict']};
  // which scenes suit this enemy
  const fit=z=>{const n=z.type;if(z.cine||z.alt||z.hide||z.born<1||n==='blob'||n==='blobs'||n==='ghost'||n==='bomber'||n==='flyer'||n==='troll'||n==='queen'||n==='raven'||n==='sandk'||n==='siren'||n==='rootk'||n==='dragon'||n==='serp'||n==='harald'||z.tt==='stump'||!z.b||!z.b.M)return null;return z.g.scale.x>1.4?['giant']:KIND[n]||small};
  const pick=l=>{const key=l.join();let b=bags[key];if(!b||!b.length)b=bags[key]=l.slice().sort(()=>Math.random()-.5);if(b.length>1&&b[0]===last)b.push(b.shift());return b.shift()};
  const mode=()=>settings.cine??0; // 0 often, 1 seldom, 2 never
- const can=()=>!c&&!X.net()&&mode()<2&&S.started&&!S.over&&!S.room&&!S.aim&&!S.sit&&S.down<=0&&!S.nuke&&!S.swim&&!S.air&&!S.tut&&!S.map&&S.build<0&&(S.isle||hero.position.y-X.ground(hero.position.x,hero.position.z)<.8);
+ // live: the same blow without a scene. The fight goes on round him, only the eye comes nearer (epic.js)
+ const can=live=>!c&&!X.net()&&(live||mode()<2)&&!S.film&&S.started&&!S.over&&!S.room&&!S.aim&&!S.sit&&S.down<=0&&!S.nuke&&!S.swim&&!S.air&&!S.tut&&!S.map&&S.build<0&&(S.isle||hero.position.y-X.ground(hero.position.x,hero.position.z)<.8);
  const v4=V(),q0=new THREE.Quaternion(),im=new THREE.Matrix4();
- function start(kind,z,dmg){if(c)return false;const D=SC[kind],h=hero.position,f=z?Math.atan2(z.g.position.x-h.x,z.g.position.z-h.z):hero.rotation.y;last=kind;
-  c={kind,D,z,t:0,real:0,f,f0:hero.rotation.y,s:z?z.g.scale.x:1,h,h0:h.clone(),hp:S.hp,n:0,sh:-1,dmg,v1:V(),v2:V(),vp:z?z.g.position.clone():h.clone(),v00:z?z.g.position.clone():null,gy:z?z.g.position.y-h.y:0,look:V(),wrist:V(),wound:V(),K:null,sd:Math.random()*9,mir:1,base:V(),
+ function start(kind,z,dmg,live){if(c)return false;const D=SC[kind],h=hero.position,f=z?Math.atan2(z.g.position.x-h.x,z.g.position.z-h.z):hero.rotation.y;last=kind;
+  c={kind,D,z,live:!!live,t:0,real:0,f,f0:hero.rotation.y,s:z?z.g.scale.x:1,h,h0:h.clone(),hp:S.hp,n:0,sh:-1,dmg,v1:V(),v2:V(),vp:z?z.g.position.clone():h.clone(),v00:z?z.g.position.clone():null,gy:z?z.g.position.y-h.y:0,look:V(),wrist:V(),wound:V(),K:null,sd:Math.random()*9,mir:1,base:V(),
    get sf(){return Math.sin(c.f)},get cf(){return Math.cos(c.f)},
    // directions and places round the king as he stood at the start
    R:(x,y,w,k=1,up=0)=>[(w*c.sf+x*c.cf)*k,y*k+up,(w*c.cf-x*c.sf)*k],toWorld:(x,y,w)=>V(h.x+(w*c.sf+x*c.cf)*1.2,h.y+y*1.2,h.z+(w*c.cf-x*c.sf)*1.2),toRoot:p=>{const a=hero.rotation.y,x=p.x-h.x,w=p.z-h.z;return[(x*Math.cos(a)-w*Math.sin(a))/1.2,(p.y-h.y)/1.2,(x*Math.sin(a)+w*Math.cos(a))/1.2]},
@@ -117,8 +120,8 @@ export function makeFinish(X0){
    // the blow that ends it: sparks and embers out of the wound, no blood
    stab:(y,big)=>{const p=c.chest();hitFx(c.tl?p.copy(c.tl):p,big?Math.min(2.2,.8+c.s*.4):1);X.FX.sparks(p,big?70:46,[3,1.2,.3],big?9:7,.1,.7);for(let i=0;i<(big?26:16);i++){const d=i%4===0;X.fx.push({o:X.puff(p.clone(),d?0xff8a4a:i%4===1?0x6a625a:0x120c0a,d?rnd(.04,.08):i%4===1?rnd(.16,.3):rnd(.03,.075),d?.9:i%4===1?.22:.95,d),t:rnd(.4,1),s:d?-.3:.8,mat:1,v:V(rnd(-2.2,2.2),rnd(-.4,2.6),rnd(-2.2,2.2))})}X.flashAt(p,big?30:16,0xff5a22);c.thud(.85,44);c.snd('hit',.5,.62);X.smoke(settings.gfx?6:2);c.hot=c.s>3?.05:.1},
    ash:(b,n)=>{const r=z.b.rag;for(let i=0;i<n;i++)if(Math.random()<.6){const P=r&&r.P?r.P[Math.floor(Math.random()*r.P.length)]:c.chest().toArray(),d=Math.random()<.55;X.fx.push({o:X.puff(V(P[0]+rnd(-.12,.12),P[1]+rnd(-.1,.1),P[2]+rnd(-.12,.12)),d?0xff7a2a:0x18100e,d?rnd(.05,.12):rnd(.12,.26),d?.95:.5,d),t:rnd(.5,1.1),s:d?-.3:.6,mat:1,v:V(rnd(-.5,.5),d?rnd(.3,1.6):rnd(-1.4,-.3),rnd(-.5,.5))})}},
-   kill:()=>{if(c.dead)return;c.dead=1;z.cineKill=1;const hp=S.hp;z.hp=0;X.kill(z,'star');z.cineKill=0;z.bar.visible=false;S.hp=Math.min(X.maxHp(),Math.max(hp,S.hp)+X.maxHp()*.08);c.hp=S.hp;S.chainT=1.2;S.flk=false;c.title()},
-   title:()=>{bars.querySelector('b').textContent=NAMES[kind];bars.classList.add('t')},
+   kill:()=>{if(c.dead)return;c.dead=1;z.cineKill=1;const hp=S.hp;z.hp=0;X.kill(z,'star');z.cineKill=0;z.bar.visible=false;S.hp=Math.min(X.maxHp(),Math.max(hp,S.hp)+X.maxHp()*.08);c.hp=S.hp;S.chainT=1.2;S.flk=false;c.title();c.dT=c.t;if(c.live){c.pause=Math.max(c.pause||0,.09);X.slow&&X.slow(.22)}},
+   title:()=>{if(c.live)return;bars.querySelector('b').textContent=NAMES[kind];bars.classList.add('t')},
    // the enemy stands w metres before the king
    near:(w,k,x=0)=>{c.nw=w;w+=c.gx||0;const p=z.g.position,q=V(c.h0.x+(w*c.sf+x*c.cf),0,c.h0.z+(w*c.cf-x*c.sf));p.x=c.v00.x+(q.x-c.v00.x)*k;p.z=c.v00.z+(q.z-c.v00.z)*k;p.y=X.ground(p.x,p.z);z.g.rotation.y+=wrap(c.f+PI-z.g.rotation.y)*Math.min(1,k*1.2);c.vp.copy(p)},
    // hangs by the neck from the left hand
@@ -136,7 +139,7 @@ export function makeFinish(X0){
    Y:t=>tk(t,[[0,0],[.3,-1.05],[.42,-.7,'i'],[1.02,12.0,'l'],[1.2,12.75,'o'],[1.6,12.9],[1.95,12.566]]),
    sweep:t=>{const y=c.Y(t),az=c.f+y-.95;if(!c.ls)c.ls=[];if(t<.36||t>1.2)return;for(const q of X.foes(4.3))if(!q.cine){const p=q.g.position,a=Math.atan2(p.x-h.x,p.z-h.z);let e=c.ls.find(o=>o.z===q);if(!e){e={z:q,w:az+((a-az)%6.2832+6.2832)%6.2832};c.ls.push(e)}if(az>=e.w){e.w+=6.2832;const d=Math.hypot(p.x-h.x,p.z-h.z)||1;q.cineKill=1;X.damage(q,c.dmg,'star');q.cineKill=0;c.n++;const ch=q.g.position.clone();ch.y+=1.2*q.g.scale.x;X.FX.sparks(ch,14,[2.8,1.1,.3],6,.09,.5);c.snd('hit',.3,rnd(.7,1.1));c.shake(.2);if(q.dead){const k=7.5/q.T.size,ux=(p.x-h.x)/d,uz=(p.z-h.z)/d;q.kv=[(ux*.8+uz*.7)*k,(uz*.8-ux*.7)*k];q.hv=rnd(2.5,5);}else{q.stun=Math.max(q.stun,1.4);q.sst=q.stun}}}}};
   c.ny=1.5*c.s/1.2;c.top=null;if(z){z.cine=c;z.act=null;z.stun=0;z.hy=0;z.hv=0;z.bar.visible=false;c.top=c.toRoot(boneAt(z,BONE.HEA,V()).add(V(0,.2*c.s,0)))}
-  c.dt=.002;S.cdt=.002;S.cine=c;S.slash=0;S.cut=false;S.want=false;S.dash=0;S.slamT=0;S.stop=0;S.pace=0;c0.p.copy(cam.position);c0.q.copy(cam.quaternion);c0.f=cam.fov;c.mir=side();document.body.classList.add('cine');bars.className='on';bars.querySelector('em').textContent=firstTip++<4?(X.touch()?'Рывок — пропустить':'Пробел — пропустить'):'';king.jolt=1;return true}
+  c.dt=.002;S.cdt=.002;S.cine=c;S.slash=0;S.cut=false;S.want=false;S.dash=0;S.slamT=0;S.stop=0;S.pace=0;c0.p.copy(cam.position);c0.q.copy(cam.quaternion);c0.f=cam.fov;c.mir=side();if(!c.live){document.body.classList.add('cine');bars.className='on'}bars.querySelector('em').textContent=!c.live&&firstTip++<4?(X.touch()?'Рывок — пропустить':'Пробел — пропустить'):'';king.jolt=1;return true}
  // the freer side for the camera
  const jam=(a,d)=>{const L=c.look,x=Math.sin(a)*d,z=Math.cos(a)*d;if(X.post(L.x,L.z,x,z))return 1;for(const k of d>2?[.55,1]:[1]){v4.set(L.x+x*k,c.h.y,L.z+z*k);if(X.blocked(v4))return 1}return 0};
  // ---- the blade never misses: where it will be at the moment of the blow is brought to the real bone of this very enemy, whatever his size
@@ -165,29 +168,30 @@ export function makeFinish(X0){
  let punch=0,lk=0;const fm=()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({uniforms:{k:{value:0},m:{value:0},c:{value:new THREE.Color(1,.5,.2)}},vertexShader:'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float k,m;uniform vec3 c;varying vec2 v;void main(){float e;if(m<.5){float w=pow(max(0.,1.-v.x*v.x),2.);e=exp(-abs(v.y)*(16.+60.*k)/(.15+w))*w*(1.-k)*(1.-k)*.75;}else{float r=length(v),d=(k*.92+.04-r);e=(exp(-abs(d)*26.)+step(0.,d)*exp(-d*7.)*.1)*pow(1.-k,1.6)*.13;}gl_FragColor=vec4(mix(c,vec3(1.1,1.12,1.18),clamp(e*.7,0.,1.))*e,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));m.visible=false;m.renderOrder=9;m.frustumCulled=false;m.castShadow=false;X.scene.add(m);m.t=9;return m},line=fm(),air=fm();air.material.uniforms.m.value=1;
  function hitFx(p,size=1,color=0xff7a34,blunt){punch=1;lk=1;color=color===0xff7a34||color===0xffc080?0xb8c4d8:color;if(c)c.fxDone=1;line.t=blunt?9:0;air.t=0;line.position.copy(p);air.position.copy(p);line.material.uniforms.c.value.set(color);air.material.uniforms.c.value.set(color);king.sword.localToWorld(line.a=V(0,.3,0));king.sword.localToWorld(line.b=V(0,1.5,0));line.s=1.7*size;air.s=1.8*size}
  function fxTick(dt){punch*=Math.exp(-dt*5);lk*=Math.exp(-dt*3.2);for(const [m,T]of[[line,.2],[air,.4]]){m.t+=dt;m.visible=m.t<T;if(!m.visible)continue;const k=m.t/T;m.material.uniforms.k.value=k;m.quaternion.copy(cam.quaternion);if(m===line){if(m.t<.5&&c){if(c.tl&&c.t<c.tlT+.6){line.position.copy(c.tl);if(m.t<.12)air.position.copy(c.tl)}king.sword.localToWorld(line.a.set(0,.3,0));king.sword.localToWorld(line.b.set(0,1.5,0))}const a=line.a.clone().project(cam),b=line.b.clone().project(cam);m.rotateZ(Math.atan2(b.y-a.y,(b.x-a.x)*cam.aspect));m.scale.set(m.s*(1+k*.7),m.s*.5,1)}else m.scale.setScalar(m.s)}
-  const q=LENS;q.on=!!c;q.blur=.008+.016*lk;q.ab=.0008+.0025*lk;if(c){v5.copy(c.look).project(cam);q.x=cl(v5.x*.5+.5);q.y=cl(v5.y*.5+.5)}}
+  const q=LENS;q.on=!!c&&!c.live;q.blur=.008+.016*lk;q.ab=.0008+.0025*lk;if(c){v5.copy(c.look).project(cam);q.x=cl(v5.x*.5+.5);q.y=cl(v5.y*.5+.5)}}
  function side(){if(c.D.eye)return 1;if(c.D.side)return c.D.side;c.look.copy(c.h);c.look.x+=c.sf*.6;c.look.z+=c.cf*.6;let l=0,r=0;for(const q0_ of c.D.cam){const q=typeof q0_[1]==='string'?[0,q0_[2],q0_[3],0,q0_[6]]:q0_;for(const a of[q[1],q[2]])for(const d of[.6,1]){l+=jam(c.f+a,q[4]*d);r+=jam(c.f-a,q[4]*d)}}return l===r?Math.random()<.5?1:-1:l<r?1:-1}
  function end(){if(!c)return;const z=c.z,q=c;if(z){if(!q.dead&&!q.D.nokill)q.kill();if(q.dead&&!z.fell&&!z.b.rag){fall(z,q.sf*2,.4,q.cf*2);z.fell=1}if(z.b.rag){z.b.rag.pin=null;if(z.b.rag.sev)z.b.rag.sev.held=0}if(q.gone)z.dead=99;z.cine=null;z.cp=null}if(z&&z.scene)z.scene(q.kind);
   if(q.D.all&&q.ls&&q.t<1.15)for(const o of X.foes(4.3))X.damage(o,q.dmg,'star');
-  const b=X.rig.st.bo;b[0]=wrap(b[0]);cap[0].visible=cap[1].visible=false;S.cine=null;S.face=hero.rotation.y=wrap(hero.rotation.y);S.slashCd=.1;S.dashGap=.15;S.chainT=1.2;c=null;blend=1;c0.p.copy(cam.position);c0.q.copy(cam.quaternion);c0.f=cam.fov;cool=mode()?40:15;document.body.classList.remove('cine');bars.className=''}
- return{SC,hitFx,get punch(){return punch},get on(){return !!c},can,start,end,
+  const b=X.rig.st.bo;b[0]=wrap(b[0]);cap[0].visible=cap[1].visible=false;S.cine=null;S.face=hero.rotation.y=wrap(hero.rotation.y);S.slashCd=.1;S.dashGap=.15;S.chainT=1.2;c=null;if(q.live)lc=3.2+Math.random()*2;else{blend=1;c0.p.copy(cam.position);c0.q.copy(cam.quaternion);c0.f=cam.fov;cool=mode()?40:15}document.body.classList.remove('cine');bars.className=''}
+ return{SC,hitFx,blocked:X.blocked,get punch(){return punch},get on(){return !!c},can,start,end,
   // a blow is about to land: is it worth a scene?
-  offer(l,Q,dmg,all){if(!can())return null;const big=z=>z.type==='boss'||z.chief;for(const z of l){const k=fit(z);if(!k)continue;const n=dmg*(z.T.plate?.7:1);if(big(z)?z.hp>n+z.max*.06:z.hp>n)continue;if(big(z)||cool<=0&&(all<2||Math.random()<.6)||cool<=5&&all<2&&X.lastOne()){return start(pick(k),z,dmg)?z:null}}return null},
-  offerWhirl(n,dmg){if(!can()||cool>0||n<4||Math.random()>.5)return false;return start('whirl',null,dmg*2.4)},
+  offer(l,Q,dmg,all){if(!can(1))return null;const film=mode()<2;const big=z=>z.type==='boss'||z.chief;for(const z of l){const k=fit(z);if(!k)continue;const n=dmg*(z.T.plate?.7:1);if(big(z)?z.hp>n+z.max*.06:z.hp>n)continue;if(film&&(big(z)||cool<=0&&(all<2||Math.random()<.6)||cool<=5&&all<2&&X.lastOne()))return start(pick(k),z,dmg)?z:null;if(big(z)||lc<=0&&Math.random()<.7)return start(pick(k),z,dmg,1)?z:null}return null},
+  offerWhirl(n,dmg){if(!can(1)||n<4||Math.random()>.5)return false;const film=mode()<2&&cool<=0;if(!film&&lc>0)return false;return start('whirl',null,dmg*2.4,!film)},
   // on demand: the weakest one close by
-  mark(){if(!can()||cool>3)return null;let b=null,bd=9;for(const z of X.foes(3)){if(!fit(z))continue;const k=z.hp/z.max;if(z.type==='boss'||z.chief?k>.14:k>.45)continue;const d=z.g.position.distanceTo(hero.position);if(d<bd){bd=d;b=z}}return b},
-  strike(){const z=this.mark();if(!z)return false;return start(pick(fit(z)),z,1)},
-  hot(){return !!c&&(c.kind==='whirl'?c.t<1.3:c.rate<.42&&c.look0==='two'&&c.t<c.D.T*.75)},
+  mark(){if(!can(1)||!(mode()<2&&cool<=3)&&lc>0)return null;let b=null,bd=9;for(const z of X.foes(3)){if(!fit(z))continue;const k=z.hp/z.max;if(z.type==='boss'||z.chief?k>.14:k>.45)continue;const d=z.g.position.distanceTo(hero.position);if(d<bd){bd=d;b=z}}return b},
+  strike(){const z=this.mark();if(!z)return false;return start(pick(fit(z)),z,1,!(mode()<2&&cool<=3))},
+  get live(){return !!(c&&c.live)},get kind(){return c&&c.kind},get foe(){return c&&c.z},get lc(){return lc},set lc(v){lc=v},
+  hot(){return !!c&&(c.live&&c.kind!=='whirl'?(c.D.hits||[{at:1.12}]).some(q=>c.t>q.at-.22&&c.t<q.at+.1):c.kind==='whirl'?c.t<1.3:c.rate<.42&&c.look0==='two'&&c.t<c.D.T*.75)},
   skip(){if(c&&c.t>.15)end()},abort(){if(c){const z=c.z;if(z){z.cine=null;z.cp=null}S.cine=null;c=null;document.body.classList.remove('cine');bars.className='';cap[0].visible=cap[1].visible=false}blend=0;cool=6},
-  tickCool(dt){cool-=dt},set cool(v){cool=v},get cool(){return cool},
+  tickCool(dt){cool-=dt;lc-=dt},set cool(v){cool=v},get cool(){return cool},
   // real seconds in, seconds of the scene out
-  step(dt){if(!c)return dt;c.real+=dt;let w=tk(c.t,c.D.warp.map(q=>[q[0],q[1],'l']));if(c.pause>0){c.pause-=dt;w*=.08}c.rate=w;const d=Math.min(.034,dt*w*1.28);c.t+=d;c.dt=d;S.cdt=d;S.hp=Math.max(S.hp,c.hp);
-   if(c.t>=c.D.T||c.real>(c.D.max||9)){end();return dt}
+  step(dt){if(!c)return dt;c.real+=dt;let w=tk(c.t,c.D.warp.map(q=>[q[0],q[1],'l']));if(c.live){w=cl(w,1.12,1.5);lc=3;cool-=dt;if(c.dead&&c.t>c.dT+.42&&!c.riding&&X.busy&&X.busy()){end();return dt}}if(c.pause>0){c.pause-=dt;w*=.08}c.rate=w;const d=Math.min(.034,dt*w*1.28);c.t+=d;c.dt=d;S.cdt=d;S.hp=Math.max(S.hp,c.hp);
+   if(c.t>=(c.live&&LE[c.kind]||c.D.T)||c.real>(c.D.max||9)){end();return dt}
    const D=c.D,h=c.h;c.n1=c.n1||0;while(c&&c.n1<D.ev.length&&c.t>=D.ev[c.n1][0])D.ev[c.n1++][1](c);
    if(!c)return d;const k=sm(c.t/.16);if(c.kind!=='blind'&&!(c.kind==='queen3'&&c.t>1.85))hero.rotation.y=c.f0+wrap(c.f-c.f0)*k;
    if(c.z){const z=c.z;z.hit=0;if(c.t<.1&&!c.rag&&c.z.b.look)0;D.V(c.t,c);if(!c)return d}else D.V(c.t,c);
    // the others step back and wait
-   for(const o of zombies)if(!o.dead&&!o.cine&&(c.kind!=='whirl')){const p=o.g.position,x=p.x-h.x,w=p.z-h.z,l=Math.hypot(x,w)||1,R=3.1+.5*o.g.scale.x;o.hitCd=Math.max(o.hitCd,.7);if(l<R&&!o.alt){const m=Math.min(R-l,dt*3.2);p.x+=x/l*m;p.z+=w/l*m}}
+   for(const o of zombies)if(!o.dead&&!o.cine&&(c.kind!=='whirl')){const p=o.g.position,x=p.x-h.x,w=p.z-h.z,l=Math.hypot(x,w)||1,R=c.live?1.5+.5*o.g.scale.x:3.1+.5*o.g.scale.x;o.hitCd=Math.max(o.hitCd,c.live?.3:.7);if(l<R&&!o.alt){const m=Math.min(R-l,dt*3.2);p.x+=x/l*m;p.z+=w/l*m}}
    const K=D.K(c.t,c);if(D.hits)aim(D,K);K.hn=K.hn||0;K.ht=K.ht||0;K.up=K.up||0;K.lw=K.lw||0;K.lun=K.lun||0;K.fist=K.fist??.6;K.in=cl(c.t/.15);if(c.K){K.on=c.K.on;K.p0=c.K.p0;K.q0=c.K.q0;K.b0=c.K.b0}c.K=K;return d},
   // the king has taken his pose: now the enemy in his hands
   after(){if(!c||!c.z||!c.K)return;const z=c.z,e=z.own[0].emissive,b=z.b;b.dt=c.dt;e.setHex(z.T.em||0);b.hit[0]=e.r*2.2+(c.hot>0?.4*c.hot:0);b.hit[1]=e.g*2.2+(c.hot>0?.09*c.hot:0);b.hit[2]=e.b*2.2;if(c.hot>0)c.hot-=c.dt/Math.max(.05,c.rate*1.28)*2.4;b.glow=c.dead?Math.max(0,b.glow-c.dt*1.4):c.glow??1;z.ly=0;
@@ -198,7 +202,7 @@ export function makeFinish(X0){
    if(c.dead&&!c.gone&&c.t<2&&Math.random()<.22&&c.kind!=='head'){X.fx.push({o:X.puff(c.chest(),Math.random()<.6?0xff7a2a:0x140c0a,rnd(.05,.14),.9,true),t:rnd(.4,.9),s:-.1,mat:1,v:V(rnd(-.7,.7),rnd(-.2,1.3),rnd(-.7,.7))})}},
   // the last word about the picture
   camera(dt){this.shot(dt);if(c||punch>.01||line.visible||air.visible){cam.updateMatrixWorld();fxTick(dt)}},
-  shot(dt){if(!c){if(blend>0){blend=Math.max(0,blend-dt*2.2);const k=sm(blend);cam.position.lerp(c0.p,k);cam.quaternion.slerp(c0.q,k);}return}
+  shot(dt){if(c&&c.live){hero.visible=true;return}if(!c){if(blend>0){blend=Math.max(0,blend-dt*2.2);const k=sm(blend);cam.position.lerp(c0.p,k);cam.quaternion.slerp(c0.q,k);}return}
    if(c.D.eye){const q=c.D.eye(c.t,c),n=performance.now()/1000,sh=S.shake*S.shake*.35*(settings.shake??1);cam.position.set(q[0]+rnd(-sh,sh)+Math.sin(n*1.3)*.03,Math.max(X.ground(q[0],q[2])+.5,q[1])+rnd(-sh,sh),q[2]);c.look.set(q[3],q[4],q[5]);cam.lookAt(c.look);cam.rotateZ(Math.sin(n*.6)*.008);if(c.t<.3){const k=sm(c.t/.3);cam.position.lerpVectors(c0.p,cam.position,k)}if(Math.abs(cam.fov-q[6])>.01){cam.fov=q[6]*(cam.aspect<1?1.25:1);cam.updateProjectionMatrix()}hero.visible=true;X.gun.visible=false;S.back=c0.f;return}
    const L=c.D.cam;let i=0;while(i<L.length-1&&c.t>=L[i+1][0])i++;const q=L[i],t1=i<L.length-1?L[i+1][0]:c.D.T,u=(c.t-q[0])/(t1-q[0]),cut=i!==c.sh;c.sh=i;if(typeof q[1]==='string'){close(q,u,cut,dt,i);return}const h=c.h,v=c.z?boneAt(c.z,BONE.CHE,c.v1):c.v1.copy(h),big=c.D.big?Math.max(1,c.s/1.9):1,m=q[5];
    const tx=h.x+(v.x-h.x)*m,tz=h.z+(v.z-h.z)*m,ty=h.y+q[6]*(c.D.big?c.s/2.25:1);if(cut)c.look.set(tx,ty,tz);else{const e=1-Math.exp(-dt*7);c.look.x+=(tx-c.look.x)*e;c.look.y+=(ty-c.look.y)*e;c.look.z+=(tz-c.look.z)*e}
