@@ -572,6 +572,10 @@ export {metalTex as _mt,flagG,dropG,brickTex as _bt,portalU,NOISE,tx,plateB,plat
 let shk='';export const shadowReset=()=>{shk=''};export function shadowAt(x,z,wide){const s=wide?62:40,X=wide?0:Math.round(x/4)*4,Z=wide?0:Math.round(z/4)*4,k=X+','+Z+s;if(k===shk)return;shk=k;const c=sun.shadow.camera;if(c.right!==s){c.left=c.bottom=-s;c.right=c.top=s;c.updateProjectionMatrix()}sun.target.position.set(X,0,Z);sun.position.set(X+36,70,Z-34);sun.target.updateMatrixWorld()}
 
 // ===== the royal yard: a stone emblem, lanes to the gates, fires, banners and four corners with their own life
+export const flameG=new THREE.PlaneGeometry(1,1.5,1,1);flameG.translate(0,.7,0);
+export const flameM=new THREE.ShaderMaterial({uniforms:{t:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:'varying vec2 u;varying float h;void main(){u=uv;vec4 w=modelMatrix*vec4(0.,0.,0.,1.);h=w.x*1.7+w.z*2.3;float s=length(modelMatrix[0].xyz);vec4 c=viewMatrix*(w+vec4(0.,position.y*s,0.,0.));c.x+=position.x*s;gl_Position=projectionMatrix*c;}',
+  fragmentShader:'uniform float t;varying vec2 u;varying float h;float n(vec2 p){return sin(p.x*3.1+sin(p.y*2.3))*sin(p.y*2.7+sin(p.x*1.9));}void main(){float y=u.y,T=t*2.6+h;float x=(u.x-.5)*2.+n(vec2(y*2.6-T*1.7,h))*.34*y+n(vec2(y*6.-T*3.,h+4.))*.14*y;float w=.62*pow(1.-y,.75)*smoothstep(0.,.12,y);float f=1.-smoothstep(w*.35,w,abs(x));f*=.78+.22*n(vec2(x*5.,y*7.-T*4.));float k=clamp(f*(1.25-y),0.,1.);gl_FragColor=vec4(mix(vec3(.9,.12,.02),vec3(1.,.78,.3),k*k)*k*1.7,k);\n#include <colorspace_fragment>\n}'});
 export const PROPS=[];
 {const Y=new THREE.Group();base.add(Y);const flameAt=[],k=new Kit(),e=new Kit(),st=0x5a5e68,dk=0x2e3138,wd=0x6a4a2e,wl=0x8a6440,gd=0xb8873a,ir=0x7c8290;
  const tex=sheet(1024,(c,n)=>{c.clearRect(0,0,n,n);const m=n/2,q=n/28;c.translate(m,m);

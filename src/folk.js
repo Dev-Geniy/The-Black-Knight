@@ -1,28 +1,29 @@
 // ===== the people of Solvik: fourteen who lived through the Night of Ash, and two who came to the bell.
 // They have names, homes and work. From the end of the second act the dragon takes one of them at dawn.
 import * as THREE from 'three';
+import {flameG,flameM} from './world.js';
 import {zombieModel,foeAnim,boneAt,BONE} from './foes.js';
 import {makeRig} from './dragonrig.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},rnd=(a,b)=>a+Math.random()*(b-a),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),{sin,cos,hypot,PI,min,max}=Math;
 // the houses of the village that still stand: x, z, turn, width, depth, height (as the place builds them)
-const HOUSES=[[-17,9,.4,7,5.4,3],[10,17,.9,7.4,5.4,3.2],[13,-14,2.4,7,5,2.8],[-5,-18,3.2,8,5.6,3.3]],RUINS=[[-6,19,-.2,6,5],[19,2,1.7,6,5],[-19,-7,-1.2,5.6,4.8]];
+const HOUSES=[[-17,9,.4,7,5.4,3],[10,17,-2.55,7.4,5.4,3.2],[13,-14,-.75,7,5,2.8],[-5,-18,.22,8,5.6,3.3]],RUINS=[[-6,19,2.84,6,5],[19,2,-1.5,6,5],[-19,-7,1.25,5.6,4.8]];
 export const PEOPLE=[
- {id:'ingrid',n:'Ингрид',r:'дочь рыбака',k:'folkw',h:0,c:[1,.92,.9],l:['Молодой князь! Вечером у костра я спою, если придёте.','Говорят, вы совсем не спите. Это правда?']},
- {id:'eyvind',n:'Эйвинд',g:'Эйвинда',r:'рыбак',k:'folk',h:0,c:[.9,.95,1],l:['Видел ночью огонь над горами. Это не звёзды.','Лодку я починил, князь. Только плыть некуда.']},
- {id:'signe',n:'Сигне',r:'рыбачка',k:'folkw',h:0,c:[.85,.95,1.05],l:['Сети пустые. Море будто слушает кого-то другого.','Рыба уходит от берега. Не к добру.']},
- {id:'torstein',n:'Торстейн',r:'старый плотник',k:'folk',h:1,c:[.8,.78,.75],sl:.8,l:['Частокол держится, князь. Дерева бы ещё.','Ульф был нашим кузнецом. А вы теперь наш князь.']},
- {id:'kari',n:'Кари',r:'подмастерье кузнеца',k:'folk',h:1,c:[.7,.66,.62],s:.94,l:['Горн у ворот держу горячим, князь.','Ульф учил меня ковать. Теперь буду учиться у вас.']},
- {id:'brand',n:'Бранд',g:'Бранда',r:'лесоруб',k:'folk',h:1,c:[1.05,.9,.8],s:1.06,l:['Ель в чаще нынче тяжёлая, а мертвецы под ней злые.','Срублю вам новую башню, только скажите.']},
- {id:'tora',n:'Тора',r:'слепая сказительница',k:'folkw',h:1,c:[.75,.75,.8],sl:.55,s:.94,l:['Я не вижу вас, князь, но слышу, как звенит ваше железо.','У каждого короля этого острова когда-то был хозяин. Запомните это.']},
- {id:'hakon',n:'Хакон',r:'кожевник',k:'folk',h:2,c:[.95,.85,.75],l:['Дети при мне, а значит, я спокоен. Пока.','Мои ремни выдержат даже ваш доспех.']},
- {id:'arne',n:'Арне',r:'сын Хакона',k:'folk',h:2,c:[1,1,1],s:.72,sl:1.15,l:['Князь, а можно потрогать ваш меч?','Сольвейг говорит, что вы не человек. Я ей не верю.']},
- {id:'solveig',n:'Сольвейг',r:'дочь Хакона',k:'folkw',h:2,c:[1.1,1,.85],s:.74,sl:1.15,l:['Я видела в лесу кукол из веток. Они смотрели на меня.','Арне трус. А я ничего не боюсь.']},
- {id:'astrid',n:'Астрид',r:'пекарша',k:'folkw',h:2,c:[1.1,1.02,.9],l:['Хлеба на всех не хватит, но я стараюсь.','Возьмите лепёшку. Не хотите? Ну, как знаете.']},
- {id:'gunnar',n:'Гуннар',r:'ярл',k:'folk',h:3,c:[.55,.6,.85],s:1.04,l:['Я был ярлом, когда ты ещё ковал подковы.','Мальчишка в железе. Посмотрим, надолго ли тебя хватит.']},
- {id:'bjorn',n:'Бьорн',r:'пастух',k:'folk',h:3,c:[.95,1,.85],l:['Овцы опять пропадают. Я хожу за стены искать их, вы уж не сердитесь.','Собака моя захворала. Я ношу ей еду в лес.']},
- {id:'ranveig',n:'Ранвейг',r:'травница',k:'folkw',h:3,c:[.8,.95,.8],l:['От ран у меня есть мази. От тоски нет.','Пепел на травах. Плохие нынче травы.']},
- {id:'geir',n:'Гейр',g:'Гейра',r:'охотник',k:'folk',h:3,c:[.85,.9,.75],l:['На хребте я видел кости. Большие, как лодки.','Вороны сидят над стеной и смотрят вниз. Не нравится мне это.']},
- {id:'oddny',n:'Оддни',r:'ткачиха',k:'folkw',h:3,c:[.7,.6,.9],l:['Я соткала вам знамя, князь. Чёрное, как вы хотели.','Нитки кончаются, а зима близко.']}];
+ {id:'ingrid',n:'Ингрид',r:'дочь рыбака',k:'folkw',h:0,s:0.97,l:['Молодой князь! Вечером у костра я спою, если придёте.','Говорят, вы совсем не спите. Это правда?']},
+ {id:'eyvind',n:'Эйвинд',g:'Эйвинда',r:'рыбак',k:'folk',h:0,s:1.02,l:['Видел ночью огонь над горами. Это не звёзды.','Лодку я починил, князь. Только плыть некуда.']},
+ {id:'signe',n:'Сигне',r:'рыбачка',k:'folkw',h:0,s:0.96,l:['Сети пустые. Море будто слушает кого-то другого.','Рыба уходит от берега. Не к добру.']},
+ {id:'torstein',n:'Торстейн',r:'старый плотник',k:'folk',h:1,s:0.97,sl:.8,l:['Частокол держится, князь. Дерева бы ещё.','Ульф был нашим кузнецом. А вы теперь наш князь.']},
+ {id:'kari',n:'Кари',r:'подмастерье кузнеца',k:'folk',h:1,s:0.96,l:['Горн у ворот держу горячим, князь.','Ульф учил меня ковать. Теперь буду учиться у вас.']},
+ {id:'brand',n:'Бранд',g:'Бранда',r:'лесоруб',k:'folk',h:1,s:1.1,l:['Ель в чаще нынче тяжёлая, а мертвецы под ней злые.','Срублю вам новую башню, только скажите.']},
+ {id:'tora',n:'Тора',r:'слепая сказительница',k:'folkw',h:1,s:0.92,sl:.55,l:['Я не вижу вас, князь, но слышу, как звенит ваше железо.','У каждого короля этого острова когда-то был хозяин. Запомните это.']},
+ {id:'hakon',n:'Хакон',r:'кожевник',k:'folk',h:2,s:1.05,l:['Дети при мне, а значит, я спокоен. Пока.','Мои ремни выдержат даже ваш доспех.']},
+ {id:'arne',n:'Арне',r:'сын Хакона',k:'folk',h:2,s:0.72,sl:1.15,l:['Князь, а можно потрогать ваш меч?','Сольвейг говорит, что вы не человек. Я ей не верю.']},
+ {id:'solveig',n:'Сольвейг',r:'дочь Хакона',k:'folkw',h:2,s:0.7,sl:1.15,l:['Я видела в лесу кукол из веток. Они смотрели на меня.','Арне трус. А я ничего не боюсь.']},
+ {id:'astrid',n:'Астрид',r:'пекарша',k:'folkw',h:2,s:0.95,l:['Хлеба на всех не хватит, но я стараюсь.','Возьмите лепёшку. Не хотите? Ну, как знаете.']},
+ {id:'gunnar',n:'Гуннар',r:'ярл',k:'folk',h:3,s:1.07,l:['Я был ярлом, когда ты ещё ковал подковы.','Мальчишка в железе. Посмотрим, надолго ли тебя хватит.']},
+ {id:'bjorn',n:'Бьорн',r:'пастух',k:'folk',h:3,s:0.99,l:['Овцы опять пропадают. Я хожу за стены искать их, вы уж не сердитесь.','Собака моя захворала. Я ношу ей еду в лес.']},
+ {id:'ranveig',n:'Ранвейг',r:'травница',k:'folkw',h:3,s:0.94,l:['От ран у меня есть мази. От тоски нет.','Пепел на травах. Плохие нынче травы.']},
+ {id:'geir',n:'Гейр',g:'Гейра',r:'охотник',k:'folk',h:3,s:1.03,l:['На хребте я видел кости. Большие, как лодки.','Вороны сидят над стеной и смотрят вниз. Не нравится мне это.']},
+ {id:'oddny',n:'Оддни',r:'ткачиха',k:'folkw',h:3,s:0.98,l:['Я соткала вам знамя, князь. Чёрное, как вы хотели.','Нитки кончаются, а зима близко.']}];
 // whom the dragon takes, in this order; when: after the camp of the dead, then after every king
 export const PREY=['brand','eyvind','astrid','ranveig','signe','geir','oddny'],DUE=[5,9,14,19,24,29,34];
 const POST={brand:[1,-1.6],eyvind:[0,1.6],astrid:[2,1.6],ranveig:[3,-1.6],signe:[0,-1.6],geir:[3,1.6],oddny:[3,2.9]};
@@ -47,7 +48,7 @@ export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
   marks()}
  function marks(){if(!built)return;for(const id of PREY){const o=built.posts[id],t=gone(id);o.lamp.material=t?darkM:lampM;o.item.visible=t;o.rock.visible=t&&!!S.dragDead}}
  // ---- the people themselves: bodies from the same clay as the dead, but alive
- function spawn(){const away=X.away?X.away():[];for(const p of alive()){if(away.includes(p.id))continue;const z=zombieModel(p.k,null,false),[x,q]=door(p.h,1.2+rnd(0,2.5));z.g.position.set(x+rnd(-1,1),H(x,q),q+rnd(-1,1));z.g.rotation.y=rnd(0,6.28);z.g.scale.setScalar((p.s||1)*1.0);scene.add(z.g);z.own[1].color.setRGB(...p.c);
+ function spawn(){const away=X.away?X.away():[];for(const p of alive()){if(away.includes(p.id))continue;const z=zombieModel('p_'+p.id,null,false),[x,q]=door(p.h,1.2+rnd(0,2.5));z.g.position.set(x+rnd(-1,1),H(x,q),q+rnd(-1,1));z.g.rotation.y=rnd(0,6.28);z.g.scale.setScalar((p.s||1)*1.0);scene.add(z.g);
    Object.assign(z,{p,tx:x,tz:q,wait:rnd(0,4),talk:0,fear:0,home:0,line:0});list.push(z)}}
  function despawn(){for(const z of list){if(z.grab)scene.remove(z.grab);scene.remove(z.g);z.own.forEach(m=>m.dispose())}list=[]}
  function pick(z){const p=z.p,c=C0();for(let i=0;i<6;i++){let x,q;if(Math.random()<.6){const [dx,dz]=door(p.h,1.5+rnd(0,3.5));x=dx+rnd(-2.5,2.5);q=dz+rnd(-2.5,2.5)}else{const a=rnd(0,6.28),r=rnd(4.5,10);x=c[0]+1+sin(a)*r;q=c[1]+1+cos(a)*r}if(!blocked(x,q)){z.tx=x;z.tz=q;return}}}
@@ -76,8 +77,8 @@ export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
  const trouble=()=>!S.isle?'':S.deed>=20&&S.deed<=22&&!S.sandDead&&!S.memory?'sand':S.deed>=25&&S.deed<=27&&!S.sirenDead&&!S.walked?'sea':S.deed===31&&!S.undroot?'roots':'';
  function seaAt(){if(sea!==null)return sea;const c=C0();sea=false;for(let r=30;r<=400&&!sea;r+=10)for(let i=0;i<24;i++){const a=i/24*6.283,x=c[0]+sin(a)*r,q=c[1]+cos(a)*r;if(ISL.water(x,q)>H(x,q)+.4){sea=[x,q];break}}return sea}
  // ---- pitchforks and torches: the people go up to the dragon with the king
- const stickG=new THREE.CylinderGeometry(.025,.03,1.7,5),woodM=new THREE.MeshStandardMaterial({color:0x5a4430,roughness:1}),flameG=new THREE.ConeGeometry(.12,.38,6),flameM=new THREE.MeshBasicMaterial({color:0xffa040}),prongG=new THREE.CylinderGeometry(.012,.006,.34,4),ironM=new THREE.MeshStandardMaterial({color:0x6a6a70,roughness:.6,metalness:.6});
- function arm(z,i){const g=new THREE.Group(),st_=new THREE.Mesh(stickG,woodM);g.add(st_);if(i%2){const f=new THREE.Mesh(flameG,flameM);f.position.y=.95;g.add(f);g.fire=f}else for(let k=-1;k<=1;k++){const pr=new THREE.Mesh(prongG,ironM);pr.position.set(k*.06,.98,0);g.add(pr)}scene.add(g);z.gear=g;gear.push(g)}
+ const stickG=new THREE.CylinderGeometry(.025,.03,1.7,5),woodM=new THREE.MeshStandardMaterial({color:0x5a4430,roughness:1}),prongG=new THREE.CylinderGeometry(.012,.006,.34,4),ironM=new THREE.MeshStandardMaterial({color:0x6a6a70,roughness:.6,metalness:.6});
+ function arm(z,i){const g=new THREE.Group(),st_=new THREE.Mesh(stickG,woodM);g.add(st_);if(i%2){const f=new THREE.Mesh(flameG,flameM);f.position.y=.84;f.scale.setScalar(.42);f.renderOrder=4;f.frustumCulled=false;g.add(f);g.fire=f}else for(let k=-1;k<=1;k++){const pr=new THREE.Mesh(prongG,ironM);pr.position.set(k*.06,.98,0);g.add(pr)}scene.add(g);z.gear=g;gear.push(g)}
  function march(){if(crowd)return;crowd=list.filter(z=>!KIDS.includes(z.p.id));crowd.forEach((z,i)=>{z.slot=i;z.back=0;z.dying=0;z.home=0;z.fear=0;arm(z,i)});for(const z of list)if(KIDS.includes(z.p.id)){z.home=1;z.g.visible=false}S.march=1;marchT=0;crowd.d0=null;crowd.turned=0;
   X.banner('Хватит ждать');X.talk('Торстейн: «Хватит ждать, князь. Он забрал наших. Мы пойдём с тобой».','Люди берут вилы и факелы. Ведите их к двору драконоборцев у подножия хребта.');X.save()}
  function endMarch(){if(!crowd)return;for(const g of gear)scene.remove(g);gear=[];crowd=null;despawn();if(S.march===1)S.march=2}
@@ -93,7 +94,7 @@ export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
    let tx,tq,sp=6.5;if(z.back){tx=c[0];tq=c[1];sp=2.4;if(hypot(p.x-h.x,p.z-h.z)>45){z.g.visible=false;if(z.gear)z.gear.visible=false;continue}}else{const i=z.slot,row=Math.floor(i/3),col=i%3-1;tx=h.x-sin(f)*(3.2+row*1.6)+cos(f)*col*1.4;tq=h.z-cos(f)*(3.2+row*1.6)-sin(f)*col*1.4}
    const dx=tx-p.x,dq=tq-p.z,d=hypot(dx,dq);if(d>45&&!z.back){p.x=tx;p.z=tq}else if(d>.4){const a=Math.atan2(dx,dq);z.g.rotation.y+=wrap(a-z.g.rotation.y)*min(1,dt*6);const s2=min(d,sp*dt*cl(d/2,.3,1.2));p.x+=sin(a)*s2;p.z+=cos(a)*s2}
    p.y=H(p.x,p.z);z.g.visible=true;z.cp={w:.75,ax:[-.25,-1.25],az:[-.15,.2],el:[-.3,-1.05],tilt:.05,hx:-.05,jaw:0,y:0};foeAnim(z,dt,{});gearAt(z)}}
- function gearAt(z){const g=z.gear;if(!g)return;g.visible=z.g.visible;const p=boneAt(z,BONE.HAR,V());g.position.set(p.x,p.y+.45,p.z);g.rotation.set(.15,z.g.rotation.y,0);if(g.fire){g.fire.scale.setScalar(1+.25*sin(performance.now()/60+z.slot));if(Math.random()<.08)FX.sparks(V(p.x,p.y+1.4,p.z),2,[2.6,1.2,.3],2,.05,.5)}}
+ function gearAt(z){const g=z.gear;if(!g)return;g.visible=z.g.visible;const p=boneAt(z,BONE.HAR,V());g.position.set(p.x,p.y+.45,p.z);g.rotation.set(.15,z.g.rotation.y,0);if(g.fire){g.fire.scale.setScalar(.42+.05*sin(performance.now()/60+z.slot));if(Math.random()<.08)FX.sparks(V(p.x,p.y+1.4,p.z),2,[2.6,1.2,.3],2,.05,.5)}}
  const due=()=>S.dragDead?0:Math.min(PREY.length,DUE.filter(n=>S.deed>=n).length);
  // ---- what they say
  function words(z){if(trouble()==='sand'&&!(S.memo||[]).includes(z.p.id))return'Я... не помню. Песок забрал имена. Даже лица.';const p=z.p,s=st(),g=s.gone.map(i=>by[i]).filter(Boolean),L=p.l.slice();if(g.length){const q=g[g.length-1];L.push(p.id==='gunnar'?'Пока ты ходишь по острову, он берёт наших людей.':`${q.n} не вернётся. Кто следующий, князь?`)}if(S.dragDead&&g.length)L.push('Мы поставили камни у дверей тех, кого он унёс.');return L[z.line++%L.length]}
@@ -134,6 +135,8 @@ export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
   if(tr==='sand'&&open&&D<60&&!S.sandTold&&!S.cine){S.sandTold=1;X.banner('Песок засыпал имена');X.talk('Тора: «После бури люди забывают имена мёртвых. Сначала имена, потом лица».','«Спросите каждого, князь. Пусть назовёт одно имя, а вы вырежьте его на камне на площади. Пока камень стоит, песок слабее».')}
   if(!list.length)return;const night=ISL.U.uNight.value>.55,sw=tr==='sea'&&night&&seaAt();
   if(sw&&!S.walkTold&&D<70&&!S.cine){S.walkTold=1;X.talk('Князь, рыбаки по ночам встают и идут к морю. Глаза открыты, а сами спят.','Будить нельзя и бить нельзя. Только отнести домой на руках.')}
+  // nobody stands inside somebody else
+  if(!night)for(let i=0;i<list.length;i++){const a=list[i];if(!a.g.visible||a.carry||a.grab||a.home)continue;for(let j=0;j<i;j++){const b=list[j];if(!b.g.visible||b.carry||b.grab||b.home)continue;const p=a.g.position,q=b.g.position,dx=p.x-q.x,dz=p.z-q.z,d=hypot(dx,dz);if(d<.85){const k=(.85-d)*min(1,dt*4)*.5,ux=d>.01?dx/d:sin(i),uz=d>.01?dz/d:cos(i);if(!blocked(p.x+ux*k,p.z+uz*k)){p.x+=ux*k;p.z+=uz*k}if(!blocked(q.x-ux*k,q.z-uz*k)){q.x-=ux*k;q.z-=uz*k}if(hypot(a.tx-b.tx,a.tz-b.tz)<.8)pick(a)}}}
   for(const z of list){const p=z.g.position,P=z.p;z.talk=max(0,z.talk-dt);if(z.flee>0)z.flee-=dt;
    if(sw&&WALK.includes(P.id)&&!z.woke&&!z.lost){if(!z.sleep){z.sleep=1;z.g.visible=true;const [x,q]=door(P.h,1);p.set(x,H(x,q),q)}}else if(z.sleep&&!z.carry){z.sleep=0;z.woke=0}
    if(!night){z.woke=0;z.lost=0}

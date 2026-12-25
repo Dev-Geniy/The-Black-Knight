@@ -826,4 +826,5 @@ def raven():
     f.ell(P(0,.11,.058),(.012,.026,.009),GLOW,VI,'head',layer='shard',k=0);return f
 sm_=lambda k:(lambda k:k*k*(3-2*k))(max(0,min(1,k)))
 from folk import folk,folkw
-ALL=dict(folk=folk,folkw=folkw,rootk=rootk,siren=siren,sandk=sandk,raven=raven,troll=troll,queen=queen,walk=walk,run=run,armor=armor,brute=brute,bomber=bomber,gold=gold,shaman=shaman,flyer=flyer,spit=spit,ram=ram,skel=skel,shield=shield,ghost=ghost,blob=blob,hound=hound,boss=boss,chief=chief,stump=stump)
+from people import ALLP
+ALL=dict(**{'p_'+k:v for k,v in ALLP.items()},folk=folk,folkw=folkw,rootk=rootk,siren=siren,sandk=sandk,raven=raven,troll=troll,queen=queen,walk=walk,run=run,armor=armor,brute=brute,bomber=bomber,gold=gold,shaman=shaman,flyer=flyer,spit=spit,ram=ram,skel=skel,shield=shield,ghost=ghost,blob=blob,hound=hound,boss=boss,chief=chief,stump=stump)

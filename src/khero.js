@@ -48,7 +48,7 @@ export function buildKing(){const g=new THREE.Group(),body=new THREE.Group(),hip
   const sw=new THREE.Group();body.add(sw);o.sword=sw;
   // ---- the armour follows the joints
   const B=n=>bones[IX[n]],one=V(1,1,1),I=new THREE.Quaternion(),qb=new THREE.Quaternion(),qh=new THREE.Quaternion(),q0=new THREE.Quaternion(),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),p0=V(),p1=V(),p2=V(),eu=new THREE.Euler(),AX=V(1,0,0),AZ=V(0,0,1);
-  const set=(n,p,q)=>{const b=B(n);b.matrix.compose(p,q,one);b.matrixWorldNeedsUpdate=true},bodyP=(v,out)=>out.copy(v).applyQuaternion(qb).add(body.position),hipP=(v,out)=>out.copy(v).applyQuaternion(qh).add(hips.position);
+  const zero=V(1e-4,1e-4,1e-4),set=(n,p,q)=>{const b=B(n);b.matrix.compose(p,q,o.off&&o.off(n)||n==='sword'&&!sw.visible?zero:one);b.matrixWorldNeedsUpdate=true},bodyP=(v,out)=>out.copy(v).applyQuaternion(qb).add(body.position),hipP=(v,out)=>out.copy(v).applyQuaternion(qh).add(hips.position);
   const sp=()=>({a:0,v:0}),SP={},spring=(n,to,dt,K=120,C=11,kick=0,lo=-2,hi=2)=>{const s=SP[n]||(SP[n]=sp());s.v+=(K*(to-s.a)-C*s.v+kick)*dt;s.a+=s.v*dt;if(s.a<lo){s.a=lo;s.v*=-.25}if(s.a>hi){s.a=hi;s.v*=-.25}return s.a},turn=(q,x,y,z)=>q.setFromEuler(eu.set(x,y,z));
   const lim=(q,a)=>{const w=Math.min(1,Math.abs(q.w)),t=2*Math.acos(w);return t>a?q.slerp(I,1-a/t):q},H0={p:V(),v:V(),ok:false},vb=V(),ab=V(),pw=V();o.grip={L:1,R:1};o.jolt=0;
   o.dress=dt=>{dt=Math.min(dt,.04);qb.copy(body.quaternion);qh.copy(hips.quaternion);

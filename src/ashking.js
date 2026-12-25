@@ -2,6 +2,9 @@
 // stands Harald, the king's father, in the same black armour. He fights with the seven gifts his son took from the
 // seven kings: stones, mirrors, ravens, sand, water, roots, fire. In the middle of the fight comes a memory of
 // Solvik before the Night of Ash. Beaten, he kneels among the trophies, and the son chooses how it ends.
+import {boulder,rockMat} from './rock.js';
+import {makeEpilogue} from './epilogue.js';
+import {credits} from './credits.js';
 import * as THREE from 'three';
 import {PEOPLE} from './folk.js';
 import {trophyModel,trophyLive,TROPHY} from './trophy.js';
@@ -39,7 +42,7 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
  // ---- his sword
  function swing(k){const W=X.SWING[k??Math.floor(rnd(0,X.SWING.length))];f.slash=W.T;f.swing=W;act.push({t:0,step(dt){this.t+=dt;if(this.t>=W.T*W.hit&&!this.d){this.d=1;const p=P(),h=hero.position,d=hypot(h.x-p.x,h.z-p.z),a=abs(wrap(dirTo(p,h)-g.rotation.y));X.sfx('sword',.6,.6,.1);if(d<6.2&&(a<1.4||W.all))hitKing(24,p.x,p.z,7,.35)}return this.t<W.T}})}
  // ---- the seven gifts
- const rockG=new THREE.DodecahedronGeometry(1.3,1),rockM=new THREE.MeshStandardMaterial({color:0x5a524a,roughness:1,flatShading:true});
+ const rockG=boulder(1.3,3),rockM=rockMat().clone();rockM.color.setHex(0x6a5c52);
  function troll(){f.slash=X.SLAM.T;f.swing=X.SLAM;act.push({t:0,step(dt){this.t+=dt;if(this.t>.32&&!this.d){this.d=1;const p=P();X.Z.wave(V(p.x,Y,p.z),12,0xff8a3a,.6);S.shake=1;X.thud(1,30);dust(p.x,p.z,18);const h=hero.position;if(hypot(h.x-p.x,h.z-p.z)<7&&h.y-Y<1.5)hitKing(22,p.x,p.z,9,.3);
    for(let i=0;i<6;i++){const tx=h.x+rnd(-7,7),tz=h.z+rnd(-7,7);if(hypot(tx-C[0],tz-C[1])>R-2)continue;const m=mark();m.position.set(tx,Y,tz);m.scale.setScalar(3);m.T=1.4+i*.18;m.t=m.T;m.visible=true;const o=new THREE.Mesh(rockG,rockM);o.castShadow=true;o.position.set(tx,Y+40,tz);scene.add(o);
     act.push({t:0,T:m.T,o,m,tx,tz,step(dt){this.t+=dt;this.m.t=this.T-this.t;const k=min(1,this.t/this.T);this.o.position.y=Y+40*(1-k*k)+1;this.o.rotation.x+=dt*3;if(k>=1){this.gone();const hh=hero.position;X.Z.wave(V(this.tx,Y,this.tz),3.5,0xffa050,.4);dust(this.tx,this.tz,8,0x6a5a4a);X.thud(.7,40);if(hypot(hh.x-this.tx,hh.z-this.tz)<3.2&&hh.y-Y<2.4)hitKing(20,this.tx,this.tz,6,.25);return false}return true},gone(){scene.remove(this.o);this.m.visible=false}})}}return this.t<1}})}
@@ -99,10 +102,9 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
  function epilogue(k){const A={1:['Эйрик забрал силу отца. Семь трофеев срослись в корону у него на голове.','Он стал девятым чудовищем острова. Орда склонилась перед ним.','В тронном зале, на подлокотнике, лежит деревянная игрушка дракона.'],
    2:['Эйрик убил отца и плакал над ним.','Кольцо вернулось в море, фонарь в болото, семечко в землю. Каждый трофей вернулся туда, откуда его взяли.','Он стал князем крестьян и Лиги Теней. Дракончик спит у кузницы.'],
    3:['Эйрик шагнул в лаву вместе с доспехами. Тьма ушла с острова, и земля зацвела.','Из всех трофеев осталось только сердце-семя. Из него вырос сад Сигрид.']}[k],Z={1:'Тора, много лет спустя: «Когда-то он ковал подковы».',2:'Конец. Князь Сольвика жив.',3:'У кузницы в Сольвике стоят Ульф, Асне и Лив. То ли это мир без проклятия, то ли то, что Эйрик видел, уходя.'}[k];
-  const lines=[...A,...people(k),Z],el=document.createElement('div');el.id='epilog';el.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(6,3,2,.94);color:#e8dcc8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:6vh 8vw;font:18px/1.5 Georgia,serif;text-align:center;opacity:0;transition:opacity 1.6s';
-  el.innerHTML=`<div style="font-size:13px;letter-spacing:.3em;color:#c8783a">${['','ТЁМНЫЙ КОРОЛЬ','КНЯЗЬ СОЛЬВИКА','САД СИГРИД'][k]}</div>`+lines.map((l,i)=>`<p style="margin:0;max-width:720px;opacity:0;transition:opacity 1.4s ${1+i*1.8}s">${l}</p>`).join('')+`<button style="margin-top:18px;padding:10px 26px;font:16px Georgia,serif;background:#2a120a;color:#f0d8b8;border:1px solid #8a4a2a;border-radius:6px;cursor:pointer;opacity:0;transition:opacity 1s ${1.5+lines.length*1.8}s">Продолжить</button>`;
-  document.body.appendChild(el);requestAnimationFrame(()=>{el.style.opacity=1;el.querySelectorAll('p,button').forEach(q=>q.style.opacity=1)});el.querySelector('button').onclick=()=>{el.remove();finish()};X.exitLock&&X.exitLock()}
- function finish(){st='done';ended=true;for(const o of troph)scene.remove(o);troph=[];hero.visible=true;g.visible=false;f.down=0;if(z){const i=X.zombies.indexOf(z);if(i>=0)X.zombies.splice(i,1);scene.remove(z.g);z=null}S.ashOn=0;S.bossOn=0;ground(false);crust.visible=false;S.crust=0;lamp.intensity=0;
+  const lines=[...A,...people(k),Z],E=makeEpilogue(k,{...X,...X.film},lines),L0=[X.film.sun.intensity,X.film.hemi.intensity];S.ashOn=0;S.bossOn=0;X.fade();
+  const c={e:E,men:E.men,t:0,T:E.T,run(dt){if(!E.step(dt))c.end()},off(){E.end();[X.film.sun.intensity,X.film.hemi.intensity]=L0},end(){if(X.film.now()!==c)return;X.film.play(null);c.off();X.fade();finish();credits(()=>{})}};X.film.play(c)}
+ function finish(){st='done';ended=true;for(const o of troph)scene.remove(o);troph=[];hero.visible=true;if(g)g.visible=false;f.down=0;if(z){const i=X.zombies.indexOf(z);if(i>=0)X.zombies.splice(i,1);scene.remove(z.g);z=null}S.ashOn=0;S.bossOn=0;ground(false);crust.visible=false;S.crust=0;lamp.intensity=0;
   const u=crustM.userData.u;if(u)u.uHeat.value=0;X.home();X.save();X.quest&&X.quest()}
  // ---- every frame
  function tick(dt){if(!S.isle)return;const h=hero.position;if(st==='idle'||st==='done')return;t+=dt;
@@ -128,4 +130,4 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
  // ---- the door: the steps go down, to the father
  function near(h){if(!S.isle||S.ending||st!=='idle'||S.deed!==41||!X.door)return null;const d=X.door();return{x:d[0],z:d[1],r:5.5,t:'Спуститься к отцу',go:begin}}
  function clear(){stop();seq=null;talked=0;st='idle';troph.forEach(o=>scene.remove(o));troph=[];const e=document.getElementById('epilog');if(e)e.remove()}
- return{tick,step,hurt,near,end,clear,begin,get on(){return st==='fight'||st==='gift'||st==='intro'||st==='memory'},get st(){return st},get ph(){return ph},get z(){return z},frac(){return z?z.hp/z.max:0}}}
+ return{epi:epilogue,tick,step,hurt,near,end,clear,begin,get on(){return st==='fight'||st==='gift'||st==='intro'||st==='memory'},get st(){return st},get ph(){return ph},get z(){return z},frac(){return z?z.hp/z.max:0}}}
