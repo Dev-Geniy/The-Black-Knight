@@ -1,5 +1,5 @@
 # the dark king: every plate is a body of its own, on its own joint
-import clay;from clay import *;CLEATHER=2
+import clay;from clay import *;CLEATHER=2;lib.king(1,ctypes.c_float(.0006),ctypes.c_float(.0035));Fig.fine_=.004
 S0=0x33363d;S1=0x282a31;ED=0x4a4e58;AU=0x3c3f47;BK=0x0f0f13;LE=0x1b1512;CL=0x11141b;FR=0x8c9aac;BL=0x7a8294;GOLD=clay.BLACK;STEEL=clay.BLACK
 B1='hips spine chest neck head'.split()
 SIDE='scap ua fa ha fg1 fg2 th1 pa1 pa2 pa3 pa4 ec thg shn ft toe kc ts1 ts2 ts3'.split()
@@ -18,7 +18,8 @@ def piece(name,k=1.0,h=.004):
     f=Fig(len(P)+1);f.J=J;P[name]=(f,k,h);return f
 def horn(f,p,d,l,r,bone,mat=STEEL,col=ED,bend=(0,0,0),n=3,**o):
     p=A(*p);d=A(*d);d=d/np.linalg.norm(d);b=A(*bend);q=[p+d*l*t+b*l*t*t for t in np.linspace(0,1,n+1)]
-    for i in range(n):f.cap(q[i],q[i+1],r*(1-i/n)+.0009,r*(1-(i+1)/n)+.0007,mat,col,bone,layer='horn',k=.0008,**o)
+    n*=2;q=[p+d*l*t+b*l*t*t for t in np.linspace(0,1,n+1)];R_=[r*(1-t)*(1-.18*math.sin(t*3.1416))+.0007 for t in np.linspace(0,1,n+1)]
+    for i in range(n):f.cap(q[i],q[i+1],R_[i],R_[i+1],mat,col,bone,layer='horn',k=0,**o)
 def rim(f,pts,r,bone,mat=GOLD,col=AU,**o):f.path(pts,[r]*len(pts),mat,col,bone,layer='rim',k=.002,**o)
 def oval(c,rx,rz,y=lambda a:0,a0=0,a1=6.2832,n=28,R=None):
     c=A(*c);return [c+(A(math.sin(a)*rx,y(a),math.cos(a)*rz) if R is None else R@A(math.sin(a)*rx,y(a),math.cos(a)*rz)) for a in np.linspace(a0,a1,n+1)]
@@ -77,7 +78,7 @@ def build():
     # ---- the breastplate: a muscled shell with a sharp keel, wings of ornament on both sides
     f=piece('breast',1.7,.004);f.lay('m');B_=dict(layer='m')
     f.ell((0,1.45,.024),(.216,.185,.15),BLACK,S0,'chest',k=.05,**B_);f.ell((0,1.31,.02),(.168,.15,.132),BLACK,S0,'chest',k=.07,**B_)
-    for s in(-1,1):f.ell((s*.088,1.49,.098),(.116,.092,.058),BLACK,S0,'chest',R=rot(.1,s*.3,s*-.12),k=.06,**B_);f.ell((s*.062,1.35,.12),(.07,.1,.042),BLACK,S0,'chest',R=rot(0,s*.3,s*.12),k=.03,**B_)
+    for s in(-1,1):f.ell((s*.084,1.485,.092),(.122,.100,.050),BLACK,S0,'chest',R=rot(.1,s*.26,s*-.12),k=.075,**B_);f.ell((s*.062,1.35,.12),(.07,.1,.042),BLACK,S0,'chest',R=rot(0,s*.3,s*.12),k=.03,**B_)
     f.cap((0,1.6,.128),(0,1.44,.178),.006,.009,BLACK,ED,'chest',k=.02,**B_);f.cap((0,1.44,.178),(0,1.2,.156),.009,.006,BLACK,ED,'chest',k=.02,**B_)
     f.cut('box',(0,1.36,-.13),(.4,.4,.148),k=.004,**B_);f.cut('box',(0,1.105,0),(.4,.1,.4),k=.006,**B_);f.cut('ell',(0,1.675,.03),(.118,.09,.16),k=.008,**B_)
     for s in(-1,1):f.cut('ell',(s*.272,1.555,.03),(.09,.135,.19),k=.008,**B_);f.cut('box',(s*.13,1.17,.1),(.16,.05,.3),R=rot(0,0,s*.38),k=.006,**B_)
@@ -117,7 +118,7 @@ def build():
         for b,y,hh,r1,r2,an,wd,pt in(('ts1',1.012,.08,.150,.134,.60,.74,.03),('ts2',.862,.105,.166,.146,.62,.76,.066),('ts3',.94,.145,.166,.134,1.74,.64,.055)):
             f=piece(b+n,1.35);R=rot(0,s*an,0);f.plate(c0+A(0,y,0),R,hh,r1,r2,BLACK,S0 if b!='ts2' else S1,b+n,ang=wd,t=.0034,pt=pt,keel=.012,flare=.009,bead=.0046,kw=.1,layer='m')
             top=y+hh*.86;bot=y-hh-pt*.55
-            for q in(-1,1):f.draw(fan([bz((.004,top-.01),(.004,y),(.004,bot),n=12),bz((.006,top-.008),(.03,y+hh*.2),(.045,y-hh*.55),(.05,y-hh*.92),n=14),bz((.008,top-.004),(.045,y+hh*.5),(.075,y),(.092,y-hh*.75),n=14),bz((.01,top),(.05,top-.004),(.085,top-.02),(.105,y+hh*.25),n=14)],(.5,.86),.0026,.2,seed=hash(b)%7+1),wrapc(c0,R,(r1+r2)/2,q))
+            for q in(-1,1):f.draw(fan([bz((.004,top-.01),(.004,y),(.004,bot),n=12),bz((.006,top-.008),(.03,y+hh*.2),(.045,y-hh*.55),(.05,y-hh*.92),n=14),bz((.008,top-.004),(.045,y+hh*.5),(.075,y),(.092,y-hh*.75),n=14),bz((.01,top),(.05,top-.004),(.085,top-.02),(.105,y+hh*.25),n=14)],(.5,.86),.0026,.2,seed={'ts1':3,'ts2':5,'ts3':6}[b]),wrapc(c0,R,(r1+r2)/2,q))
             rivets(f,[c0+R@A(math.sin(q*wd*.8)*(r2+.004),y+hh*.78,math.cos(q*wd*.8)*(r2+.004)) for q in(-1,1)],.0058,b+n)
     # ---- shoulders: beaked lames with thorns, one over the other
     for n,s in(('L',1),('R',-1)):
@@ -128,14 +129,14 @@ def build():
                 R=rot(0,0,-s*.42);c=U+A(s*.022,.004,-.004);f.dome(c,(.138,.128,.15),-.034,BLACK,S0,b,R=R,t=.0052,layer='m',k=.01);f.cut('box',c+R@A(-s*.182,0,0),(.09,.3,.3),R=R,layer='m',k=.006)
                 f.path([c+R@A(s*math.sin(t)*.141,math.cos(t)*.131,0) for t in np.linspace(-.35,1.75,9)],[.006]*8+[.004],BLACK,ED,b,layer='m',k=.018)
                 f.path([c+R@A(s*math.sin(a)*.139,-.034-.022*math.exp(-((a-1.5708)/.35)**2),math.cos(a)*.151) for a in np.linspace(.15,2.99,17)],[.0045]*17,BLACK,ED,b,layer='m',k=.006)
-                # rows of sharp iron feathers, each row lies over the next
-                for row,(h_,m_,ln) in enumerate(((-.012,8,.05),(.034,7,.052),(.078,5,.05))):
-                    for j in range(m_):
-                        a=1.5708+(j-(m_-1)/2)*(.40 if row<2 else .5);k_=math.sqrt(max(.05,1-(h_/.128)**2));n_=A(s*math.sin(a)*k_/.138,h_/.128**1,math.cos(a)*k_/.15);n_/=np.linalg.norm(n_);p0=c+R@A(s*math.sin(a)*.138*k_,h_,math.cos(a)*.15*k_);nw=R@n_;up=R@A(0,1,0)
-                        F_=face(nw,up);f.plate(p0-F_[:,2]*.047+F_[:,2]*(.0065+.0035*row),F_,.021,.056,.05,BLACK,(S0,S1)[(j+row)%2],b,ang=.64,t=.0026,pt=.034,keel=.009,flare=.007,bead=.003,kw=.13,layer='fe%d%d'%(row,j%2),k=.001)
-                        if (j+row)%2==0 or row==2:horn(f,p0+F_[:,2]*.012-F_[:,1]*.012,F_[:,2]*1.0+F_[:,1]*(.35+.35*row),(.05,.066,.085)[row]-.006*abs(j-(m_-1)/2),.0095,b,bend=F_[:,1]*.5,n=3)
                 Rc=face(R@A(s*1,0,0),R@A(0,1,0))
                 for q in(-1,1):f.draw(fan([bz((.002,.112),(.004,.05),(.003,-.035),n=14),bz((.004,.11),(.03,.07),(.045,.02),(.05,-.034),n=14),bz((.004,.112),(.05,.095),(.085,.05),(.095,-.03),n=14),bz((.004,.114),(.06,.115),(.115,.08),(.128,-.01),n=14)],(.36,.62,.86),.0031,.2,seed=5),flat(c,R@A(0,0,1),R@A(0,1,0),R@A(s,.35,0),q,.3));f.draw(fan([bz((s*.13,-.03),(s*.07,.02),(-s*.02,.1),n=14),bz((s*.13,-.035),(s*.05,-.01),(-s*.05,.075),n=14),bz((s*.13,-.04),(s*.03,-.035),(-s*.075,.03),n=14)],(.4,.7),.0028,.2,twig=False),flat(c,R@A(1,0,0),R@A(0,1,0),(0,0,q),1,.3))
+                # rows of sharp iron feathers, each row lies over the next
+                for row,(h_,m_,ln) in enumerate(((-.004,7,.05),(.040,6,.052),(.080,5,.05))):
+                    for j in range(m_):
+                        a=1.5708+(j-(m_-1)/2)*(.385,.40,.46)[row];k_=math.sqrt(max(.05,1-(h_/.128)**2));n_=A(s*math.sin(a)*k_/.138,h_/.128**1,math.cos(a)*k_/.15);n_/=np.linalg.norm(n_);p0=c+R@A(s*math.sin(a)*.138*k_,h_,math.cos(a)*.15*k_);nw=R@n_;up=R@A(0,1,0)
+                        F_=face(nw,up);f.plate(p0-F_[:,2]*.096+F_[:,2]*(.0050+.0042*row+.0022*(j%2)),F_,.027,.104,.098,BLACK,(S0,S1)[(j+row)%2],b,ang=(.315,.325,.30)[row],t=.0026,pt=.030,keel=.0075,flare=.005,bead=.0030,kw=.055,layer='fe%d%d'%(row,j%2),k=.001)
+                        if (j+row)%2==0 or row==2:horn(f,p0+F_[:,2]*.012-F_[:,1]*.012,F_[:,2]*1.0+F_[:,1]*(.35+.35*row),(.05,.066,.085)[row]-.006*abs(j-(m_-1)/2),.0095,b,bend=F_[:,1]*.5,n=3)
                 for k_,(a,ln,up) in enumerate(((.05,.125,1),(-.36,.08,.95),(.44,.095,.95),(-.72,.1,.85),(.84,.065,.8),(-1.1,.06,.55),(1.2,.07,.55))):
                     q=c+R@A(-s*.02,.122*math.cos(a),.142*math.sin(a));horn(f,q,R@A(s*.22,up,math.sin(a)*.75),ln,.0165-.002*(k_>0)-.0015*(k_>2),b,bend=A(s*.55,.25,-.2*math.sin(a)),n=6)
             else:
@@ -197,7 +198,7 @@ def build():
         f=piece('toe'+n,1.0);f.lay('m');q=J['toe'+n];f.ell(q+A(0,-.002,.016),(.045,.034,.05),BLACK,S0,'toe'+n,layer='m',k=.02);f.cap(q+A(0,-.004,.03),q+A(s*.004,-.012,.125),.031,.004,BLACK,S0,'toe'+n,layer='m',k=.02);f.cut('box',q+A(0,-.131,0),(.3,.1,.5),layer='m',k=.004);f.cap(q+A(0,.03,.0),q+A(s*.004,-.005,.12),.005,.003,BLACK,ED,'toe'+n,layer='m',k=.012)
         for sg in(-1,1):f.draw([(bz((.004,.1),(.02,.06),(.034,.02),(.036,-.01),n=14),.0022)],flat(q,(1,0,0),(0,0,1),(0,1,0),sg,.2))
     # ---- the mantle: heavy cloth gathered at the throat, thrown over both shoulders, white with rime
-    f=piece('mantle',2.8,.0045);r=np.random.RandomState(4);bn=lambda x:'chest' if abs(x)<.1 else 'scap'+'RL'[int(x>0)];g=A(0,1.572,.172)
+    f=piece('mantle',1.3,.0045);r=np.random.RandomState(4);bn=lambda x:'chest' if abs(x)<.1 else 'scap'+'RL'[int(x>0)];g=A(0,1.572,.172)
     f.lay('co');ends=[]
     for s in(-1,1):
         sc=bn(s);l_='m'+sc[-1];o=dict(layer=l_);c=A(s*.19,1.585,-.012);f.dome(c,(.168,.166,.19),-.3,WOOL,CL,sc,t=.0065,k=.03,**o);f.dome((s*.07,1.61,-.03),(.13,.115,.185),-.3,WOOL,CL,'chest',t=.0065,k=.05,**o)
@@ -228,7 +229,7 @@ def build():
     # the cowl: rolls of cloth round the throat that meet under the clasp
     for i in range(4):
         q=[A(math.sin(a)*(.112+.012*i),1.60+.105*(.5-.5*math.cos(a))**.7-.016*i+.004*math.sin(a*5+i*2),-.012+math.cos(a)*(.122+.016*i)+(.03 if math.cos(a)>0 else 0)*math.cos(a)) for a in np.linspace(0,6.2832,29)];f.path(q,[.0165+.004*math.sin(j*1.7+i) for j in range(29)],WOOL,(CL,0x171b24)[i%2],'chest',layer='co',k=.012)
-    man=f;rime=piece('rime',1.5,.0036)
+    man=f;rime=piece('rime',1.0,.0036)
     for i,(p,d,L,w,ed) in enumerate(ends):
         d=d/np.linalg.norm(d);b=bn(p[0]);m=p+d*L*.5+A(*r.uniform(-.006,.006,3));e=p+d*L+A(0,-.014*ed,0)+A(*r.uniform(-.008,.008,3));ice=i%3>0 or not ed;f=rime if ice else man;co=FR if ice else CL;f.path([p-d*.008,m,e],[w,w*.6,.0009],WOOL,co,b,layer='t%d'%(i%3),k=.005)
         if i%2:v=A(*r.uniform(-1,1,3));v/=np.linalg.norm(v);f.cap(m,m+(d*.5+v*.8)*L*.4,w*.5,.0008,WOOL,co,b,layer='t%d'%(i%3),k=.003)
@@ -246,7 +247,7 @@ def build():
     # ---- the helm: a tall closed bucket, two slanted slits and a gap down both sides of a long nose blade
     f=piece('helm',3.0,.0034);f.lay('m');h=A(0,1.682,0);H_='head';o=dict(layer='m')
     f.ell(h+A(0,.2,-.006),(.101,.085,.118),BLACK,S0,H_,k=.02,**o);f.cone(h+A(0,-.05,.004),h+A(0,.205,-.004),.1005,.101,BLACK,S0,H_,sz=1.17,k=.02,**o)
-    f.cap(h+A(0,.235,.098),h+A(0,.12,.13),.012,.016,BLACK,S0,H_,k=.05,**o);f.cap(h+A(0,.12,.13),h+A(0,-.07,.108),.016,.02,BLACK,S0,H_,k=.05,**o)
+    f.cap(h+A(0,.235,.098),h+A(0,.12,.124),.010,.013,BLACK,S0,H_,k=.045,**o);f.cap(h+A(0,.12,.124),h+A(0,-.07,.106),.013,.018,BLACK,S0,H_,k=.045,**o)
     f.cut('ell',h+A(0,.06,-.006),(.0925,.24,.107),k=.004,**o)
     for s in(-1,1):f.cut('box',h+A(s*.1,-.116,.03),(.13,.062,.3),R=rot(0,0,s*.2),k=.004,**o)
     f.cut('box',h+A(0,-.07,-.13),(.2,.075,.13),k=.006,**o)
@@ -264,7 +265,7 @@ def build():
         f.draw(curl((.12,.19),2.9,.06,1.8,.002,1)+curl((.13,.17),.2,.08,-1.7,.002,1),wrapc(h,rot(),.1,s,1.15))
     # the blade of the nose
     q=[(.232,.128),(.17,.146),(.11,.157),(.05,.158),(-.0,.152),(-.03,.145)];w=[.013,.0125,.0118,.0098,.006,.0012]
-    for i in range(5):f.cap(h+A(0,q[i][0],q[i][1]-.004),h+A(0,q[i+1][0],q[i+1][1]-.004),w[i],w[i+1],BLACK,ED,H_,sz=.62,layer='nose',k=.001);f.cap(h+A(0,q[i][0],q[i][1]+.0035),h+A(0,q[i+1][0],q[i+1][1]+.0035),.0024,.0024 if i<4 else .001,BLACK,ED,H_,layer='nose',k=.007)
+    for i in range(5):f.spike(h+A(0,q[i][0],q[i][1]-.004),h+A(0,q[i+1][0],q[i+1][1]-.004),w[i]*1.12,w[i+1]*1.12,BLACK,ED,H_,(0,0,1),sz=1.0,layer='nose',k=0)
     f.ell(h+A(0,.08,-.004),(.08,.17,.094),LEATHER,0x030304,H_,layer='dark',k=0)
     for i in range(3):f.plate(h+A(0,.02-.03*i,-.01),face((0,0,-1)),.026,.112+.01*i,.102+.008*i,BLACK,(S1,S0,S1)[i],H_,ang=1.25,sz=1.1,pt=.012,keel=.005,bead=.0034,layer='nape%d'%i)
     # ---- the crown grows out of the helm: tall needles and hanging arcs between them
@@ -273,8 +274,8 @@ def build():
     for i in range(N):
         a=i/N*6.2832;l=hs[i];p=P_(a,.111,.0);u=A(math.sin(a)*.11,1,math.cos(a)*.11);u/=np.linalg.norm(u);big=i%2==0;tg=A(math.cos(a),0,-math.sin(a));ts=(-.02/l,.1,.24,.5,.8,1);w=(.0125,.0095,.0066,.0046,.0028,.0008) if big else (.0085,.006,.0042,.003,.0019,.0006)
         if i==0:w=(.0205,.018,.0138,.0088,.0048,.0009);u=A(0,1,.05);u/=np.linalg.norm(u)
-        for k in range(5):f.cap(p+u*l*ts[k],p+u*l*ts[k+1],w[k],w[k+1],BLACK,ED if big else S0,H_,sz=.7,layer='sp%d'%(i%3),k=.0008)
-        f.cap(p+A(math.sin(a),0,math.cos(a))*w[0]*.75+u*-.018,p+u*l*.6+A(math.sin(a),0,math.cos(a))*.003,.0022,.0012,BLACK,ED,H_,layer='sp%d'%(i%3),k=.005)
+        rd=A(math.sin(a),0,math.cos(a))
+        for k in range(5):(f.spike(p+u*l*ts[k],p+u*l*ts[k+1],w[k]*1.15,w[k+1]*1.15,BLACK,ED,H_,rd,sz=.85,layer='sp%d'%(i%3),k=0) if big else f.cap(p+u*l*ts[k],p+u*l*ts[k+1],w[k],w[k+1],BLACK,S0,H_,sz=.7,layer='sp%d'%(i%3),k=0))
         if big:f.ell(p+u*l*.3,(w[2]*1.45,.0035,w[2]*1.45),BLACK,ED,H_,layer='sp%d'%(i%3),k=.005);[horn(f,p+u*l*.12,tg*sg+u*1.2,.03 if i else .045,.0048,H_,bend=u*.5,n=2) for sg in(-1,1)]
         a2=a+6.2832/N;q=[P_(a+(a2-a)*t,.1115,.05*(2*t-1)**2+.018) for t in np.linspace(0,1,9)];f.path(q,[.0042,.0036,.0032,.003,.003,.003,.0032,.0036,.0042],BLACK,ED,H_,layer='arc',k=.004)
         f.draw([(bz((.0,-.02),(.011,-.004),(.022,.02),n=7),.0019),(bz((.0445,-.02),(.033,-.004),(.022,.02),n=7),.0019)],wrapc(b,rot(0,a,0),.109,1,1.17))

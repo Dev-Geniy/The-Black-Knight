@@ -1,2 +1,6 @@
 node_modules/
 src/isle/isle.js
+__pycache__/
+*.so
+src/foes/*.npz
+src/foes/[hk]_*.png

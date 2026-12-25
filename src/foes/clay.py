@@ -25,6 +25,8 @@ class Fig:
         q=np.zeros((),PT);T=R.T;o=-T@np.asarray(c,float);q['M']=np.concatenate([np.r_[T[i],o[i]] for i in range(3)]);p=list(par)+[0]*(6-len(par));q['p']=p;q['col']=lin(col);q['k']=k;q['e']=e if e is not None else 0;q['type']=t;q['mat']=mat;q['layer']=-1 if layer is None else s.lay(layer);q['op']=op
         q['b0']=BI[bone] if isinstance(bone,str) else bone;q['b1']=-1 if b1 is None else -2 if b1=='skirt' else BI[b1];q['ya']=ya;q['yb']=yb;s.P.append(q);return s
     def cap(s,a,b,r1,r2,mat,col,bone,sx=1,sz=1,tw=0,**o):a=np.asarray(a,float);b=np.asarray(b,float);return s.add(0,a,axis(b-a,tw),(np.linalg.norm(b-a),r1,r2,sx,sz),mat,col,bone,**o)
+    def spike(s,a,b,r1,r2,mat,col,bone,out,sx=1,sz=1,**o):# four-sided, z looks along out
+        a=np.asarray(a,float);b=np.asarray(b,float);y=(b-a)/np.linalg.norm(b-a);z=np.asarray(out,float);z=z-y*(z@y);z/=np.linalg.norm(z);return s.add(10,a,np.stack([np.cross(y,z),y,z],1),(np.linalg.norm(b-a),r1,r2,sx,sz),mat,col,bone,**o)
     def path(s,pts,rs,mat,col,bone,**o):
         for i in range(len(pts)-1):s.cap(pts[i],pts[i+1],rs[i],rs[i+1],mat,col,bone,**o)
         return s
@@ -45,8 +47,14 @@ class Fig:
         s.on();o=np.zeros((H,W,3),np.uint8);F=ctypes.c_float;lib.view(o.ctypes.data_as(ctypes.c_void_p),W,H,F(yaw),F(pitch),F(c[0]),F(c[1]),F(c[2]),F(half));return o
     def snap(s,p,d):
         s.on();p=np.array(p,np.float32).reshape(-1,3).copy();d=np.array(d,np.float32).reshape(-1,3).copy();d/=np.linalg.norm(d,axis=1,keepdims=True);lib.trace(p.ctypes.data_as(ctypes.c_void_p),d.ctypes.data_as(ctypes.c_void_p),len(p));return p
+    fine_=None
+    def fine(s,q,w):# the king's threads get a point every few millimetres, so that they lie on round plates
+        q=np.asarray(q,float);w=np.broadcast_to(w,len(q)).astype(float)
+        if not s.fine_:return q,w
+        d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))];n=max(len(q),int(d[-1]/s.fine_)+2);t=np.linspace(0,d[-1],n);return np.stack([np.interp(t,d,q[:,0]),np.interp(t,d,q[:,1])],1),np.interp(t,d,w)
     def draw(s,lines,ch):# lines: [(n,2) points, (n,) half widths]; ch maps u,v to a start and a direction
         if not lines:return s
+        lines=[s.fine(*l) for l in lines]
         u=np.concatenate([l[0] for l in lines]);w=np.concatenate([np.broadcast_to(l[1],len(l[0])) for l in lines]);q,d=ch(u);q=s.snap(q,d);i=0
         for l in lines:
             n=len(l[0])
