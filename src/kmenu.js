@@ -1,4 +1,5 @@
 // The pause menu and the settings: a war banner that hangs over the picture. One pennant shows where you are, a light plate shows what is chosen.
+import {makeFlag,velvet} from './kmflag.js';
 // The pages are plain lists of rows given by the game, see kmset.js; this file only draws them and walks between them.
 const CSS=`
 .km{position:fixed;inset:0;z-index:30;display:none;color:var(--bone);font:400 18px/1.35 Philosopher,Georgia,serif;user-select:none;-webkit-user-select:none;text-align:left;
@@ -10,7 +11,7 @@ const CSS=`
 /* the banner */
 .km-ban{position:absolute;z-index:2;top:0;left:calc(var(--bl) + env(safe-area-inset-left));width:var(--bw);max-height:100%;display:flex;flex-direction:column;padding:34px 0 84px;animation:kmdrop .34s cubic-bezier(.2,.9,.3,1)}
 @keyframes kmdrop{from{transform:translateY(-46%);opacity:0}}
-.km-cloth{position:absolute;inset:0;z-index:-1;filter:drop-shadow(0 18px 26px #000b)}
+.km-cloth{position:absolute;inset:0;z-index:-1;filter:drop-shadow(0 18px 26px #000b)}.km-cloth.live{filter:none}.km-cloth.live i{display:none}
 .km-cloth i{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 52px),0 100%);background:
  linear-gradient(90deg,#0009,#0000 9% 91%,#0009),linear-gradient(90deg,#0000 0,#ffffff0d 13%,#0000004d 27%,#ffffff10 42%,#00000045 58%,#ffffff0d 74%,#0000004d 88%,#0000),
  repeating-linear-gradient(90deg,#ffffff0a 0 1px,#0000 1px 3px),repeating-linear-gradient(0deg,#0000002e 0 1px,#0000 1px 3px),linear-gradient(#23262e,#1a1c22)}
@@ -21,8 +22,8 @@ const CSS=`
 .km-ban h1{padding:0 30px}.km-where{padding:5px 30px 0;color:var(--mut);font-size:17px}
 .km-list{margin:20px -26px 0 0;padding:2px 26px 4px 0;overflow:auto;touch-action:pan-y;scrollbar-width:none;display:flex;flex-direction:column}.km-list::-webkit-scrollbar{display:none}
 .km .km-i{position:relative;flex:none;display:flex;align-items:center;width:100%;min-height:58px;padding:4px 30px;font:400 27px/1.1 Forum,Philosopher,serif;z-index:0}
-.km-i:before{content:"";position:absolute;z-index:-1;inset:3px -20px 3px 0;background:linear-gradient(#ffffff1c,#0000 45%,#0000003d),var(--red);clip-path:polygon(0 0,100% 0,calc(100% - 15px) 50%,100% 100%,0 100%);transform:scaleX(0);transform-origin:0 50%;transition:transform .15s ease-out}
-.km-i.cur:before{transform:none;background:linear-gradient(#ffffff14,#0000 45%,#0000003d),var(--redd)}.km-i.lit:before{transform:none;background:linear-gradient(#ffffff1c,#0000 45%,#0000003d),var(--red)}
+.km-i:before{content:"";position:absolute;z-index:-1;inset:3px -20px 3px 0;background:var(--velvet,none) 0 50%/100% 100%,#4c0f1b;clip-path:polygon(0 0,100% 0,calc(100% - 15px) 50%,100% 100%,0 100%);transform:scaleX(0);transform-origin:0 50%;transition:transform .15s ease-out}
+.km-i.cur:before{transform:none;filter:brightness(.62)}.km-i.lit:before{transform:none;filter:none}
 .km-i.lit,.km-i.cur{color:#fff6e4}.km-i.back{color:var(--mut)}.km-i.back.lit{color:#fff6e4}.km-i+.km-i.gap{margin-top:12px}
 /* the sheet beside it */
 .km-sheet{position:absolute;z-index:1;top:0;bottom:0;left:calc(var(--bl) + var(--bw) - 24px + env(safe-area-inset-left));right:0;max-width:900px;display:none;flex-direction:column;padding:34px calc(34px + env(safe-area-inset-right)) 26px 74px;background:linear-gradient(90deg,#0b0c10f7,#12141af2 60%);box-shadow:inset -1px 0 0 #ffffff1a}
@@ -71,9 +72,9 @@ const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L1
 CREST='<svg class="km-crest" viewBox="0 0 74 46" aria-hidden="true"><path d="M7 30L1 6l12 12L17 2l9 15L37 0l11 17 9-15 4 16L73 6l-6 24zM8 34h58v4H8zM12 41h50v4H12z"/></svg>';
 export function makeMenu(root,X){
   // X: pages (name -> page), sound(kind), onClose(), touch
-  const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);root.className='km';root.setAttribute('role','dialog');root.setAttribute('aria-label','Меню');
+  const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);root.className='km';document.documentElement.style.setProperty('--velvet',`url(${velvet()})`);root.setAttribute('role','dialog');root.setAttribute('aria-label','Меню');
   root.innerHTML=`<div class="km-shade"></div><nav class="km-ban"><div class="km-cloth"><i></i></div><div class="km-rod"></div>${CREST}<h1></h1><p class="km-where"></p><div class="km-list"></div></nav><section class="km-sheet"><h2></h2><p></p><div class="km-rows"></div><div class="km-foot"></div></section>`;
-  const q=s=>root.querySelector(s),list=q('.km-list'),rows=q('.km-rows'),foot=q('.km-foot'),wide=()=>innerWidth>=640;
+  const q=s=>root.querySelector(s),wind=makeFlag(q('.km-cloth'),q('.km-ban')),list=q('.km-list'),rows=q('.km-rows'),foot=q('.km-foot'),wide=()=>innerWidth>=640;
   let stack=[],lit=null,kb=false,live=[],covered=null;const mem={},at={};
   const page=p=>typeof p==='string'?X.pages[p]:p,top=()=>stack[stack.length-1],val=(f,...a)=>typeof f==='function'?f(...a):f,isList=p=>!!page(p).list;
   const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e};
@@ -114,7 +115,7 @@ export function makeMenu(root,X){
   // ----- walking
   // on a wide screen a list with sections and its open section are one picture, so they open and close together
   const start=p=>isList(p)&&page(p).first&&wide()?mem[p]||page(p).first:null,has=(p,c)=>val(page(p).list).some(r=>r.go===c);
-  function open(p,fresh){if(fresh)stack=[];if(!stack.length){root.style.display='block';document.body.classList.add('kmon');hold()}stack.push(p);const f=start(p);if(f)stack.push(f);draw();if(f)light(list.querySelector('.cur')||list.firstChild,true);else first()}
+  function open(p,fresh){if(fresh)stack=[];if(!stack.length){root.style.display='block';document.body.classList.add('kmon');hold()}wind();stack.push(p);const f=start(p);if(f)stack.push(f);draw();if(f)light(list.querySelector('.cur')||list.firstChild,true);else first()}
   function up(){let gone=stack.pop();if(stack.length&&start(top())&&has(top(),gone))gone=stack.pop();if(!stack.length){close();X.onClose&&X.onClose();return}draw();first(gone)}
   function close(){if(covered)covered();stack=[];root.style.display='none';document.body.classList.remove('kmon');if(root.contains(document.activeElement))document.activeElement.blur()}
   const on=()=>stack.length>0;
@@ -137,5 +138,5 @@ export function makeMenu(root,X){
   root.addEventListener('contextmenu',e=>e.preventDefault());
   // while the buttons are being moved about the menu steps aside, and "back" ends the moving
   function cover(end){covered=end;root.style.display='none';document.body.classList.remove('kmon')}
-  function uncover(){covered=null;if(!on())return;root.style.display='block';document.body.classList.add('kmon');draw();first()}
+  function uncover(){covered=null;if(!on())return;root.style.display='block';document.body.classList.add('kmon');wind();draw();first()}
   return{pages:X.pages,cover,uncover,open:p=>open(p,true),push:p=>{const l=stack.filter(isList).pop();if(l&&has(l,p))stack.length=stack.lastIndexOf(l)+1;open(p)},up,close,refresh,on,redraw:k=>{if(on()&&!covered){const s=rows.scrollTop;draw();rows.scrollTop=s;const e=k&&rows.querySelector(`[data-key="${k}"]`);if(e)light(e,true);else first()}},top}}
