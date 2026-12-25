@@ -1,6 +1,6 @@
 // The player's own screen: size of the panels and of the touch buttons, what is shown at all, where each thing stands, and which key does what.
 const PARTS=[ // id, name, where: b battle, i island, t only with fingers
- ['left','Шаг','t'],['right','Прицел','t'],['dash','Рывок','t'],['jump','Прыжок','it'],['gren','Бросок','bt'],['air','Стрела','bt'],['army','Отряд','bt'],['disco','Танец','bt'],['reload','Заряд','t'],['zoomb','Зум','t'],['swap','Оружие','t'],
+ ['left','Шаг','t'],['right','Прицел','t'],['dash','Рывок','t'],['jump','Прыжок','it'],['hitb','Удар','it'],['gren','Бросок','bt'],['air','Стрела','bt'],['army','Отряд','bt'],['disco','Танец','bt'],['reload','Заряд','t'],['zoomb','Зум','t'],['swap','Оружие','t'],
  ['hud','Здоровье','b'],['mini','Карта','b'],['top','Верхние кнопки',''],['quest','Задание','b'],['boss','Полоса босса',''],['islecomp','Компас','i'],['isleq','Задание','i'],['islehp','Здоровье','i'],['isleres','Запасы','i']];
 export const HIDES=[['quest','Задание','#quest,#isleq',''],['map','Карта и компас','#mini,#islecomp,#islemk',''],['res','Дерево, камень и души','#isleres,#islereg','i'],['buffs','Значки бонусов','#buffs','b'],['next','Состав следующей волны','#next','b'],['nums','Цифры урона и монет','.pop:not(.talk)','b'],['combo','Серия ударов','#combo','b'],['disco','Кнопка танца','#disco','bt']];
 const CSS=`body :is(#hud,#mini,#top,#quest,#boss,#islehud,#buffs,#next,#toast,#adv,#team,#hint,#panel){zoom:var(--ui,1)}body #islehud :is(#boss){zoom:1}

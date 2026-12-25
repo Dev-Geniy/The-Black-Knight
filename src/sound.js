@@ -27,6 +27,18 @@ export function hammerSnd(k,v=.5){if(!ac||opts.muted()||v<.02)return;if(!rb){rb=
  else if(k==='flesh'){drop(t,150,42,.2,v*1.3);air(t,.12,900,500,220,v*.9,.7);drop(t,310,120,.07,v*.4,'triangle')}
  else if(k==='ground'){drop(t,96,30,.34,v*1.5);air(t,.3,420,240,90,v*1.1,.6);for(let i=0;i<4;i++)air(t+.05+i*.05+Math.random()*.04,.05,1600,2100,1300,v*.22,3)}
  else if(k==='anvil'||k==='dull'){const L=k==='anvil'?1:.16;air(t,.03,5200,4200,3000,v*.9,.6);drop(t,210,90,.09,v*.8);[[1,.5,1.5],[2.76,.34,1.05],[4.07,.16,.7],[5.4,.22,.55],[8.93,.1,.3]].forEach(([m,a,T])=>drop(t,(k==='anvil'?1180:640)*m,(k==='anvil'?1176:636)*m,T*L+.05,v*a*(k==='anvil'?.5:.3)))}}
+// bare hands on a dead body: punch, bone, tear, suck, clap. All of it is made here from noise and low tones
+export function bodySnd(k,v=.5){if(!ac||opts.muted()||v<.02)return;if(!rb){rb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=rb.getChannelData(0);let p=0;for(let i=0;i<d.length;i++){p=p*.6+(Math.random()*2-1)*.4;d[i]=p*1.6}}const t=ac.currentTime,j=.9+Math.random()*.2;
+ const n=(at,T,f0,f1,a,Q=.8,ty='bandpass',up=.004)=>{const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=rb;s.loop=true;b.type=ty;b.Q.value=Q;b.frequency.setValueAtTime(f0*j,at);b.frequency.exponentialRampToValueAtTime(f1*j,at+T);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(a,at+Math.min(T*.9,up));g.gain.exponentialRampToValueAtTime(.0001,at+T);s.connect(b).connect(g).connect(out);s.start(at,Math.random()*1.5);s.stop(at+T+.02)};
+ const o=(at,f0,f1,T,a,ty='sine')=>{const q=ac.createOscillator(),g=ac.createGain();q.type=ty;q.frequency.setValueAtTime(f0*j,at);q.frequency.exponentialRampToValueAtTime(f1*j,at+T);g.gain.setValueAtTime(a,at);g.gain.exponentialRampToValueAtTime(.0001,at+T);q.connect(g).connect(out);q.start(at);q.stop(at+T+.02)};
+ const crack=(at,m)=>{for(let i=0;i<m;i++){const q=at+i*.018+Math.random()*.03;n(q,.035,2600+Math.random()*1800,1500,v*(.5+.5*Math.random()),2.2);o(q,520+Math.random()*300,160,.04,v*.35,'triangle')}};
+ if(k==='punch'){o(t,170,44,.16,v*1.5);n(t,.07,2100,500,v*1.1,.6);n(t+.008,.16,700,170,v*1.2,.7)}
+ else if(k==='heavy'){o(t,130,30,.34,v*1.9);n(t,.1,1700,300,v*1.3,.5);n(t+.01,.34,420,90,v*1.6,.6);crack(t+.015,3)}
+ else if(k==='air'){n(t,.2,260,900,v*.8,1.1,'bandpass',.13)}
+ else if(k==='bone')crack(t,5)
+ else if(k==='tear'){for(let i=0;i<9;i++)n(t+i*.034+Math.random()*.02,.05,900+i*130,420,v*(.5+.09*i),1.4);n(t,.42,300,1500,v*.7,.9,'bandpass',.3);crack(t+.26,4);o(t+.3,120,40,.25,v*1.3);n(t+.31,.3,1100,200,v*1.1,.6)}
+ else if(k==='suck'){n(t,1.05,240,1500,v*.75,2.6,'bandpass',.85);n(t,1.05,90,240,v*1.2,1,'lowpass',.9);o(t,46,92,1.0,v*.5,'triangle')}
+ else if(k==='gulp'){o(t,64,150,.12,v*1.1);o(t+.1,150,38,.4,v*1.5);n(t+.08,.35,500,110,v*1.1,.8)}}
 // a bell of a drowned ship
 export function toll(v,f=196){if(!ac||opts.muted()||v<.01)return;const t=ac.currentTime;[[.5,.5,5.5],[1,.6,4.6],[1.19,.36,3.4],[1.5,.24,2.8],[2,.34,2.4],[2.74,.18,1.5],[3.76,.1,.9],[5.4,.07,.4]].forEach(([k,a,T],i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*k*(1+i*.0006);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*a*.42,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+T);o.connect(g).connect(out);o.start(t);o.stop(t+T+.05)})}
 // the voice from under the water: no words, only a slow slide between notes
