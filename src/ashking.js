@@ -2,6 +2,7 @@
 // stands Harald, the king's father, in the same black armour. He fights with the seven gifts his son took from the
 // seven kings: stones, mirrors, ravens, sand, water, roots, fire. In the middle of the fight comes a memory of
 // Solvik before the Night of Ash. Beaten, he kneels among the trophies, and the son chooses how it ends.
+import {fatherEye} from './eye.js';
 import {boulder,rockMat} from './rock.js';
 import {makeEpilogue} from './epilogue.js';
 import {credits} from './credits.js';
@@ -23,7 +24,7 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
  // ---- the father: the same armour as his son, taller, with an ember cape and a crown of ash
  let K=null,g=null,rig=null;const f={amp:0,walk:0,slash:0,dash:0,dashAll:.4,swing:null,vk:0,down:0,sit:false,sitPose:0,nuke:null,room:false,cheer:0,slamT:0,throwT:0,rune:[0,0,0],sword:0,air:false};
  function body(){if(K)return;K=X.buildKing();rig=X.makeKing(K);K.carry(0);g=new THREE.Group();g.add(K.g);g.scale.setScalar(1.85);g.visible=false;scene.add(g);
-  for(const m of[K.cape,K.tab])if(m&&m.material){m.material.color.setHex(0x3a0a04);m.material.emissive&&m.material.emissive.setHex(0x4a0c02)}for(const e of K.eyes||[])e.material.color.setRGB(2.4,.7,.1);
+  for(const m of[K.cape,K.tab])if(m&&m.material){m.material.color.setHex(0x3a0a04);m.material.emissive&&m.material.emissive.setHex(0x4a0c02)}/* the other eye of the family burns in the father's helm: his son has the left one */K.eyes.own=true;K.eyes.set(0,1);K.eyes.tint(1.25,.16,.02);
   const cr=new THREE.Group(),cm=new THREE.MeshStandardMaterial({color:0x1a1412,roughness:.6,metalness:.5,emissive:0x5a1404,flatShading:true});for(let i=0;i<9;i++){const a=i/9*2*PI,s=new THREE.Mesh(new THREE.ConeGeometry(.028,.14+(i%2)*.07,4),cm);s.position.set(sin(a)*.11,.25,cos(a)*.11);s.rotation.set(cos(a)*.18,0,-sin(a)*.18);cr.add(s)}const ring=new THREE.Mesh(new THREE.TorusGeometry(.115,.018,5,18),cm);ring.rotation.x=PI/2;ring.position.y=.2;cr.add(ring);(K.head||K.g).add(cr)}
  const lamp=new THREE.PointLight(0xff6a20,0,30,1.6);scene.add(lamp);
  // ---- helpers
@@ -83,7 +84,7 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
  function endStep(dt){t+=dt;const p=P(),h=hero.position,k=seq;
   if(k===1){// his strength flows into the son, the trophies fly to the son's head and grow into a crown
    if(Math.random()<dt*50){const s=V(p.x+rnd(-1,1),Y+rnd(.5,4),p.z+rnd(-1,1));fx.push({o:X.puff(s,0x100608,rnd(.5,1.2),.8),t:1,s:.3,mat:1,v:V(h.x-s.x,h.y+2-s.y,h.z-s.z).multiplyScalar(1.1)})}
-   for(const o of troph){o.position.lerp(tmp.set(h.x,h.y+2.6,h.z),min(1,dt*.8*sm(t/2)));o.scale.setScalar(max(.25,1.4-t*.3))}if(t>3)g.visible=false;if(t>3&&t<3.1){X.flashAt(V(h.x,h.y+3,h.z),70,0xff4010);S.shake=1;X.thud(1,30);X.sfx('roar',.8,.4,.1)}}
+   for(const o of troph){o.position.lerp(tmp.set(h.x,h.y+2.6,h.z),min(1,dt*.8*sm(t/2)));o.scale.setScalar(max(.25,1.4-t*.3))}if(t>3)g.visible=false;if(t>3&&!this_.eye){this_.eye=1;K.eyes.set(0,0);fatherEye()}if(t>3&&t<3.1){X.flashAt(V(h.x,h.y+3,h.z),70,0xff4010);S.shake=1;X.thud(1,30);X.sfx('roar',.8,.4,.1)}}
   if(k===2){// one blow, tears, and the trophies fly away home in seven directions
    if(t<.1){S.slash=0}if(t>.6&&!this_.blow){this_.blow=1;X.flashAt(V(p.x,Y+3,p.z),70,0xffffff);S.shake=1;X.thud(1,30);X.sfx('sword',.8,.6,.1);dust(p.x,p.z,30,0x777070)}if(t>.6){g.position.y-=dt*.6;K.g.traverse(m=>{if(m.material&&m.material.color&&!m.userData.ash){m.material=m.material.clone();m.userData.ash=1}if(m.material&&m.material.color&&t<4)m.material.color.lerp(tmp.set(.5,.48,.46),dt*.5)})}if(t>3.5)g.visible=false;
    troph.forEach((o,i)=>{if(t>1.6){const a=i/7*2*PI;o.position.x+=sin(a)*dt*30*sm((t-1.6)/2);o.position.z+=cos(a)*dt*30*sm((t-1.6)/2);o.position.y+=dt*16*sm((t-1.6)/2)}})}

@@ -160,7 +160,7 @@ export function ambience(dt,event,disco,site){time+=dt;flagT.value=time;if(site)
   moon.material.color.lerp(new THREE.Color(event==='blood'?0xff4a3a:theme.moon),k);halo.material.color.copy(moon.material.color);
   lampMat.color.set(theme.lamp).multiplyScalar(1.5+.18*Math.sin(time*7)+.1*Math.sin(time*13));
   shieldU.t.value=time;holoU.t.value=time;portalStep(dt);for(const c of flags)c.rotation.y=Math.sin(time*2+c.id)*.3;flare.intensity*=Math.exp(-dt*9)}
-export function flashAt(p,power=60,color=0xffa050){flare.position.copy(p);flare.color.set(color);flare.intensity=power}
+export function flashAt(p,power=60,color=0xffa050){flare.position.copy(p);flare.color.set(color);flare.intensity=power*Math.max(.3,Math.min(1,1.75-sun.intensity*.42))}
 
 // ===== base and portal
 // ===== the gates of the dead: an obsidian arch with horns, a demon skull and a living vortex inside
