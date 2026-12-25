@@ -1,6 +1,7 @@
 // ===== the caves behind Solvik: a labyrinth of low passages between chambers, cut out of the rock by one distance function.
 // The same function gives the walls, the floor under the elbows, the place for the camera and the shade in the corners
 import * as THREE from 'three';
+import {PLAIN} from './detail.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {Kit,B,C,SP,K,CP,rockTex,rockN,stoneTex,stoneN,woodTex,woodB,dotTex,phone} from './world.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),{sin,cos,PI,abs,max,min,hypot,sqrt,floor,atan2}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)};
@@ -55,8 +56,18 @@ function*nets(x0,y0,z0,nx,ny,nz,c){const nearL=[CH.filter(q=>{const r=q.r+3.2;re
  all();yield;return[P,T]}
 // rock from three sides at once: no stretched stones and no seams; the wet places shine
 const TRI=(m,k,wet)=>{m.onBeforeCompile=q=>{q.vertexShader='varying vec3 tP,tN;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntP=position;tN=normal;');q.fragmentShader='varying vec3 tP,tN;vec3 tW;\n'+q.fragmentShader
- .replace('#include <map_fragment>',`vec3 tn=normalize(tN);tW=pow(abs(tn),vec3(4.));tW/=tW.x+tW.y+tW.z;vec3 tq=tP*${k.toFixed(3)};vec3 tc=texture2D(map,tq.zy).rgb*tW.x+texture2D(map,tq.xz).rgb*tW.y+texture2D(map,tq.xy).rgb*tW.z;vec3 tb=texture2D(map,tP.xz*${(k*.23).toFixed(3)}+tP.y*.05).rgb;diffuseColor.rgb*=tc*(.55+.9*tb);`)
- .replace('#include <normal_fragment_maps>',`{vec3 a=texture2D(normalMap,tq.zy).xyz*2.-1.,b=texture2D(normalMap,tq.xz).xyz*2.-1.,c=texture2D(normalMap,tq.xy).xyz*2.-1.;vec3 d=vec3(0.,a.y,a.x)*tW.x+vec3(b.x,0.,b.y)*tW.y+vec3(c.x,c.y,0.)*tW.z;normal=normalize(normal+(viewMatrix*vec4(d*.6,0.)).xyz*faceDirection);}`)
+ .replace('#include <map_fragment>',`vec3 tn=normalize(tN);tW=pow(abs(tn),vec3(4.));tW/=tW.x+tW.y+tW.z;vec3 tq=tP*${k.toFixed(3)};vec3 tc=texture2D(map,tq.zy).rgb*tW.x+texture2D(map,tq.xz).rgb*tW.y+texture2D(map,tq.xy).rgb*tW.z;
+#if ${PLAIN}
+vec3 tb=vec3(.45);
+#else
+vec3 tb=texture2D(map,tP.xz*${(k*.23).toFixed(3)}+tP.y*.05).rgb;
+#endif
+diffuseColor.rgb*=tc*(.55+.9*tb);`)
+ .replace('#include <normal_fragment_maps>',`
+#if !(${PLAIN})
+{vec3 a=texture2D(normalMap,tq.zy).xyz*2.-1.,b=texture2D(normalMap,tq.xz).xyz*2.-1.,c=texture2D(normalMap,tq.xy).xyz*2.-1.;vec3 d=vec3(0.,a.y,a.x)*tW.x+vec3(b.x,0.,b.y)*tW.y+vec3(c.x,c.y,0.)*tW.z;normal=normalize(normal+(viewMatrix*vec4(d*.6,0.)).xyz*faceDirection);}
+#endif
+`)
  .replace('#include <roughnessmap_fragment>',`float roughnessFactor=roughness;{float w=smoothstep(.45,.75,sin(tP.x*.9+tP.z*.5)*.5+.5+.25*sin(tP.y*3.+tP.x*2.));roughnessFactor=mix(roughness,.24,w*${wet.toFixed(2)});}`)};m.customProgramCacheKey=()=>'tri'+k+wet;return m};
 // ---- what lives and lies in the dark. Everything that does not move is baked into the piece of rock beside it
 const jit=(g,k,s=1)=>{const p=g.attributes.position,m=new Map();for(let i=0;i<p.count;i++){const q=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*50)).join();if(!m.has(q)){const n=m.size+s;m.set(q,[sin(n*12.9)*k,sin(n*7.3)*k,sin(n*4.7)*k])}const o=m.get(q);p.setXYZ(i,p.getX(i)+o[0],p.getY(i)+o[1],p.getZ(i)+o[2])}g.computeVertexNormals();return g};
@@ -100,7 +111,7 @@ export function buildCave(){const g=new THREE.Group(),c=phone?.34:.27,rockM=TRI(
  // ---- light: where it comes from. Only the three nearest places really shine
  const LAMP=[[0,4.6,0,0x9fbcff,46,13],[0,1.2,.6,0x9fbcff,7,8],[6.6,.1,-7.6,0x3fe0cc,5,7],[4.5,2.6,-17,0x9fbcff,40,13],[9.3,-1,-20.8,0x3fe0cc,5,7],[13.2,-.6,-24.2,0x3fe0cc,4.5,7],[20.6,-.2,-18.4,0x3fe0cc,4.5,7],[26.4,1.6,-9,0xff7a30,10,9,1],[28,1.5,-24.5,0x86a4e8,15,11],[25,-1.4,-29.6,0x3fe0cc,4,7],[22.3,-1.5,-34.3,0x3fe0cc,4.5,7],[11.6,-1.6,-40.6,0xff3c18,17,10,2],[17.4,-1.7,-35.9,0x3fe0cc,5,8],[11.4,-1.3,-36.9,0xff3c18,8,8,2],[11,4.6,-48,0x9ab8ff,44,15],[11,-.7,-52.7,0xff3214,17,9,2],[16.4,-1.7,-56.2,0xc6d6ff,16,9],[21.4,-.6,-60.4,0xb8ccff,12,10],[27.6,1.7,-65,0xd6e2ff,34,12],[-12.6,-.4,-15.4,0x5fe0d0,7,8]].map(([x,y,z,c,i,r,f])=>({p:V(x,y,z),c:new THREE.Color(c),i,r,f:f||0}));
  const PL=[0,1,2].map(()=>{const l=new THREE.PointLight(0,0,10,1.6);l.lamp=null;g.add(l);return l});
- const shaftM=(c,k)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false,uniforms:{t:{value:0},c:{value:new THREE.Color(c)},k:{value:k}},vertexShader:'varying vec2 u;varying float f;void main(){u=uv;vec4 p=modelViewMatrix*vec4(position,1.);f=abs(dot(normalize(normalMatrix*normal),normalize(p.xyz)));gl_Position=projectionMatrix*p;}',fragmentShader:'uniform float t,k;uniform vec3 c;varying vec2 u;varying float f;void main(){float s=.7+.3*sin(u.x*44.+sin(t*.23+u.x*17.)*2.);gl_FragColor=vec4(c*pow(f,2.)*s*k*smoothstep(0.,.35,u.y)*(.25+.75*u.y*u.y),1.);}'}),SH=[],shaft=(x,y,z,r0,r1,h,c,k,rx=0,rz=0)=>{const G=new THREE.CylinderGeometry(r0,r1,h,24,1,true);G.translate(0,-h/2,0);const m=new THREE.Mesh(G,shaftM(c,k));m.position.set(x,y,z);m.rotation.set(rx,0,rz);m.frustumCulled=false;m.renderOrder=3;g.add(m);SH.push(m);return m};
+ const shaftM=(c,k)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false,uniforms:{t:{value:0},c:{value:new THREE.Color(c)},k:{value:k}},vertexShader:'varying vec2 u;varying float f;void main(){u=uv;vec4 p=modelViewMatrix*vec4(position,1.);f=abs(dot(normalize(normalMatrix*normal),normalize(p.xyz)));gl_Position=projectionMatrix*p;}',fragmentShader:'uniform float t,k;uniform vec3 c;varying vec2 u;varying float f;void main(){float s=.7+.3*sin(u.x*44.+sin(t*.23+u.x*17.)*2.);gl_FragColor=vec4(c*pow(f,2.)*s*k*smoothstep(0.,.35,u.y)*(.25+.75*u.y*u.y),1.);\n#include <colorspace_fragment>\n}'}),SH=[],shaft=(x,y,z,r0,r1,h,c,k,rx=0,rz=0)=>{const G=new THREE.CylinderGeometry(r0,r1,h,24,1,true);G.translate(0,-h/2,0);const m=new THREE.Mesh(G,shaftM(c,k));m.position.set(x,y,z);m.rotation.set(rx,0,rz);m.frustumCulled=false;m.renderOrder=3;g.add(m);SH.push(m);return m};
  shaft(0,9,0,1.15,1.75,9,0x7f9fe0,.5);shaft(4.1,3.6,-16.6,.16,1.3,5.4,0x86a6f0,.75,.12,-.1);shaft(5.3,3.3,-17.9,.1,.7,5,0x86a6f0,.5,-.1,.12);shaft(28.3,2,-24.2,.1,.75,4,0x7f9fe0,.42,.1,.16);
  // the sky over the shaft, and the day that waits at the end of the last passage
  const sky=new THREE.Mesh(new THREE.CircleGeometry(1.7,28),new THREE.ShaderMaterial({fog:false,uniforms:{t:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float t;varying vec2 u;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}void main(){vec2 q=u*14.;vec2 i=floor(q);float s=step(.93,h(i))*smoothstep(.22,.0,length(fract(q)-.5))*(.7+.3*sin(t*3.+h(i+3.)*20.));vec3 c=mix(vec3(.012,.022,.06),vec3(.11,.03,.012),smoothstep(-.2,1.2,u.x*.6-u.y*.5))+s*vec3(.8,.9,1.);gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'}));sky.rotation.x=PI/2;sky.position.y=9.05;g.add(sky);

@@ -72,6 +72,11 @@ for(const n in G){G[n].n=n;G[n].tr=track(G[n].k)}
 // what follows what: each row is one thought. The last blow of a row ends it
 const ROWS={man:[['jab','cross','hookL','kick'],['cross','hookL','upper'],['jab','jab','cross','back'],['bodyR','hookL','elbow','kickL'],['claw','clawL','head'],['jab','upper','smash'],['hookL','body','upper'],['cross','clawL','back'],['elbow','elbowL','kick'],['jabR','crossL','hook','smash']],
  big:[['body','bodyR','hook','leap'],['kick','cross','crossL','leapL'],['claw','clawL','smash'],['bodyR','upperL','kick'],['cross','body','hook','smash'],['clawL','claw','leap']]};
+// the hands of a friend over the network: only the picture. S.fm: which movement, S.fu: how far it has gone
+const REST=row({rw:0,lw:0,bo:[0,.05,0,.02],lun:0,fR:.42,fL:.42,R:[-.42,1.05,.2],L:[.42,1.05,.2]}),GUARD=row(BASE),MOVES=[...Object.values(B),...Object.values(G),{n:'hold',T:1,tr:track([[0,HD({})],[1,HD({})]])}];
+export function makeFists(){const cur=row(BASE),tgt=row(BASE),K=unrow(row(BASE),{});let fight=0,was=-1;return(S,dt,sp,near)=>{const Q=MOVES[S.fm];if(S.fm!==was){was=S.fm;cur[OFF.spin]=wrap(cur[OFF.spin])}fight+=((near||Q?1:0)-fight)*min(1,dt*(Q?14:3));
+ if(Q){S.fu=min(1,S.fu+dt/Q.T);sample(Q.tr,S.fu,tgt)}else{const run=cl((sp-6)/4),k=sm(fight)*(1-.75*run),br=sin(performance.now()/385);for(let i=0;i<SZ;i++)tgt[i]=REST[i]+((i===OFF.spin?0:GUARD[i])-REST[i])*k;tgt[OFF.R+1]+=.018*br*k;tgt[OFF.L+1]+=.018*br*k;tgt[OFF.lun]*=1-cl(sp/2);if(sp>1)tgt[OFF.bo]*=.35}
+ const e=1-exp(-dt*(Q?46:11));for(let i=0;i<SZ;i++)cur[i]+=(tgt[i]-cur[i])*e;unrow(cur,K);K.claw=(1-K.rw)*(1-cl(sp/9)*.7);K.ff=Q&&Q.ff||0;K.kick[4]=Q&&Q.on==='KL'?0:1;if(K.kick[0]<.02)K.kick=[0,0,0,0,K.kick[4]];return K}}
 export function makeHands(X){const {S,hero,king,fx,FX,H}=X,gore=makeGore(X.scene,H,o=>chest(o)),chest=o=>king.body.localToWorld(o.set(0,1.42,.1)),DR=makeDrink({scene:X.scene,cam:X.cam,gore,chest,pulse:(u,k)=>{X.snd('suck',.16*k);X.pulse&&X.pulse(u)}}),K=unrow(row(BASE),{}),cur=row(BASE),tgt=row(BASE),rest=row({rw:0,lw:0,bo:[0,.05,0,.02],lun:0,fR:.42,fL:.42,R:[-.42,1.05,.2],L:[.42,1.05,.2]});
  const push=[];let m=null,rowNow=[],lastRow=null,lastB='',rowT=0,fight=0,want=0,on=false,yaw=0,g=null,lastG='';const fly=[];const a=V(),b=V(),c=V(),d=V(),prev=[V(),V()];
  // ---- the picture of the speed: a dark band with a hot edge behind each fist
@@ -109,7 +114,7 @@ export function makeHands(X){const {S,hero,king,fx,FX,H}=X,gore=makeGore(X.scene
   if(Q.n==='smash'||Q.hop){const p=V(h.x+sf*1.15,0,h.z+cf*1.15);p.y=H(p.x,p.z)+.05;X.ring(p,Q.hop?4.4:3.6,0x8a5a48,.4);X.thud(.9,38);X.shake(.5);for(let i=0;i<10;i++){const q=i/10*6.283;fx.push({o:X.puff(V(p.x+sin(q)*.8,p.y+.2,p.z+cos(q)*.8),i%3?0x6a6054:0x2a1c18,rnd(.5,1),.4),t:rnd(.35,.7),s:2,mat:1,v:V(sin(q)*2.6,rnd(.3,1.1),cos(q)*2.6)})}X.chips&&X.chips(p,8);if(!n)S.stop=.05}
   X.done&&X.done(n,dead);return n}
  // ===== the hold. The one he has taken is a loose body, tied at the neck to the king's palm
- const var_=l=>{const n=pick(l.filter(q=>q!==lastG));lastG=n;return n},light=z=>z.g.scale.x<=1.32&&!z.rg&&!X.boss(z)&&z.b&&z.b.M,ripe=z=>z.g.scale.x>1.32&&!z.rg&&!X.boss(z)&&z.b&&z.b.M&&z.hp<z.max*.45&&z.b.k.n!=='ram',FINS=['head','half','arm','back','heart'],BIGS=['bhead','bheart','bhurl'];let lastF=[];
+ const var_=l=>{const n=pick(l.filter(q=>q!==lastG));lastG=n;return n},light=z=>z.g.scale.x<=1.32&&!z.rg&&!X.boss(z)&&!(z.born<1)&&z.b&&z.b.M,ripe=z=>z.g.scale.x>1.32&&!z.rg&&!X.boss(z)&&z.b&&z.b.M&&z.hp<z.max*.45&&z.b.k.n!=='ram',FINS=['head','half','arm','back','heart'],BIGS=['bhead','bheart','bhurl'];let lastF=[];
  const fin_=l=>{const n=pick(l.filter(q=>!lastF.includes(q)));lastF.push(n);if(lastF.length>(l.length>3?2:1))lastF.shift();return n};
  // a strong one gets a blow first, then the end
  const attack=()=>play(g.z.hp>g.z.max*.7&&!g.n_&&random()<.6?var_(['gut','face','knee']):fin_(FINS));
@@ -233,7 +238,7 @@ export function makeHands(X){const {S,hero,king,fx,FX,H}=X,gore=makeGore(X.scene
   const e=1-exp(-dt*rate);for(let i=0;i<SZ;i++)cur[i]+=(tgt[i]-cur[i])*e;unrow(cur,K);K.claw=(1-K.rw)*(1-cl(X.speed()/9)*.7);K.ff=m?m.Q.ff:0;K.kick[4]=m&&m.Q.on==='KL'?0:1;if(K.kick[0]<.02)K.kick=[0,0,0,0,K.kick[4]];S.hk=K;S.hkB=!!m||!!g&&g.n!=='hold';S.hkS=m?.4:g?(g.n==='hold'?.72:.25):0;king.g.rotation.y=K.spin;
   DR.step(dt);gore.step(dt);gore.torn(X.zombies,dt)}
  const B0=row(BASE),spotY=(o,Q)=>spot(o,Q.to,d).y-hero.position.y;
- return{K,strike,grab,toss,slam,catchable,drop,G,fly,get held(){return g&&g.has?g.z:null},get hold(){return g},play:n=>g&&play(n),step,land,B,fins:FINS,bigs:BIGS,seizeBig,DR,get safe(){return !!(g&&g.Q&&(g.Q.fin||g.fed))},get busy(){return !!m||!!g},get move(){return m},gore,
+ return{K,/* what a friend has to see: the number of the movement and how far it has gone */now(){const q=m||g,Q=m?m.Q:g&&(g.n==='hold'?MOVES[MOVES.length-1]:g.Q);return q?[MOVES.indexOf(Q),min(1,m?m.t/Q.T:g.n==='hold'?0:g.u)]:null},strike,grab,toss,slam,catchable,drop,G,fly,get held(){return g&&g.has?g.z:null},get hold(){return g},play:n=>g&&play(n),step,land,B,fins:FINS,bigs:BIGS,seizeBig,DR,get safe(){return !!(g&&g.Q&&(g.Q.fin||g.fed))},get busy(){return !!m||!!g},get move(){return m},gore,
   // after the king has taken his pose
   after(dt){if(g&&g.has)tie(dt);heart();if(on)ribbon(dt,m&&m.t>m.Q.T*(m.Q.hit-.22)&&m.t<m.Q.T*(m.Q.hit+.2)?m.Q.on:0)},
   // for the tests: one blow by its name
