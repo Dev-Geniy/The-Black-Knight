@@ -2,6 +2,7 @@
 // stands Harald, the king's father, in the same black armour. He fights with the seven gifts his son took from the
 // seven kings: stones, mirrors, ravens, sand, water, roots, fire. In the middle of the fight comes a memory of
 // Solvik before the Night of Ash. Beaten, he kneels among the trophies, and the son chooses how it ends.
+import {credits} from './credits.js';
 import * as THREE from 'three';
 import {PEOPLE} from './folk.js';
 import {trophyModel,trophyLive,TROPHY} from './trophy.js';
@@ -101,7 +102,7 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
    3:['Эйрик шагнул в лаву вместе с доспехами. Тьма ушла с острова, и земля зацвела.','Из всех трофеев осталось только сердце-семя. Из него вырос сад Сигрид.']}[k],Z={1:'Тора, много лет спустя: «Когда-то он ковал подковы».',2:'Конец. Князь Сольвика жив.',3:'У кузницы в Сольвике стоят Ульф, Асне и Лив. То ли это мир без проклятия, то ли то, что Эйрик видел, уходя.'}[k];
   const lines=[...A,...people(k),Z],el=document.createElement('div');el.id='epilog';el.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(6,3,2,.94);color:#e8dcc8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:6vh 8vw;font:18px/1.5 Georgia,serif;text-align:center;opacity:0;transition:opacity 1.6s';
   el.innerHTML=`<div style="font-size:13px;letter-spacing:.3em;color:#c8783a">${['','ТЁМНЫЙ КОРОЛЬ','КНЯЗЬ СОЛЬВИКА','САД СИГРИД'][k]}</div>`+lines.map((l,i)=>`<p style="margin:0;max-width:720px;opacity:0;transition:opacity 1.4s ${1+i*1.8}s">${l}</p>`).join('')+`<button style="margin-top:18px;padding:10px 26px;font:16px Georgia,serif;background:#2a120a;color:#f0d8b8;border:1px solid #8a4a2a;border-radius:6px;cursor:pointer;opacity:0;transition:opacity 1s ${1.5+lines.length*1.8}s">Продолжить</button>`;
-  document.body.appendChild(el);requestAnimationFrame(()=>{el.style.opacity=1;el.querySelectorAll('p,button').forEach(q=>q.style.opacity=1)});el.querySelector('button').onclick=()=>{el.remove();finish()};X.exitLock&&X.exitLock()}
+  document.body.appendChild(el);requestAnimationFrame(()=>{el.style.opacity=1;el.querySelectorAll('p,button').forEach(q=>q.style.opacity=1)});el.querySelector('button').onclick=()=>{el.remove();credits(finish)};X.exitLock&&X.exitLock()}
  function finish(){st='done';ended=true;for(const o of troph)scene.remove(o);troph=[];hero.visible=true;g.visible=false;f.down=0;if(z){const i=X.zombies.indexOf(z);if(i>=0)X.zombies.splice(i,1);scene.remove(z.g);z=null}S.ashOn=0;S.bossOn=0;ground(false);crust.visible=false;S.crust=0;lamp.intensity=0;
   const u=crustM.userData.u;if(u)u.uHeat.value=0;X.home();X.save();X.quest&&X.quest()}
  // ---- every frame

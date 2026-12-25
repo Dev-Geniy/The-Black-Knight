@@ -22,7 +22,7 @@ export function makeDruids(X){const {S,hero,scene,FX,fx,ISL}=X,H=(x,z)=>ISL.H(x,
   for(let i=0;i<9;i++){const a=i/9*6.283+.3,x=s.x+sin(a)*15,q=s.q+cos(a)*15,y=H(x,q),p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,2.4,5),dollM);p.position.set(x,y+1.2,q);g.add(p);const b=new THREE.Mesh(new THREE.CylinderGeometry(.04,.07,.7,5),dollM);b.position.set(x,y+2.1,q);g.add(b);const arm=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.7,4),dollM);arm.rotation.z=PI/2;arm.position.set(x,y+2.25,q);g.add(arm);const hd=new THREE.Mesh(new THREE.SphereGeometry(.13,6,5),dollM);hd.position.set(x,y+2.55,q);g.add(hd)}
   scene.add(g);stones=g}
  // ---- the circle
- function start(){const s=find();st='fight';rite=0;said=0;girl=girl||kidModel('folkw',.74,[1.1,1,.85]);girl.g.position.set(s.x,H(s.x,s.q),s.q);girl.cp=KNEEL;
+ function start(){const s=find();st='fight';rite=0;said=0;girl=girl||kidModel('p_solveig',.7,[1,1,1]);girl.g.position.set(s.x,H(s.x,s.q),s.q);girl.cp=KNEEL;
   ds=ROLE.map((r,i)=>{const a=i/5*6.283,x=s.x+sin(a)*6.5,q=s.q+cos(a)*6.5,z=X.foe('druid',x,q,{now:1,keep:12});z.g.scale.setScalar(1.25);z.role=r;z.home=[x,q];z.cd=rnd(1,3);z.blink=0;z.bar.visible=false;z.own[1].color.setRGB(...({ward:[.7,.8,1.1],mend:[.8,1.1,.8],roots:[.9,.8,.6],stumps:[.7,.9,.6],rite:[1.1,.8,1.1]}[r]));return z});
   X.banner('Круг друидов');X.sfx('wraith',.7,.6,.2);X.talk('Пятеро в масках из коры. Один держит щит над остальными, второй лечит, третий поднимает корни.','Четвёртый будит пни, а пятый поёт над Сольвейг. Пока он поёт, её забирает земля. Убейте его, пока не поздно!')}
  function stopFight(){for(const z of ds){if(z.dead)continue;scene.remove(z.g);z.own.forEach(m=>m.dispose());const i=X.zombies.indexOf(z);if(i>=0)X.zombies.splice(i,1)}ds=[];for(const m of aims)m.visible=false;for(const o of spikes)scene.remove(o.o);spikes=[];for(const z of X.zombies)if(z.drd&&!z.dead){z.hp=0;X.kill(z,'tower')}}
@@ -57,7 +57,7 @@ export function makeDruids(X){const {S,hero,scene,FX,fx,ISL}=X,H=(x,z)=>ISL.H(x,
  function tick(dt){t+=dt;spikeStep(dt);const h=hero.position;
   const want=S.isle&&S.deed===30&&!S.druids;if(!want&&st!=='done'){if(st!=='off'){stopFight();drop(arne);drop(girl);arne=girl=null;st='off'}return}
   const s=find(),D=hypot(h.x-s.x,h.z-s.q);
-  if(st==='off'){if(D<420){build();arne=kidModel('folk',.72,[1,1,1]);st='wait'}return}
+  if(st==='off'){if(D<420){build();arne=kidModel('p_arne',.72,[1,1,1]);st='wait'}return}
   if(D>480&&st!=='done'){stopFight();drop(arne);drop(girl);arne=girl=null;st='off';return}
   if(arne)arneStep(dt);
   if(st==='fight'){if(girl){girl.cp=KNEEL;girl.b&&(girl.b.glow=1);foeAnim(girl,dt,{})}

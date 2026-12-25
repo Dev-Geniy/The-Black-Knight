@@ -60,11 +60,18 @@ const cv=document.createElement('canvas');async function dress(k,S){const pic=as
   const r=await pic(d.r,S*3,S);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const o=(y*S+x)*4,q=y*S*3+x;N[o+2]=r[q*4];N[o+3]=r[(q+S)*4];A[o+3]=r[(q+S*2)*4]}
   const t=(D,srgb)=>{const q=new THREE.DataTexture(D,S,S,THREE.RGBAFormat,THREE.UnsignedByteType);q.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;q.generateMipmaps=true;q.minFilter=THREE.LinearMipmapLinearFilter;q.magFilter=THREE.LinearFilter;q.anisotropy=4;q.needsUpdate=true;return q};k.tA.value=t(A,true);k.tN.value=t(N,false);k.ready=true;d.a=d.m=d.r=null}
 // called once while the game loads
-export async function dressAll(small,nap,say){await MeshoptDecoder.ready;const L=Object.keys(window.FOES||{});let i=0;for(const n of L){const k=n.startsWith('dragon')?BEAST[n]||(BEAST[n]={n,d:FOES[n],...decode(FOES[n]),tA:{value:null},tN:{value:null}}):KINDSF[n]||kind(n);k.d.g=null;await dress(k,(small?512:1024)*(n==='troll'||n==='queen'||n==='raven'||n==='sandk'||n==='siren'||n==='rootk'||n==='dragonb'||n==='dragonh'?2:1));say&&say(++i/L.length);await nap()}}
+export async function dressAll(small,nap,say){await MeshoptDecoder.ready;const L=Object.keys(window.FOES||{}).filter(n=>!n.startsWith('p_'));let i=0;for(const n of L){const k=n.startsWith('dragon')?BEAST[n]||(BEAST[n]={n,d:FOES[n],...decode(FOES[n]),tA:{value:null},tN:{value:null}}):KINDSF[n]||kind(n);k.d.g=null;await dress(k,(small?512:1024)*(n==='troll'||n==='queen'||n==='raven'||n==='sandk'||n==='siren'||n==='rootk'||n==='dragonb'||n==='dragonh'?2:1));say&&say(++i/L.length);await nap()}}
+// the villagers get their clothes when the island is opened: whoever only plays battles does not wait for them
+let folkIn=null;export function dressFolk(){return folkIn||(folkIn=(async()=>{await MeshoptDecoder.ready;for(const n of Object.keys(window.FOES||{}))if(n.startsWith('p_')){const k=KINDSF[n]||kind(n);await dress(k,512);await new Promise(r=>setTimeout(r,0))}})())}
 export const kindOf=n=>KINDSF[n==='blobs'?'blob':n]||kind(n==='blobs'?'blob':n);
 // ===== how each one walks: length of a step, crouch, lean forward, swing of the arms, lift of the feet, how it rolls from side to side
-const GAIT={folk:{st:.74,cr:.02,ln:.04,arm:.32,lift:.1,roll:.03,up:.04},folkw:{st:.64,cr:.02,ln:.03,arm:.24,lift:.08,roll:.04,up:.06},walk:{st:.62,cr:.05,ln:.2,arm:.2,lift:.07,roll:.09,limp:1,up:-.35},run:{st:1.5,cr:.13,ln:.55,arm:.85,lift:.24,roll:.04,up:-.3,duty:.38},armor:{st:.72,cr:.03,ln:.06,arm:.35,lift:.09,roll:.05,up:-.12},brute:{st:.8,cr:.07,ln:.2,arm:.45,lift:.11,roll:.13,up:-.1,wide:.05},bomber:{st:.95,cr:.08,ln:.3,arm:.5,lift:.14,roll:.06,up:-.4,duty:.5},gold:{st:1.6,cr:.1,ln:.35,arm:.95,lift:.26,roll:.05,up:-.5,duty:.36},shaman:{st:.6,cr:.05,ln:.2,arm:.12,lift:.06,roll:.04,up:-.3},flyer:{st:1,cr:0,ln:.7,arm:.1,lift:0,roll:0,up:-.3,fly:1},spit:{st:.6,cr:.1,ln:.0,arm:.3,lift:.09,roll:.14,up:-.35,wide:.04},ram:{st:.72,cr:.09,ln:.1,arm:0,lift:.1,roll:.08,up:0,wide:.05},skel:{st:.85,cr:.03,ln:.08,arm:.3,lift:.12,roll:.05,up:-.15},shield:{st:.66,cr:.09,ln:.12,arm:.1,lift:.08,roll:.05,up:0,wide:.02},rootk:{st:.8,cr:.05,ln:.14,arm:.25,lift:.1,roll:.1,up:-.15,wide:.06},siren:{st:.8,cr:.02,ln:.06,arm:.15,lift:.05,roll:.05,up:-.15,wide:.04},sandk:{st:.9,cr:.04,ln:.12,arm:.3,lift:.12,roll:.08,up:-.15,wide:.05},raven:{st:1.05,cr:.05,ln:.22,arm:.2,lift:.17,roll:.06,up:-.25},queen:{st:2,cr:0,ln:.12,arm:.1,lift:0,roll:0,up:-.7,ghost:1},ghost:{st:2,cr:0,ln:.25,arm:.1,lift:0,roll:0,up:-.7,ghost:1},boss:{st:.85,cr:.05,ln:.1,arm:.35,lift:.12,roll:.09,up:-.1,wide:.04},chief:{st:.82,cr:.08,ln:.22,arm:.45,lift:.12,roll:.12,up:-.1,wide:.05},troll:{st:.95,cr:.06,ln:.34,arm:.4,lift:.13,roll:.11,up:-.2,wide:.07},stump:{st:.42,cr:0,ln:.05,arm:.3,lift:.12,roll:.16,up:-.2,wide:.03},hound:{st:1.7,quad:1},blob:{st:.9,blob:1}};
-export const flat=()=>0;let hOf=flat;export const groundIs=f=>hOf=f;
+const GAIT={folk:{st:.98,cr:.0,ln:.05,arm:.42,lift:.09,roll:.045,up:.03},folkw:{st:.86,cr:.0,ln:.035,arm:.3,lift:.075,roll:.06,up:.05},walk:{st:.62,cr:.05,ln:.2,arm:.2,lift:.07,roll:.09,limp:1,up:-.35},run:{st:1.5,cr:.13,ln:.55,arm:.85,lift:.24,roll:.04,up:-.3,duty:.38},armor:{st:.72,cr:.03,ln:.06,arm:.35,lift:.09,roll:.05,up:-.12},brute:{st:.8,cr:.07,ln:.2,arm:.45,lift:.11,roll:.13,up:-.1,wide:.05},bomber:{st:.95,cr:.08,ln:.3,arm:.5,lift:.14,roll:.06,up:-.4,duty:.5},gold:{st:1.6,cr:.1,ln:.35,arm:.95,lift:.26,roll:.05,up:-.5,duty:.36},shaman:{st:.6,cr:.05,ln:.2,arm:.12,lift:.06,roll:.04,up:-.3},flyer:{st:1,cr:0,ln:.7,arm:.1,lift:0,roll:0,up:-.3,fly:1},spit:{st:.6,cr:.1,ln:.0,arm:.3,lift:.09,roll:.14,up:-.35,wide:.04},ram:{st:.72,cr:.09,ln:.1,arm:0,lift:.1,roll:.08,up:0,wide:.05},skel:{st:.85,cr:.03,ln:.08,arm:.3,lift:.12,roll:.05,up:-.15},shield:{st:.66,cr:.09,ln:.12,arm:.1,lift:.08,roll:.05,up:0,wide:.02},rootk:{st:.8,cr:.05,ln:.14,arm:.25,lift:.1,roll:.1,up:-.15,wide:.06},siren:{st:.8,cr:.02,ln:.06,arm:.15,lift:.05,roll:.05,up:-.15,wide:.04},sandk:{st:.9,cr:.04,ln:.12,arm:.3,lift:.12,roll:.08,up:-.15,wide:.05},raven:{st:1.05,cr:.05,ln:.22,arm:.2,lift:.17,roll:.06,up:-.25},queen:{st:2,cr:0,ln:.12,arm:.1,lift:0,roll:0,up:-.7,ghost:1},ghost:{st:2,cr:0,ln:.25,arm:.1,lift:0,roll:0,up:-.7,ghost:1},boss:{st:.85,cr:.05,ln:.1,arm:.35,lift:.12,roll:.09,up:-.1,wide:.04},chief:{st:.82,cr:.08,ln:.22,arm:.45,lift:.12,roll:.12,up:-.1,wide:.05},troll:{st:.95,cr:.06,ln:.34,arm:.4,lift:.13,roll:.11,up:-.2,wide:.07},stump:{st:.42,cr:0,ln:.05,arm:.3,lift:.12,roll:.16,up:-.2,wide:.03},hound:{st:1.7,quad:1},blob:{st:.9,blob:1}};
+export const flat=()=>0;// who is alive: they walk and stand like people
+const GR={},RUN={st:2.15,cr:.05,ln:.3,arm:.85,lift:.27,roll:.03,up:-.12,duty:.38};
+const LIVE=new Set(['folk','folkw']);
+// the named people: a man, a woman, a child and an old one do not walk alike
+for(const [l,g] of[['eirik ulf eyvind kari brand hakon gunnar bjorn geir sven orm','folk'],['asne ingrid signe astrid ranveig oddny','folkw'],['liv solveig arne',{st:.8,cr:0,ln:.07,arm:.5,lift:.13,roll:.05,up:.03}],['torstein velgar',{st:.66,cr:.035,ln:.14,arm:.2,lift:.05,roll:.06,up:-.12}],['tora',{st:.52,cr:.03,ln:.13,arm:.14,lift:.045,roll:.06,up:-.1}]])for(const n of l.split(' ')){const k='p_'+n;LIVE.add(k);LOOK[k]={glow:1,env:.55};GAIT[k]=typeof g==='string'?GAIT[g]:g}
+let hOf=flat;export const groundIs=f=>hOf=f;
 // ---- the working body: turns of the bones here, then all of them are carried over in one go
 const Q=Array.from({length:NB},()=>[0,0,0,1]),QW=Array.from({length:NB},()=>[0,0,0,1]),PW=Array.from({length:NB},()=>[0,0,0]),SETQ=new Array(NB).fill(null),SETP=new Array(NB).fill(null),RT={y:0,x:0,z:0,sx:1,sy:1};
 const E=(b,x,y=0,z=0)=>qe(Q[b],x,y,z),A2=(b,x,y=0,z=0)=>{qe(T1,x,y,z);const c=Q[b].slice();qm(Q[b],c,T1)};
@@ -81,23 +88,30 @@ let seedN=0;
 export function newBody(type){const k=kindOf(type);return{k,ph:Math.random(),go:0,look:0,lookY:0,sx:0,sz:0,vx:0,vz:0,tw:0,cape:0,cv:0,px:NaN,pz:0,yaw:0,sd:(seedN+=1.618)%10,Q:null,rag:null,tint:[1,1,1],glow:1,burn:0,hit:[0,0,0],jaw:0,row:-1,hurt:0,flap:0}}
 const HITC=[0,0,0];
 // ---- the pose of a living one. o: target [x,y,z] to look at, hit: it strikes, cd: time to the blow, act: a special move
-export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n,G=GAIT[n],p=z.g.position,s=z.g.scale.x||1,yaw=z.g.rotation.y,t=performance.now()/1000+b.sd*7;if(b.px!==b.px){b.px=p.x;b.pz=p.z;b.yaw=yaw}
+export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n;let G=GAIT[n];const p=z.g.position,s=z.g.scale.x||1,yaw=z.g.rotation.y,t=performance.now()/1000+b.sd*7;if(b.px!==b.px){b.px=p.x;b.pz=p.z;b.yaw=yaw}
   const mx=p.x-b.px,mz=p.z-b.pz,mv=hypot(mx,mz);b.px=p.x;b.pz=p.z;const spd=dt>0?min(12,mv/dt)/s:0,fw=mv>1e-5?(mx*sin(yaw)+mz*cos(yaw))/mv:1,sd=mv>1e-5?(mx*cos(yaw)-mz*sin(yaw))/mv:0;b.go+=(cl(spd/.9)-b.go)*min(1,dt*9);b.v=(b.v||0)+(spd-(b.v||0))*min(1,dt*8);b.fw=(b.fw??1)+(fw-(b.fw??1))*min(1,dt*8);b.sd2=(b.sd2||0)+(sd-(b.sd2||0))*min(1,dt*8);const turn=wr(yaw-b.yaw)/max(dt,.001);b.yaw=yaw;b.tw+=(cl(turn*.06,-.35,.35)-b.tw)*min(1,dt*7);
   // what it looks at, with the head and not with the whole body
   let ly=0,lx=0;if(o.at){const dx=o.at[0]-p.x,dz=o.at[2]-p.z,d=hypot(dx,dz);if(d<18){ly=cl(wr(Math.atan2(dx,dz)-yaw),-1.15,1.15);if(abs(wr(Math.atan2(dx,dz)-yaw))>2.2)ly=0;lx=cl(Math.atan2((p.y+1.6*s)-(o.at[1]+1.5),d+.6),-.7,.7)}}else{ly=sin(t*.37)*sin(t*.23+1)*.8;lx=.05*sin(t*.5)}b.look+=(ly-b.look)*min(1,dt*(o.at?6:2));b.lookY+=(lx-b.lookY)*min(1,dt*5);
   // a blow shakes the body: a spring that comes to rest
   if(z.hit>b.hurt+.02){const a=z.fk>0?(z.fs||0):Math.random()*1.6-.8,f=z.fk>0?9:4.5;b.vx-=f*(.8+.4*Math.random());b.vz-=a*f*1.1}b.hurt=z.hit;{const K=190,C=15;b.vx+=(-K*b.sx-C*b.vx)*dt;b.vz+=(-K*b.sz-C*b.vz)*dt;b.sx+=b.vx*dt;b.sz+=b.vz*dt;b.sx=cl(b.sx,-.9,.9);b.sz=cl(b.sz,-.8,.8)}
-  for(let i=0;i<NB;i++){SETQ[i]=SETP[i]=null;Q[i][0]=Q[i][1]=Q[i][2]=0;Q[i][3]=1}RT.x=RT.y=RT.z=0;RT.sx=RT.sy=1;const go=b.go,hit=o.hit,big=n==='brute'||n==='boss'||n==='chief'||n==='ram'||n==='stump'||n==='troll'||n==='queen'||n==='raven'||n==='sandk'||n==='siren'||n==='rootk';
+  for(let i=0;i<NB;i++){SETQ[i]=SETP[i]=null;Q[i][0]=Q[i][1]=Q[i][2]=0;Q[i][3]=1}RT.x=RT.y=RT.z=0;RT.sx=RT.sy=1;
+  // weight on a spring: the body leans into a start, hangs back at a stop, and settles
+  {const a=(b.v-(b.v0??b.v))/max(dt,.008);b.v0=b.v;const tg=cl(a*.03*(b.fw>0?1:-1),-.15,.15),h=min(dt,.033);b.lv=(b.lv||0)+((tg-(b.ln||0))*110-(b.lv||0)*10)*h;b.ln=cl((b.ln||0)+b.lv*h,-.26,.26)}
+  const go=b.go,hit=o.hit,big=n==='brute'||n==='boss'||n==='chief'||n==='ram'||n==='stump'||n==='troll'||n==='queen'||n==='raven'||n==='sandk'||n==='siren'||n==='rootk';
   // one blow: slow draw back, fast strike, rest
   const c=1-cl(z.hitCd??1),up=hit?(c>.8?1-sm((c-.8)/.2):sm((c-.3)/.45)):0,dn=hit?(c>.8?sm((c-.8)/.2):1-sm(c/.3)):0,act=z.act,ak=act?act.k:'',au=act?cl(act.t/act.T):0,stun=z.stun>0&&!(z.sst>0)?1:0,roar=z.roar>0&&z.prey&&!hit?1:0;
-  const st=G.st*(1+.25*cl(b.v-1.5,0,3)*(G.quad?1:.5));b.ph=(b.ph+(b.v*dt/st)*(b.fw<-.3?-1:1)*(stun?0:1)+1)%1;const ph=b.ph*2*PI;
-  if(G.quad)hound();else if(G.blob)blob();else man();
-  function man(){const run=G.duty&&go>.3?1:0,fly=G.fly||0,gh=G.ghost||0,br=sin(t*(1.6+.3*run))*.018,H=k.J[THL][1],ank=k.J[FTL][1],lean=G.ln*(.45+.55*go*(b.fw>0?1:-.4));let cr=G.cr*(.6+.4*go)+.012*sin(t*1.6),tilt=lean;
-    const hop=run?abs(sin(ph))*.05*go:0,bob=(abs(cos(ph))*-.03+.0)*go*(big?1.4:1);RT.y=-cr+bob+hop;RT.x=sin(ph)*G.roll*.35*go;
+  // the living break into a run when they hurry
+  const rk=LIVE.has(n)?sm((b.v-2.3)/1.5):0;if(rk>0)G=Object.assign(GR,{st:lerp(G.st,RUN.st,rk),cr:lerp(G.cr,RUN.cr,rk),ln:lerp(G.ln,RUN.ln,rk),arm:lerp(G.arm,RUN.arm,rk),lift:lerp(G.lift,RUN.lift,rk),roll:lerp(G.roll,RUN.roll,rk),up:lerp(G.up,RUN.up,rk),duty:rk>.05?lerp(.62,RUN.duty,rk):0});
+  const st=G.st*(1+(rk>0?.06:.25)*cl(b.v-1.5,0,4)*(G.quad?1:.5));b.ph=(b.ph+(b.v*dt/st)*(b.fw<-.3?-1:1)*(stun?0:1)+1)%1;const ph=b.ph*2*PI;
+  b.quick=z.cp&&z.cp.soft?48:17;if(G.quad)hound();else if(G.blob)blob();else if(z.cp&&z.cp.prone)prone();else man();
+  function man(){const run=G.duty&&go>.3?(LIVE.has(n)?rk:1):0,fly=G.fly||0,gh=G.ghost||0,br=sin(t*(1.6+.3*run))*.018,H=k.J[THL][1],ank=k.J[FTL][1],lean=G.ln*(.45+.55*go*(b.fw>0?1:-.4))+b.ln;let cr=G.cr*(.6+.4*go)+(LIVE.has(n)?.003+.003*sin(t*1.6):.012*sin(t*1.6)),tilt=lean;
+    // highest over the standing leg, lowest when both feet are down; a runner flies between two steps
+    const hop=run?(.5-.5*cos(2*(ph-1.19)))*.075*go:0,bob=-(1-run)*(.5-.5*cos(2*(ph-1.85)))*(LIVE.has(n)?.042:.032)*go*(big?1.4:1),SW=cos(ph),RL=-sin(ph-.35);RT.y=-cr+bob+hop;RT.x=RL*max(.05,G.roll)*.36*go;
     let ax=[G.up,G.up],ay=[.0,.0],az=[-.1,.1],el=[-.35,-.35],tx=0,ty=0,tz=0,hx=0,jaw=.12+.06*sin(t*1.9)+(run?.15:0);
     // the arms swing against the legs
-    for(const i of[0,1]){const q=sin(ph+(i?0:PI))*go;ax[i]+=-q*G.arm;el[i]-=G.arm*.5*go*(1+q*.5)+(run?.55*go:0)}
-    if(n==='folk'||n==='folkw'){az=[-.14,.14];el=[el[0]+.1,el[1]+.1];jaw=z.talk>0?.05+.09*abs(sin(t*10.5)):0;if(z.fear){ax=[-.9,-.9];el=[-1.1,-1.1];az=[-.3,.3];hx=-.25}}
+    for(const i of[0,1]){const q=(i?1:-1)*SW*go,q2=(i?1:-1)*cos(ph-.55)*go;ax[i]+=-q*G.arm;el[i]-=G.arm*.5*go*(1+q2*.8)+(run?.55*go:0)}
+    if(LIVE.has(n)){// the living: weight goes from leg to leg while they stand, the shoulders breathe
+      const id=1-go;RT.x+=.016*sin(t*.6)*id;tz+=.018*sin(t*.6)*id;az[0]-=.03+.02*sin(t*1.6);az[1]+=.03+.02*sin(t*1.6);az=[-.14,.14];el=[el[0]+.1,el[1]+.1];jaw=z.talk>0?.05+.09*abs(sin(t*10.5)):0;if(z.fear){ax=[-.9,-.9];el=[-1.1,-1.1];az=[-.3,.3];hx=-.25}}
     if(n==='walk'){ax[0]-=.45+.15*sin(t*.9);ax[1]-=.12;az[0]=-.02;hx+=.12*sin(t*.7);tz+=.06;if(z.prey){ax[0]-=.55;ax[1]-=.75;el[0]=-.3;el[1]=-.2}}
     if(n==='run'&&z.prey){ax[0]+=.1;jaw+=.3}
     if(fly){tilt=.75+.2*go;RT.y=sin(t*4.2-1)*.06;cr=0;ax=[-.5,-.5];el=[-.8,-.8]}
@@ -127,9 +141,9 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n,G=GAIT[n],p=z.g.position
     if(ak==='block'){ax[0]=-1.35;el[0]=-.7;cr+=.1;RT.y-=.08;tilt+=.18;hx+=.2}
     if(z.hy>0){tilt-=.75;ax=[-2,-1.7];az=[-.7,.7];hx=-.4;jaw=.8}
     const cp=z.cp;if(cp){// held, on its knees, run through: the scene says how
-      const w=cp.w??1,m=(a,q)=>lerp(a,q||0,w);if(cp.ax){ax=ax.map((q,i)=>m(q,cp.ax[i]));ay=ay.map((q,i)=>m(q,cp.ay?cp.ay[i]:0));az=az.map((q,i)=>m(q,cp.az?cp.az[i]:0));el=el.map((q,i)=>m(q,cp.el[i]))}tilt=m(tilt,cp.tilt);tx=m(tx,cp.tx);ty=m(ty,cp.ty);tz=m(tz,cp.tz);hx=m(hx,cp.hx);jaw=m(jaw,cp.jaw);lung=0;RT.x*=1-w;RT.y=cp.kneel?lerp(RT.y,-(H-k.l1-.07)*cp.kneel,w):m(RT.y,cp.y)}
-    RT.z+=lung*.55;tilt-=b.sx*.55;tz+=b.sz*.6;
-    E(PEL,tilt*(fly?1:.35),b.tw*.3-sin(ph)*.1*go*(run?1.3:1),sin(ph)*G.roll*.5*go+tz*.3+b.sd2*-.08*go);E(SPI,tilt*.35+br+tx,ty*.4+b.tw*.4+sin(ph)*.07*go,-sin(ph)*G.roll*.5*go+tz*.4);E(CHE,tilt*.3-b.sx*.5+tx,ty*.6+b.tw*.5+sin(ph)*.1*go,-sin(ph)*G.roll*.3*go+tz*.4);
+      const w=cp.w??1,m=(a,q)=>lerp(a,q||0,w);if(cp.ax){ax=ax.map((q,i)=>m(q,cp.ax[i]));ay=ay.map((q,i)=>m(q,cp.ay?cp.ay[i]:0));az=az.map((q,i)=>m(q,cp.az?cp.az[i]:0));el=el.map((q,i)=>m(q,cp.el[i]))}tilt=m(tilt,cp.tilt);tx=m(tx,cp.tx);ty=m(ty,cp.ty);tz=m(tz,cp.tz);hx=m(hx,cp.hx);jaw=m(jaw,cp.jaw);lung=0;if(cp.hold){tilt+=lean+go*G.ln*.5;RT.y+=cp.y||0;if(cp.step){step=0;lung=cp.step*(cp.step>0?.3:.6)}}else{RT.x*=1-w;RT.y=cp.kneel?lerp(RT.y,-(H-k.l1-.07)*cp.kneel,w):m(RT.y,cp.y)}}
+    RT.z+=lung*.55;tilt-=b.sx*.55;tz+=b.sz*.6-b.tw*.35*go;
+    E(PEL,tilt*(fly?1:.35),b.tw*.3+SW*.11*go*(run?1.3:1),RL*G.roll*.6*go+tz*.3+b.sd2*-.08*go);E(SPI,tilt*.35+br+tx,ty*.4+b.tw*.4-SW*.08*go,-RL*G.roll*.55*go+tz*.4);E(CHE,tilt*.3-b.sx*.5+tx+.03*cos(2*(ph-1.4))*go,ty*.6+b.tw*.5-SW*.12*go,-RL*G.roll*.35*go+tz*.4);
     const hl=b.look-ty*.7;E(NEC,-tilt*(fly?.6:.45)+hx*.4+b.lookY*.4+b.sx*.6,hl*.45,sin(t*.71)*.05*(n==='walk'?2.2:1)+b.sz*.4);E(HEA,-tilt*(fly?.5:.4)+hx*.6+b.lookY*.6+b.sx*.5+.03*sin(t*2.3),hl*.55,(n==='walk'?.22*sin(t*.53)+.1:.05*sin(t*.8))+b.sz*.5);b.jaw+=(jaw-b.jaw)*min(1,dt*16);E(JAW,cl(b.jaw,0,1.1)*.55);
     for(const i of[0,1]){const q=i?1:-1,U=i?UAR:UAL,F=i?FAR:FAL;E(U,ax[i]+b.sx*.4,ay[i],az[i]+q*(.16+(big?.13:0)));E(F,el[i],0,0);const wr=i&&cp&&cp.wr;E(i?HAR:HAL,-.15-.2*up+.3*dn+(wr?wr[0]:0),wr?wr[1]:0,wr?wr[2]:0)}
     // things in the hands and on the back
@@ -143,12 +157,17 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n,G=GAIT[n],p=z.g.position
     if(n==='ram')E(E0,-tilt*.55+.04*sin(ph*2)*go,0,0);
     carry(k);
     if(cp&&cp.grab){const c0=cos(yaw),s0=sin(yaw),w=cp.gw??1;for(const i of[0,1]){const g=cp.grab,dx=g.x-p.x,dz=g.z-p.z,q=i?1:-1,U=i?UAR:UAL,F=i?FAR:FAL,D=i?HAR:HAL,o=PW[D].slice(),x=(dx*c0-dz*s0)/s+q*.055,y=(g.y-p.y)/s+(i?.05:-.04),zz=(dx*s0+dz*c0)/s;reach(k,U,F,D,k.a1,k.a2,lerp(o[0],x,w),lerp(o[1],y,w),lerp(o[2],zz,w),q*.9,-.55,-.2);fr(QW[D],-q*.45,.75,.5,0,.3,1);after(k,D)}}
+    // a long tool in the hands: a and b are the places on it, d is where it points
+    if(cp&&cp.hold){const g=cp.hold,w=g.w??1,D=g.d;for(const i of[0,1]){const T=i?g.b:g.a;if(!T)continue;const q=i?1:-1,U=i?UAR:UAL,F=i?FAR:FAL,A=i?HAR:HAL,o=PW[A].slice(),s0=PW[U],l=1/(hypot(T[0]-s0[0],T[1]-s0[1],T[2]-s0[2])||1),tx_=T[0]-(T[0]-s0[0])*l*.055,ty_=T[1]-(T[1]-s0[1])*l*.055,tz_=T[2]-(T[2]-s0[2])*l*.055;reach(k,U,F,A,k.a1,k.a2,lerp(o[0],tx_,w),lerp(o[1],ty_,w),lerp(o[2],tz_,w),q*.8,-.75,-.25);
+      let hx_=PW[A][0]-PW[F][0],hy_=PW[A][1]-PW[F][1],hz_=PW[A][2]-PW[F][2];const e=(hx_*D[0]+hy_*D[1]+hz_*D[2])*.85;hx_-=D[0]*e;hy_-=D[1]*e;hz_-=D[2]*e;const m=1/(hypot(hx_,hy_,hz_)||1);if(w>.5)fr(QW[A],hx_*m,hy_*m,hz_*m,D[0],D[1],D[2]);after(k,A)}}
     // the feet stay where they were put; the ground may rise and fall under them
     if(!gh)for(const i of[0,1]){const TH=i?THR:THL,SK=i?SHR:SHL,FT=i?FTR:FTL,q=i?1:-1,u=(b.ph+(i?.5:0))%1,du=G.duty?lerp(.6,G.duty,go):.62,L=min(st*du*.5,.52)*go;let fx=k.J[FT][0]+q*(G.wide||0),fy=ank,fz=k.J[FT][2],pit=0;
       if(fly){fx*=.6;fy=RT.y+.42+.05*sin(t*4.2+i);fz=-.62-.06*i;pit=1.2}
       else{if(u<du){const w=u/du;fz+=lerp(L,-L,w)*b.fw;fx+=lerp(L,-L,w)*b.sd2;pit=w>.72?(w-.72)*2.2*go:w<.12?-(.12-w)*3*go:0;fy+=max(0,w-.72)*.16*go}else{const w=(u-du)/(1-du),e=sm(w);fz+=lerp(-L,L,e)*b.fw;fx+=lerp(-L,L,e)*b.sd2;fy+=sin(w*PI)*G.lift*go+(1-w)*.045*go;pit=(.62*(1-w)-.3*w)*go}
         if(n==='walk'&&i){fy=ank+(fy-ank)*.35;pit*=.4}if(step&&i===(z.mv===1?0:1)){fz+=.3*step;fy+=.05*sin(step*PI)}if(ak==='leap'&&au>.2){fy+=.28;fz-=.25-.35*au;pit=.6}if(z.hy>0){fy+=.18+.1*i;fz+=.15*q;pit=.7}
         if(hOf!==flat){const c0=cos(yaw),s0=sin(yaw),X=p.x+(fx*c0+fz*s0)*s,Z=p.z+(-fx*s0+fz*c0)*s;fy+=cl((hOf(X,Z)-(p.y-(z.hy||0)-(z.alt||0)))/s,-.32,.4)*(1-cl((z.hy||0)*2))}}
+      // a step into the blow: the left foot goes ahead, the right one stays and lifts its heel
+      if(cp&&cp.hold&&!gh){const e=1-go,sp=cp.step||0,r=cp.soft?1:.55;fx+=q*.045*e*r;fz+=(i?-.1:.09)*e*r;if(sp>0){if(!i){fz+=.24*sp*e;fy+=.05*sin(cl(sp)*PI)*e}else pit+=.45*sp*e}}
       if(cp&&cp.lift&&cp.lift[0]===i){const w=cp.w??1;fy+=cp.lift[1]*w;fz+=cp.lift[2]*w;pit-=.25*cp.lift[1]*w}
       if(cp&&(cp.hang||cp.kneel)){const h=cp.hang||0,kn=cp.kneel||0,A=PW[TH],L=k.l1+k.l2,sw=(cp.kick||0)*sin(t*(cp.kf||9)+(i?2.6:0));if(h){fx=lerp(fx,A[0]+q*.03,h);fy=lerp(fy,A[1]-L*(.965-.09*abs(sw)),h);fz=lerp(fz,A[2]-.05+.3*sw,h);pit=lerp(pit,.95,h)}if(kn){fx=lerp(fx,A[0]+q*.05,kn);fy=lerp(fy,.1,kn);fz=lerp(fz,A[2]-k.l2*.97,kn);pit=lerp(pit,1.35,kn)}}
       if(n==='stump'){fr(QW[TH],...nz(fx-PW[TH][0],fy-PW[TH][1],fz-PW[TH][2]),0,0,1);sub(k,SK);fr(QW[SK],...nz(fx-PW[SK][0],fy-.02-PW[SK][1],fz-PW[SK][2]),0,0,1);qm(QW[TH],QW[TH],k.Qb[TH]);qm(QW[SK],QW[SK],k.Qb[SK]);sub(k,SK);sub(k,FT);qe(QW[FT],pit*.5,0,0);continue}
@@ -158,6 +177,14 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n,G=GAIT[n],p=z.g.position
       const hx2=b.rl?C[0]+.16:sx,hy2=b.rl?C[1]+.3:sy,hz2=b.rl?C[2]-.22:sz;reach(k,UAR,FAR,HAR,k.a1,k.a2,hx2,hy2,hz2-.05,.9,.05,-.6);fr(QW[HAR],-.35,.0,.95,0,1,0)}
     else if(n==='skel'){SETQ[E0]=null}}
   function u0(a,e){return sm(a/e)}
+  // ---- on the belly: the arms reach out in turn, dig in and pull; one leg pushes, the other only drags. u: 1 he crawls, 0 he lies as if dead
+  function prone(){const P=z.cp.prone,u=b.pu=(b.pu??0)+(P.u-(b.pu??0))*min(1,dt*(P.u>.5?6:3)),c0=cos(yaw),s0=sin(yaw),gr=(x,q)=>hOf===flat?0:cl((hOf(p.x+(x*c0+q*s0)*s,p.z+(-x*s0+q*c0)*s)-p.y)/s,-.5,.5),gA=gr(0,.6),gB=gr(0,-.75),al=Math.atan2(gA-gB,1.35),br=sin(t*2.1),sw=sin(ph),cw=cos(ph),pull=.5-.5*cos(2*ph-.6);
+    RT.y=.155-k.J[PEL][1]+lerp(gB,gA,.36)+.012*u*pull+.004*br;RT.z=-.24+u*(.045*sin(2*ph-.6));RT.x=u*.03*sw;
+    E(PEL,PI/2-al-.03*u,u*.17*sw,u*.13*cw);E(SPI,-.1*u+.02*br,-u*.1*sw,-u*.12*cw);E(CHE,-.26*u-.05*u*pull+.02*br,-u*.14*sw,-u*.13*cw);
+    E(NEC,-.42*u+.05*(1-u),lerp(.5,-.12*sw,u)+b.look*.2*u,0);E(HEA,-.5*u-.12*u*pull+.05*(1-u),lerp(.62,.08*sw,u)+b.look*.25*u,lerp(.12,.06*cw,u));b.jaw+=((.25+.2*pull*u+.05*br)-b.jaw)*min(1,dt*10);E(JAW,cl(b.jaw,0,1)*.5);carry(k);
+    for(const i of[0,1]){const q=i?1:-1,U=i?UAR:UAL,F=i?FAR:FAL,A=i?HAR:HAL,S0=PW[U],w=(b.ph+(i?.5:0))%1,du=.62;let x,h=0,q_;if(w<du){const e=w/du;q_=lerp(.47,-.12,e);x=lerp(.1,.05,e)}else{const e=(w-du)/(1-du),m=sm(e);q_=lerp(-.12,.47,m);h=sin(e*PI)*.11;x=.08+.13*sin(e*PI)}
+      const X=S0[0]+q*lerp(i?.06:.17,x,u),Z=S0[2]+lerp(i?.44:-.36,q_,u),Y=lerp(gB,gA,.8)*.0+gr(X,Z)+.045+h*u;reach(k,U,F,A,k.a1,k.a2,X,Y,Z,q*.95,lerp(.1,.28,u),-.35);const back=!i&&u<.5?-1:1,dg=u*(w<du?.25:-.2);fr(QW[A],q*-.12,-.12-dg,back,-q*back,0,0);after(k,A)}
+    for(const i of[0,1]){const q=i?1:-1,TH=i?THR:THL,SK=i?SHR:SHL,FT=i?FTR:FTL,A=PW[TH],w=(b.ph+.18)%1,push=i?u*(w<.55?1-sm(w/.55):sm((w-.55)/.45)):u*.06,X=A[0]+q*(.05+.17*push)+(i?0:.03*sin(ph)*u),Z=A[2]-(k.l1+k.l2)*(.965-.4*push),Y=gr(X,Z)+.075;reach(k,TH,SK,FT,k.l1,k.l2,X,Y,Z,q*.9,-.25+.2*push,.35);qe(T1,1.3-.35*push,q*(.45+.4*(1-u)*(i?1:.4)),0);for(let j=0;j<4;j++)QW[FT][j]=T1[j]}}
   // ---- on four legs: a trot at a walk, a gallop at speed
   function hound(){const gal=cl((b.v-2.4)/2),F=ph,br=sin(t*3.2)*.012,air=ak==='leap'?1:0;let pit=sin(F+.6)*.2*gal*go,y=(-.03+.05*gal*sin(F*1+2.2)*go)+br,cr=0,hx=0,jaw=.25+.12*sin(t*7),fz=[0,0,0,0],lie=0;
     if(hit){pit-=.42*up-.1*dn;cr=.12*up;RT.z=-.18*up+.42*dn;hx=-.45*up+.35*dn;jaw=.3+.9*up*(1-dn)}
@@ -176,7 +203,7 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n,G=GAIT[n],p=z.g.position
 const nzv=[0,0,0],nz=(x,y,z)=>{const l=1/(hypot(x,y,z)||1);nzv[0]=x*l;nzv[1]=y*l;nzv[2]=z*l;return nzv};
 // ---- body space → world, smoothed between moves, into the memory of the body
 const Rp4=[0,0,0,1],R0=[0,0,0,1],Rq=[0,0,0,1],Rp=[0,0,0];
-function write(b,p,yaw,s){const M=b.M||(b.M=new Float32Array(NB*12)),k=b.k;qe(R0,0,yaw,0);if(!b.W){b.W=Array.from({length:NB},()=>[0,0,0,1]);b.P=Array.from({length:NB},()=>[0,0,0]);b.fresh=true}const f=b.fresh?1:min(1,(b.dt||.016)*17);b.fresh=false;
+function write(b,p,yaw,s){const M=b.M||(b.M=new Float32Array(NB*12)),k=b.k;qe(R0,0,yaw,0);if(!b.W){b.W=Array.from({length:NB},()=>[0,0,0,1]);b.P=Array.from({length:NB},()=>[0,0,0]);b.fresh=true}const f=b.fresh?1:min(1,(b.dt||.016)*(b.quick||17));b.fresh=false;
   for(let i=0;i<NB;i++){const w=b.W[i],q=QW[i],o=b.P[i],e=PW[i];let d=w[0]*q[0]+w[1]*q[1]+w[2]*q[2]+w[3]*q[3]<0?-1:1,l=0;for(let j=0;j<4;j++){w[j]+=(q[j]*d-w[j])*f;l+=w[j]*w[j]}l=1/Math.sqrt(l);for(let j=0;j<4;j++)w[j]*=l;for(let j=0;j<3;j++)o[j]+=(e[j]-o[j])*f}
   // the joints must not come apart while they catch up
   for(const i of k.order){const pr=k.par[i];if(pr<0||i===E1&&k.n==='skel')continue;const o=k.off[i];rotv(v0,b.W[pr],o[0],o[1],o[2]);for(let j=0;j<3;j++)b.P[i][j]=b.P[pr][j]+v0[j]}
@@ -243,6 +270,8 @@ export function foeDead(z,dt,crowded){if(z.rg){z.dead+=dt;return z.dead>3}const 
 export const BONE={E2,FTL,FTR,JAW,PEL,SPI,CHE,NEC,HEA,UAL,HAL,HAR,FAL,FAR,UAR};
 const RGN={[HEA]:'HEA',[CHE]:'CHE',[NEC]:'NEC',[PEL]:'PEL',[HAL]:'HAL',[HAR]:'HAR',[SPI]:'BACK'};
 export function boneAt(z,i,out){if(z.rg)return z.rg.at(RGN[i]||'CHE',out);const b=z.b,p=z.g.position;if(!b.M){out.copy(p);out.y+=1.2;return out}if(b.rag&&b.rag.P){const j=RJ.indexOf(i);if(j>=0){const q=b.rag.P[j];return out.set(q[0],q[1],q[2])}}const s=z.g.scale.x,P=b.P[i],a=z.g.rotation.y,c=cos(a),n=sin(a);return out.set(p.x+(P[0]*c+P[2]*n)*s,p.y+P[1]*s,p.z+(-P[0]*n+P[2]*c)*s)}
+// the middle of a palm
+export function palmAt(z,i,out){const d=boneDir(z,i,0,-1,0,PV);const x=d.x,y=d.y,w=d.z,s=z.g.scale.x*.062;boneAt(z,i,out);out.x+=x*s;out.y+=y*s;out.z+=w*s;return out}const PV=new THREE.Vector3();
 export const rebake=z=>bake(z.b,z.g.position,z.g.rotation.y,z.g.scale.x);
 export function throwBody(z,x,y,w,spin=0){const r=z.b.rag;if(!r||!r.P)return;r.pin=null;r.rest=0;const d=r.pd||.016,g=r.P[0];r.O=r.P.map((q,i)=>{const e=spin*(q[1]-g[1]);return[q[0]-(x*(1+e))*d,q[1]-y*d,q[2]-(w*(1+e))*d]})}
 // the head comes off: it is a thing of its own from now on

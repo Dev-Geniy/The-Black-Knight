@@ -23,7 +23,7 @@ def make(n,S=1024):
     # crumbs smaller than a fingernail go away
     from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
     e=np.concatenate([t[:,:2],t[:,1:]]);k,lb=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(len(v),)*2),False);c=np.bincount(lb[t[:,0]],minlength=k);t=t[c[lb[t[:,0]]]>90];u,i=np.unique(t,return_inverse=True);v=v[u];t=i.reshape(-1,3).astype(np.int32);full=len(t)
-    v,t=fs.simplify(v,t,target_count=TRI[n],agg=5);v=np.ascontiguousarray(v,np.float32);t=np.ascontiguousarray(t,np.int32)
+    v,t=fs.simplify(v,t,target_count=TRI.get(n,6200),agg=5);v=np.ascontiguousarray(v,np.float32);t=np.ascontiguousarray(t,np.int32)
     ar=np.linalg.norm(np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]),axis=1);t=t[ar>1e-9]
     nr=np.zeros_like(v);lib.normals(F(v),len(v),F(nr))
     # where the clay is thin its gradient can point inside: trust the triangles then
@@ -44,4 +44,4 @@ def make(n,S=1024):
     Image.fromarray(alb).save('raw/'+n+'_a.png');Image.fromarray(np.concatenate([nor[...,0],nor[...,1]],1)).save('raw/'+n+'_n.png');Image.fromarray(np.concatenate([orm[...,0],orm[...,1],orm[...,2]],1)).save('raw/'+n+'_r.png')
     print(n,'full',full,'tri',len(t2),'vert',len(v2),'charts',at.chart_count,'cover %.2f'%cov,'bad',int(bad.sum()),'%.0fs'%(time.time()-t0),flush=True)
 if __name__=='__main__':
-  for n in(sys.argv[1:] or ALL):make(n,2048 if n in('troll','queen','raven','sandk','siren','rootk') else 1024)
+  for n in(sys.argv[1:] or ALL):make(n,2048 if n in('troll','queen','raven','sandk','siren','rootk') else 768 if n.startswith('p_') else 1024)
