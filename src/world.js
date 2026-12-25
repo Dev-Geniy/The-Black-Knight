@@ -598,7 +598,7 @@ let shk='';export const shadowReset=()=>{shk=''};export function shadowAt(x,z,wi
 export const flameG=new THREE.PlaneGeometry(1,1.5,1,1);flameG.translate(0,.7,0);
 // thick at the heart and thin at the tips: by day the fire stays orange instead of going white
 export const flameM=new THREE.ShaderMaterial({uniforms:{t:{value:0}},transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
-  vertexShader:'varying vec2 u;varying float h;void main(){u=uv;vec4 w=modelMatrix*vec4(0.,0.,0.,1.);h=w.x*1.7+w.z*2.3;float s=length(modelMatrix[0].xyz);vec4 c=viewMatrix*(w+vec4(0.,position.y*s,0.,0.));c.x+=position.x*s;gl_Position=projectionMatrix*c;}',
+  vertexShader:'varying vec2 u;varying float h;void main(){u=uv;\n#ifdef USE_INSTANCING\nmat4 M=modelMatrix*instanceMatrix;\n#else\nmat4 M=modelMatrix;\n#endif\nvec4 w=M*vec4(0.,0.,0.,1.);h=w.x*1.7+w.z*2.3;float s=length(M[0].xyz);vec4 c=viewMatrix*(w+vec4(0.,position.y*s,0.,0.));c.x+=position.x*s;gl_Position=projectionMatrix*c;}',
   fragmentShader:'uniform float t;varying vec2 u;varying float h;float n(vec2 p){return sin(p.x*3.1+sin(p.y*2.3))*sin(p.y*2.7+sin(p.x*1.9));}void main(){float y=u.y,T=t*2.6+h;float x=(u.x-.5)*2.+n(vec2(y*2.6-T*1.7,h))*.34*y+n(vec2(y*6.-T*3.,h+4.))*.14*y;float w=.62*pow(1.-y,.75)*smoothstep(0.,.12,y);float f=1.-smoothstep(w*.35,w,abs(x));f*=.78+.22*n(vec2(x*5.,y*7.-T*4.));float k=clamp(f*(1.25-y),0.,1.);gl_FragColor=vec4(mix(vec3(1.1,.16,.02),vec3(2.1,1.05,.3),k*k)*k,k*.72);\n#include <colorspace_fragment>\n}'});
 export const PROPS=[];
 {const Y=new THREE.Group();base.add(Y);const flameAt=[],k=new Kit(),e=new Kit(),st=0x5a5e68,dk=0x2e3138,wd=0x6a4a2e,wl=0x8a6440,gd=0xb8873a,ir=0x7c8290;
