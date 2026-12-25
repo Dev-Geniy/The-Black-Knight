@@ -57,3 +57,13 @@ export function makeFlag(cloth,ban){
     if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;cv.style.width=W/q+'px';cv.style.height=H/q+'px';gl.viewport(0,0,W,H)}
     gl.uniform2f(U.R,W,H);gl.uniform2f(U.B,w,h);gl.uniform1f(U.Q,q);gl.uniform1f(U.Z,(parseFloat(getComputedStyle(ban).paddingBottom)||84)/84);gl.uniform1f(U.T,still.matches?3:now/1000%3600);gl.drawArrays(gl.TRIANGLES,0,3)}
   return()=>{if(run||dead)return;if(!gl&&!init()){drop();return}last=0;run=requestAnimationFrame(frame)}}
+// A piece of dark burgundy velvet for the plate that marks the choice: crushed pile with soft sheen and fine nap. Painted once, no work per frame.
+export function velvet(w=420,h=64){
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),I=x.createImageData(w,h),d=I.data;let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  const G=Array.from({length:4096},rnd),v=(X,Y)=>{const i=Math.floor(X),j=Math.floor(Y);let f=X-i,g=Y-j;f=f*f*(3-2*f);g=g*g*(3-2*g);const a=(m,n)=>G[(m&63)+(n&63)*64];return(a(i,j)*(1-f)+a(i+1,j)*f)*(1-g)+(a(i,j+1)*(1-f)+a(i+1,j+1)*f)*g};
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    const b=v(i*.009+3,j*.012)*1.7,p=v(i*.02+b,j*.016+b*.7+5),q=v(i*.047+b,j*.03+20),e=Math.abs(j/h-.5)*2;
+    // the pile shines where it lies away from the eye: on soft wide bends and along the rim
+    let l=.3+(p*p*(3-2*p)-.4)*.62+(q-.5)*.2+e*e*e*e*.2-(j/h-.5)*.12;l=Math.max(.02,l)*(.8+rnd()*.4);const k=(j*w+i)*4;
+    d[k]=34+l*92;d[k+1]=5+l*12;d[k+2]=13+l*22;d[k+3]=255}
+  x.putImageData(I,0,0);return c.toDataURL('image/png')}
