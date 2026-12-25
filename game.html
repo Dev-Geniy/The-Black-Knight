@@ -459,7 +459,7 @@ body.isle.touch #boss{top:calc(46px + env(safe-area-inset-top))!important}
 #cinebars{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}#cinebars:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#0000 52%,#000c 115%);opacity:0;transition:opacity .3s}#cinebars.on:before{opacity:1}
 #cinebars i{position:absolute;left:0;right:0;height:11.5vh;background:#000;transition:transform .28s cubic-bezier(.2,.8,.2,1);font-style:normal;display:flex;align-items:center;justify-content:center}#cinebars i:first-child{top:0;transform:translateY(-102%)}#cinebars i:last-child{bottom:0;transform:translateY(102%)}#cinebars.on i{transform:none}
 #cinebars b{font:400 clamp(20px,3.4vh,36px)/1 Forum,serif;letter-spacing:.14em;color:#ffd9a8;text-shadow:0 0 18px #ff5a22aa;opacity:0;transform:scale(1.25);transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1)}#cinebars.t b{opacity:1;transform:none}#cinebars.t em{opacity:0}#cinebars em{transition:opacity .3s;position:absolute;right:calc(18px + env(safe-area-inset-right));font:400 13px Philosopher,serif;color:#a99a86}
-body.cine>*:not(#c):not(#cinebars):not(.screen):not(script):not(style){opacity:0!important;pointer-events:none!important}
+body.cine>*:not(#c):not(#gorelens):not(#cinebars):not(.screen):not(script):not(style){opacity:0!important;pointer-events:none!important}
 #finmk{position:fixed;left:0;top:0;z-index:4;display:none;align-items:center;gap:7px;padding:5px 11px 5px 6px;min-height:0;font:400 15px/1 Forum,serif;color:#ffe3bd;background:#160808e6;border:1px solid #a8542c;border-radius:3px;box-shadow:0 0 16px #ff4a1a66;cursor:pointer}#finmk.on{display:flex}#finmk b{display:inline-grid;place-items:center;min-width:22px;height:22px;background:#c2381a;color:#fff;border-radius:2px;font:400 14px/1 Forum,serif}body.touch #finmk{font-size:18px;padding:11px 16px 11px 11px}
 
 #boss.seg3{width:min(520px,62%)!important}#boss.seg3:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0000 calc(33.33% - 1.5px),#d8a860 0 calc(33.33% + 1.5px),#0000 0 calc(66.66% - 1.5px),#d8a860 0 calc(66.66% + 1.5px),#0000 0)}body.touch #boss.seg3{width:min(260px,36vw)!important}
@@ -652,7 +652,7 @@ BOOT(.03);
 <script>
 // the game itself is one big file: it is fetched here, so that the progress is real
 window.ISLEV='3c8a9e8c3a';window.ISLEN=5819676;
-(async()=>{const V='f809ac0f53',ALL=60202295,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const V='c49412f417',ALL=60220261,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const cfg=add('config.js?v='+Math.floor(Date.now()/3e5)).catch(()=>{});
 const names=[[.08,'Меч входит в горн'],[.3,'Огонь лижет сталь'],[.52,'Руны пробуждаются']];
 // a silent line for 20 seconds counts as a break
