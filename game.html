@@ -228,7 +228,7 @@ body:not(.touch) #buffs span{pointer-events:auto}
 .inroom #hint{max-width:min(760px,92vw)}
 
 /* ===== phones and tablets: one compact layout, thumbs below, facts above, the middle stays free ===== */
-body.touch{--st:132px;--b:46px;--e:10px;--g:6px;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--tp:env(safe-area-inset-top,0px);--row:calc(var(--sb) + var(--e) + var(--st) + 8px)}
+body.touch{--st:calc(132px*var(--ts,1));--b:calc(46px*var(--ts,1));--e:10px;--g:6px;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--tp:env(safe-area-inset-top,0px);--row:calc(var(--sb) + var(--e) + var(--st) + 8px)}
 body.touch .x,body.touch #hud br{display:none!important}
 body.touch #hud{display:flex;flex-wrap:wrap;align-items:center;top:calc(4px + var(--tp))!important;left:calc(6px + var(--sl))!important;min-width:0;width:max-content;max-width:290px;padding:5px 9px 4px!important;border:0!important;border-image:none!important;border-radius:3px;box-shadow:0 0 0 1px #000,0 0 0 2px #8a6a30,0 3px 9px #000a;font-size:13px!important;line-height:1.35}body.touch #hud b{margin:0 8px 0 3px}body.touch #hud b#wn{margin-right:0}body.touch .wl{margin-left:3px}
 body.touch .bar{width:100%!important;height:8px!important;margin:0 0 3px!important}body.touch .bar:nth-child(2){height:3px!important;box-shadow:none;border:0}
@@ -254,8 +254,8 @@ body.touch .base{inset:8px!important}body.touch .knob{width:52px;height:52px;lef
 body.touch .zone.on .base{border-color:#e8b858cc}
 body.touch .round{width:var(--b)!important;height:var(--b)!important;font-size:21px!important;padding:0!important;right:auto;left:auto}
 /* beside the right stick: dash and throw, the two most used */
-body.touch #dash{width:52px!important;height:52px!important;right:calc(var(--e) + var(--st) + 7px + var(--sr))!important;bottom:calc(var(--e) + 4px + var(--sb))!important}
-body.touch #gren{right:calc(var(--e) + var(--st) + 10px + var(--sr))!important;bottom:calc(var(--e) + 66px + var(--sb))!important}
+body.touch #dash{width:calc(52px*var(--ts,1))!important;height:calc(52px*var(--ts,1))!important;right:calc(var(--e) + var(--st) + 7px + var(--sr))!important;bottom:calc(var(--e) + 4px + var(--sb))!important}
+body.touch #gren{right:calc(var(--e) + var(--st) + 10px + var(--sr))!important;bottom:calc(var(--e) + 66px*var(--ts,1) + var(--sb))!important}
 /* above it: arrow, squad, dance */
 body.touch #air{right:calc(var(--e) + 2px + var(--sr))!important;bottom:var(--row)!important}
 body.touch #army{right:calc(var(--e) + var(--b) + 10px + var(--sr))!important;bottom:var(--row)!important}
@@ -300,10 +300,10 @@ body.touch.inroom #sub{bottom:calc(max(var(--row),var(--ph,46px) + 20px) + 50px)
 @media (max-width:600px){.touch #wares{gap:8px!important}.touch #wares button{width:calc(50vw - 18px);min-height:88px;padding:8px 6px!important}
 .touch #lvtitle{font-size:21px!important}.touch #keys{grid-template-columns:1fr}.touch .phone{min-height:120px}}
 .phone u:nth-of-type(1){right:66px;bottom:8px}.phone u:nth-of-type(2){right:66px;bottom:34px}.phone u:nth-of-type(3){right:10px;bottom:63px}.phone u:nth-of-type(4){right:37px;bottom:63px}
-@media (max-width:350px) and (orientation:portrait){body.touch{--st:106px;--b:42px;--e:7px}body.touch #top{gap:3px!important}body.touch #top button{min-width:32px;padding:0 4px!important;font-size:13px}body.touch #mini{width:70px!important;height:70px!important}body.touch.inroom #dronebtn{display:none!important}body.touch #panel{gap:3px}body.touch.building #panel button:not(.ok):not(.no):not(.tab){width:57px!important}body.touch.building #panel b{font-size:10.5px!important}body.touch.building #panel .ok,body.touch.building #panel .no,body.touch.building #panel .tab{height:50px}body.touch.building #panel .no,body.touch.building #panel .tab{bottom:calc(var(--e) + 55px + var(--sb))}}
+@media (max-width:350px) and (orientation:portrait){body.touch{--st:calc(106px*var(--ts,1));--b:calc(42px*var(--ts,1));--e:7px}body.touch #top{gap:3px!important}body.touch #top button{min-width:32px;padding:0 4px!important;font-size:13px}body.touch #mini{width:70px!important;height:70px!important}body.touch.inroom #dronebtn{display:none!important}body.touch #panel{gap:3px}body.touch.building #panel button:not(.ok):not(.no):not(.tab){width:57px!important}body.touch.building #panel b{font-size:10.5px!important}body.touch.building #panel .ok,body.touch.building #panel .no,body.touch.building #panel .tab{height:50px}body.touch.building #panel .no,body.touch.building #panel .tab{bottom:calc(var(--e) + 55px + var(--sb))}}
 /* lying phone: the bar of facts and the buttons share the top line */
 @media (orientation:landscape) and (max-height:560px){
-body.touch{--st:114px;--b:44px;--e:8px}
+body.touch{--st:calc(114px*var(--ts,1));--b:calc(44px*var(--ts,1));--e:8px}
 body.touch #hud{max-width:215px;padding:5px 8px 4px!important;font-size:12.5px!important}body.touch #hud b{margin:0 6px 0 2px}body.touch .wl{font-size:0;margin:0}body.touch .wl:before{content:"В.";font-size:12.5px;opacity:.8}
 body.touch #mini{width:74px!important;height:74px!important;top:calc(52px + var(--tp))!important}
 body.touch #top{top:calc(4px + var(--tp))!important;gap:4px!important}body.touch #top button{min-width:35px;height:34px;padding:0 5px!important}
@@ -315,9 +315,9 @@ body.touch #buffs,body.touch.hasquest #buffs{top:calc(50px + var(--tp))!importan
 body.touch #boss{top:calc(10px + var(--tp))!important;left:calc(50% - 12px)!important;right:auto;transform:translateX(-50%)!important;width:min(190px,28vw)!important;height:20px!important}body.touch #bossname{font-size:11px;line-height:20px}
 body.touch #toast{top:calc(76px + var(--tp))!important}body.touch #combo{top:calc(44px + var(--tp))!important}body.touch #msg{top:calc(70px + var(--tp))!important}body.touch #banner{top:27%!important}
 body.touch #sub{bottom:calc(10px + var(--sb))!important;max-width:calc(100vw - 340px)!important;font-size:14px!important}body.touch.haspanel #sub,body.touch.inroom #sub{bottom:calc(var(--ph,46px) + 42px + var(--sb))!important}body.touch #banner{font-size:19px!important}
-body.touch #dash{width:50px!important;height:50px!important}body.touch #gren{bottom:calc(var(--e) + 60px + var(--sb))!important}
+body.touch #dash{width:calc(50px*var(--ts,1))!important;height:calc(50px*var(--ts,1))!important}body.touch #gren{bottom:calc(var(--e) + 60px*var(--ts,1) + var(--sb))!important}
 body.touch #zoomb,body.touch #swap,body.touch #reload{left:calc(var(--e) + var(--st) + 10px + var(--sl))!important}
-body.touch #reload{bottom:calc(var(--e) + var(--sb))!important}body.touch #zoomb{bottom:calc(var(--e) + 50px + var(--sb))!important}body.touch #swap{bottom:calc(var(--e) + 100px + var(--sb))!important}
+body.touch #reload{bottom:calc(var(--e) + var(--sb))!important}body.touch #zoomb{bottom:calc(var(--e) + 50px*var(--ts,1) + var(--sb))!important}body.touch #swap{bottom:calc(var(--e) + 100px*var(--ts,1) + var(--sb))!important}
 body.touch #panel{--pb:calc(6px + var(--sb));left:calc(var(--st) + 20px + var(--sl))!important;right:calc(var(--st) + 72px + var(--sr))!important;width:auto!important;margin:0!important;gap:5px}
 body.touch #panel button.wide{width:104px!important}body.touch #panel button{min-height:42px}
 body.touch #hint{bottom:calc(var(--sb) + var(--ph,46px) + 10px)!important;left:calc(50% - 26px);font-size:12.5px!important;max-width:calc(100vw - 330px)}
@@ -333,7 +333,7 @@ body.touch #pick{top:24%!important}
 .touch #cards{flex-wrap:nowrap;gap:10px!important;padding:4px 10px 0!important}.touch #cards button{width:min(196px,30vw)!important;min-height:0!important;height:min(196px,calc(100vh - 62px));padding:0 4px 38px!important;gap:3px!important;border-width:14px!important;border-image-width:14px!important}.touch #cards u{width:44px;height:44px;margin-bottom:2px}.touch #cards u .ic{width:27px;height:27px}.touch #cards b{font-size:16px!important}.touch #cards span{font-size:12px!important;line-height:1.15}.touch #cards small{font-size:11px}.touch #cards i{font-size:14px!important;padding:5px 4px;left:-8px;right:-8px}}
 
 /* tablets: the same, larger */
-@media (min-width:700px) and (min-height:561px){body.touch{--st:156px;--b:56px;--e:18px}body.touch #mini{width:120px!important;height:120px!important}body.touch #quest,body.touch #buffs{top:calc(186px + var(--tp))!important}body.touch.hasquest #buffs{top:calc(222px + var(--tp))!important}}
+@media (min-width:700px) and (min-height:561px){body.touch{--st:calc(156px*var(--ts,1));--b:calc(56px*var(--ts,1));--e:18px}body.touch #mini{width:120px!important;height:120px!important}body.touch #quest,body.touch #buffs{top:calc(186px + var(--tp))!important}body.touch.hasquest #buffs{top:calc(222px + var(--tp))!important}}
 body:not(.touch) #zoomb{display:none!important}
 body.touch.inroom #panel{bottom:var(--pb)!important}
 
@@ -424,7 +424,7 @@ body.narr:not(.film) #adv{background:linear-gradient(90deg,#0000,#080403cc 18%,#
 #isletip{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;width:max-content;max-width:86vw;text-align:center;font-size:17px;line-height:1.5;color:#efe2c8;text-shadow:0 1px 3px #000,0 0 10px #000;opacity:0;transition:opacity .6s;pointer-events:none}#isletip.on{opacity:1}#isletip kbd{font:700 15px Philosopher,serif;color:#ffe6b0;border:1px solid #8a6a30;background:#000a;padding:1px 8px;border-radius:2px;margin:0 3px 0 12px}.touch #isletip{bottom:auto;top:33%;font-size:15px}
 #islemap{position:fixed;inset:0;z-index:9;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#0a0608e8}#islemap .ihead{display:flex;align-items:center;gap:20px;width:min(100vw - 28px,100vh - 60px);height:40px}#islemap h2{margin:0;font:400 clamp(18px,2.4vw,27px) Forum,serif;color:#ffe6b0;flex:1;white-space:nowrap}#islefound{color:#cbbba0;font-size:15px}#islecan{width:min(100vw,100vh - 60px);height:min(100vw,100vh - 60px);cursor:pointer}#isleclose{padding:6px 13px;color:#ffe6b0;background:#17120f;border:1px solid #8a6a30;border-radius:3px}
 #isleload{position:fixed;inset:0;z-index:20;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(ellipse 90% 60% at 50% 112%,#1d5a66 0,#0c2a38 34%,#050a12 68%,#030204);text-align:center}#isleload h1{margin:0;font:400 clamp(32px,5.6vw,66px)/1.1 Forum,serif!important;color:#ffeccc;text-shadow:0 2px 30px #000}#isleload p{margin:0;font-size:18px;color:#c8d8d8;min-height:1.5em}.ibar{width:min(420px,70vw);height:3px;background:#ffffff1c;overflow:hidden}#islebar{height:100%;background:linear-gradient(90deg,#c8963e,#ffe6b0);transform-origin:0 50%;transform:scaleX(0);transition:transform .35s}#isleno{display:none;padding:11px 26px;color:#ffe9b8;background:#7a1018;border:1px solid #c8923c}#isleload.bad #isleno{display:block}#isleload.bad .ibar{display:none}
-body.isle.touch #jump{display:block;right:calc(20px + env(safe-area-inset-right));bottom:calc(186px + env(safe-area-inset-bottom))}body.isle.touch.aiming #jump{display:none}body.isle.touch #dash{right:calc(96px + env(safe-area-inset-right))!important;bottom:calc(186px + env(safe-area-inset-bottom))!important}
+body.isle.touch #jump{display:block;right:calc(20px + env(safe-area-inset-right));bottom:calc(186px*var(--ts,1) + env(safe-area-inset-bottom))}body.isle.touch.aiming #jump{display:none}body.isle.touch #dash{right:calc(38px + 58px*var(--ts,1) + env(safe-area-inset-right))!important;bottom:calc(186px*var(--ts,1) + env(safe-area-inset-bottom))!important}
 @media (max-width:620px){#islereg{font-size:17px}#isleres{top:calc(38px + env(safe-area-inset-top));font-size:13px;gap:10px;flex-direction:column;gap:0}#islecomp{top:calc(52px + env(safe-area-inset-top));width:44vw}}
 body.isle.touch #map{display:inline-flex!important;align-items:center}#islefound{white-space:nowrap}@media (max-width:620px){#islemap .ihead{gap:10px}#islefound{font-size:13px}#islemap h2{font-size:17px}}
 @media (orientation:landscape) and (max-height:560px){.touch #isletip{top:auto;bottom:14px;max-width:calc(100vw - 300px);font-size:14px}#islebig{top:26%;font-size:34px}}
@@ -653,7 +653,7 @@ BOOT(.03);
 <script>
 // the game itself is one big file: it is fetched here, so that the progress is real
 window.ISLEV='3c8a9e8c3a';window.ISLEN=5819676;
-(async()=>{const V='1d0b3aece9',ALL=59871625,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const V='954c080e37',ALL=59890925,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const cfg=add('config.js?v='+Math.floor(Date.now()/3e5)).catch(()=>{});
 const names=[[.08,'Меч входит в горн'],[.3,'Огонь лижет сталь'],[.52,'Руны пробуждаются']];
 // a silent line for 20 seconds counts as a break
