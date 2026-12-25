@@ -1,4 +1,5 @@
 import {propMesh} from './props.js';
+import {skyEnv} from './skyenv.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -17,7 +18,9 @@ const envs=[];{const p=new THREE.PMREMGenerator(R);scene.environment=p.fromScene
   box(0,2,0,20,10,20,0x5a4a48,.5);box(0,6.4,0,7,.2,7,0xffd0a0,3.4);for(const [x,z] of[[-9,-5],[-9,5],[9,-5],[9,5],[-4,-9.5],[4,-9.5],[-4,9.5],[4,9.5]])box(x,2.6,z,.9,2.2,.9,0xff9a50,5);box(-9.7,4.4,0,.2,2.6,2,0xff5a40,3);box(9.7,4.4,0,.2,2.6,2,0x8090ff,3);
   envs.push(scene.environment,p.fromScene(s,.03).texture);p.dispose()}
 // inside the castle metal and marble mirror the hall, outside the open sky
-export const roomEnv=on=>{scene.environment=envs[on?1:0]};
+export const roomEnv=on=>{scene.environment=envs[on?1:0];MENV.room=!!on;if(on)MENV.v=null;else MENV.k=null};
+// the mirror for the king's steel under the open sky; src gives the sky of the island when the hero is there
+export const MENV={v:null,src:null,room:false,k:null,t:0,rt:null};
 const hemi=new THREE.HemisphereLight(0xffffff,0x333040,1);scene.add(hemi);
 export const sun=new THREE.DirectionalLight(0xffffff,2);scene.add(sun,sun.target);sun.castShadow=true;sun.shadow.bias=-.0006;sun.shadow.normalBias=.05;
 Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:5,far:190});sun.shadow.mapSize.set(2048,2048);
@@ -539,7 +542,8 @@ const smokes={};export function puff(p,color,size,o=.6,add=false){const key=colo
 // ===== picture quality: 2 = bloom and fine shadows, 1 = shadows, 0 = fastest
 // the lens of the finishing scenes: soft edges round the place of the blow, a breath of colour fringe, deeper contrast
 export const LENS={on:false,blur:0,ab:0,x:.5,y:.5,v:0};let lens;let comp,bloom,shadowDirty=2;export let quality=1;export const freshShadow=()=>shadowDirty=2;
-export function setQuality(q){quality=q;sun.castShadow=q>0;const s=q>1?2048:1024;if(sun.shadow.mapSize.x!==s){sun.shadow.mapSize.set(s,s);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+const heard=[];export const onQuality=f=>{heard.push(f)};
+export function setQuality(q){quality=q;for(const f of heard)f(q);sun.castShadow=q>0;const s=q>1?2048:1024;if(sun.shadow.mapSize.x!==s){sun.shadow.mapSize.set(s,s);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
   shadowDirty=2;if(q>1&&!comp){comp=new EffectComposer(R,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}));comp.addPass(new RenderPass(scene,cam));bloom=new UnrealBloomPass(new THREE.Vector2(4,4),.42,.6,.86);
     // one broken pixel must not be spread over the whole screen by the glow
     {const m=bloom.materialHighPassFilter;m.fragmentShader=m.fragmentShader.replace('vec3 luma =','if(!(texel.r>=0.&&texel.r<1e4&&texel.g>=0.&&texel.g<1e4&&texel.b>=0.&&texel.b<1e4))texel=vec4(0.,0.,0.,1.);texel.rgb=min(texel.rgb,vec3(40.));vec3 luma =');m.needsUpdate=true}comp.addPass(bloom);comp.addPass(new OutputPass());lens=new ShaderPass({uniforms:{tDiffuse:{value:null},b:{value:0},a:{value:0},p:{value:new THREE.Vector2(.5,.5)},v:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;uniform float b,a,v;uniform vec2 p;varying vec2 u;void main(){vec2 d=u-p;float r=length(d),m=smoothstep(.16,.75,r);vec3 c=vec3(0.);float w=0.;for(int i=0;i<9;i++){float f=float(i)/8.;vec2 q=u-d*f*b*m*2.4;vec2 s=d*a*m*2.;c+=vec3(texture2D(tDiffuse,q+s).r,texture2D(tDiffuse,q).g,texture2D(tDiffuse,q-s).b);w+=1.;}c/=w;c=mix(c,c*c*(3.-2.*c),.35*v);c*=mix(vec3(1.),vec3(1.05,1.,.95),v);c*=1.-.55*v*smoothstep(.45,1.05,length((u-.5)*vec2(1.,1.15))*1.25);gl_FragColor=vec4(c,1.);}'});lens.enabled=false;comp.addPass(lens)}fit()}
@@ -555,13 +559,17 @@ export function resharp(full){if(full){sharp=roof=1;fit();return}sharp=Math.min(
 export const sharpness=()=>sharp;
 export function fit(){stale=true;cam.aspect=Math.max(1,innerWidth)/Math.max(1,innerHeight);cam.updateProjectionMatrix()}
 addEventListener('resize',fit);
+// a new mirror is painted when the sky has changed enough to be seen, never more often than once in a while
+const mz=new THREE.Color(),mh=new THREE.Color(),mg=new THREE.Color(),ms=new THREE.Color(),md=V(0,1,0);function mirror(){if(MENV.room)return;const now=performance.now();if(MENV.k&&now<MENV.t)return;const u=MENV.src&&MENV.src();mz.copy(u?u.uZen.value:skyU.top.value);mh.copy(u?u.uHor.value:skyU.bot.value);mg.copy(hemi.groundColor).lerp(mh,.25).multiplyScalar(.55);ms.copy(sun.color).multiplyScalar(sun.intensity);md.copy(sun.position).sub(sun.target.position).normalize();
+  const k=[mz.r,mz.g,mz.b,mh.r,mh.g,mh.b,ms.r*.25,ms.g*.25,ms.b*.25,md.x,md.y,md.z],o=MENV.k;if(o){let d=0;for(let i=0;i<12;i++)d=Math.max(d,Math.abs(k[i]-o[i])/(i<9?.05+Math.max(k[i],o[i])*.6:1));if(d<(phone?.16:.07)){MENV.t=now+400;return}}
+  MENV.k=k;MENV.t=now+(phone?5000:1200);const r=skyEnv(R,{top:mz,bot:mh,gnd:mg,sunC:ms,sunD:md});MENV.v=r.texture;if(MENV.rt)MENV.rt.dispose();MENV.rt=r}
 const before=[];export const onDraw=f=>before.push(f);let odd=0;
 // the last good camera: a single broken number must never leave the screen empty
 const okP=cam.position.clone(),okQ=cam.quaternion.clone();let okF=60,lost=false;
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});canvas.addEventListener('webglcontextrestored',()=>{lost=false;cw=0;if(comp)comp.cw=0;stale=true;shadowDirty=2});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});canvas.addEventListener('webglcontextrestored',()=>{lost=false;MENV.k=null;cw=0;if(comp)comp.cw=0;stale=true;shadowDirty=2});
 export const draw=()=>{if(lost)return;const p=cam.position,q=cam.quaternion;
   if(isFinite(p.x+p.y+p.z+q.x+q.y+q.z+q.w)&&cam.fov>1&&cam.fov<170){okP.copy(p);okQ.copy(q);okF=cam.fov}else{p.copy(okP);q.copy(okQ);cam.fov=okF;cam.updateProjectionMatrix()}
-  if(stale)resize();cam.updateMatrixWorld();for(const f of before)f();R.shadowMap.autoUpdate=!(phone||half);if(phone||half){odd^=1;if(odd||shadowDirty>0){R.shadowMap.needsUpdate=true;shadowDirty--}}LENS.v+=((LENS.on?1:0)-LENS.v)*.14;R.toneMappingExposure=1.15-.1*LENS.v;if(bloom)bloom.strength=.42-.29*LENS.v;if(lens){lens.enabled=LENS.v>.02;if(lens.enabled){const u=lens.uniforms;u.b.value=LENS.blur*LENS.v;u.a.value=LENS.ab*LENS.v;u.v.value=LENS.v;u.p.value.set(LENS.x,LENS.y)}}if(SHIFT.on){scene.position.copy(SHIFT.v)}quality>1?comp.render():R.render(scene,cam);if(SHIFT.on){scene.position.set(0,0,0);scene.updateMatrix();scene.matrixWorld.identity();cam.updateMatrixWorld()}};
+  if(stale)resize();mirror();cam.updateMatrixWorld();for(const f of before)f();R.shadowMap.autoUpdate=!(phone||half);if(phone||half){odd^=1;if(odd||shadowDirty>0){R.shadowMap.needsUpdate=true;shadowDirty--}}LENS.v+=((LENS.on?1:0)-LENS.v)*.14;R.toneMappingExposure=1.15-.1*LENS.v;if(bloom)bloom.strength=.42-.29*LENS.v;if(lens){lens.enabled=LENS.v>.02;if(lens.enabled){const u=lens.uniforms;u.b.value=LENS.blur*LENS.v;u.a.value=LENS.ab*LENS.v;u.v.value=LENS.v;u.p.value.set(LENS.x,LENS.y)}}if(SHIFT.on){scene.position.copy(SHIFT.v)}quality>1?comp.render():R.render(scene,cam);if(SHIFT.on){scene.position.set(0,0,0);scene.updateMatrix();scene.matrixWorld.identity();cam.updateMatrixWorld()}};
 const gemM=new THREE.ShaderMaterial({uniforms:portalU,vertexShader:'varying vec3 n,v,o;void main(){o=position;n=normalize(normalMatrix*normal);vec4 q=modelViewMatrix*vec4(position,1.);v=normalize(-q.xyz);gl_Position=projectionMatrix*q;}',fragmentShader:'uniform float t;varying vec3 n,v,o;\n'+NOISE+'void main(){float d=max(0.,dot(normalize(n),v)),f=pow(1.-d,2.2);vec3 r=reflect(-v,normalize(n));float s=pow(max(0.,r.y*.8+r.x*.35+.1),9.);float k=fbm(o.xy*3.4+o.z*2.+v.xy*1.6),w=smoothstep(.05,0.,abs(k-.5));vec3 c=mix(vec3(.30,.11,.01),vec3(.82,.36,.04),k*.6+d*.3);c+=vec3(1.,.72,.28)*(f*.62+w*.26*(.7+.3*sin(t*2.+o.y*3.)))+vec3(1.,.95,.8)*s*1.3;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'});
 const gemC={};export function buildCrystal(){const shard=(k,r,h,p,q)=>{const m=new THREE.Euler(...q),up=V(0,h*.36+r*.9,0).applyEuler(m);k.a(new THREE.CylinderGeometry(r,r*.82,h*.72,6),0xffffff,p,q).a(new THREE.ConeGeometry(r,r*1.8,6),0xffffff,[p[0]+up.x,p[1]+up.y,p[2]+up.z],q)};
   const flatN=g=>{g.deleteAttribute('normal');g.computeVertexNormals();return g};if(!gemC.a){const a=new Kit();a.a(new THREE.CylinderGeometry(.34,.34,.8,6),0xffffff,[0,0,0]).a(new THREE.ConeGeometry(.34,.72,6),0xffffff,[0,.76,0]).a(new THREE.ConeGeometry(.34,.72,6),0xffffff,[0,-.76,0],[Math.PI,0,0]);gemC.a=flatN(a.geo());const b=new Kit();for(const [x,z,r,h,u,w] of[[.55,.2,.17,1.1,.25,-.45],[-.45,.4,.15,.9,.45,.4],[-.2,-.55,.19,1.3,-.4,.2],[.4,-.45,.13,.7,-.45,-.4],[-.7,-.15,.11,.6,-.1,.7],[.15,.7,.1,.55,.7,-.1]])shard(b,r,h,[x,h*.33,z],[u,0,w]);gemC.b=flatN(b.geo());const s=new Kit();for(let i=0;i<9;i++){const t=i*.7;s.a(D(.26+(i%3)*.1),i%2?0x6a6460:0x55504e,[Math.sin(t)*(.45+(i%2)*.4),.06,Math.cos(t)*(.45+(i%2)*.4)],[i,i*2,0],[1,.7,1])}gemC.s=planar(s.geo(),.6)}
