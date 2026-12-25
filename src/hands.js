@@ -10,12 +10,14 @@ const BASE={R:[-.2,1.44,.42],L:[.18,1.5,.54],Rd:[.45,.85,-.1],Ld:[-.45,.85,-.1],
  // how the one he holds hangs: rod: along the arm, feet away; chk: thrown down on his back; ovr: across both hands above the head
  rod:0,chk:0,ovr:0,
  // gh: both hands go to the head of a big one, gc: the right hand goes to his heart
- gh:0,gc:0,gl:0};
+ gh:0,gc:0,gl:0,
+ // leg: how much the legs hang free of the ground, then the hip and the knee of the left leg, the hip and the knee of the right one
+ leg:[0,-.6,.9,-.6,.9]};
 const KEYS=Object.keys(BASE),OFF={};let SZ=0;for(const k of KEYS){OFF[k]=SZ;SZ+=Array.isArray(BASE[k])?BASE[k].length:1}
 const row=o=>{const r=new Array(SZ);for(const k of KEYS){const v=o[k]??BASE[k],i=OFF[k];if(Array.isArray(v))for(let j=0;j<v.length;j++)r[i+j]=v[j];else r[i]=v}return r};
 const unrow=(r,o)=>{for(const k of KEYS){const i=OFF[k];if(Array.isArray(BASE[k])){const a=o[k]||(o[k]=[]);for(let j=0;j<BASE[k].length;j++)a[j]=r[i+j]}else o[k]=r[i]}return o};
 // the same blow with the other hand
-const SW={R:'L',L:'R',Rd:'Ld',Ld:'Rd',Rp:'Lp',Lp:'Rp',rw:'lw',lw:'rw',fR:'fL',fL:'fR'},flip=k=>{const o={};for(const q in{...BASE,...k}){const v=k[q]??BASE[q];if(SW[q])o[SW[q]]=Array.isArray(v)?[-v[0],v[1],v[2]]:v;else if(q==='bo')o.bo=[-v[0],v[1],-v[2],v[3]];else if(q==='kick')o.kick=[v[0],-v[1],v[2],v[3]];else o[q]=q==='ht'||q==='spin'?-v:v}return o};
+const SW={R:'L',L:'R',Rd:'Ld',Ld:'Rd',Rp:'Lp',Lp:'Rp',rw:'lw',lw:'rw',fR:'fL',fL:'fR'},flip=k=>{const o={};for(const q in{...BASE,...k}){const v=k[q]??BASE[q];if(SW[q])o[SW[q]]=Array.isArray(v)?[-v[0],v[1],v[2]]:v;else if(q==='bo')o.bo=[-v[0],v[1],-v[2],v[3]];else if(q==='kick')o.kick=[v[0],-v[1],v[2],v[3]];else if(q==='leg')o.leg=[v[0],v[3],v[4],v[1],v[2]];else o[q]=q==='ht'||q==='spin'?-v:v}return o};
 // slopes at the keys: it runs through where the motion goes on and rests where it turns
 function track(k){const t=k.map(q=>q[0]),f=k.map(q=>row(q[1])),m=f.map((v,i)=>v.map((x,c)=>{const a=f[i-1],b=f[i+1];if(!a||!b||(b[c]-x)*(x-a[c])<=0)return 0;const s=(b[c]-a[c])/(t[i+1]-t[i-1]),l=3*min(abs((b[c]-x)/(t[i+1]-t[i])),abs((x-a[c])/(t[i]-t[i-1])));return sign(s)*min(abs(s),l)}));return{t,f,m}}
 function sample(T,u,o){const {t,f,m}=T;let i=0;while(i<t.length-2&&u>t[i+1])i++;const h=t[i+1]-t[i],k=cl((u-t[i])/h),k2=k*k,k3=k2*k,a=f[i],b=f[i+1],p=m[i],n=m[i+1];for(let c=0;c<SZ;c++)o[c]=(2*k3-3*k2+1)*a[c]+(k3-2*k2+k)*h*p[c]+(3*k2-2*k3)*b[c]+(k3-k2)*h*n[c];return o}
@@ -69,11 +71,34 @@ Object.assign(G,{
  // he drinks: the chest is open, the head thrown back
  drink:{T:.95,k:[[0,{}],[.25,{R:[-.72,1.24,.16],L:[.72,1.24,.16],Rd:[-.2,.4,1],Ld:[.2,.4,1],Rp:[-.5,-.8,-.5],Lp:[.5,-.8,-.5],fR:.2,fL:.2,bo:[0,-.24,0,.03],hn:-.34,lun:.35}],[.7,{R:[-.76,1.28,.12],L:[.76,1.28,.12],Rd:[-.2,.4,1],Ld:[.2,.4,1],Rp:[-.5,-.8,-.5],Lp:[.5,-.8,-.5],fR:.25,fL:.25,bo:[0,-.3,0,.0],hn:-.42,lun:.35}],[1,{}]],ev:[]}});
 for(const n in G){G[n].n=n;G[n].tr=track(G[n].k)}
+// ---- up a wall and down from it. The path of the king and the places of his palms on the edge are in climb.js
+const FREE={rw:.9,lw:.9,fR:.35,fL:.35,Rd:[.9,.3,.2],Ld:[-.9,.3,.2],Rp:[-.8,-.5,-.3],Lp:[.8,-.5,-.3]},W_=o=>({...FREE,...o});
+const WALL={
+ climb:{T:1.02,k:[[0,W_({rw:.2,lw:.2,R:[-.42,1.05,.2],L:[.42,1.05,.2],bo:[0,.08,0,.03],lun:.2})],
+  [.13,W_({R:[-.42,.86,-.22],L:[.42,.86,-.22],bo:[-.12,.52,0,.42],lun:.9,hn:-.32})],
+  [.24,W_({R:[-.27,2.0,.42],L:[.27,2.0,.42],bo:[.05,-.12,0,-.04],leg:[1,.35,.35,-.9,1.25],hn:-.3})],
+  [.34,W_({R:[-.27,1.62,.46],L:[.27,1.62,.46],fR:.6,fL:.6,bo:[0,.02,0,0],leg:[1,-.75,1.35,-1.15,1.5],hn:-.24})],
+  [.44,W_({R:[-.27,1.7,.44],L:[.27,1.7,.44],fR:.6,fL:.6,bo:[.06,.16,.03,.05],leg:[1,-.95,1.7,-1.35,1.7],hn:-.3})],
+  [.58,W_({R:[-.27,1.05,.42],L:[.27,1.05,.42],Rp:[-1,-.1,-.4],Lp:[1,-.1,-.4],fR:.45,fL:.45,bo:[.12,.62,.06,.06],leg:[.75,.25,.5,-1.95,1.85],kick:[.6,-.14,.8,.4],hn:-.3})],
+  [.68,W_({R:[-.34,.84,.3],L:[.34,.9,.3],Rp:[-1,0,-.5],Lp:[1,0,-.5],bo:[.2,.66,.05,.1],leg:[0,.3,.7,-1.6,1.7],kick:[1,-.13,.5,.42],hn:-.32})],
+  [.8,W_({R:[-.48,.92,.0],L:[.5,1.16,.34],bo:[.16,.42,.03,.12],kick:[.8,-.13,.12,.42],lun:.6,hn:-.2})],
+  [.89,W_({R:[-.5,.98,.08],L:[.52,1.12,.3],bo:[.1,.36,0,.36],lun:.95,hn:-.16})],
+  [1,W_({rw:.15,lw:.15,R:[-.42,1.05,.2],L:[.42,1.05,.2],bo:[0,.06,0,.04],lun:.35})]]},
+ hop:{T:.72,k:[[0,W_({rw:.3,lw:.3,R:[-.42,1.05,.2],L:[.42,1.05,.2],bo:[0,.12,0,.1],lun:.4})],
+  [.16,W_({R:[-.5,1.0,-.2],L:[.5,1.0,-.2],bo:[0,.3,0,.16],leg:[.6,-.5,.6,.3,.5],hn:.1})],
+  [.38,W_({R:[-.72,1.55,.1],L:[.74,1.6,.14],bo:[.08,-.02,0,0],leg:[1,-.95,1.05,.12,1.0],hn:.3})],
+  [.6,W_({R:[-.66,1.7,.2],L:[.68,1.62,.2],bo:[.04,.12,0,0],leg:[1,-.5,.55,-.12,.5],hn:.34})],
+  [.72,W_({R:[-.3,.62,.42],L:[.58,1.12,-.1],bo:[.16,.62,0,.5],lun:1.1,hn:-.2,fR:.9})],
+  [.84,W_({R:[-.32,.6,.4],L:[.58,1.1,-.1],bo:[.16,.6,0,.5],lun:1.1,hn:-.24,fR:.9})],
+  [1,W_({rw:.15,lw:.15,R:[-.42,1.05,.2],L:[.42,1.05,.2],bo:[0,.06,0,.05],lun:.35})]]}};
+for(const n in WALL){WALL[n].n=n;WALL[n].tr=track(WALL[n].k)}
+export function wallPose(n,u,o){sample(WALL[n].tr,min(1,u),o.r||(o.r=row(BASE)));unrow(o.r,o);o.claw=0;o.ff=0;o.kick[4]=1;return o}
+export const wallMove=n=>MOVES.indexOf(WALL[n]),wallT=n=>WALL[n].T;
 // what follows what: each row is one thought. The last blow of a row ends it
 const ROWS={man:[['jab','cross','hookL','kick'],['cross','hookL','upper'],['jab','jab','cross','back'],['bodyR','hookL','elbow','kickL'],['claw','clawL','head'],['jab','upper','smash'],['hookL','body','upper'],['cross','clawL','back'],['elbow','elbowL','kick'],['jabR','crossL','hook','smash']],
  big:[['body','bodyR','hook','leap'],['kick','cross','crossL','leapL'],['claw','clawL','smash'],['bodyR','upperL','kick'],['cross','body','hook','smash'],['clawL','claw','leap']]};
 // the hands of a friend over the network: only the picture. S.fm: which movement, S.fu: how far it has gone
-const REST=row({rw:0,lw:0,bo:[0,.05,0,.02],lun:0,fR:.42,fL:.42,R:[-.42,1.05,.2],L:[.42,1.05,.2]}),GUARD=row(BASE),MOVES=[...Object.values(B),...Object.values(G),{n:'hold',T:1,tr:track([[0,HD({})],[1,HD({})]])}];
+const REST=row({rw:0,lw:0,bo:[0,.05,0,.02],lun:0,fR:.42,fL:.42,R:[-.42,1.05,.2],L:[.42,1.05,.2]}),GUARD=row(BASE),MOVES=[...Object.values(B),...Object.values(G),...Object.values(WALL),{n:'hold',T:1,tr:track([[0,HD({})],[1,HD({})]])}];
 export function makeFists(){const cur=row(BASE),tgt=row(BASE),K=unrow(row(BASE),{});let fight=0,was=-1;return(S,dt,sp,near)=>{const Q=MOVES[S.fm];if(S.fm!==was){was=S.fm;cur[OFF.spin]=wrap(cur[OFF.spin])}fight+=((near||Q?1:0)-fight)*min(1,dt*(Q?14:3));
  if(Q){S.fu=min(1,S.fu+dt/Q.T);sample(Q.tr,S.fu,tgt)}else{const run=cl((sp-6)/4),k=sm(fight)*(1-.75*run),br=sin(performance.now()/385);for(let i=0;i<SZ;i++)tgt[i]=REST[i]+((i===OFF.spin?0:GUARD[i])-REST[i])*k;tgt[OFF.R+1]+=.018*br*k;tgt[OFF.L+1]+=.018*br*k;tgt[OFF.lun]*=1-cl(sp/2);if(sp>1)tgt[OFF.bo]*=.35}
  const e=1-exp(-dt*(Q?46:11));for(let i=0;i<SZ;i++)cur[i]+=(tgt[i]-cur[i])*e;unrow(cur,K);K.claw=(1-K.rw)*(1-cl(sp/9)*.7);K.ff=Q&&Q.ff||0;K.kick[4]=Q&&Q.on==='KL'?0:1;if(K.kick[0]<.02)K.kick=[0,0,0,0,K.kick[4]];return K}}
@@ -94,7 +119,7 @@ export function makeHands(X){const {S,hero,king,fx,FX,H}=X,gore=makeGore(X.scene
   if(l.length>2&&!B[n].all&&random()<.55){const f=o?atan2(o.g.position.x-hero.position.x,o.g.position.z-hero.position.z):hero.rotation.y;if(l.some(z=>abs(wrap(atan2(z.g.position.x-hero.position.x,z.g.position.z-hero.position.z)-f))>1.6)||l.length>4)n=random()<.6?pick(['back','backL']):'smash'}
   if(!o&&B[n].near)n='cross';if(o&&B[n].hop&&!big)n='smash';if(B[n].m===lastB)n=pick(['cross','hookL','claw','upper','kick'].filter(q=>B[q].m!==lastB));lastB=B[n].m;return n}
  function begin(n,o){const Q=B[n];m={Q,n,o,t:0,end:!rowNow.length};rowT=1.5;const h=hero.position;m.f=o?atan2(o.g.position.x-h.x,o.g.position.z-h.z):lead()??(X.touch()?hero.rotation.y:S.camYaw);m.big=o?o.g.scale.x>1.32:false;m.air=0;return m}
- const free=()=>on&&S.down<=0&&!S.cine&&!S.swim&&!S.air&&!(S.dash>0);
+ const free=()=>on&&!S.clb&&S.down<=0&&!S.cine&&!S.swim&&!S.air&&!(S.dash>0);
  function strike(){if(!free())return false;if(g){if(g.n!=='hold'){g.want='hit';return true}return attack()}if(m){if(m.t>m.Q.T*.3)want=.35;return false}const o=aimAt();begin(next(o),o);return true}
  // where the blow should land on this very body
  const spot=(z,to,o)=>{const s=z.g.scale.x;if(to==='belly')return boneAt(z,s>2?BONE.PEL:BONE.SPI,o);if(to==='chest'||s>1.9&&!(m&&m.Q.hop))return boneAt(z,BONE.CHE,o);boneAt(z,BONE.HEA,o);o.y+=.07*s;return o};
