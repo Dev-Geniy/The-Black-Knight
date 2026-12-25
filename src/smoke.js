@@ -11,7 +11,7 @@ const sheet=(()=>{const n=128,c=document.createElement('canvas');c.width=c.heigh
 const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{h:{value:600},t:{value:sheet}},
  vertexShader:'attribute vec4 tint;attribute vec4 dat;varying vec4 c;varying vec4 d;uniform float h;void main(){c=tint;d=dat;vec4 q=modelViewMatrix*vec4(position,1.);gl_PointSize=min(420.,dat.x*h/max(.35,-q.z));c.a*=smoothstep(.5,1.6,-q.z);gl_Position=projectionMatrix*q;}',
  fragmentShader:'uniform sampler2D t;varying vec4 c;varying vec4 d;void main(){vec2 u=gl_PointCoord-.5;float s=sin(d.y),k=cos(d.y);u=vec2(u.x*k-u.y*s,u.x*s+u.y*k);if(max(abs(u.x),abs(u.y))>.5)discard;vec2 o=vec2(mod(d.z,2.),floor(d.z*.5))*.5;vec4 e=texture2D(t,vec2(o.x,.5-o.y)+(vec2(u.x,-u.y)+.5)*.496+.002);float a=c.a*e.a;if(a<.004)discard;gl_FragColor=vec4(c.rgb*(.45+1.15*e.r),a);\n#include <colorspace_fragment>\n}'});
-const pts=new THREE.Points(g,m);pts.frustumCulled=false;pts.renderOrder=4;scene.add(pts);export const smokePts=pts;let next=0,acc=0,T=0,heat=0;
+export const billow=m;const pts=new THREE.Points(g,m);pts.frustumCulled=false;pts.renderOrder=4;scene.add(pts);export const smokePts=pts;let next=0,acc=0,T=0,heat=0;
 const add=(x,y,z,o)=>{const i=next;next=(next+1)%N;Object.assign(P[i],{t:0,q:Math.random()*6.28,w:(Math.random()-.5)*1.4,d:Math.floor(Math.random()*4),hot:0},o);pos.setXYZ(i,x,y,z)};
 const v=new THREE.Vector3(),n=new THREE.Vector3(),q=new THREE.Quaternion(),old=new THREE.Vector3(),vel=new THREE.Vector3(),R=(a,b)=>a+Math.random()*(b-a);
 // every seam: [bone, centre, half width, half depth, how much, size]; the smoke leaves around the ring
