@@ -1,6 +1,6 @@
 // ===== woods, bushes, grass and stones: everything is drawn in crowds and is laid out by numbers, always the same way
 import * as THREE from 'three';
-import {R,V,phone} from './world.js';
+import {R,V,phone} from './world.js';import {PLAIN} from './detail.js';
 import {U,AIR,ROCKG,wire,H,Hq,slopeAt,pathAt,ground,water,lay,wood,INFO} from './isle.js';
 const cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const hsh=(a,b,c)=>{let h=Math.imul(a|0,374761393)+Math.imul(b|0,668265263)+Math.imul(c|0,2147483647-1024)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
@@ -76,7 +76,13 @@ function farMat(t){const m=new THREE.ShaderMaterial({side:THREE.DoubleSide,unifo
 const RVS=`attribute vec3 iP,iS,iT;attribute vec4 iQ;varying vec3 vW,vM,vN3,vC;vec3 rq(vec3 v){return v+2.*cross(iQ.xyz,cross(iQ.xyz,v)+iQ.w*v);}
 `;
 export function rockMat(){const m=new THREE.MeshLambertMaterial();m.fog=false;m.onBeforeCompile=s=>{wire(s,['tA','tN','tW']);s.vertexShader=RVS+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=normalize(rq(normal/iS));vN3=objectNormal;vC=iT;').replace('#include <begin_vertex>','vM=position*iS;vec3 transformed=rq(vM)+iP;vW=transformed;');
-  s.fragmentShader='varying vec3 vW,vM,vN3,vC;uniform sampler2D tW;\n'+AIR+ROCKG+s.fragmentShader.replace('#include <map_fragment>',`vec3 n0=normalize(vN3),rn,r2;vec4 r=rockTri(vW,n0,.21,4.,rn),q=rockTri(vW+3.,n0,.052,4.,r2);vec3 gc=mix(r.rgb,q.rgb,.4)*1.5*vC;float mc=texture2D(tW,vW.xz*.02+vW.y*.013).r;gc*=mix(.75,1.25,mc);float up=smoothstep(.35,.85,n0.y+(mc-.5)*.7+r.a*.2);float snow=smoothstep(185.,235.,vW.y+(mc-.5)*50.)*step(.7,vC.b),moss=(1.-snow)*up*step(abs(vC.r-1.),.12)*.75;if(moss>.01)gc=mix(gc,lin(texture(tA,vec3(vW.xz*.22,8.)).rgb)*1.5,moss);gc=mix(gc,vec3(.46,.49,.54),snow*up);diffuseColor.rgb=gc*mix(.55,1.,smoothstep(-.6,.3,n0.y));vec3 gN=normalize(n0+rn*.55+r2*.45);`).replace('#include <normal_fragment_begin>','float faceDirection=1.;vec3 normal=normalize((viewMatrix*vec4(gN,0.)).xyz);vec3 nonPerturbedNormal=normalize(vNormal);').replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.rgb=air(gl_FragColor.rgb,vW);').replace('#include <fog_fragment>','')};
+  s.fragmentShader='varying vec3 vW,vM,vN3,vC;uniform sampler2D tW;\n'+AIR+ROCKG+s.fragmentShader.replace('#include <map_fragment>',`vec3 n0=normalize(vN3),rn,r2;
+#if ${PLAIN}
+vec4 r=rockTri(vW,n0,.21,4.,rn),q=r;r2=rn;
+#else
+vec4 r=rockTri(vW,n0,.21,4.,rn),q=rockTri(vW+3.,n0,.052,4.,r2);
+#endif
+vec3 gc=mix(r.rgb,q.rgb,.4)*1.5*vC;float mc=texture2D(tW,vW.xz*.02+vW.y*.013).r;gc*=mix(.75,1.25,mc);float up=smoothstep(.35,.85,n0.y+(mc-.5)*.7+r.a*.2);float snow=smoothstep(185.,235.,vW.y+(mc-.5)*50.)*step(.7,vC.b),moss=(1.-snow)*up*step(abs(vC.r-1.),.12)*.75;if(moss>.01)gc=mix(gc,lin(texture(tA,vec3(vW.xz*.22,8.)).rgb)*1.5,moss);gc=mix(gc,vec3(.46,.49,.54),snow*up);diffuseColor.rgb=gc*mix(.55,1.,smoothstep(-.6,.3,n0.y));vec3 gN=normalize(n0+rn*.55+r2*.45);`).replace('#include <normal_fragment_begin>','float faceDirection=1.;vec3 normal=normalize((viewMatrix*vec4(gN,0.)).xyz);vec3 nonPerturbedNormal=normalize(vNormal);').replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.rgb=air(gl_FragColor.rgb,vW);').replace('#include <fog_fragment>','')};
   m.depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});m.depth.onBeforeCompile=s=>{s.vertexShader='attribute vec3 iP,iS;attribute vec4 iQ;vec3 rq(vec3 v){return v+2.*cross(iQ.xyz,cross(iQ.xyz,v)+iQ.w*v);}\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=rq(position*iS)+iP;')};return m}
 const RA=[['iP',3],['iS',3],['iQ',4],['iT',3]];
 // 0 boulder, 1 slab, 2 spire, 3 six-sided pillar, 4 pebble
@@ -94,13 +100,16 @@ function grassMat(R0){const m=new THREE.MeshLambertMaterial({side:THREE.DoubleSi
 const CS=48,PS=20,GEO=[];
 // nothing grows on the grave of the king of sand
 const bare=T=>{const p=T.length&&INFO.places.find(p=>(p.id==='sand'||p.id==='siren')&&Math.hypot(T[0]+p.e,T[2]-p.n)<120);const y_=T.length&&Math.hypot(T[0]-496,T[2]-185)<120;if(y_)T=((o,q)=>{for(let i=0;i<q.length;i+=8)if(Math.hypot(q[i]-496,q[i+2]-185)>30)o.push(...q.slice(i,i+8));return o})([],T);const e_=T.length&&Math.hypot(T[0]-(-348),T[2]-(-270))<230;if(!p&&!e_)return T;const o=[];for(let i=0;i<T.length;i+=8)if(!(p&&Math.hypot(T[i]+p.e,T[i+2]-p.n)<=38)&&!(e_&&(Math.hypot(T[i]+335,T[i+2]+205)<=36||[[-308,-292],[-402,-340],[-333,-354]].some(q=>Math.hypot(T[i]-q[0],T[i+2]-q[1])<8))))o.push(...T.slice(i,i+8));return o};
-export class Flora{constructor(q){const far=q>1?1:q?.8:.55;this.R=phone?48:q>1?105:q?80:58;this.F1=(phone?230:440)*far;this.F2=(phone?430:1050)*far;this.RP=phone?34:q?78:52;this.RG=phone?20:q>1?46:q?36:24;this.RR=phone?170:420*far;this.g=new THREE.Group();this.cells=new Map();this.pl=new Map();this.gc=new Map();this.dead=new Set();this.act=new Map();this.at=V(1e9,0,0);this.ap=V(1e9,0,0);this.ag=V(1e9,0,0);this.solid=[]}
+// how far things grow by the level of the picture: trees, their pictures (near and far rows), bushes, grass, stones
+const REACH=q=>phone?[48,230*(q>1?1:q?.8:.55),430*(q>1?1:q?.8:.55),34,20,170]:[[44,220,520,34,15,190],[80,350,840,78,36,336],[105,440,1050,78,46,420],[125,500,1200,92,58,480]][q];
+export class Flora{constructor(q){[this.R,this.F1,this.F2,this.RP,this.RG,this.RR]=REACH(q);this.g=new THREE.Group();this.cells=new Map();this.pl=new Map();this.gc=new Map();this.dead=new Set();this.act=new Map();this.at=V(1e9,0,0);this.ap=V(1e9,0,0);this.ag=V(1e9,0,0);this.solid=[]}
   *make(){for(let i=0;i<MODELS.length;i++){sd=i*77+3;GEO[i]=MODELS[i]().geo();if(i%4===3)yield}this.m=treeMat(this.R);this.mp=treeMat(this.RP);this.mBig=treeMat(1e6);this.tr=GEO.map((g,i)=>{const c=new Crowd(g,i>10?this.mp:this.m,TA);this.g.add(c.o);return c});yield;const t=photo();this.fm=farMat(t);this.fm.uniforms.uR.value=this.R;yield;const q=new THREE.InstancedBufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute([-1,0,0,1,0,0,-1,1,0,1,1,0],3));q.setIndex([0,1,2,1,3,2]);this.far=new Crowd(q,this.fm,[['iP',4],['iR',3]],false);this.far.grow(phone?9000:40000);this.g.add(this.far.o);
     this.rm=rockMat();this.rk=[0,1,2,3,4].map(k=>{const c=new Crowd(stoneGeo(k),this.rm,RA);this.g.add(c.o);return c});this.big=[0,1,2,3,4].map(k=>{const c=new Crowd(stoneGeo(k),this.rm,RA);this.g.add(c.o);return c});yield;
     this.gm=grassMat(this.RG);this.gr=[tuft(),tuft(1)].map(g=>{const c=new Crowd(g,this.gm,[['iP',4],['iT',4]],false);this.g.add(c.o);return c});
     const s=new G();s.tube([V(0,-.4,0),V(0,.25,0),V(.02,.55,0)],[1.25,1.02,.95],9,1,[.55,.8]);const c=s.v(V(0,.6,0),V(0,1,0),0,0,1.5,.55,0),b=[];for(let i=0;i<=9;i++)b.push(s.v(V(Math.cos(i/9*6.283)*.95,.55+.06*Math.sin(i*2),Math.sin(i/9*6.283)*.95),V(0,1,0),.5,.02*i,1.5,.62,0));for(let i=0;i<9;i++)s.i.push(c,b[i+1],b[i]);this.st=new Crowd(s.geo(),this.m,TA);this.g.add(this.st.o)}
   // fewer things around when the device is late; k: 0.4 to 1
-  scale(k){this.k=k;const o=this.o0||(this.o0=[this.R,this.F1,this.F2,this.RP,this.RG,this.RR]);[this.R,this.F1,this.F2,this.RP,this.RG,this.RR]=o.map((v,i)=>i===0?Math.max(44,v*k):v*k);this.m.uR.value=this.R;this.mp.uR.value=this.RP;this.fm.uniforms.uR.value=this.R;this.gm.uG.value=this.RG;this.dirty=2;this.ag.set(1e9,0,0)}
+  level(q){if(phone)return;this.o0=REACH(q);this.scale(this.k||1)}
+  scale(k){this.k=k;const o=this.o0||(this.o0=[this.R,this.F1,this.F2,this.RP,this.RG,this.RR]);[this.R,this.F1,this.F2,this.RP,this.RG,this.RR]=o.map((v,i)=>i===0?Math.max(phone?44:36,v*k):v*k);this.m.uR.value=this.R;this.mp.uR.value=this.RP;this.fm.uniforms.uR.value=this.R;this.gm.uG.value=this.RG;this.dirty=2;this.ag.set(1e9,0,0)}
   key(x,z){return Math.floor(x/CS+64)*256+Math.floor(z/CS+64)}
   // trees and big stones of one square
   cell(k){let c=this.cells.get(k);if(c)return c;const cx=(Math.floor(k/256)-64)*CS,cz=(k%256-64)*CS,T=[],Q=[],m=9,s=CS/m;
