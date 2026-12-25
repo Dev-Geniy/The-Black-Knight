@@ -1,5 +1,5 @@
 // The pause menu and the settings: a war banner that hangs over the picture. One pennant shows where you are, a light plate shows what is chosen.
-import {makeFlag} from './kmflag.js';
+import {makeFlag,velvet} from './kmflag.js';
 // The pages are plain lists of rows given by the game, see kmset.js; this file only draws them and walks between them.
 const CSS=`
 .km{position:fixed;inset:0;z-index:30;display:none;color:var(--bone);font:400 18px/1.35 Philosopher,Georgia,serif;user-select:none;-webkit-user-select:none;text-align:left;
@@ -22,8 +22,8 @@ const CSS=`
 .km-ban h1{padding:0 30px}.km-where{padding:5px 30px 0;color:var(--mut);font-size:17px}
 .km-list{margin:20px -26px 0 0;padding:2px 26px 4px 0;overflow:auto;touch-action:pan-y;scrollbar-width:none;display:flex;flex-direction:column}.km-list::-webkit-scrollbar{display:none}
 .km .km-i{position:relative;flex:none;display:flex;align-items:center;width:100%;min-height:58px;padding:4px 30px;font:400 27px/1.1 Forum,Philosopher,serif;z-index:0}
-.km-i:before{content:"";position:absolute;z-index:-1;inset:3px -20px 3px 0;background:linear-gradient(#ffffff1c,#0000 45%,#0000003d),var(--red);clip-path:polygon(0 0,100% 0,calc(100% - 15px) 50%,100% 100%,0 100%);transform:scaleX(0);transform-origin:0 50%;transition:transform .15s ease-out}
-.km-i.cur:before{transform:none;background:linear-gradient(#ffffff14,#0000 45%,#0000003d),var(--redd)}.km-i.lit:before{transform:none;background:linear-gradient(#ffffff1c,#0000 45%,#0000003d),var(--red)}
+.km-i:before{content:"";position:absolute;z-index:-1;inset:3px -20px 3px 0;background:var(--velvet,none) 0 50%/100% 100%,#4c0f1b;clip-path:polygon(0 0,100% 0,calc(100% - 15px) 50%,100% 100%,0 100%);transform:scaleX(0);transform-origin:0 50%;transition:transform .15s ease-out}
+.km-i.cur:before{transform:none;filter:brightness(.62)}.km-i.lit:before{transform:none;filter:none}
 .km-i.lit,.km-i.cur{color:#fff6e4}.km-i.back{color:var(--mut)}.km-i.back.lit{color:#fff6e4}.km-i+.km-i.gap{margin-top:12px}
 /* the sheet beside it */
 .km-sheet{position:absolute;z-index:1;top:0;bottom:0;left:calc(var(--bl) + var(--bw) - 24px + env(safe-area-inset-left));right:0;max-width:900px;display:none;flex-direction:column;padding:34px calc(34px + env(safe-area-inset-right)) 26px 74px;background:linear-gradient(90deg,#0b0c10f7,#12141af2 60%);box-shadow:inset -1px 0 0 #ffffff1a}
@@ -72,7 +72,7 @@ const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L1
 CREST='<svg class="km-crest" viewBox="0 0 74 46" aria-hidden="true"><path d="M7 30L1 6l12 12L17 2l9 15L37 0l11 17 9-15 4 16L73 6l-6 24zM8 34h58v4H8zM12 41h50v4H12z"/></svg>';
 export function makeMenu(root,X){
   // X: pages (name -> page), sound(kind), onClose(), touch
-  const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);root.className='km';root.setAttribute('role','dialog');root.setAttribute('aria-label','Меню');
+  const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);root.className='km';document.documentElement.style.setProperty('--velvet',`url(${velvet()})`);root.setAttribute('role','dialog');root.setAttribute('aria-label','Меню');
   root.innerHTML=`<div class="km-shade"></div><nav class="km-ban"><div class="km-cloth"><i></i></div><div class="km-rod"></div>${CREST}<h1></h1><p class="km-where"></p><div class="km-list"></div></nav><section class="km-sheet"><h2></h2><p></p><div class="km-rows"></div><div class="km-foot"></div></section>`;
   const q=s=>root.querySelector(s),wind=makeFlag(q('.km-cloth'),q('.km-ban')),list=q('.km-list'),rows=q('.km-rows'),foot=q('.km-foot'),wide=()=>innerWidth>=640;
   let stack=[],lit=null,kb=false,live=[],covered=null;const mem={},at={};
