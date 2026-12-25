@@ -3,9 +3,9 @@ import clay;from clay import *;CLEATHER=2;lib.king(1,ctypes.c_float(.0006),ctype
 S0=0x33363d;S1=0x282a31;ED=0x4a4e58;AU=0x3c3f47;BK=0x0f0f13;LE=0x1b1512;CL=0x11141b;FR=0x8c9aac;BL=0x7a8294;GOLD=clay.BLACK;STEEL=clay.BLACK
 B1='hips spine chest neck head'.split()
 SIDE='scap ua fa ha fg1 fg2 th1 pa1 pa2 pa3 pa4 ec thg shn ft toe kc ts1 ts2 ts3'.split()
-MISC='fa1 fa2 fa3 cul chain dag pouch gor sword'.split()
+MISC='fa1 fa2 fa3 cul chain dag pouch gor sword rod'.split()
 BN=B1+[s+n for n in'LR' for s in SIDE]+MISC;BI=clay.BI;BI.clear();BI.update({n:i for i,n in enumerate(BN)})
-J={'hips':A(0,1.0,0),'spine':A(0,1.16,-.01),'chest':A(0,0,0),'neck':A(0,1.665,-.015),'head':A(0,1.72,0),'fa1':A(0,1.225,0),'fa2':A(0,1.175,0),'fa3':A(0,1.125,0),'cul':A(0,1.09,-.13),'chain':A(.0,1.55,.2),'dag':A(-.17,1.09,-.09),'pouch':A(.185,1.09,-.06),'gor':A(0,1.665,-.01),'sword':A(1.25,.35,0)}
+J={'hips':A(0,1.0,0),'spine':A(0,1.16,-.01),'chest':A(0,0,0),'neck':A(0,1.665,-.015),'head':A(0,1.72,0),'fa1':A(0,1.225,0),'fa2':A(0,1.175,0),'fa3':A(0,1.125,0),'cul':A(0,1.09,-.13),'chain':A(.0,1.552,.155),'rod':A(0,1.078,.19),'dag':A(-.17,1.09,-.09),'pouch':A(.185,1.09,-.06),'gor':A(0,1.665,-.01),'sword':A(1.25,.35,0)}
 D={}
 for n,s in(('L',1),('R',-1)):
     sh=A(s*.212,1.625,-.005);el=sh+A(s*.092,-.35,-.004);wr=el+A(s*.068,-.318,.012);pa=wr+A(s*.016,-.085,.0)
@@ -65,6 +65,17 @@ def mir(l,s=-1):return [(q*np.array([s,1]),w) for q,w in l]
 def buckle(f,c,R,w,bone):
     f.box(c,(w,w*.8,.0035),BLACK,ED,bone,R=R,r=.003,layer='bk');f.cut('box',c,(w*.62,w*.45,.02),R=R,layer='bk',k=.002);f.cap(c+R@A(0,-w*.7,.002),c+R@A(0,w*.8,.005),.0022,.0016,BLACK,ED,bone,layer='bk',k=0)
 
+# the outermost surface of several pieces: what is laid on the armour is laid on top of all of it
+def outer(names,p,d,gap=0):
+    p=np.asarray(p,float).reshape(-1,3);d=np.broadcast_to(np.asarray(d,float),p.shape).copy();d/=np.linalg.norm(d,axis=1,keepdims=True);o=np.full(len(p),9.);
+    for n in names:q=P[n][0].snap(p,d);t=((q-p)*d).sum(1);o=np.where((q[:,0]<1e8)&(t<o),t,o)
+    return p+d*(o-gap)[:,None],o<9
+def even(p,step):# points at equal distances along a line
+    p=np.asarray(p,float);d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];n=max(2,int(round(d[-1]/step)));t=np.linspace(0,d[-1],n+1);return np.stack([np.interp(t,d,p[:,i]) for i in range(3)],1)
+def smooth(z,n=2):
+    for _ in range(n):z=np.maximum(z,np.convolve(np.pad(z,1,'edge'),[.25,.5,.25],'valid'))
+    return z
+MARK={}
 def build():
     # ---- under the iron: mail and padded leather, soft, bends at the joints
     f=piece('under',.45,.005);M_=MAIL;mc=0x1c1d22
@@ -95,7 +106,8 @@ def build():
     for i in range(7):y=1.56-i*.047;f.cap((0,y,-.146+.004*i),(0,y-.034,-.16+.004*i),.017,.009,BLACK,S1,'chest',layer='sp',k=.006)
     for s in(-1,1):f.draw(fan([bz((.012,1.3),(.06,1.36),(.12,1.4+.05*i),(.18-.03*i,1.42+.06*i)) for i in range(4)],(.5,.9),.0026,twig=False),flat((0,0,0),(1,0,0),(0,1,0),(0,0,-1),s,.4))
     # ---- throat
-    f=piece('gorget',.6);f.plate((0,1.632,-.006),rot(),.045,.142,.122,BLACK,S0,'gor',sz=.98,bead=.0045,pt=.03,keel=.006,layer='m');f.plate((0,1.6,-.008),rot(),.03,.165,.13,BLACK,S0,'chest',sz=.95,bead=.004,pt=.045,keel=.006,layer='m2');[horn(f,(math.sin(a)*.124,1.674,-.006+math.cos(a)*.122),(math.sin(a)*.55,1,math.cos(a)*.55),.05 if i%2 else .075,.0085,'gor',bend=A(math.sin(a)*.3,.2,math.cos(a)*.3),n=4) for i,a in enumerate(np.linspace(1.05,5.23,13))]
+    f=piece('gorget',.6);f.plate((0,1.632,-.003),rot(),.045,.142,.124,BLACK,S0,'gor',sz=1.05,bead=.0045,pt=.03,keel=.004,layer='m');f.cut('ell',(0,1.690,.142),(.040,.042,.030),layer='m',k=.004);f.plate((0,1.6,-.008),rot(),.03,.165,.13,BLACK,S0,'chest',sz=.95,bead=.004,pt=.045,keel=.006,layer='m2');# the thorns stand on the lower ring and lean away: the helm turns and nods inside them without touching
+    [horn(f,(math.sin(a)*.163,1.612,-.008+math.cos(a)*.132),(math.sin(a)*1.25,.62,math.cos(a)*1.25),(.056 if i%2 else .038)*(1-.35*abs(math.sin(a))**4),.0088,'chest',bend=A(0,.45,0),n=4) for i,a in enumerate(np.linspace(1.5,4.7832,9))]
     # ---- waist: lames that slide over one another
     for i in range(3):
         b='fa%d'%(i+1);f=piece('fauld%d'%i,.8);y=1.222-i*.048;a=.158+.007*i;f.plate((0,y,.003),rot(),.032,a+.016,a,BLACK,(S0,S1,S0)[i],b,sz=.87+.01*i,pt=.022,peak=-.006,keel=.007,flare=.004,bead=.0036,kw=.12,layer='m');rivets(f,[(s*(a+.012)*math.sin(q),y-.01,.003+(a+.012)*.88*math.cos(q)) for s in(-1,1) for q in(1.25,)],.0055,b)
@@ -239,11 +251,38 @@ def build():
     for s in(-1,1):
         for q,l in((.25,.075),(-.18,.066),(-.6,.045)):f.cap(c+A(s*.012,q*.02,.002),c+A(s*l,q*l*.55+.0,-.012-.1*l),.0085,.003,BLACK,S0,'chest',sz=.6,layer='g',k=.006)
         f.draw(curl((.006,-.045),-.2,.055,1.8,.002,1)+curl((.006,-.07),.1,.04,-1.8,.0017,0),flat(c,(1,0,0),(0,1,0),(0,0,1),s,.2))
-    # ---- chain of the mantle, purse, dagger
-    f=piece('chain',.7,.003);r_=lambda t:A(-.1+.2*t,1.545-.05*math.sin(t*3.1416),.186+.012*math.sin(t*3.1416)-.0*t)
-    for i in range(17):t=(i+.5)/17;p=r_(t);q=r_(t+.02)-r_(t-.02);f.tor(p,.0066,.0021,BLACK,ED,'chain',R=axis(q/np.linalg.norm(q))@rot(0,1.57*(i%2),0)@rot(1.5708,0,0),sx=1.35,layer='m',k=0)
+    # ---- two chains of the breast hang from rosettes, below the clasp and over the plates
+    f=piece('rosette',4.0,.003);C_=J['chain'];RO=[]
+    for s in(-1,1):
+        q,_=outer(('breast',),[(s*.128,C_[1],.5)],(0,0,-1));c=q[0]+A(0,0,.002);n=face((s*.42,.35,1));f.ell(c,(.0185,.0185,.007),BLACK,S0,'chest',R=n,layer='g',k=.004);f.tor(c+n@A(0,0,.003),.0165,.0028,BLACK,ED,'chest',R=n@rot(1.5708,0,0),layer='g',k=.002);f.ell(c+n@A(0,0,.007),(.008,.008,.007),BLACK,ED,'chest',R=n,layer='g',k=.003)
+        for i in range(8):an=i*.7854;f.cap(c+n@A(0,0,.006),c+n@A(math.cos(an)*.015,math.sin(an)*.015,.004),.0026,.0014,BLACK,ED,'chest',layer='g',k=.002)
+        RO.append(c+n@A(0,-.004,.012));f.tor(RO[-1]+A(0,-.008,0),.0068,.0022,BLACK,ED,'chest',R=rot(1.5708,0,0),layer='ri',k=0)
+    # the links themselves are bodies of their own in the game (src/chains.js), here is the line on which they rest
+    for nm,dip,rad in(('c1',.098,.0066),('c2',.142,.0056)):
+        t=np.linspace(-1,1,61);x=t*RO[1][0];y=RO[0][1]-.012-dip*(1-t*t*(.86+.14*t*t));q,_=outer(('breast','clasp'),np.stack([x,y,0*x+.5],1),(0,0,-1),rad+.0012);q[:,2]=smooth(q[:,2],3);e=np.clip((np.abs(t)-.86)/.14,0,1);q[:,2]=q[:,2]*(1-e)+np.maximum(q[:,2],RO[0][2])*e;MARK[nm]=even(np.r_[[RO[0]],q[2:-2],[RO[1]]],.012)
+    # ---- a chain round the belt, over everything that hangs there; on it, by five rings, the bar with the front cloth
+    f=piece('girdle',3.0,.003);W_=('belt','fauld2','ts1L','ts1R','ts3L','ts3R','culet');ra=lambda a:np.stack([np.sin(a),0*a,np.cos(a)],1)
+    def ring(a,y,gap):q,_=outer(W_,ra(a)*.6+np.stack([0*a,y,0*a],1),-ra(a),gap);return q
+    hk=(1.22,2.72);yb=lambda a:1.101-.030*np.maximum(0,1-(a/1.22)**2)
+    for lo,hi in((-hk[0],hk[0]),(hk[1],6.2832-hk[1])):
+        a=np.linspace(lo,hi,90);y=yb(a) if lo<0 else 1.099-.016*(1-((a-3.1416)/(3.1416-hk[1]))**2);q=ring(a,y,.0082);rr=np.hypot(q[:,0],q[:,2]);r2=smooth(rr,6);q[:,0]*=r2/rr;q[:,2]*=r2/rr;MARK['g1' if lo<0 else 'g2']=even(q,.012)
+        for e in(q[0],q[-1]):n=A(e[0],0,e[2]);n/=np.linalg.norm(n);R=face(n);f.ell(e-n*.004,(.0135,.0165,.006),BLACK,S0,'hips',R=R,layer='h',k=.003);f.cap(e+A(0,.009,0),e+n*.012+A(0,.002,0),.003,.0026,BLACK,ED,'hips',layer='h',k=.003);f.cap(e+n*.012+A(0,.002,0),e+n*.009-A(0,.009,0),.0026,.001,BLACK,ED,'hips',layer='h',k=.002)
+        if lo<0:FR_=q
+    fz=lambda x:np.interp(x,FR_[:,0],FR_[:,2]);fy=lambda x:np.interp(x,FR_[:,0],FR_[:,1])
+    f=piece('rod',5.0,.003);x=np.linspace(-.142,.142,25);q,_=outer(('belt','ts1L','ts1R'),np.stack([x,0*x+1.040,0*x+.5],1),(0,0,-1),.013);z=smooth(q[:,2],6);z=np.maximum(z,z[::-1]);z=np.maximum(z,.196-1.25*x*x);BAR=np.stack([x,0*x+1.040,z],1);f.path(BAR,[.0062]*25,BLACK,S0,'rod',layer='m',k=.002)
+    for i in(0,24):d=BAR[i]-BAR[abs(i-1)];d/=np.linalg.norm(d);f.ell(BAR[i],(.0095,.0095,.0095),BLACK,ED,'rod',layer='m',k=.003);f.cap(BAR[i],BAR[i]+d*.03,.0062,.0006,BLACK,ED,'rod',layer='m',k=.002)
+    MARK['bar']=BAR;bz_=lambda x_:np.interp(x_,x,z);RX=(-.112,-.056,0,.056,.112)
+    # ---- the yoke of the cloak: a leather band over the shoulder blades, riveted to the back plate, held by two great brooches
+    f=piece('yoke',3.0,.0034);a=np.linspace(-1,1,33);x=a*.178;y=1.532+.046*np.abs(a)**2.2;q,ok=outer(('back','gorget','under'),np.stack([x,y,0*x-.6],1),(0,0,1),.010);z=-smooth(-q[:,2],5);YK=np.stack([x,y,z],1);MARK['yoke']=YK
+    for i in range(32):
+        c=(YK[i]+YK[i+1])/2;d=YK[i+1]-YK[i];l=np.linalg.norm(d);d/=l;n=A(d[2],0,-d[0]);n=n*(-1 if n[2]>0 else 1);n/=np.linalg.norm(n);u=np.cross(n,d);f.box(c,(l/2+.003,.017,.0042),LEATHER,LE,'chest',R=np.stack([d,u,n],1),r=.003,layer='m',k=.004)
+        for q_ in(-1,1):f.cap(YK[i]+u*.0145*q_+n*.004,YK[i+1]+u*.0145*q_+n*.004,.0017,.0017,LEATHER,0x2a201a,'chest',layer='m',k=.001)
+        if i%4==2:f.ell(c+n*.005,(.0062,.0062,.0045),BLACK,ED,'chest',R=face(n),layer='m',k=.001)
+    for s in(-1,1):
+        c=YK[-1 if s>0 else 0]+A(0,0,-.006);n=face((s*.35,.1,-1));f.ell(c,(.031,.031,.010),BLACK,S0,'chest',R=n,layer='b',k=.004);f.tor(c+n@A(0,0,.004),.028,.0036,BLACK,ED,'chest',R=n@rot(1.5708,0,0),layer='b',k=.003);f.ell(c+n@A(0,0,.010),(.0115,.0115,.009),BLACK,ED,'chest',R=n,layer='b',k=.004)
+        for i in range(10):an=i*.6283;f.cap(c+n@A(0,0,.009),c+n@A(math.cos(an)*.0265,math.sin(an)*.0265,.006),.0034,.0018,BLACK,ED,'chest',layer='b',k=.002)
     f=piece('dagger',.8);a=J['dag']+A(-.035,-.0,-.02);b=a+A(-.035,-.27,-.07);f.cap(a+A(0,-.03,0),b,.0165,.006,LEATHER,LE,'dag',sz=.6,layer='m');f.tor(a+A(-.001,-.035,-.001),.0165,.0045,BLACK,ED,'dag',R=axis(b-a),layer='rim');f.cap(b,b+(b-a)*.06,.009,.002,BLACK,ED,'dag',layer='rim');f.cap(a,a+A(.012,.095,.025),.0105,.0115,LEATHER,BK,'dag',layer='gr');f.cap(a+A(-.034,.0,.0),a+A(.036,-.004,.012),.0065,.0065,BLACK,ED,'dag',layer='rim',k=.004);horn(f,a+A(.012,.098,.026),(.1,1,.25),.03,.013,'dag',n=1)
-    f=piece('pouch',.7);c=J['pouch']+A(.034,-.055,-.03);f.box(c,(.024,.04,.045),LEATHER,LE,'pouch',r=.016,layer='m');f.box(c+A(.006,.016,0),(.024,.028,.047),LEATHER,0x120d0b,'pouch',r=.013,layer='fl');buckle(f,c+A(.031,-.006,0),face((1,0,0)),.011,'pouch');f.box(c+A(-.004,.05,0),(.01,.02,.02),LEATHER,0x120d0b,'pouch',r=.004,layer='fl2')
+    f=piece('pouch',.7);c=J['pouch']+A(.062,-.058,-.052);f.box(c,(.024,.04,.045),LEATHER,LE,'pouch',r=.016,layer='m');f.box(c+A(.006,.016,0),(.024,.028,.047),LEATHER,0x120d0b,'pouch',r=.013,layer='fl');buckle(f,c+A(.031,-.006,0),face((1,0,0)),.011,'pouch');f.box(c+A(-.004,.05,0),(.01,.02,.02),LEATHER,0x120d0b,'pouch',r=.004,layer='fl2')
     # ---- the helm: a tall closed bucket, two slanted slits and a gap down both sides of a long nose blade
     f=piece('helm',3.0,.0034);f.lay('m');h=A(0,1.682,0);H_='head';o=dict(layer='m')
     f.ell(h+A(0,.2,-.006),(.101,.085,.118),BLACK,S0,H_,k=.02,**o);f.cone(h+A(0,-.05,.004),h+A(0,.205,-.004),.1005,.101,BLACK,S0,H_,sz=1.17,k=.02,**o)
