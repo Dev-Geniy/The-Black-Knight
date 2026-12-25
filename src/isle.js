@@ -1,6 +1,6 @@
 // ===== the island of the campaign: a world of its own, 3 by 3 kilometres. x runs west, z runs north, 1 is one metre
 import * as THREE from 'three';
-import {fine,fineKey} from './detail.js';
+import {fine,fineKey,PLAIN} from './detail.js';
 import {R,scene,cam,sun,hemi,NOISE,phone,V,basic} from './world.js';
 export const N=1024,CELL=3,SIZE=N*CELL;const cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const nap=()=>new Promise(r=>setTimeout(r,0));
@@ -70,10 +70,16 @@ void lay9(){vec2 p=vW.xz,uv=(p/3.+512.5)/1024.;vec4 a=texture(tO1,uv),b=texture(
  float rk=smoothstep(.72+w[6]*.7+w[3]*.15,1.02+w[6]*.9+w[3]*.15,sl+(mic-.5)*.55);float pt=g.w*smoothstep(.12,.62,g.w+(mic-.5)*.6);for(int i=0;i<9;i++)w[i]*=(1.-rk)*(1.-pt);w[4]=rk;w[5]+=pt*(1.-rk);
  vec3 dpx=dFdx(vW),dpy=dFdy(vW),c[9];float h[9],mx=0.;vec2 nn[9];
  for(int i=0;i<9;i++){h[i]=0.;c[i]=vec3(0.);nn[i]=vec2(0.);if(i==4||w[i]<.03)continue;float k=KS[i],L=float(i);vec2 u=p*k,gx=dpx.xz*k,gy=dpy.xz*k;vec3 q=textureGrad(tN,vec3(u,L),gx,gy).xyz;vec3 col=lin(textureGrad(tA,vec3(u,L),gx,gy).rgb);
-${LQ?'':'  vec2 u2=vec2(p.y,-p.x)*k*.137+.37;col=mix(col,lin(textureGrad(tA,vec3(u2,L),gx.yx*.137,gy.yx*.137).rgb),.35+.5*far);'}
-${LQ?'':'  vec2 fine_=vec2(0.);if(near>.01){vec2 u3=mat2(.8,.6,-.6,.8)*u*5.3,g3=mat2(.8,.6,-.6,.8)*gx*5.3,h3=mat2(.8,.6,-.6,.8)*gy*5.3;vec3 d=lin(textureGrad(tA,vec3(u3,L),g3,h3).rgb),m=lin(textureLod(tA,vec3(u3,L),7.).rgb);const vec3 Y=vec3(.3,.55,.15);col*=mix(1.,clamp(dot(d,Y)/max(dot(m,Y),.004),.35,2.1),near*.62);fine_=(textureGrad(tN,vec3(u3,L),g3,h3).xy*2.-1.)*near*.7;}q.xy+=fine_*.5;'}
+${phone?'':'  vec2 u2=vec2(p.y,-p.x)*k*.137+.37;col=mix(col,lin(textureGrad(tA,vec3(u2,L),gx.yx*.137,gy.yx*.137).rgb),.35+.5*far);'}
+${LQ?'':'#ifndef TONE_MAPPING\n  vec2 fine_=vec2(0.);if(near>.01){vec2 u3=mat2(.8,.6,-.6,.8)*u*5.3,g3=mat2(.8,.6,-.6,.8)*gx*5.3,h3=mat2(.8,.6,-.6,.8)*gy*5.3;vec3 d=lin(textureGrad(tA,vec3(u3,L),g3,h3).rgb),m=lin(textureLod(tA,vec3(u3,L),7.).rgb);const vec3 Y=vec3(.3,.55,.15);col*=mix(1.,clamp(dot(d,Y)/max(dot(m,Y),.004),.35,2.1),near*.62);fine_=(textureGrad(tN,vec3(u3,L),g3,h3).xy*2.-1.)*near*.7;}q.xy+=fine_*.5;\n#endif'}
   c[i]=col*GAIN[i];nn[i]=(q.xy*2.-1.)*(1.-far*.75);h[i]=q.z*.7+.3;mx=max(mx,w[i]+h[i]*.35);}
- if(rk>.03){vec3 rn;vec4 r=rockTri(vW,N,.085,4.,rn);vec3 r2;vec4 q=rockTri(vW+7.,N,.019,4.,r2);c[4]=mix(r.rgb,q.rgb,.45)*GAIN[4]*mix(.8,1.25,mac);c[4]=mix(c[4],c[4]*vec3(1.9,1.35,.86),smoothstep(.1,.5,a.b));c[4]=mix(c[4],c[4]*vec3(.5,.45,.47),smoothstep(.1,.6,b.g));h[4]=r.a*.7+.3;mx=max(mx,w[4]+h[4]*.35);N=normalize(N+(rn*(1.-far*.6)+r2*.9)*rk*.85);}
+ if(rk>.03){vec3 rn;vec4 r=rockTri(vW,N,.085,4.,rn);
+#if ${PLAIN}
+vec3 r2=rn*.4;vec4 q=r;
+#else
+vec3 r2;vec4 q=rockTri(vW+7.,N,.019,4.,r2);
+#endif
+c[4]=mix(r.rgb,q.rgb,.45)*GAIN[4]*mix(.8,1.25,mac);c[4]=mix(c[4],c[4]*vec3(1.9,1.35,.86),smoothstep(.1,.5,a.b));c[4]=mix(c[4],c[4]*vec3(.5,.45,.47),smoothstep(.1,.6,b.g));h[4]=r.a*.7+.3;mx=max(mx,w[4]+h[4]*.35);N=normalize(N+(rn*(1.-far*.6)+r2*.9)*rk*.85);}
  mx-=.16;gC=vec3(0.);vec2 t=vec2(0.);float W=0.;for(int i=0;i<9;i++){if(w[i]<.03)continue;float q=max(w[i]+h[i]*.35-mx,0.);gC+=c[i]*q;t+=nn[i]*q;W+=q;}gC/=W;t/=W;
  gC*=mix(.72,1.3,mac)*mix(.86,1.14,mic);gC=mix(gC,gC*vec3(1.22,1.06,.7),smoothstep(.55,.85,texture(tW,p*.0013+.6).r)*w[0]);
  // under the far woods it is dark and green
@@ -122,7 +128,13 @@ export function dome(){const m=new THREE.ShaderMaterial({side:THREE.BackSide,dep
 `+AIR+NOISE+`void main(){vec3 d=normalize(vD),c=skyc(d);float s=dot(d,uSun);c+=uSunC*(smoothstep(.99965,.9998,s)*9.+pow(max(s,0.),900.)*1.2)*(1.-uNight);
  if(uNight>.02&&d.y>0.){vec2 q=d.xz/(d.y+.35)*90.,i=floor(q),f=fract(q)-.5;float r=fract(sin(dot(i,vec2(12.9,78.2)))*43758.5);c+=vec3(.8,.88,1.)*step(.93,r)*smoothstep(.16,.02,length(f-(vec2(fract(r*77.),fract(r*131.))-.5)*.6))*(.4+.6*sin(uT*2.+r*90.)*sin(uT*1.3+r*50.))*uNight*smoothstep(0.,.3,d.y)*(r*r*2.);
   float m=dot(d,uMoon);vec3 a=normalize(cross(uMoon,vec3(0.,1.,0.))),b=cross(a,uMoon);vec2 u=vec2(dot(d,a),dot(d,b))*34.;float md=smoothstep(1.,.95,length(u));c=mix(c,vec3(.95,.93,.86)*(.62+.6*fbm(u*2.2+3.)),md*uNight);c+=vec3(.25,.32,.45)*pow(max(m,0.),260.)*.5*uNight;}
- if(d.y>.004){vec2 p=d.xz/(d.y+.10)*.62+vec2(uT*.0042,uT*.0021);float k=fbm(p*1.5+fbm(p*3.1)*.35),e=fbm(p*1.5+uSun.xz*.14+fbm(p*3.1)*.35),v=smoothstep(.47,.74,k);float li=clamp((k-e)*3.4+.55,0.,1.);vec3 cl=mix(uZen*.55+uHor*.32,uHor*.62+uSunC*.27+uGlow*pow(max(s,0.),3.)*.6,li);c=mix(c,cl,v*smoothstep(.004,.13,d.y)*.92);}
+ if(d.y>.004){vec2 p=d.xz/(d.y+.10)*.62+vec2(uT*.0042,uT*.0021);
+#if ${PLAIN}
+float k=fbm(p*1.5+.17),e=k-.04;
+#else
+float k=fbm(p*1.5+fbm(p*3.1)*.35),e=fbm(p*1.5+uSun.xz*.14+fbm(p*3.1)*.35);
+#endif
+float v=smoothstep(.47,.74,k);float li=clamp((k-e)*3.4+.55,0.,1.);vec3 cl=mix(uZen*.55+uHor*.32,uHor*.62+uSunC*.27+uGlow*pow(max(s,0.),3.)*.6,li);c=mix(c,cl,v*smoothstep(.004,.13,d.y)*.92);}
  gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
