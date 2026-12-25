@@ -2,6 +2,7 @@ import {propMesh} from './props.js';
 import {skyEnv} from './skyenv.js';
 import {fine,fineKey,DET} from './detail.js';
 import {ShadePass,CRISP} from './shade.js';
+export {DET};
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
