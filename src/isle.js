@@ -1,5 +1,6 @@
 // ===== the island of the campaign: a world of its own, 3 by 3 kilometres. x runs west, z runs north, 1 is one metre
 import * as THREE from 'three';
+import {fine,fineKey} from './detail.js';
 import {R,scene,cam,sun,hemi,NOISE,phone,V,basic} from './world.js';
 export const N=1024,CELL=3,SIZE=N*CELL;const cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const nap=()=>new Promise(r=>setTimeout(r,0));
@@ -17,7 +18,7 @@ float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))
 const FOGGED=s=>s.replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.rgb=air(gl_FragColor.rgb,vW);').replace('#include <fog_fragment>','');
 export function wire(s,names){Object.assign(s.uniforms,Object.fromEntries(['uSun','uSunC','uHor','uZen','uGlow','uNight','uT','uFog',...(names||[])].map(k=>[k,U[k]])))}
 // any ordinary material can stand in the air of the island
-export function atmo(m){m.fog=false;m.onBeforeCompile=s=>{wire(s);s.vertexShader='varying vec3 vW;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');s.fragmentShader='varying vec3 vW;\n'+AIR+FOGGED(s.fragmentShader)};m.customProgramCacheKey=()=>'atmo';return m}
+export function atmo(m){m.fog=false;m.onBeforeCompile=s=>{wire(s);s.vertexShader='varying vec3 vW;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');s.fragmentShader='varying vec3 vW;\n'+AIR+FOGGED(s.fragmentShader);fine(s,m)};m.customProgramCacheKey=()=>'atmo'+fineKey(m);return m}
 
 // ---- the ground: numbers
 const T8=new Float32Array(65536);{let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647,g=n=>{const a=new Float32Array(n*n);for(let i=0;i<n*n;i++)a[i]=r();return a};for(const [n,k] of[[16,.5],[32,.27],[64,.15],[128,.08]]){const a=g(n),q=n/256;for(let j=0;j<256;j++)for(let i=0;i<256;i++){const x=i*q,y=j*q,X=x|0,Y=y|0,u=ss(0,1,x-X),v=ss(0,1,y-Y),b=(p,o)=>a[((Y+o)%n)*n+(X+p)%n];T8[j*256+i]+=k*((b(0,0)*(1-u)+b(1,0)*u)*(1-v)+(b(0,1)*(1-u)+b(1,1)*u)*v)}}}

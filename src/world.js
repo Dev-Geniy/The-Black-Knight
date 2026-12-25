@@ -1,5 +1,6 @@
 import {propMesh} from './props.js';
 import {skyEnv} from './skyenv.js';
+import {fine,fineKey,DET} from './detail.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -48,7 +49,7 @@ function sheet(size,fn,color=true){const c=document.createElement('canvas');c.wi
 const wrapDraw=(x,y,r,n,fn)=>{for(const i of[-n,0,n])for(const j of[-n,0,n])if(x+i>-r&&x+i<n+r&&y+j>-r&&y+j<n+r)fn(x+i,y+j)};
 const TX=window.TX||{};
 // a baked picture: colour, normals or roughness; made in advance, so it is as detailed as we like
-function tx(n,color){const i=TX[n],t=i?new THREE.Texture(i):sheet(4,c=>{c.fillStyle=/_n$/.test(n)?'#8080ff':'#c8c8c8';c.fillRect(0,0,4,4)},!!color);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=color?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=8;t.needsUpdate=true;return t}
+function tx(n,color){const i=TX[n],t=i?new THREE.Texture(i):sheet(4,c=>{c.fillStyle=/_n$/.test(n)?'#8080ff':'#c8c8c8';c.fillRect(0,0,4,4)},!!color);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=color?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=8;t.name=n;t.needsUpdate=true;return t}
 // grey tone pictures take the colours of the map: from deep shade through base to light
 function toned(n,stops){const i=TX[n];if(!i)return sheet(4,c=>{c.fillStyle=css(stops[2][1]);c.fillRect(0,0,4,4)});const L=new Uint8Array(768),q=stops.map(([p,c,k=1])=>{const o=new THREE.Color(c);return[p,...[o.r,o.g,o.b].map(v=>Math.min(255,v**(1/2.2)*255*k))]});
   for(let v=0;v<256;v++){const f=v/255;let j=0;while(j<q.length-2&&f>q[j+1][0])j++;const u=Math.min(1,Math.max(0,(f-q[j][0])/(q[j+1][0]-q[j][0])));for(let k=0;k<3;k++)L[v*3+k]=q[j][k+1]+(q[j+1][k+1]-q[j][k+1])*u}
@@ -386,7 +387,7 @@ const AGE='varying vec4 vAg;float agh(vec3 p){p=fract(p*.3183+.1);p*=17.;return 
 export function aged(m,moss=0,dirt=.5,base=1){const prev=m.onBeforeCompile,key=m.customProgramCacheKey(),had=Object.prototype.hasOwnProperty.call(m,'onBeforeCompile');m.onBeforeCompile=(s,r)=>{if(had)prev.call(m,s,r);s.vertexShader='varying vec4 vAg;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 ag=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nag=instanceMatrix*ag;\n#endif\nvAg=vec4((modelMatrix*ag).xyz,ag.y);}');
   s.fragmentShader=AGE+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
 {vec3 q=vAg.xyz;vec3 gn=inverseTransformDirection(normalize(vNormal),viewMatrix);float a=agn(q*.45),b=agn(q*1.9),st=agn(vec3(q.x*2.6,q.y*.22,q.z*2.6));diffuseColor.rgb*=.74+.38*a+.16*b;diffuseColor.rgb*=1.-.34*smoothstep(.55,.85,st)*(1.-abs(gn.y));
-diffuseColor.rgb*=1.-${dirt.toFixed(2)}*smoothstep(${base.toFixed(2)},0.,vAg.w+.5*b-.2);${moss?`float ms=smoothstep(.35,.95,gn.y*.55+a*.5+b*.35)*${moss.toFixed(2)}+smoothstep(.8,0.,vAg.w)*smoothstep(.4,.7,b)*${(moss*.6).toFixed(2)};diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.105,.03)*(.6+.9*b),clamp(ms,0.,.85));`:''}}`)};m.customProgramCacheKey=()=>'aged'+moss+dirt+base+(had?key:'');return m}
+diffuseColor.rgb*=1.-${dirt.toFixed(2)}*smoothstep(${base.toFixed(2)},0.,vAg.w+.5*b-.2);${moss?`float ms=smoothstep(.35,.95,gn.y*.55+a*.5+b*.35)*${moss.toFixed(2)}+smoothstep(.8,0.,vAg.w)*smoothstep(.4,.7,b)*${(moss*.6).toFixed(2)};diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.105,.03)*(.6+.9*b),clamp(ms,0.,.85));`:''}}`);if(!had)fine(s,m)};m.customProgramCacheKey=()=>'aged'+moss+dirt+base+(had?key:fineKey(m));return m}
 // ===== the base: headquarters, walls, gates and corner towers, four levels each
 const soft=(c,n,k,R0,R1,col,a)=>{for(let i=0;i<k;i++){const x=rnd()*n,y=rnd()*n,R=R0+rnd()*R1;wrapDraw(x,y,R,n,(X,Y)=>{const q=c.createRadialGradient(X,Y,0,X,Y,R);q.addColorStop(0,`rgba(${col},${a*(.4+rnd()*.6)})`);q.addColorStop(1,`rgba(${col},0)`);c.fillStyle=q;c.fillRect(X-R,Y-R,R*2,R*2)})}};
 const brickTex=tx('brick',1),brickB=tx('brick_n'),plateTex=tx('plate',1),plateB=tx('plate_n'),plateR=tx('plate_r'),woodTex=tx('wood',1),woodB=tx('wood_n');
@@ -543,7 +544,7 @@ const smokes={};export function puff(p,color,size,o=.6,add=false){const key=colo
 // the lens of the finishing scenes: soft edges round the place of the blow, a breath of colour fringe, deeper contrast
 export const LENS={on:false,blur:0,ab:0,x:.5,y:.5,v:0};let lens;let comp,bloom,shadowDirty=2;export let quality=1;export const freshShadow=()=>shadowDirty=2;
 const heard=[];export const onQuality=f=>{heard.push(f)};
-export function setQuality(q){quality=q;for(const f of heard)f(q);sun.castShadow=q>0;const s=q>1?2048:1024;if(sun.shadow.mapSize.x!==s){sun.shadow.mapSize.set(s,s);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+export function setQuality(q){quality=q;for(const f of heard)f(q);DET.grain.value=q>0?1:0;DET.depth.value=q>2?1:q>1?.8:0;sun.castShadow=q>0;const s=q>1?2048:1024;if(sun.shadow.mapSize.x!==s){sun.shadow.mapSize.set(s,s);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
   shadowDirty=2;if(q>1&&!comp){comp=new EffectComposer(R,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}));comp.addPass(new RenderPass(scene,cam));bloom=new UnrealBloomPass(new THREE.Vector2(4,4),.42,.6,.86);
     // one broken pixel must not be spread over the whole screen by the glow
     {const m=bloom.materialHighPassFilter;m.fragmentShader=m.fragmentShader.replace('vec3 luma =','if(!(texel.r>=0.&&texel.r<1e4&&texel.g>=0.&&texel.g<1e4&&texel.b>=0.&&texel.b<1e4))texel=vec4(0.,0.,0.,1.);texel.rgb=min(texel.rgb,vec3(40.));vec3 luma =');m.needsUpdate=true}comp.addPass(bloom);comp.addPass(new OutputPass());lens=new ShaderPass({uniforms:{tDiffuse:{value:null},b:{value:0},a:{value:0},p:{value:new THREE.Vector2(.5,.5)},v:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;uniform float b,a,v;uniform vec2 p;varying vec2 u;void main(){vec2 d=u-p;float r=length(d),m=smoothstep(.16,.75,r);vec3 c=vec3(0.);float w=0.;for(int i=0;i<9;i++){float f=float(i)/8.;vec2 q=u-d*f*b*m*2.4;vec2 s=d*a*m*2.;c+=vec3(texture2D(tDiffuse,q+s).r,texture2D(tDiffuse,q).g,texture2D(tDiffuse,q-s).b);w+=1.;}c/=w;c=mix(c,c*c*(3.-2.*c),.35*v);c*=mix(vec3(1.),vec3(1.05,1.,.95),v);c*=1.-.55*v*smoothstep(.45,1.05,length((u-.5)*vec2(1.,1.15))*1.25);gl_FragColor=vec4(c,1.);}'});lens.enabled=false;comp.addPass(lens)}fit()}
