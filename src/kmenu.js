@@ -45,7 +45,7 @@ const CSS=`
 .km input[type=range]::-moz-range-thumb{width:18px;height:32px;border-radius:1px;border:0;background:linear-gradient(#ffffff2b,#0000 50%,#0003),var(--red);box-shadow:0 0 0 2px var(--bone),0 3px 8px #000a}
 .km .km-b{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:6px 26px;font-size:19px;line-height:1.1;text-align:center;background:#1d2027;box-shadow:inset 0 0 0 1px var(--line)}
 .km .km-b.main{background:var(--red);box-shadow:none;color:#fff6e4}.km .km-b.lit,.km .km-b:hover{background:#343944;color:#fff6e4}.km .km-b.main.lit,.km .km-b.main:hover{background:#c02a35}.km .km-b.lit{box-shadow:0 0 0 2px var(--bone)}
-.km .km-b:disabled{opacity:.4;cursor:default;background:#1d2027;box-shadow:inset 0 0 0 1px var(--line);color:inherit}.km-b.w{width:100%}.km-r .km-b{justify-self:start}.km-acts{display:flex;flex-wrap:wrap;gap:12px;padding:14px}
+.km.solo .km-ban{display:none}.km.solo .km-sheet{left:0;right:0;margin:0 auto;max-width:1080px;padding-left:max(34px,env(safe-area-inset-left))}.km-plan{max-width:none!important;padding:12px 14px 20px;font-size:17px;color:#d6cebd}.km-plan b{font-weight:700;color:var(--bone)}.km .km-b:disabled{opacity:.4;cursor:default;background:#1d2027;box-shadow:inset 0 0 0 1px var(--line);color:inherit}.km-b.w{width:100%}.km-r .km-b{justify-self:start}.km-acts{display:flex;flex-wrap:wrap;gap:12px;padding:14px}
 .km-keyr{display:flex;align-items:center;gap:14px;min-height:54px;padding:3px 14px;border-top:1px solid #ffffff17}.km-keyr span{flex:1}.km .km-keyr .km-b{min-width:112px;min-height:44px;padding:4px 14px;background:var(--bone);color:var(--ink);font-weight:700;box-shadow:none}.km .km-keyr .km-b.lit,.km .km-keyr .km-b:hover{box-shadow:0 0 0 3px var(--red);background:#fff6e2;color:var(--ink)}.km .km-keyr .km-b.ask{background:var(--red);color:#fff6e4}.km-two{columns:2;column-gap:30px}.km-two>*{break-inside:avoid}@media (max-width:760px){.km-two{columns:1}}
 .km-foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding-top:16px;border-top:1px solid #ffffff1f}.km-foot:empty{display:none}
 .km-save{display:flex;gap:10px;align-items:center;min-height:66px;padding:8px 14px;border-top:1px solid #ffffff17}.km-save div{flex:1;min-width:0}.km-save b{display:block;font-weight:400;font-size:19px;line-height:1.25}.km-save small{color:var(--mut);font-size:15px}.km-save.new{background:#ffffff12}
@@ -98,19 +98,19 @@ export function makeMenu(root,X){
     else if(r.go){const b=hover(el('button','km-b',val(r.label)));if(r.off)b.disabled=true;press(b,()=>go(r));d.appendChild(b)}
     live.push(...upd);return d}
   function refresh(){if(!on())return;for(const f of live)f()}
-  function draw(){const W=wide(),t=top(),li=stack.filter(isList).pop(),sheet=isList(t)?null:page(t),L=page(li);live=[];lit=null;
-    root.classList.toggle('sheet',!!sheet);
-    q('.km-ban h1').textContent=val(L.t);const w=val(L.sub)||'';q('.km-where').textContent=w;q('.km-where').style.display=w?'':'none';list.innerHTML='';
-    const inList=stack[stack.lastIndexOf(li)+1];
-    for(const r of val(L.list)){if(r.when&&!r.when())continue;const b=hover(el('button','km-i'+(r.back?' back gap':'')+(r.gap?' gap':'')+(sheet&&r.go===inList?' cur':'')));b.textContent=val(r.t);b.km=r;press(b,()=>{if(r.back)return up();stack.length=stack.lastIndexOf(li)+1;at[li]=[...list.children].indexOf(b);go(r)});list.appendChild(b)}
-    rows.innerHTML=foot.innerHTML='';if(!sheet)return;if(L.first&&inList===t)mem[li]=t;
+  function draw(){const W=wide(),t=top(),li=stack.filter(isList).pop(),sheet=isList(t)?null:page(t),L=li?page(li):null;live=[];lit=null;
+    const inList=L?stack[stack.lastIndexOf(li)+1]:null;root.classList.toggle('sheet',!!sheet);root.classList.toggle('solo',!L);
+    if(L){q('.km-ban h1').textContent=val(L.t);const w=val(L.sub)||'';q('.km-where').textContent=w;q('.km-where').style.display=w?'':'none';list.innerHTML='';
+        for(const r of val(L.list)){if(r.when&&!r.when())continue;const b=hover(el('button','km-i'+(r.back?' back gap':'')+(r.gap?' gap':'')+(sheet&&r.go===inList?' cur':'')));b.textContent=val(r.t);b.km=r;press(b,()=>{if(r.back)return up();stack.length=stack.lastIndexOf(li)+1;at[li]=[...list.children].indexOf(b);go(r)});list.appendChild(b)}}else list.innerHTML='';
+    rows.innerHTML=foot.innerHTML='';if(!sheet)return;if(L&&L.first&&inList===t)mem[li]=t;
     q('.km-sheet h2').textContent=val(sheet.t);const s=val(sheet.sub)||'';q('.km-sheet>p').innerHTML=s;q('.km-sheet>p').style.display=s?'':'none';
     for(const r of val(sheet.rows)){const e=row(r);if(e)rows.appendChild(e)}
-    const own=W&&val(L.list).some(r=>r.back)&&inList===t;if(!own&&!sheet.noback)foot.appendChild(press(hover(el('button','km-b','Назад')),up));
+    const own=L&&W&&val(L.list).some(r=>r.back)&&inList===t&&L.first,M=val(sheet.main);if(!own&&!sheet.noback)foot.appendChild(press(hover(el('button','km-b','Назад')),up));
+    if(M){const b=hover(el('button','km-b main',M.t));b.style.marginLeft='auto';press(b,()=>go(M));foot.appendChild(b)}
     if(sheet.reset){const b=hover(el('button','km-b','Сбросить'));b.style.marginLeft='auto';press(b,()=>open({t:'Сбросить раздел?',sub:`Раздел «${val(sheet.t)}» станет таким, каким был в начале игры.`,rows:[{acts:[{t:'Сбросить',main:1,go:()=>{sheet.reset();up()}},{t:'Отмена',go:up}]}],noback:1}));foot.appendChild(b)}
     rows.scrollTop=0;refresh()}
   const nav=()=>[...list.querySelectorAll('.km-i'),...root.querySelectorAll('.km-rows .km-r,.km-rows .km-b,.km-rows input[type=text],.km-rows [data-nav],.km-foot .km-b')].filter(e=>e.offsetParent&&!(e.matches('.km-b')&&e.closest('.km-r')));
-  function first(keep){const n=nav(),sh=root.classList.contains('sheet');let e=null;if(keep)e=n.find(x=>x.km&&x.km.go===keep);if(!e)e=sh?n.find(x=>x.closest('.km-sheet')):n[keep?at[top()]||0:0];light(e,true)}
+  function first(keep){const n=nav();if(root.classList.contains('solo')&&!keep){light(root.querySelector('.km-foot .main')||n[0],true);return}const sh=root.classList.contains('sheet');let e=null;if(keep)e=n.find(x=>x.km&&x.km.go===keep);if(!e)e=sh?n.find(x=>x.closest('.km-sheet')):n[keep?at[top()]||0:0];light(e,true)}
   // ----- walking
   // on a wide screen a list with sections and its open section are one picture, so they open and close together
   const start=p=>isList(p)&&page(p).first&&wide()?mem[p]||page(p).first:null,has=(p,c)=>val(page(p).list).some(r=>r.go===c);
@@ -122,13 +122,13 @@ export function makeMenu(root,X){
   function hold(){try{if(!history.state||!history.state.km)history.pushState({km:1},'')}catch(e){}}
   addEventListener('popstate',()=>{if(covered){covered();hold();return}if(on()){up();if(on())hold();else setTimeout(hold,0)}else if(X.onBack&&X.onBack())hold()});
   // ----- keys: arrows walk and change, Enter presses, Esc goes one level up; the game hears none of it
-  function move(k){let n=nav();if(!n.length)return;const li=stack.filter(isList).pop(),L=page(li),inL=lit&&lit.matches('.km-i');if(L.first&&wide())n=n.filter(e=>e.matches('.km-i')===!!inL);const i=n.indexOf(lit),e=n[i<0?0:(i+k+n.length)%n.length];light(e,true);X.sound&&X.sound('move');
+  function move(k){let n=nav();if(!n.length)return;const li=stack.filter(isList).pop(),L=li?page(li):{},inL=lit&&lit.matches('.km-i');if(L.first&&wide())n=n.filter(e=>e.matches('.km-i')===!!inL);const i=n.indexOf(lit),e=n[i<0?0:(i+k+n.length)%n.length];light(e,true);X.sound&&X.sound('move');
     // the sections turn over as the pennant passes them
     if(inL&&L.first&&wide()&&e.km&&typeof e.km.go==='string'&&top()!==e.km.go){stack.length=stack.lastIndexOf(li)+1;stack.push(e.km.go);draw();light(list.querySelector('.cur'),true)}}
   addEventListener('keydown',e=>{if(!on())return;if(covered){e.stopImmediatePropagation();if(e.code==='Escape'||e.code==='Enter'){e.preventDefault();covered()}return}const c=e.code,tx=e.target.matches&&e.target.matches('input[type=text]');if(X.grab&&X.grab(e)){e.preventDefault();e.stopImmediatePropagation();return}
     if(tx&&c!=='Escape'&&c!=='ArrowDown'&&c!=='ArrowUp'&&c!=='Tab'){e.stopImmediatePropagation();return}
     e.stopImmediatePropagation();if(/^F\d+$/.test(c)||e.ctrlKey||e.metaKey)return;const had=kb;kb=true;
-    if(c==='Escape'||c==='Backspace'){e.preventDefault();if(e.repeat)return;X.sound&&X.sound('back');const s=lit&&lit.closest('.km-sheet'),l=stack.filter(isList).pop();if(had&&s&&start(l)&&has(l,top())){light(list.querySelector('.cur'),true);return}up();return}
+    if(c==='Escape'||c==='Backspace'){e.preventDefault();if(e.repeat)return;X.sound&&X.sound('back');const s=lit&&lit.closest('.km-sheet'),l=stack.filter(isList).pop();if(had&&s&&l&&start(l)&&has(l,top())){light(list.querySelector('.cur'),true);return}up();return}
     if(c==='KeyP'&&!e.repeat&&isList(top())){up();return}
     if(c==='ArrowDown'||c==='KeyS'||c==='Tab'&&!e.shiftKey){e.preventDefault();move(1)}else if(c==='ArrowUp'||c==='KeyW'||c==='Tab'){e.preventDefault();move(-1)}
     else if(c==='ArrowRight'||c==='ArrowLeft'||c==='KeyD'||c==='KeyA'){e.preventDefault();const k=c==='ArrowRight'||c==='KeyD'?1:-1;if(!lit)return;const s=lit.querySelector&&lit.querySelector('.km-seg'),i=lit.querySelector&&lit.querySelector('input[type=range]');if(s)s.step(k);else if(i){k>0?i.stepUp():i.stepDown();i.oninput();i.onchange()}else if(k>0&&lit.matches('.km-i.cur'))first();else if(k<0&&lit.closest('.km-sheet')&&!lit.closest('.km-save,.km-acts'))light(list.querySelector('.cur')||lit,true);else if(lit.closest('.km-save,.km-acts'))move(k)}
@@ -138,4 +138,4 @@ export function makeMenu(root,X){
   // while the buttons are being moved about the menu steps aside, and "back" ends the moving
   function cover(end){covered=end;root.style.display='none';document.body.classList.remove('kmon')}
   function uncover(){covered=null;if(!on())return;root.style.display='block';document.body.classList.add('kmon');draw();first()}
-  return{cover,uncover,open:p=>open(p,true),push:p=>{const l=stack.filter(isList).pop();if(l&&has(l,p))stack.length=stack.lastIndexOf(l)+1;open(p)},up,close,refresh,on,redraw:k=>{if(on()&&!covered){const s=rows.scrollTop;draw();rows.scrollTop=s;const e=k&&rows.querySelector(`[data-key="${k}"]`);if(e)light(e,true);else first()}},top}}
+  return{pages:X.pages,cover,uncover,open:p=>open(p,true),push:p=>{const l=stack.filter(isList).pop();if(l&&has(l,p))stack.length=stack.lastIndexOf(l)+1;open(p)},up,close,refresh,on,redraw:k=>{if(on()&&!covered){const s=rows.scrollTop;draw();rows.scrollTop=s;const e=k&&rows.querySelector(`[data-key="${k}"]`);if(e)light(e,true);else first()}},top}}
