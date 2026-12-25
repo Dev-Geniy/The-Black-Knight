@@ -28,7 +28,7 @@ button{background:var(--red);color:#fff;border:0;border-radius:8px;padding:9px 1
 <script>
 // Страница только читает Issue #48. Чтобы здесь что-то появилось, сессия пишет комментарий:
 // первая строка «Сессия A / задача / файлы / время / занято», ниже строки «- тезис» и картинки ![подпись](адрес)
-const API='https://api.github.com/repos/Dev-Geniy/The-Black-Knight',N=48,EVERY=4*60e3,$=i=>document.getElementById(i);
+const API='https://api.github.com/repos/Dev-Geniy/The-Black-Knight',N=48,EVERY=5*60e3,$=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const time=d=>new Date(d).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const IMG=/!\[([^\]]*)\]\((https:\/\/raw\.githubusercontent\.com\/Dev-Geniy\/The-Black-Knight\/[\w.\/%-]+)\)/g;
@@ -44,13 +44,26 @@ function parse(c){
 const pic=p=>`<img loading="lazy" src="${esc(p.src)}" alt="${esc(p.alt)}" title="${esc(p.alt)}">`;
 const tag=r=>r.busy?'<span class="tag busy">работает</span>':r.free?'<span class="tag free">свободно</span>':'';
 const get=async u=>{const r=await fetch(API+u,{cache:'no-cache'});if(!r.ok)throw r.status;return r.json()};
+const clock=()=>new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
 const none='<span class="dim">Пока нет.</span>';
-let seen=0;
+let seen=0,has=0;
+const KEEP='bk-board';
 async function load(){
   if(Date.now()-seen<2e4)return;seen=Date.now();$('st').textContent='Обновляю…';
   try{
     let all=[];for(let p=1;p<9;p++){const a=await get(`/issues/${N}/comments?per_page=100&page=${p}`);all=all.concat(a);if(a.length<100)break}
-    const [iss,com]=await Promise.all([get('/issues/'+N),get('/commits?per_page=1')]);
+    const iss=await get('/issues/'+N);
+    show(iss,all);
+    $('st').innerHTML=`Проверено в ${clock()}, дальше само раз в 5 минут. <a href="./">Открыть игру</a>`;
+    try{localStorage.setItem(KEEP,JSON.stringify({at:Date.now(),iss:{body:iss.body},all:all.map(c=>({body:c.body,created_at:c.created_at,author_association:c.author_association}))}))}catch(e){}
+  }catch(e){
+    let old='';
+    if(!has)try{const k=JSON.parse(localStorage.getItem(KEEP));if(k){show(k.iss,k.all);old=` Ниже записи от ${time(k.at)}.`}}catch(e){}
+    $('st').textContent=(e===403||e===429?'GitHub просит паузу: слишком много обновлений за час. Попробую снова сам.':'Не удалось загрузить записи. Проверь интернет, попробую снова сам.')+old;
+  }
+}
+function show(iss,all){
+    has=1;
     const R=all.filter(c=>c.author_association==='OWNER').map(parse).reverse();
     $('now').innerHTML=[['A','Чат «тёмный-король»'],['B','Вторая сессия']].map(([s,n])=>{const r=R.find(x=>x.s===s&&(x.busy||x.free));
       return`<div class="card"><span class="dim">${n}</span> ${r?tag(r):''}<b class="t">${r?esc(r.task):'Записей ещё нет'}</b>${r?`<div class="dim">Файлы: ${esc(r.files||'не указаны')}<br>${time(r.at)}</div>`:''}</div>`}).join('');
@@ -59,10 +72,6 @@ async function load(){
     const P=R.flatMap(r=>r.pics.map(p=>({...p,at:r.at})));
     $('shots').innerHTML=P.slice(0,24).map(p=>`<figure>${pic(p)}<figcaption class="dim">${esc(p.alt)}<br>${time(p.at)}</figcaption></figure>`).join('')||none;
     $('feed').innerHTML=R.slice(0,60).map(r=>`<div class="card"><span class="dim">${time(r.at)}, ${esc(r.who)}</span> ${tag(r)}<b class="t">${esc(r.task)}</b>${r.lines.length?'<ul>'+r.lines.map(l=>`<li>${esc(l)}</li>`).join('')+'</ul>':''}${r.pics.length?'<div class="pics">'+r.pics.map(pic).join('')+'</div>':''}</div>`).join('')||none;
-    $('st').innerHTML=`Проверено в ${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}, дальше само раз в 4 минуты. Репозиторий обновлён ${time(com[0].commit.committer.date)}. <a href="./">Открыть игру</a>`;
-  }catch(e){
-    $('st').textContent=e===403||e===429?'GitHub просит паузу: слишком много обновлений за час. Попробую снова сам.':'Не удалось загрузить записи. Проверь интернет, попробую снова сам.';
-  }
 }
 $('go').onclick=load;
 document.addEventListener('click',e=>{const b=$('big');if(b.classList.contains('on'))return b.classList.remove('on');
