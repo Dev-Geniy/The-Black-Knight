@@ -25,7 +25,9 @@ const n8=(x,y)=>{const X=Math.floor(x),Y=Math.floor(y),u=x-X,v=y-Y,a=X&255,b=(X+
 const grid=(a,n,k,x,z)=>{const fx=cl(x/k+n/2,0,n-1.001),fz=cl(z/k+n/2,0,n-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,o=j*n+i;return(a[o]*(1-u)+a[o+1]*u)*(1-v)+(a[o+n]*(1-u)+a[o+n+1]*u)*v};
 export const slopeAt=(x,z)=>grid(SL,N,CELL,x,z)/64,pathAt=(x,z)=>grid(P,N,CELL,x,z)/15;
 const c0=t=>((-.5*t+1)*t-.5)*t,c1=t=>(1.5*t-2.5)*t*t+1,c2=t=>((-1.5*t+2)*t+.5)*t,c3=t=>(.5*t-.5)*t*t;
-export function H(x,z){const fx=x/CELL+N/2,fz=z/CELL+N/2;if(fx<2||fz<2||fx>N-4||fz>N-4)return -42;const i=fx|0,j=fz|0,u=fx-i,v=fz-j,a=c0(u),b=c1(u),c=c2(u),d=c3(u);let o=(j-1)*N+i,h=(hg[o-1]*a+hg[o]*b+hg[o+1]*c+hg[o+2]*d)*c0(v);o+=N;h+=(hg[o-1]*a+hg[o]*b+hg[o+1]*c+hg[o+2]*d)*c1(v);o+=N;h+=(hg[o-1]*a+hg[o]*b+hg[o+1]*c+hg[o+2]*d)*c2(v);o+=N;h+=(hg[o-1]*a+hg[o]*b+hg[o+1]*c+hg[o+2]*d)*c3(v);
+export const HO={f:null};
+export function H(x,z){if(HO.f){const r=HO.f(x,z);if(r!==undefined)return r}return H0(x,z)}
+export function H0(x,z){const fx=x/CELL+N/2,fz=z/CELL+N/2;if(fx<2||fz<2||fx>N-4||fz>N-4)return -42;const i=fx|0,j=fz|0,u=fx-i,v=fz-j,a=c0(u),b=c1(u),c=c2(u),d=c3(u);let o=(j-1)*N+i,h=(hg[o-1]*a+hg[o]*b+hg[o+1]*c+hg[o+2]*d)*c0(v);o+=N;h+=(hg[o-1]*a+hg[o]*b+hg[o+1]*c+hg[o+2]*d)*c1(v);o+=N;h+=(hg[o-1]*a+hg[o]*b+hg[o+1]*c+hg[o+2]*d)*c2(v);o+=N;h+=(hg[o-1]*a+hg[o]*b+hg[o+1]*c+hg[o+2]*d)*c3(v);
   const s=ss(.55,1.15,slopeAt(x,z)),p=pathAt(x,z);return h+(n8(x*.62,z*.62)-.5)*(.22+1.5*s)*(1-.85*p)+(n8(x*.17+40,z*.17)-.5)*s*2.6*(1-p)}
 export const Hq=(x,z)=>grid(hg,N,CELL,x,z);
 const LAY=['needles','leaves','sand','scree','snow','ash','jungle'],WOOD=['fir','oak','jungle','swamp'];

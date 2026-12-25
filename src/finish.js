@@ -101,7 +101,7 @@ export function makeFinish(X0){
  const cap=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.07,14,8),new THREE.MeshStandardMaterial({color:0x1a0605,roughness:.7,emissive:0xff4a12,emissiveIntensity:.9}));m.scale.y=.35;m.visible=false;m.castShadow=false;X.scene.add(m);return m});
  const small=['throat','head','impale','verdict','blind'],KIND={hound:['impale','verdict'],skel:['throat','head'],shield:['throat','head','impale','verdict']};
  // which scenes suit this enemy
- const fit=z=>{const n=z.type;if(z.cine||z.alt||z.hide||z.born<1||n==='blob'||n==='blobs'||n==='ghost'||n==='bomber'||n==='flyer'||n==='troll'||n==='queen'||n==='raven'||n==='sandk'||n==='siren'||n==='rootk'||n==='dragon'||n==='serp'||z.tt==='stump'||!z.b||!z.b.M)return null;return z.g.scale.x>1.4?['giant']:KIND[n]||small};
+ const fit=z=>{const n=z.type;if(z.cine||z.alt||z.hide||z.born<1||n==='blob'||n==='blobs'||n==='ghost'||n==='bomber'||n==='flyer'||n==='troll'||n==='queen'||n==='raven'||n==='sandk'||n==='siren'||n==='rootk'||n==='dragon'||n==='serp'||n==='harald'||z.tt==='stump'||!z.b||!z.b.M)return null;return z.g.scale.x>1.4?['giant']:KIND[n]||small};
  const pick=l=>{const key=l.join();let b=bags[key];if(!b||!b.length)b=bags[key]=l.slice().sort(()=>Math.random()-.5);if(b.length>1&&b[0]===last)b.push(b.shift());return b.shift()};
  const mode=()=>settings.cine??0; // 0 often, 1 seldom, 2 never
  const can=()=>!c&&!X.net()&&mode()<2&&S.started&&!S.over&&!S.room&&!S.aim&&!S.sit&&S.down<=0&&!S.nuke&&!S.swim&&!S.air&&!S.tut&&!S.map&&S.build<0&&(S.isle||hero.position.y-X.ground(hero.position.x,hero.position.z)<.8);
