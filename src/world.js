@@ -1,20 +1,25 @@
 import {propMesh} from './props.js';
 import {skyEnv} from './skyenv.js';
 import {fine,fineKey,DET} from './detail.js';
-import {ShadePass,CRISP} from './shade.js';
+import {CRISP} from './shade.js';import {SteadyPass} from './steady.js';
 export {DET};
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {EffectComposer} from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import {RenderPass} from 'three/examples/jsm/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import {ShaderPass} from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
 export const V=(x,y,z)=>new THREE.Vector3(x,y,z),rand=(a,b)=>a+Math.random()*(b-a);
 const canvas=document.getElementById('c');
-export const R=new THREE.WebGLRenderer({antialias:true,canvas,powerPreference:'high-performance'});
+export const R=new THREE.WebGLRenderer({antialias:matchMedia('(pointer:coarse)').matches,canvas,powerPreference:'high-performance'});
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.shadowMap.enabled=true;R.shadowMap.type=matchMedia('(pointer:coarse)').matches?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
+if(!matchMedia('(pointer:coarse)').matches){
+  // textures seen at a slant stay clean far away, and they may be a touch sharper since many frames are blended
+  const g=R.getContext(),e=g.getExtension('EXT_texture_filter_anisotropic');if(e){const f=g.texParameterf.bind(g),m=g.getParameter(e.MAX_TEXTURE_MAX_ANISOTROPY_EXT);g.texParameterf=(t,p,v)=>f(t,p,p===e.TEXTURE_MAX_ANISOTROPY_EXT?Math.min(m,Math.max(8,v*2)):v)}
+  const C=THREE.ShaderChunk;C.map_fragment='#ifndef MTEX\n#define MTEX(s,u) texture2D(s,u,-.5)\n#endif\n'+C.map_fragment.replace('texture2D( map, vMapUv )','MTEX( map, vMapUv )');
+  // gloss smaller than a point of the screen sparkles in motion: there the surface is made a little rougher
+  C.lights_physical_fragment=C.lights_physical_fragment.replace('material.roughness = min( material.roughness, 1.0 );','{vec3 gx=dFdx(normal),gy=dFdy(normal);float a=material.roughness*material.roughness;material.roughness=sqrt(sqrt(min(1.,a*a+min(.22,.5*(dot(gx,gx)+dot(gy,gy))))));}material.roughness = min( material.roughness, 1.0 );')}
 export const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x141d31,45,130);
 export const cam=new THREE.PerspectiveCamera(60,1,.08,420);scene.add(cam);
 const envs=[];{const p=new THREE.PMREMGenerator(R);scene.environment=p.fromScene(new RoomEnvironment(),.04).texture;const s=new THREE.Scene(),box=(x,y,z,a,b,c,col,k)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),new THREE.MeshBasicMaterial({color:new THREE.Color(col).multiplyScalar(k),side:THREE.DoubleSide}));m.position.set(x,y,z);s.add(m)};
@@ -544,18 +549,24 @@ const smokes={};export function puff(p,color,size,o=.6,add=false){const key=colo
 
 // ===== picture quality: 3 = everything there is, 2 = bloom and fine shadows, 1 = shadows, 0 = fastest
 // the lens of the finishing scenes: soft edges round the place of the blow, a breath of colour fringe, deeper contrast
-export const LENS={on:false,blur:0,ab:0,x:.5,y:.5,v:0};let lens;let comp,bloom,shade,crisp,shadowDirty=2;export let quality=1;export const freshShadow=()=>shadowDirty=2;
-const heard=[];export const onQuality=f=>{heard.push(f)};
+export const LENS={on:false,blur:0,ab:0,x:.5,y:.5,v:0};let lens;let comp,bloom,crisp,shadowDirty=2;export let quality=1,steady=null;export const freshShadow=()=>shadowDirty=2;
+export const moving=[];const heard=[];export const onQuality=f=>{heard.push(f)};
 export function setQuality(q){quality=q;for(const f of heard)f(q);DET.grain.value=q>0?1:0;DET.depth.value=q>2?1:q>1?.8:0;sun.castShadow=q>0;const s=q>2?4096:q>1?2048:1024;sun.shadow.normalBias=q>2?.03:.05;if(sun.shadow.mapSize.x!==s){sun.shadow.mapSize.set(s,s);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
-  shadowDirty=2;if(q>1&&!comp){comp=new EffectComposer(R,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4,depthTexture:new THREE.DepthTexture(4,4,THREE.UnsignedIntType)}));comp.addPass(new RenderPass(scene,cam));shade=new ShadePass(cam);comp.addPass(shade);bloom=new UnrealBloomPass(new THREE.Vector2(4,4),.42,.6,.86);
+  shadowDirty=2;if((q>1||!phone)&&!comp){comp=new EffectComposer(R,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,depthBuffer:false}));steady=new SteadyPass(scene,cam,R);steady.on=!phone;steady.movers=()=>moving;comp.addPass(steady);bloom=new UnrealBloomPass(new THREE.Vector2(4,4),.42,.6,.86);
     // one broken pixel must not be spread over the whole screen by the glow
-    {const m=bloom.materialHighPassFilter;m.fragmentShader=m.fragmentShader.replace('vec3 luma =','if(!(texel.r>=0.&&texel.r<1e4&&texel.g>=0.&&texel.g<1e4&&texel.b>=0.&&texel.b<1e4))texel=vec4(0.,0.,0.,1.);texel.rgb=min(texel.rgb,vec3(40.));vec3 luma =');m.needsUpdate=true}comp.addPass(bloom);comp.addPass(new OutputPass());crisp=new ShaderPass(CRISP);comp.addPass(crisp);lens=new ShaderPass({uniforms:{tDiffuse:{value:null},b:{value:0},a:{value:0},p:{value:new THREE.Vector2(.5,.5)},v:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;uniform float b,a,v;uniform vec2 p;varying vec2 u;void main(){vec2 d=u-p;float r=length(d),m=smoothstep(.16,.75,r);vec3 c=vec3(0.);float w=0.;for(int i=0;i<9;i++){float f=float(i)/8.;vec2 q=u-d*f*b*m*2.4;vec2 s=d*a*m*2.;c+=vec3(texture2D(tDiffuse,q+s).r,texture2D(tDiffuse,q).g,texture2D(tDiffuse,q-s).b);w+=1.;}c/=w;c=mix(c,c*c*(3.-2.*c),.35*v);c*=mix(vec3(1.),vec3(1.05,1.,.95),v);c*=1.-.55*v*smoothstep(.45,1.05,length((u-.5)*vec2(1.,1.15))*1.25);gl_FragColor=vec4(c,1.);}'});lens.enabled=false;comp.addPass(lens)}if(comp){shade.samples=q>2?18:9;crisp.enabled=q>2}fit()}
+    {const m=bloom.materialHighPassFilter;m.fragmentShader=m.fragmentShader.replace('vec3 luma =','if(!(texel.r>=0.&&texel.r<1e4&&texel.g>=0.&&texel.g<1e4&&texel.b>=0.&&texel.b<1e4))texel=vec4(0.,0.,0.,1.);texel.rgb=min(texel.rgb,vec3(40.));vec3 luma =');m.needsUpdate=true}comp.addPass(bloom);comp.addPass(new OutputPass());crisp=new ShaderPass(CRISP);comp.addPass(crisp);lens=new ShaderPass({uniforms:{tDiffuse:{value:null},b:{value:0},a:{value:0},p:{value:new THREE.Vector2(.5,.5)},v:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;uniform float b,a,v;uniform vec2 p;varying vec2 u;void main(){vec2 d=u-p;float r=length(d),m=smoothstep(.16,.75,r);vec3 c=vec3(0.);float w=0.;for(int i=0;i<9;i++){float f=float(i)/8.;vec2 q=u-d*f*b*m*2.4;vec2 s=d*a*m*2.;c+=vec3(texture2D(tDiffuse,q+s).r,texture2D(tDiffuse,q).g,texture2D(tDiffuse,q-s).b);w+=1.;}c/=w;c=mix(c,c*c*(3.-2.*c),.35*v);c*=mix(vec3(1.),vec3(1.05,1.,.95),v);c*=1.-.55*v*smoothstep(.45,1.05,length((u-.5)*vec2(1.,1.15))*1.25);gl_FragColor=vec4(c,1.);}'});lens.enabled=false;comp.addPass(lens)}if(comp){steady.level(q>2?4:phone?4:0,q>1,q>2?18:9);bloom.enabled=q>1;crisp.enabled=!phone;crisp.uniforms.k.value=q>2?.6:.3}fit()}
 export const phone=matchMedia('(pointer:coarse)').matches;let sharp=1,roof=1;
 // a new size wipes the canvas, so it is only noted here and set in draw(), just before the next frame
-let stale=true,cw=0,ch=0,cr=0;function ratio(){const px=innerWidth*innerHeight;return(phone?Math.min(devicePixelRatio,Math.max(.9,Math.sqrt([.75e6,1.25e6,1.5e6][quality]*sharp/px))):Math.min(devicePixelRatio,quality>2?2:quality>1?1.6:quality?1.5:1)*Math.sqrt(sharp))}
-function resize(){stale=false;const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight),r=ratio();if(w!==cw||h!==ch||Math.abs(r-cr)>.001){cw=w;ch=h;cr=r;R.setDrawingBufferSize(w,h,r)}if(comp&&quality>1&&(comp.cw!==w||comp.ch!==h||comp.cr!==r)){comp.cw=w;comp.ch=h;comp.cr=r;comp._pixelRatio=r;comp.setSize(w,h);crisp.uniforms.px.value.set(1/(w*r),1/(h*r))}cam.aspect=w/h;cam.updateProjectionMatrix()}
+// On a computer the finished picture always has every point of the screen. What changes with the level is how many points are drawn afresh in each frame:
+// all of them from the middle level up, more than all on the highest, and only the fastest level may draw fewer when the computer is late
+let stale=true,cw=0,ch=0,cr=0;const MOST=[1.6e6,2.7e6,4.2e6,8.4e6];
+function ratio(){const px=innerWidth*innerHeight;return phone?Math.min(devicePixelRatio,Math.max(.9,Math.sqrt([.75e6,1.25e6,1.5e6][quality]*sharp/px))):Math.min(devicePixelRatio,Math.sqrt(8.4e6/px))}
+function grain(){const all=innerWidth*innerHeight*cr*cr;return Math.min(quality>2&&all<2.6e6?1.1:1,Math.sqrt(MOST[quality]/all))*(quality?1:Math.sqrt(sharp))}
+// what the menu may tell: the size of the screen, the size that is drawn in every frame and their ratio
+export const picture=()=>{const S=[innerWidth,innerHeight].map(v=>Math.round(v*devicePixelRatio)),d=phone?[innerWidth,innerHeight].map(v=>Math.round(v*cr)):steady?[steady.iw,steady.ih]:S;return{screen:S,drawn:d,percent:Math.round(d[0]/S[0]*100)}};
+function resize(){stale=false;const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight),r=ratio();if(w!==cw||h!==ch||Math.abs(r-cr)>.001){cw=w;ch=h;cr=r;R.setDrawingBufferSize(w,h,r)}if(comp&&(quality>1||!phone)&&(comp.cw!==w||comp.ch!==h||comp.cr!==r)){comp.cw=w;comp.ch=h;comp.cr=r;comp._pixelRatio=r;comp.setSize(w,h);crisp.uniforms.px.value.set(1/(w*r),1/(h*r))}if(!phone&&steady)steady.zoom(grain());cam.aspect=w/h;cam.updateProjectionMatrix()}
 // sharpness follows the speed of the device: down at once when frames are late, back up slowly while there is room
-export function soften(){if(sharp<.45)return false;roof=Math.max(.4,sharp*.96);sharp=Math.max(.41,sharp*.8);fit();return true}
+export function soften(){if(sharp<.45)return false;roof=phone?Math.max(.4,sharp*.96):1;sharp=Math.max(.41,sharp*.8);fit();return true}
 export function sharpen(){const n=Math.min(1,sharp*1.12);if(sharp>=1||n>roof)return false;sharp=n;fit();return true}
 let half=false;export const lazy=v=>v===undefined?half:(half=v);
 export function resharp(full){if(full){sharp=roof=1;fit();return}sharp=Math.min(1,sharp/.8);if(sharp>.97)sharp=1;roof=sharp;fit()}
@@ -566,13 +577,13 @@ addEventListener('resize',fit);
 const mz=new THREE.Color(),mh=new THREE.Color(),mg=new THREE.Color(),ms=new THREE.Color(),md=V(0,1,0);function mirror(){if(MENV.room)return;const now=performance.now();if(MENV.k&&now<MENV.t)return;const u=MENV.src&&MENV.src();mz.copy(u?u.uZen.value:skyU.top.value);mh.copy(u?u.uHor.value:skyU.bot.value);mg.copy(hemi.groundColor).lerp(mh,.25).multiplyScalar(.55);ms.copy(sun.color).multiplyScalar(sun.intensity);md.copy(sun.position).sub(sun.target.position).normalize();
   const k=[mz.r,mz.g,mz.b,mh.r,mh.g,mh.b,ms.r*.25,ms.g*.25,ms.b*.25,md.x,md.y,md.z],o=MENV.k;if(o){let d=0;for(let i=0;i<12;i++)d=Math.max(d,Math.abs(k[i]-o[i])/(i<9?.05+Math.max(k[i],o[i])*.6:1));if(d<(phone?.16:.07)){MENV.t=now+400;return}}
   MENV.k=k;MENV.t=now+(phone?5000:1200);const r=skyEnv(R,{top:mz,bot:mh,gnd:mg,sunC:ms,sunD:md});MENV.v=r.texture;if(MENV.rt)MENV.rt.dispose();MENV.rt=r}
-const before=[];export const onDraw=f=>before.push(f);let odd=0;
+const ZERO=V(),shiftWas=V();const before=[];export const onDraw=f=>before.push(f);let odd=0;
 // the last good camera: a single broken number must never leave the screen empty
 const okP=cam.position.clone(),okQ=cam.quaternion.clone();let okF=60,lost=false;
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});canvas.addEventListener('webglcontextrestored',()=>{lost=false;MENV.k=null;cw=0;if(comp)comp.cw=0;stale=true;shadowDirty=2});
 export const draw=()=>{if(lost)return;const p=cam.position,q=cam.quaternion;
   if(isFinite(p.x+p.y+p.z+q.x+q.y+q.z+q.w)&&cam.fov>1&&cam.fov<170){okP.copy(p);okQ.copy(q);okF=cam.fov}else{p.copy(okP);q.copy(okQ);cam.fov=okF;cam.updateProjectionMatrix()}
-  if(stale)resize();mirror();cam.updateMatrixWorld();for(const f of before)f();R.shadowMap.autoUpdate=!(phone||half);if(phone||half){odd^=1;if(odd||shadowDirty>0){R.shadowMap.needsUpdate=true;shadowDirty--}}LENS.v+=((LENS.on?1:0)-LENS.v)*.14;R.toneMappingExposure=1.15-.1*LENS.v;if(bloom)bloom.strength=.42-.29*LENS.v;if(lens){lens.enabled=LENS.v>.02;if(lens.enabled){const u=lens.uniforms;u.b.value=LENS.blur*LENS.v;u.a.value=LENS.ab*LENS.v;u.v.value=LENS.v;u.p.value.set(LENS.x,LENS.y)}}if(SHIFT.on){scene.position.copy(SHIFT.v)}quality>1?comp.render():R.render(scene,cam);if(SHIFT.on){scene.position.set(0,0,0);scene.updateMatrix();scene.matrixWorld.identity();cam.updateMatrixWorld()}};
+  if(stale)resize();mirror();cam.updateMatrixWorld();for(const f of before)f();R.shadowMap.autoUpdate=!(phone||half);if(phone||half){odd^=1;if(odd||shadowDirty>0){R.shadowMap.needsUpdate=true;shadowDirty--}}LENS.v+=((LENS.on?1:0)-LENS.v)*.14;R.toneMappingExposure=1.15-.1*LENS.v;/* by day a flame does not blind like at night */if(bloom)bloom.strength=(.42-.24*Math.min(1,mh.g*1.6))*(1-.69*LENS.v);if(lens){lens.enabled=LENS.v>.02;if(lens.enabled){const u=lens.uniforms;u.b.value=LENS.blur*LENS.v;u.a.value=LENS.ab*LENS.v;u.v.value=LENS.v;u.p.value.set(LENS.x,LENS.y)}}if(SHIFT.on){scene.position.copy(SHIFT.v)}if(!phone||quality>1){const v=SHIFT.on?SHIFT.v:ZERO;if(!v.equals(shiftWas)){shiftWas.copy(v);steady.cut=1}comp.render()}else R.render(scene,cam);if(SHIFT.on){scene.position.set(0,0,0);scene.updateMatrix();scene.matrixWorld.identity();cam.updateMatrixWorld()}};
 const gemM=new THREE.ShaderMaterial({uniforms:portalU,vertexShader:'varying vec3 n,v,o;void main(){o=position;n=normalize(normalMatrix*normal);vec4 q=modelViewMatrix*vec4(position,1.);v=normalize(-q.xyz);gl_Position=projectionMatrix*q;}',fragmentShader:'uniform float t;varying vec3 n,v,o;\n'+NOISE+'void main(){float d=max(0.,dot(normalize(n),v)),f=pow(1.-d,2.2);vec3 r=reflect(-v,normalize(n));float s=pow(max(0.,r.y*.8+r.x*.35+.1),9.);float k=fbm(o.xy*3.4+o.z*2.+v.xy*1.6),w=smoothstep(.05,0.,abs(k-.5));vec3 c=mix(vec3(.30,.11,.01),vec3(.82,.36,.04),k*.6+d*.3);c+=vec3(1.,.72,.28)*(f*.62+w*.26*(.7+.3*sin(t*2.+o.y*3.)))+vec3(1.,.95,.8)*s*1.3;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'});
 const gemC={};export function buildCrystal(){const shard=(k,r,h,p,q)=>{const m=new THREE.Euler(...q),up=V(0,h*.36+r*.9,0).applyEuler(m);k.a(new THREE.CylinderGeometry(r,r*.82,h*.72,6),0xffffff,p,q).a(new THREE.ConeGeometry(r,r*1.8,6),0xffffff,[p[0]+up.x,p[1]+up.y,p[2]+up.z],q)};
   const flatN=g=>{g.deleteAttribute('normal');g.computeVertexNormals();return g};if(!gemC.a){const a=new Kit();a.a(new THREE.CylinderGeometry(.34,.34,.8,6),0xffffff,[0,0,0]).a(new THREE.ConeGeometry(.34,.72,6),0xffffff,[0,.76,0]).a(new THREE.ConeGeometry(.34,.72,6),0xffffff,[0,-.76,0],[Math.PI,0,0]);gemC.a=flatN(a.geo());const b=new Kit();for(const [x,z,r,h,u,w] of[[.55,.2,.17,1.1,.25,-.45],[-.45,.4,.15,.9,.45,.4],[-.2,-.55,.19,1.3,-.4,.2],[.4,-.45,.13,.7,-.45,-.4],[-.7,-.15,.11,.6,-.1,.7],[.15,.7,.1,.55,.7,-.1]])shard(b,r,h,[x,h*.33,z],[u,0,w]);gemC.b=flatN(b.geo());const s=new Kit();for(let i=0;i<9;i++){const t=i*.7;s.a(D(.26+(i%3)*.1),i%2?0x6a6460:0x55504e,[Math.sin(t)*(.45+(i%2)*.4),.06,Math.cos(t)*(.45+(i%2)*.4)],[i,i*2,0],[1,.7,1])}gemC.s=planar(s.geo(),.6)}
@@ -584,9 +595,10 @@ let shk='';export const shadowReset=()=>{shk=''};export function shadowAt(x,z,wi
 
 // ===== the royal yard: a stone emblem, lanes to the gates, fires, banners and four corners with their own life
 export const flameG=new THREE.PlaneGeometry(1,1.5,1,1);flameG.translate(0,.7,0);
-export const flameM=new THREE.ShaderMaterial({uniforms:{t:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+// thick at the heart and thin at the tips: by day the fire stays orange instead of going white
+export const flameM=new THREE.ShaderMaterial({uniforms:{t:{value:0}},transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
   vertexShader:'varying vec2 u;varying float h;void main(){u=uv;vec4 w=modelMatrix*vec4(0.,0.,0.,1.);h=w.x*1.7+w.z*2.3;float s=length(modelMatrix[0].xyz);vec4 c=viewMatrix*(w+vec4(0.,position.y*s,0.,0.));c.x+=position.x*s;gl_Position=projectionMatrix*c;}',
-  fragmentShader:'uniform float t;varying vec2 u;varying float h;float n(vec2 p){return sin(p.x*3.1+sin(p.y*2.3))*sin(p.y*2.7+sin(p.x*1.9));}void main(){float y=u.y,T=t*2.6+h;float x=(u.x-.5)*2.+n(vec2(y*2.6-T*1.7,h))*.34*y+n(vec2(y*6.-T*3.,h+4.))*.14*y;float w=.62*pow(1.-y,.75)*smoothstep(0.,.12,y);float f=1.-smoothstep(w*.35,w,abs(x));f*=.78+.22*n(vec2(x*5.,y*7.-T*4.));float k=clamp(f*(1.25-y),0.,1.);gl_FragColor=vec4(mix(vec3(.9,.12,.02),vec3(1.,.78,.3),k*k)*k*1.7,k);\n#include <colorspace_fragment>\n}'});
+  fragmentShader:'uniform float t;varying vec2 u;varying float h;float n(vec2 p){return sin(p.x*3.1+sin(p.y*2.3))*sin(p.y*2.7+sin(p.x*1.9));}void main(){float y=u.y,T=t*2.6+h;float x=(u.x-.5)*2.+n(vec2(y*2.6-T*1.7,h))*.34*y+n(vec2(y*6.-T*3.,h+4.))*.14*y;float w=.62*pow(1.-y,.75)*smoothstep(0.,.12,y);float f=1.-smoothstep(w*.35,w,abs(x));f*=.78+.22*n(vec2(x*5.,y*7.-T*4.));float k=clamp(f*(1.25-y),0.,1.);gl_FragColor=vec4(mix(vec3(1.1,.16,.02),vec3(2.1,1.05,.3),k*k)*k,k*.72);\n#include <colorspace_fragment>\n}'});
 export const PROPS=[];
 {const Y=new THREE.Group();base.add(Y);const flameAt=[],k=new Kit(),e=new Kit(),st=0x5a5e68,dk=0x2e3138,wd=0x6a4a2e,wl=0x8a6440,gd=0xb8873a,ir=0x7c8290;
  const tex=sheet(1024,(c,n)=>{c.clearRect(0,0,n,n);const m=n/2,q=n/28;c.translate(m,m);
