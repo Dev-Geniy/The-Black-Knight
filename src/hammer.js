@@ -2,6 +2,7 @@
 // everything is told in the space of the body: x to the right hand, y up, z ahead. B is the end of the shaft, D is where the shaft points,
 // s is the place of the right hand on it: it slides towards the head to lift and back to the end to strike
 import * as THREE from 'three';
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 const {sin,cos,PI,min,max,exp,hypot}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},lp=(a,b,k)=>a+(b-a)*k;
 export const LEN=.94;
 const N3=v=>{const l=1/(hypot(...v)||1);return v.map(q=>q*l)};
@@ -42,6 +43,8 @@ export function hammerMesh(){const g=new THREE.Group(),wood=new THREE.MeshStanda
  const oct=(r1,r2,h)=>{const q=new THREE.CylinderGeometry(r1,r2,h,8);q.rotateY(PI/8);q.rotateX(PI/2);return q},hd=new THREE.Group();hd.position.y=LEN-.055;g.add(hd);const h=(m,s,z)=>{const o=new THREE.Mesh(m,s);o.position.z=z;o.castShadow=true;hd.add(o)};
  h(new THREE.BoxGeometry(.088,.094,.13),iron,0);for(const q of[-1,1]){h(oct(q>0?.056:.046,q>0?.046:.056,.05),iron,q*.085);h(oct(.058,.058,.05),iron,q*.132);h(oct(q>0?.053:.058,q>0?.058:.053,.012),worn,q*.162)}
  for(const q of[-1,1])h(new THREE.BoxGeometry(.094,.1,.012),dark,q*.052);add(new THREE.BoxGeometry(.05,.014,.012),worn,LEN+.034);
+ // twenty small pieces become four
+ const by=new Map();g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh)return;let q=o.geometry.index?o.geometry.toNonIndexed():o.geometry;q.applyMatrix4(o.matrixWorld);(by.get(o.material)||by.set(o.material,[]).get(o.material)).push(q)});g.clear();for(const [m,l] of by){const o=new THREE.Mesh(mergeGeometries(l),m);o.castShadow=true;g.add(o)}
  return g}
 const X=new THREE.Vector3(),Y=new THREE.Vector3(),Zv=new THREE.Vector3(),M4=new THREE.Matrix4();
 // puts the thing where the hands hold it. p, yaw, s: the body in the world

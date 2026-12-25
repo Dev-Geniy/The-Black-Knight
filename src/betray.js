@@ -8,14 +8,14 @@ import * as HM from './hammer.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=x=>x<0?0:x>1?1:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},{sin,cos,PI,max,min,random,hypot,atan2}=Math,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 const KN={w:1,kneel:1,ax:[-.6,-.45],az:[-.1,.15],el:[-.95,-.7],tilt:.36,hx:.45,jaw:.02,soft:1},SAD={w:.7,ax:[-.25,-.25],az:[-.05,.05],el:[-.5,-.5],tilt:.12,hx:.32,jaw:.02,soft:1};
 const FOLK=[['ingrid',.97],['tora',.92],['gunnar',1.07],['torstein',.97],['kari',.96],['brand',1.1],['hakon',1.05],['arne',.72],['solveig',.7],['eyvind',1.02],['signe',.96],['bjorn',.99],['astrid',.95]];
-export function makeBetrayal(X,{C,H,a0,roofs,hammer,ham,spears,spearStep}){const {scene,cam,fx,S}=X,g=new THREE.Group();scene.add(g);const men=[],ux=sin(a0),uz=cos(a0),at=(r,o=0)=>[C[0]+ux*r+uz*o,C[1]+uz*r-ux*o],v=V(),w=V();
+export function makeBetrayal(X,{C,H,a0,roofs,hammer,ham,spears,spearStep,lamps}){const {scene,cam,fx,S}=X,g=new THREE.Group();scene.add(g);const men=[],ux=sin(a0),uz=cos(a0),at=(r,o=0)=>[C[0]+ux*r+uz*o,C[1]+uz*r-ux*o],v=V(),w=V();
  const mk=(k,s,r,o,ry=a0)=>{const z=zombieModel(k,null,false),[x,q]=at(r,o);z.g.position.set(x,H(x,q),q);z.g.scale.setScalar(s);z.g.rotation.y=ry;z.bt=1;scene.add(z.g);men.push(z);z.s0=s;return z};
  // ---- the wall across the way of the Horde, with the gate in the middle
  const R=25,arc=(q0,q1,n)=>{const P=[];for(let i=0;i<=n;i++){const q=q0+(q1-q0)*i/n;P.push([C[0]+sin(a0+q)*(R-Math.abs(q)*3),C[1]+cos(a0+q)*(R-Math.abs(q)*3)])}return P},gw=2.75/R;const fort=new THREE.Group();g.add(fort);fort.add(palisade(arc(gw,1.15,9),H,{side:1,seed:5}),palisade(arc(-gw,-1.15,9),H,{side:-1,seed:9}));
  const gt=gate();{const [x,z]=at(R);gt.position.set(x,H(x,z)-.05,z);gt.rotation.y=a0+PI}fort.add(gt);
  // ---- torches along the walk, and in the hands of the dead
  const tw=new THREE.MeshStandardMaterial({color:0x4a3422,roughness:1}),torch=()=>{const t=new THREE.Group(),s=new THREE.Mesh(new THREE.CylinderGeometry(.025,.032,1.1,6),tw);t.add(s);const f=new THREE.Mesh(flameG,flameM);f.position.y=.52;f.scale.setScalar(.42);f.frustumCulled=false;f.renderOrder=4;t.add(f);return t};const wt=[];for(const o of[-3.4,3.4,-8,8]){const [x,z]=at(R-1-Math.abs(o)*.06,o),t=torch();t.position.set(x,H(x,z)+1.9,z);g.add(t);wt.push(t)}
- const L=[0,1,2].map(()=>{const l=new THREE.PointLight(0xff8a40,0,20,1.5);g.add(l);return l});
+ const L=[0,1,2].map(i=>{const l=lamps&&lamps[i]||{position:V(),color:new THREE.Color()};l.color.setHex(0xff8a40);l.distance=20;return l});
  const me=mk('p_eirik',1.02,18.5,0,a0+PI);me.who='eirik';const P={eirik:me};FOLK.forEach(([k,s],i)=>{const a=i/FOLK.length*2*PI,z=mk('p_'+k,s,sin(a)*4.4,cos(a)*4.4,a0+a+PI);z.a=a;P[k]=z});
  // ---- the Horde behind the gate
  const horde=[];for(let i=0;i<17;i++){const big=i%8===3,z=mk(big?'brute':i%5===2?'skel':'walk',big?1.75:1,R+5+(i%6)*1.7+rnd(0,1.2),(i%5-2)*1.25+rnd(-.4,.4),a0+PI);z.g.visible=false;z.r=R+5+(i%6)*1.7;z.o=(i%5-2)*1.25;z.sp=rnd(1.05,1.5);if(i%3===0){z.t=torch();z.t.visible=false;g.add(z.t)}horde.push(z)}
