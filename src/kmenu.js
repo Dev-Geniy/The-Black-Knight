@@ -45,7 +45,8 @@ const CSS=`
 .km input[type=range]::-moz-range-thumb{width:18px;height:32px;border-radius:1px;border:0;background:linear-gradient(#ffffff2b,#0000 50%,#0003),var(--red);box-shadow:0 0 0 2px var(--bone),0 3px 8px #000a}
 .km .km-b{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:6px 26px;font-size:19px;line-height:1.1;text-align:center;background:#1d2027;box-shadow:inset 0 0 0 1px var(--line)}
 .km .km-b.main{background:var(--red);box-shadow:none;color:#fff6e4}.km .km-b.lit,.km .km-b:hover{background:#343944;color:#fff6e4}.km .km-b.main.lit,.km .km-b.main:hover{background:#c02a35}.km .km-b.lit{box-shadow:0 0 0 2px var(--bone)}
-.km-b.w{width:100%}.km-r .km-b{justify-self:start}.km-acts{display:flex;flex-wrap:wrap;gap:12px;padding:14px}
+.km .km-b:disabled{opacity:.4;cursor:default;background:#1d2027;box-shadow:inset 0 0 0 1px var(--line);color:inherit}.km-b.w{width:100%}.km-r .km-b{justify-self:start}.km-acts{display:flex;flex-wrap:wrap;gap:12px;padding:14px}
+.km-keyr{display:flex;align-items:center;gap:14px;min-height:54px;padding:3px 14px;border-top:1px solid #ffffff17}.km-keyr span{flex:1}.km .km-keyr .km-b{min-width:112px;min-height:44px;padding:4px 14px;background:var(--bone);color:var(--ink);font-weight:700;box-shadow:none}.km .km-keyr .km-b.lit,.km .km-keyr .km-b:hover{box-shadow:0 0 0 3px var(--red);background:#fff6e2;color:var(--ink)}.km .km-keyr .km-b.ask{background:var(--red);color:#fff6e4}.km-two{columns:2;column-gap:30px}.km-two>*{break-inside:avoid}@media (max-width:760px){.km-two{columns:1}}
 .km-foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding-top:16px;border-top:1px solid #ffffff1f}.km-foot:empty{display:none}
 .km-save{display:flex;gap:10px;align-items:center;min-height:66px;padding:8px 14px;border-top:1px solid #ffffff17}.km-save div{flex:1;min-width:0}.km-save b{display:block;font-weight:400;font-size:19px;line-height:1.25}.km-save small{color:var(--mut);font-size:15px}.km-save.new{background:#ffffff12}
 .km .km-save .km-b{padding:6px 18px;font-size:17px;min-height:46px}
@@ -53,6 +54,7 @@ const CSS=`
 .km kbd{display:inline-block;min-width:34px;padding:3px 9px;font:700 15px/1.3 Philosopher,serif;text-align:center;color:var(--ink);background:var(--bone);border-radius:2px;box-shadow:0 2px 0 #8d8470}
 .km #netbox{padding:0 14px;width:auto}.km #netbox label{display:block;margin:0 0 14px;color:var(--mut);font-size:16px}.km #netbox input{display:block;width:100%;max-width:340px!important;margin:5px 0 0!important;padding:11px 12px;font:400 18px Philosopher,serif;color:var(--bone);background:#0a0b0e;border:1px solid var(--line);border-radius:0;user-select:text;-webkit-user-select:text}
 .km #men p{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;font-size:19px}.km .hues button{width:42px;height:42px;border:2px solid #000!important;border-radius:50%!important}.km .hues button.sel{box-shadow:0 0 0 3px var(--bone)!important}
+body.kmon.inmenu #start>div{visibility:hidden!important}
 body.cine>#pause.km:not(#_):not(#_){opacity:1!important;pointer-events:auto!important}
 body.nosubs #sub,body.notips #isletip{display:none!important}
 /* nothing but the picture stands behind the banner */
@@ -72,7 +74,7 @@ export function makeMenu(root,X){
   const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);root.className='km';root.setAttribute('role','dialog');root.setAttribute('aria-label','Меню');
   root.innerHTML=`<div class="km-shade"></div><nav class="km-ban"><div class="km-cloth"><i></i></div><div class="km-rod"></div>${CREST}<h1></h1><p class="km-where"></p><div class="km-list"></div></nav><section class="km-sheet"><h2></h2><p></p><div class="km-rows"></div><div class="km-foot"></div></section>`;
   const q=s=>root.querySelector(s),list=q('.km-list'),rows=q('.km-rows'),foot=q('.km-foot'),wide=()=>innerWidth>=640;
-  let stack=[],lit=null,kb=false,live=[];const mem={},at={};
+  let stack=[],lit=null,kb=false,live=[],covered=null;const mem={},at={};
   const page=p=>typeof p==='string'?X.pages[p]:p,top=()=>stack[stack.length-1],val=(f,...a)=>typeof f==='function'?f(...a):f,isList=p=>!!page(p).list;
   const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e};
   function light(e,focus){if(lit&&lit!==e)lit.classList.remove('lit');lit=e;if(!e)return;e.classList.add('lit');if(focus){const f=e.matches('.km-r')?e.querySelector('input,.km-seg,button')||e:e;f.focus({preventScroll:true});e.scrollIntoView({block:'nearest'})}}
@@ -93,7 +95,7 @@ export function makeMenu(root,X){
     else if(r.max!==undefined){const w=el('div','km-rng'+(r.mute?' v':'')),i=el('input'),o=el('output');i.type='range';i.min=r.min;i.max=r.max;i.step=r.step;i.setAttribute('aria-label',r.t);
       if(r.mute){const b=el('button','km-spk');b.tabIndex=-1;press(b,()=>{r.mute.set(!r.mute.get());refresh()});w.appendChild(b);upd.push(()=>{const off=r.mute.get();b.innerHTML=off?SPX:SPK;b.classList.toggle('off',off);b.setAttribute('aria-label',(off?'Включить: ':'Выключить: ')+r.t);w.classList.toggle('mut',off)})}
       i.oninput=()=>{r.set(+i.value);upd.forEach(f=>f())};i.onchange=()=>X.sound&&X.sound(r.try||'move');w.append(i,o);upd.push(()=>{const v=r.get();if(+i.value!==v)i.value=v;i.style.setProperty('--v',((v-r.min)/(r.max-r.min)*100)+'%');o.textContent=r.fmt?r.fmt(v):Math.round(v*100)+'%'});d.appendChild(w)}
-    else if(r.go){const b=hover(el('button','km-b',val(r.label)));press(b,()=>go(r));d.appendChild(b)}
+    else if(r.go){const b=hover(el('button','km-b',val(r.label)));if(r.off)b.disabled=true;press(b,()=>go(r));d.appendChild(b)}
     live.push(...upd);return d}
   function refresh(){if(!on())return;for(const f of live)f()}
   function draw(){const W=wide(),t=top(),li=stack.filter(isList).pop(),sheet=isList(t)?null:page(t),L=page(li);live=[];lit=null;
@@ -114,16 +116,16 @@ export function makeMenu(root,X){
   const start=p=>isList(p)&&page(p).first&&wide()?mem[p]||page(p).first:null,has=(p,c)=>val(page(p).list).some(r=>r.go===c);
   function open(p,fresh){if(fresh)stack=[];if(!stack.length){root.style.display='block';document.body.classList.add('kmon');hold()}stack.push(p);const f=start(p);if(f)stack.push(f);draw();if(f)light(list.querySelector('.cur')||list.firstChild,true);else first()}
   function up(){let gone=stack.pop();if(stack.length&&start(top())&&has(top(),gone))gone=stack.pop();if(!stack.length){close();X.onClose&&X.onClose();return}draw();first(gone)}
-  function close(){stack=[];root.style.display='none';document.body.classList.remove('kmon');if(root.contains(document.activeElement))document.activeElement.blur()}
+  function close(){if(covered)covered();stack=[];root.style.display='none';document.body.classList.remove('kmon');if(root.contains(document.activeElement))document.activeElement.blur()}
   const on=()=>stack.length>0;
   // the phone's own "back" goes one level up instead of leaving the game
   function hold(){try{if(!history.state||!history.state.km)history.pushState({km:1},'')}catch(e){}}
-  addEventListener('popstate',()=>{if(on()){up();if(on())hold();else setTimeout(hold,0)}else if(X.onBack&&X.onBack())hold()});
+  addEventListener('popstate',()=>{if(covered){covered();hold();return}if(on()){up();if(on())hold();else setTimeout(hold,0)}else if(X.onBack&&X.onBack())hold()});
   // ----- keys: arrows walk and change, Enter presses, Esc goes one level up; the game hears none of it
   function move(k){let n=nav();if(!n.length)return;const li=stack.filter(isList).pop(),L=page(li),inL=lit&&lit.matches('.km-i');if(L.first&&wide())n=n.filter(e=>e.matches('.km-i')===!!inL);const i=n.indexOf(lit),e=n[i<0?0:(i+k+n.length)%n.length];light(e,true);X.sound&&X.sound('move');
     // the sections turn over as the pennant passes them
     if(inL&&L.first&&wide()&&e.km&&typeof e.km.go==='string'&&top()!==e.km.go){stack.length=stack.lastIndexOf(li)+1;stack.push(e.km.go);draw();light(list.querySelector('.cur'),true)}}
-  addEventListener('keydown',e=>{if(!on())return;const c=e.code,tx=e.target.matches&&e.target.matches('input[type=text]');if(X.grab&&X.grab(e)){e.preventDefault();e.stopImmediatePropagation();return}
+  addEventListener('keydown',e=>{if(!on())return;if(covered){e.stopImmediatePropagation();if(e.code==='Escape'||e.code==='Enter'){e.preventDefault();covered()}return}const c=e.code,tx=e.target.matches&&e.target.matches('input[type=text]');if(X.grab&&X.grab(e)){e.preventDefault();e.stopImmediatePropagation();return}
     if(tx&&c!=='Escape'&&c!=='ArrowDown'&&c!=='ArrowUp'&&c!=='Tab'){e.stopImmediatePropagation();return}
     e.stopImmediatePropagation();if(/^F\d+$/.test(c)||e.ctrlKey||e.metaKey)return;const had=kb;kb=true;
     if(c==='Escape'||c==='Backspace'){e.preventDefault();if(e.repeat)return;X.sound&&X.sound('back');const s=lit&&lit.closest('.km-sheet'),l=stack.filter(isList).pop();if(had&&s&&start(l)&&has(l,top())){light(list.querySelector('.cur'),true);return}up();return}
@@ -131,6 +133,9 @@ export function makeMenu(root,X){
     if(c==='ArrowDown'||c==='KeyS'||c==='Tab'&&!e.shiftKey){e.preventDefault();move(1)}else if(c==='ArrowUp'||c==='KeyW'||c==='Tab'){e.preventDefault();move(-1)}
     else if(c==='ArrowRight'||c==='ArrowLeft'||c==='KeyD'||c==='KeyA'){e.preventDefault();const k=c==='ArrowRight'||c==='KeyD'?1:-1;if(!lit)return;const s=lit.querySelector&&lit.querySelector('.km-seg'),i=lit.querySelector&&lit.querySelector('input[type=range]');if(s)s.step(k);else if(i){k>0?i.stepUp():i.stepDown();i.oninput();i.onchange()}else if(k>0&&lit.matches('.km-i.cur'))first();else if(k<0&&lit.closest('.km-sheet')&&!lit.closest('.km-save,.km-acts'))light(list.querySelector('.cur')||lit,true);else if(lit.closest('.km-save,.km-acts'))move(k)}
     else if((c==='Enter'||c==='Space'||c==='NumpadEnter')&&!e.repeat){e.preventDefault();if(!lit)return;const s=lit.querySelector('.km-seg'),m=lit.querySelector('.km-spk'),b=lit.matches('button')?lit:lit.querySelector('.km-b');if(s){const n=s.children.length,i=[...s.children].findIndex(x=>x.classList.contains('on'));s.children[(i+1)%n].click()}else if(m)m.click();else if(lit.km&&lit.matches('.cur'))first();else if(b)b.click()}},true);
-  let W0=wide();addEventListener('resize',()=>{if(!on())return;const w=wide();if(w!==W0){W0=w;const t=top();if(start(t))stack.push(start(t));draw();first()}});
+  let W0=wide();addEventListener('resize',()=>{if(!on()||covered)return;const w=wide();if(w!==W0){W0=w;const t=top();if(start(t))stack.push(start(t));draw();first()}});
   root.addEventListener('contextmenu',e=>e.preventDefault());
-  return{open:p=>open(p,true),push:p=>{const l=stack.filter(isList).pop();if(l&&has(l,p))stack.length=stack.lastIndexOf(l)+1;open(p)},up,close,refresh,on,redraw:()=>{if(on()){const s=rows.scrollTop;draw();rows.scrollTop=s;first()}},top}}
+  // while the buttons are being moved about the menu steps aside, and "back" ends the moving
+  function cover(end){covered=end;root.style.display='none';document.body.classList.remove('kmon')}
+  function uncover(){covered=null;if(!on())return;root.style.display='block';document.body.classList.add('kmon');draw();first()}
+  return{cover,uncover,open:p=>open(p,true),push:p=>{const l=stack.filter(isList).pop();if(l&&has(l,p))stack.length=stack.lastIndexOf(l)+1;open(p)},up,close,refresh,on,redraw:k=>{if(on()&&!covered){const s=rows.scrollTop;draw();rows.scrollTop=s;const e=k&&rows.querySelector(`[data-key="${k}"]`);if(e)light(e,true);else first()}},top}}

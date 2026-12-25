@@ -19,7 +19,7 @@ import {makeAshKing} from './ashking.js';
 import {makeHang} from './hang.js';import {makeTale} from './tale.js';import {makeDruids} from './druids.js';
 import {kingSmoke,smokeBurst,scrape} from './smoke.js';
 import * as ISL from './isle.js';import {Flora,KIND as TREES} from './isleflora.js';import {Places,tomb,drowned,hunters} from './isleplaces.js';import {Life,airSound} from './islelife.js';import {smokePts} from './smoke.js';import {sun,hemi,flare} from './world.js';
-import {mix,gunSfx,initSound,thud,rush,toll,song,dragon as roarD,sfx,say,voiceStep,hush,track,has,_dbg,omen,hammerSnd} from './sound.js';import {makeMenu} from './kmenu.js';import {makePages,upgradeSettings} from './kmset.js';
+import {mix,gunSfx,initSound,thud,rush,toll,song,dragon as roarD,sfx,say,voiceStep,hush,track,has,_dbg,omen,hammerSnd} from './sound.js';import {makeMenu} from './kmenu.js';import {makeUI,makeKeys} from './kmui.js';import {makePages,upgradeSettings} from './kmset.js';
 const $=id=>document.getElementById(id),clamp=THREE.MathUtils.clamp;
 let LIM=42+YO;const WH=11.9,WU=14.05,WY=W3.WY,DECK=1.5*WY,STAIRS=[-3,-1,1,3].map(k=>WU+k*MOUNT-1.9);
 // ---- the place of the battle on the island: SITE is [x, y, z] there, WAY knows the land and the ways of the enemy
@@ -639,7 +639,7 @@ function roomPanel(){at=spotAt();const gi=at.startsWith('gun')?+at[3]:-1,W=WEAPO
   if(gi>=0){const own=S.owned.includes(gi);btn(`<b>${own?S.weapon===gi?'В руках':'Взять':'Купить'}</b><small>${W.n}</small>${own?'✔':'🪙'+W.price}<em>K</em>`,'wide fort '+(own?S.weapon===gi?'off':'':S.gold<W.price?'off':''),()=>grab(gi))}
   if(at==='egg'){if(!dragon)EGGS.forEach((e,i)=>btn(`<b>${e.n} яйцо</b><small>растёт ${e.h} ч</small>🪙${e.c}<em>${i+1}</em>`,'wide door '+(S.gold<e.c?'off':''),()=>buyEgg(i)));
     else if(p<1){const full=dragon.warm>=warmCap();btn(`<b>Согреть яйцо</b><small>${full?'теплее нельзя':S.warmW===S.wave?'снова после волны':'на 10 минут быстрее'}</small>🪙${WARM}<em>K</em>`,'wide fort '+(full||S.warmW===S.wave||S.gold<WARM?'off':''),warmEgg)}}
-  }btn(`<b>Выйти</b><small>${at==='balc'?'на балкон':'во двор'}</small><em>O</em>`,'fort',door);if(touch)document.body.style.setProperty('--ph',el.offsetHeight+'px');$('hint').style.setProperty('bottom',Math.round(innerHeight-el.getBoundingClientRect().top+8)+'px','important')}
+  }btn(`<b>Выйти</b><small>${at==='balc'?'на балкон':'во двор'}</small><em>O</em>`,'fort',door);if(touch)document.body.style.setProperty('--ph',el.offsetHeight+'px');$('hint').style.setProperty('bottom',Math.round((innerHeight-el.getBoundingClientRect().top+8)/settings.ui.size)+'px','important')}
 // ===== the tower and the dungeon
 const RUNES=[{n:'Руна стали',d:'удар по земле шире и чаще, меч +12%'},{n:'Руна пламени',d:'ядерная стрела шире, копится на 20% быстрее'},{n:'Руна стражи',d:'стены и ворота жгут тех, кто их ломает'}],runeCost=i=>2+S.rune[i]*2;
 const BREWS=[{k:'blood',n:'Кровь великана',d:'твой урон ×1.5 и быстрое лечение'},{k:'frost',n:'Ледяной туман',d:'все враги на 28% медленнее'},{k:'gold',n:'Золотая желчь',d:'монет в полтора раза больше'}];
@@ -809,8 +809,8 @@ const touch=matchMedia('(pointer:coarse)').matches;document.body.classList.toggl
 const settings={sens:1,gfx:touch?1:2,music:true,nohelp:false};try{Object.assign(settings,JSON.parse(localStorage.getItem('ninja-settings')||'{}'))}catch(e){}upgradeSettings(settings);muted=settings.mute;
 function stick(zone,st,onStart,onEnd){
   const base=zone.querySelector('.base'),knob=zone.querySelector('.knob');
-  let ox=0,oy=0;const upd=e=>{const r=base.getBoundingClientRect(),m=r.width/2;let x=(e.clientX-r.left-m)/m,y=(e.clientY-r.top-m)/m;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}st.x=x;st.y=y;knob.style.transform=`translate(${ox+x*m*.6}px,${oy+y*m*.6}px)`};
-  zone.addEventListener('pointerdown',e=>{e.preventDefault();if(st.id!==null)return;wake();st.id=e.pointerId;zone.setPointerCapture(e.pointerId);{const r=base.getBoundingClientRect(),q=r.width*.42;ox=clamp(e.clientX-r.left-r.width/2,-q,q);oy=clamp(e.clientY-r.top-r.height/2,-q,q);base.style.transform=`translate(${ox}px,${oy}px)`;zone.classList.add('on')}upd(e);onStart&&onStart()});
+  let ox=0,oy=0;const upd=e=>{const r=base.getBoundingClientRect(),m=r.width/2,z=r.width/(base.offsetWidth||r.width);let x=(e.clientX-r.left-m)/m,y=(e.clientY-r.top-m)/m;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}st.x=x;st.y=y;knob.style.transform=`translate(${(ox+x*m*.6)/z}px,${(oy+y*m*.6)/z}px)`};
+  zone.addEventListener('pointerdown',e=>{e.preventDefault();if(st.id!==null)return;wake();st.id=e.pointerId;zone.setPointerCapture(e.pointerId);{const r=base.getBoundingClientRect(),q=r.width*.42;ox=clamp(e.clientX-r.left-r.width/2,-q,q);oy=clamp(e.clientY-r.top-r.height/2,-q,q);const z=r.width/(base.offsetWidth||r.width);base.style.transform=`translate(${ox/z}px,${oy/z}px)`;zone.classList.add('on')}upd(e);onStart&&onStart()});
   zone.addEventListener('pointermove',e=>{if(e.pointerId===st.id)upd(e)});
   const end=e=>{if(e.pointerId!==st.id)return;st.id=null;st.x=st.y=0;knob.style.transform=base.style.transform='';zone.classList.remove('on');onEnd&&onEnd()};
   for(const n of['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(n,end)}
@@ -889,16 +889,18 @@ $('again').onclick=()=>menu();
 // ===== the pause and the settings: the pages are in kmset.js, the look in kmenu.js
 const GFX=['Быстрая','Средняя','Высокая'],whereAmI=()=>S.isle?chap({deed:S.deed,tale0:S.tale0}):`${MAPS[mapId]?MAPS[mapId].n:''}${S.tut&&S.tut<99?', обучение':S.wave?', волна '+S.wave:''}`;
 const backUp=t=>{saveIsle();addSlot(t+' · '+chap(store('bk-isle')))};
-const KM=makeMenu($('pause'),{pages:makePages({S,set:settings,touch,get NET(){return NET},HOST:()=>HOST(),GFX,KM:()=>KM,where:whereAmI,safe:s=>safe(s),
+const PG={};let UI,KEYSET;const KM=makeMenu($('pause'),{grab:e=>KEYSET.grab(e),pages:makePages(Object.assign(PG,{S,set:settings,touch,get NET(){return NET},HOST:()=>HOST(),GFX,KM:()=>KM,where:whereAmI,safe:s=>safe(s),
   resume:()=>{pause(false);if(!S.map)lock()},menu:()=>{KM.close();S.paused=false;menu()},tutQuit:()=>{KM.close();tutQuit()},
   invite:()=>{KM.close();S.paused=false;$('invlink').value=link();$('invite').style.display='flex';S.choosing=true},clan:()=>{netBox();return clanBox},
   campSaves,when:whenS,saveNow:()=>{saveIsle();addSlot();return(campSaves()[0]||{}).id},delSave:id=>store(CSAVES,campSaves().filter(q=>q.id!==id)),
   loadSave:id=>{const q=campSaves().find(q=>q.id===id);if(!q)return;backUp('Перед загрузкой');KM.close();S.paused=false;menu();store('bk-isle',q.data);openIsle()},
   restart:()=>{backUp('Перед новой кампанией');KM.close();S.paused=false;menu();localStorage.removeItem('bk-isle');openIsle()},
-  keys:k=>{const d=document.createElement('div');d.className='km-keys';d.dataset.nav=1;d.innerHTML=KEYS[k].map(([t,l])=>`<section><h3>${t}</h3>${l.map(([a,b])=>`<p><kbd>${a}</kbd><span>${b}</span></p>`).join('')}</section>`).join('');return d},
-  hard:()=>applySet(),soft:()=>softSet()}),
+  keys:k=>{const d=document.createElement('div');d.className='km-keys';d.dataset.nav=1;d.innerHTML=KEYS[k].map(([t,l])=>`<section><h3>${t}</h3>${l.map(([a,b])=>`<p><kbd>${KEYSET.word(a)}</kbd><span>${b}</span></p>`).join('')}</section>`).join('');return d},
+  ui:()=>UI,keyset:()=>KEYSET,edit:()=>{KM.cover(()=>UI.shut());UI.edit(()=>KM.uncover())},
+  hard:()=>applySet(),soft:()=>softSet()})),
   sound:k=>{wake();k==='gun'?gunSfx('siege',.3,1,0,6,0):k==='ding'?sfx('clang',.2)||beep(620,.12,'triangle',.08):k==='press'?beep(330,.05,'triangle',.05,.8):k==='back'?beep(240,.05,'triangle',.05,.8):beep(440,.03,'triangle',.025,1)},
   onClose:()=>{if(S.started&&S.paused){S.paused=false;lock()}},onBack:()=>{if(!S.started||S.over||S.choosing||S.paused||S.mapI)return false;pause(true);return S.paused}});
+UI=makeUI({set:settings,touch,save:()=>saveSet(),isle:()=>S.isle});KEYSET=makeKeys({set:settings,save:()=>saveSet(),redraw:t=>{PG.say(t);KM.redraw(KEYSET.last)}});
 // what the settings change at once; brightness is laid over any exposure the picture asks for
 {let v=R.toneMappingExposure;Object.defineProperty(R,'toneMappingExposure',{get:()=>v*(settings.bright||1),set:x=>v=x})}
 function softSet(){muted=settings.mute;mix({all:settings.vol,fx:settings.vFx,music:settings.vMus,voice:settings.vVoc});document.body.classList.toggle('nosubs',!settings.subs);document.body.classList.toggle('notips',!settings.tips);saveSet();KM.refresh()}
