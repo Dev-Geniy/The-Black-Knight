@@ -438,7 +438,7 @@ function throwKnives(){if(!canAct()||S.knifeCd>0)return;let o,d;
 function knifeStep(dt){S.knifeCd-=dt;for(let i=knives.length-1;i>=0;i--){const k=knives[i],p=k.g.position,a=p.clone();k.life-=dt;for(let q=0;q<3;q++){p.addScaledVector(k.d,36*dt/3);for(const z of zombies)if(!z.dead&&!k.hit.has(z)&&chest(z).distanceToSquared(p)<(.85*z.g.scale.x)**2){k.hit.add(z);damage(z,(85+RK()*13)*heroMul(),'star');burst(p.clone(),0xff5030,3,3,.3)}
       for(const b of [...barrels])if(b.on&&Math.hypot(b.g.position.x-p.x,b.g.position.z-p.z)<.7&&p.y<1.5)blow(b)}
     if(a.distanceTo(cam.position)>5)line(a.addScaledVector(k.d,-.5),p.clone(),0xff3a22,.09,.025);if(k.life<0||p.y<GY(p.x,p.z)+.06){scene.remove(k.g);knives.splice(i,1)}}}
-function fling(){[grenade,throwKnives,throwStar][thr()]();if(!S.thrHint){S.thrHint=1;pick(2.6)}}
+function fling(){if(unarmed())return;[grenade,throwKnives,throwStar][thr()]();if(!S.thrHint){S.thrHint=1;pick(2.6)}}
 let pickT=0;function pick(t=1.5){$('pick').innerHTML=THROW.map((q,i)=>`<span class="${i===thr()?'sel':''}"><u>${q.i}</u><b>${q.n}${mult()>1?' ×'+mult():''}</b></span>`).join('')+`<p>${THROW[thr()].n}: ${THROW[thr()].d}<br><small>${touch?'Держи кнопку':'Держи Q'}, чтобы сменить</small></p>`;$('pick').classList.add('on');clearTimeout(pickT);pickT=setTimeout(()=>$('pick').classList.remove('on'),t*1000)}
 function nextThrow(d=1){settings.thr=(thr()+d+3)%3;saveSet();S.thrHint=1;beep(420,.07,'triangle',.06,1.6);pick()}
 let holdT=0,held=false;function thrDown(){if(!canAct()||holdT)return;held=false;const go=()=>{held=true;nextThrow();holdT=setTimeout(go,620)};holdT=setTimeout(go,270)}
@@ -473,7 +473,9 @@ function nextSwing(l,h){if(!l.length)l=[{g:{position:G_(h.x+Math.sin(hero.rotati
   // the situation can change the plan: surrounded, one big enemy, or one that is still a step away
   const f=Math.atan2(l[0].g.position.x-h.x,l[0].g.position.z-h.z),behind=l.filter(z=>Math.abs(wrap(Math.atan2(z.g.position.x-h.x,z.g.position.z-h.z)-f))>1.7).length;if(behind&&l.length>2&&S.lastSwing!=='spin'&&n!=='leap')n='spin';else if(l.length===1&&l[0].T.size>1.3&&Math.random()<.4&&S.lastSwing!=='chop')n='chop';if(n==='leap'&&(S.room||h.y-GY(h.x,h.z)>.3||S.isle))n='chop';if(n===S.lastSwing)n=n==='right'?'left':'right';S.fin=S.fin&&!['right','left'].includes(n);S.lastSwing=n;return BY(n)}
 // a click strikes at once, and a little harder than the king does by himself
-function strikeNow(){if(S.cine||!S.started||S.over||S.paused||S.choosing||S.sit||S.aim||S.down>0||S.dash>0||S.map)return;if(S.slash>.36&&S.swing!==FLICK)return;S.want=true;if(S.tut&&Math.hypot(hero.position.x-DUMMY.x,hero.position.z-DUMMY.z)<4){S.hits++;setTimeout(()=>{if(!S.tut)return;const p=G_(DUMMY.x,1.25,DUMMY.z);FX.sparks(p,16,[1.6,1.2,.6],4,.08,.5);for(let i=0;i<6;i++)fx.push({o:puff(p,0xc8a868,.35,.7),t:.5,s:.8,mat:1,v:V(rand(-2,2),rand(1,3),rand(-2,2))});sfx('hit',.4,1)||beep(120,.1,'square',.08);S.shake=Math.max(S.shake,.16)},190)}}
+// in the prologue Eirik is a smith with no sword and no gun: the buttons of the Black Knight do nothing, and in act four a click takes them by the throat
+const unarmed=()=>!!S.isle&&(!!S.human||S.tale0>=1&&S.tale0<99||TALE.cine);
+function strikeNow(){if(unarmed()){const n=TALE.step===15&&TALE.near();if(n&&n.go)n.go();return}if(S.cine||!S.started||S.over||S.paused||S.choosing||S.sit||S.aim||S.down>0||S.dash>0||S.map)return;if(S.slash>.36&&S.swing!==FLICK)return;S.want=true;if(S.tut&&Math.hypot(hero.position.x-DUMMY.x,hero.position.z-DUMMY.z)<4){S.hits++;setTimeout(()=>{if(!S.tut)return;const p=G_(DUMMY.x,1.25,DUMMY.z);FX.sparks(p,16,[1.6,1.2,.6],4,.08,.5);for(let i=0;i<6;i++)fx.push({o:puff(p,0xc8a868,.35,.7),t:.5,s:.8,mat:1,v:V(rand(-2,2),rand(1,3),rand(-2,2))});sfx('hit',.4,1)||beep(120,.1,'square',.08);S.shake=Math.max(S.shake,.16)},190)}}
 let lmb=false;
 function slamStep(dt){S.slamCd=(S.slamCd||0)-dt;const h=hero.position,free=!S.aim&&S.down<=0&&S.dash<=0&&S.slash<=0&&(h.y<.8||S.isle&&!S.air&&!S.swim)&&!S.sit;
   if(touch&&free&&S.slamCd<=0&&!S.room&&foes(4.2).length>4)return slam();
@@ -770,7 +772,7 @@ function throwStar(){if(!canAct()||S.starCd>0)return;
 const nuke=makeNuke(scene),burnt=[],falling=[],nukeR=()=>8.5+.9*S.rune[1];
 function crowd(){let best=0,t=null;for(const z of zombies){if(z.dead)continue;const p=z.g.position,n=zombies.reduce((s,q)=>s+(!q.dead&&q.g.position.distanceTo(p)<nukeR()?q.T.cost+.2:0),0);if(n>best){best=n;t=atY(p.clone(),0)}}return t}
 // F: first the king points at the place, then he shoots
-function airstrike(){if(S.nuke){if(S.nuke.st==='aim')loose();return}if(S.charge<100||!canAct()&&!orders())return;const c=crowd();
+function airstrike(){if(unarmed())return;if(S.nuke){if(S.nuke.st==='aim')loose();return}if(S.charge<100||!canAct()&&!orders())return;const c=crowd();
   if(S.room){if(!c){banner('Поле чисто');return}S.charge=0;fallAt(c,1.1);sfx('bow',.35,1.1);banner('Стрела короля упадёт на толпу!');return}
   setAim(false);S.aimToggle=false;if(S.build>=0)buildMode();if(S.map)toggleMap();const h=hero.position,dx=c?c.x-h.x:0,dz=c?c.z-h.z:0;S.nuke={st:'aim',t:0,yaw:c?Math.atan2(dx,dz):S.camYaw,R:c?clamp(Math.hypot(dx,dz),7,52):20,p:V()};S.slash=0;beep(150,.5,'sawtooth',.06,1.7);banner(touch?'Веди пальцем: зона удара. 🏹: выстрел':'Мышь: зона удара. ЛКМ: выстрел. ПКМ: отмена')}
 function cancelNuke(){if(S.nuke&&S.nuke.st==='aim'){S.nuke=null;nuke.hide();beep(200,.15,'triangle',.05,.6)}}
@@ -802,7 +804,7 @@ function stick(zone,st,onStart,onEnd){
   zone.addEventListener('pointermove',e=>{if(e.pointerId===st.id)upd(e)});
   const end=e=>{if(e.pointerId!==st.id)return;st.id=null;st.x=st.y=0;knob.style.transform=base.style.transform='';zone.classList.remove('on');onEnd&&onEnd()};
   for(const n of['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(n,end)}
-function setAim(on){if(!on)S.zoom=0;if(on&&!canAct())return;if(on===S.aim)return;
+function setAim(on){if(!on)S.zoom=0;if(on&&unarmed())return;if(on&&!canAct())return;if(on===S.aim)return;
   if(on){if(S.map)toggleMap();S.aim=true;S.yaw=S.camYaw;S.pitch=-.08;
     // on phones, start facing the closest enemy ahead
     if(aimStick.id!==null){let b=null,bd=25;for(const z of zombies){if(z.dead)continue;const d=Math.hypot(z.g.position.x-hero.position.x,z.g.position.z-hero.position.z);if(d<bd){bd=d;b=z}}
