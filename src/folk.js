@@ -140,7 +140,7 @@ export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
    if(z.carry){const f=hero.rotation.y;p.set(h.x+cos(f)*.9,h.y+.5,h.z-sin(f)*.9);z.g.rotation.y=f;z.cp=LIMP;foeAnim(z,dt,{});const [dx,dq]=door(P.h,.8);z.ct=(z.ct||0)+dt;if(z.ct>1.5&&hypot(p.x-dx,p.z-dq)<3.5){z.carry=0;z.sleep=0;z.woke=1;p.y=H(p.x,p.z);S.walkN=(S.walkN||0)+1;X.banner(`${P.n} ${P.k==='folkw'?'проснулась':'проснулся'} у своей двери`);if(S.walkN>=3){S.walked=1;X.talk('Трое спасены от моря. Утопленница зовёт их по ночам, князь.','Пока она поёт, они будут вставать. Её надо заставить замолчать.')}X.save()}continue}
    if(z.sleep){const [sx,sq]=sea;const dx=sx-p.x,dq=sq-p.z,d=hypot(dx,dq);if(d<3){z.sleep=0;z.lost=1;z.g.visible=false;S.folk.news2=P.id;continue}const a=Math.atan2(dx,dq);z.g.rotation.y+=wrap(a-z.g.rotation.y)*min(1,dt*2);p.x+=sin(a)*.75*dt;p.z+=cos(a)*.75*dt;p.y=H(p.x,p.z);z.cp=SLEEP;foeAnim(z,dt,{});continue}
    if(z.grab){z.cp=FEARP;p.y=H(p.x,p.z);foeAnim(z,dt,{});continue}
-   const goHome=(night||z.home||S.giantsOn||z.flee>0)&&!(dawn&&z===dawn.v);
+   const goHome=(night||z.home||S.giantsOn||S.taleNight||z.flee>0)&&!(dawn&&z===dawn.v);
    if(goHome){const [x,q]=door(P.h,.2);z.tx=x;z.tz=q}
    const dx=z.tx-p.x,dz=z.tz-p.z,d=hypot(dx,dz),sp=(P.sl||1)*(z.fear?2.6:1.05);
    if(dawn&&z===dawn.v&&dawn.grab){foeAnim(z,dt,{});continue}
