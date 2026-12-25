@@ -42,6 +42,8 @@ export function makeNight(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P,VC,fig,drop
  // ---- the blow, seen from two metres
  function blow(){N.st='blow';const z=N.exec,K=kin(),a=K.find(o=>o.nt.k==='asne'),l=K.find(o=>o.nt.k==='liv'),v0=a||l;if(!v0)return loss();const p=v0.g.position,q=z.g.position,an=atan2(p.x-q.x,p.z-q.z),nx=sin(an),nz=cos(an);z.cine=1;z.torch&&(z.torch.visible=false);q.set(p.x-nx*2.5,0,p.z-nz*2.5);q.y=H(q.x,q.z);z.g.rotation.y=an;if(l&&l!==v0){l.g.position.set(p.x+nx*.75-nz*.2,0,p.z+nz*.75+nx*.2);l.g.position.y=H(l.g.position.x,l.g.position.z)}
   const h=hero.position,hd=hypot(h.x-p.x,h.z-p.z);if(hd>6){h.x=p.x+nx*4.4+nz*3.2;h.z=p.z+nz*4.4-nx*3.2;X.push(h,.4);h.y=H(h.x,h.z)}for(const f of foes())if(f!==z&&hypot(f.g.position.x-p.x,f.g.position.z-p.z)<5){f.g.position.x-=nx*6;f.g.position.z-=nz*6}
+  // nobody else stands between the eye and them
+  men.forEach((o,i)=>{if(!live(o)||o.nt.kin||o.nt.go||dist(o,p.x,p.z)>7)return;const g_=o.g.position,k=5.5+i*.9;g_.set(p.x-nz*k-nx*2,0,p.z+nx*k-nz*2);X.push(g_,.4);g_.y=H(g_.x,g_.z)});
   let t=0,b1=0;const blk=A.black();const cn=A.play({men:[A.me,a,l].filter(Boolean),T:3.4,run(dt){t+=dt;{const m=A.me.g;m.visible=true;m.position.copy(h);m.rotation.y=atan2(q.x-h.x,q.z-h.z);A.me.cp={w:1,ax:[-1.1,-.3],az:[-.2,.2],el:[-.3,-.4],tilt:.3,hx:-.1,jaw:.7};A.anim(A.me,dt);A.noHammer()}const far=1.1+1.5*sm(t/2.6),sd=1.15;const hy=H(p.x,p.z);cam.position.set(p.x+nx*far+nz*sd,hy+.95+.12*t,p.z+nz*far-nx*sd);cam.lookAt(V(q.x+nx*.7,hy+1.75-.25*sm((t-1.4)/.6),q.z+nz*.7));cam.updateMatrixWorld();
     z.hitCd=max(.02,1.02-t*.55);X.pose(z,dt,{x:p.x,z:p.z,king:1});if(a){a.g.rotation.y=an+PI;a.cp=COVER;A.anim(a,dt)}if(l){l.g.rotation.y=an+PI;l.cp=a?CLING:COVER;A.anim(l,dt)}
     if(!b1&&t>1.75){b1=1;X.sfx('hit',.9,.45,.05);X.thud(1,40);X.shake(.9);blk.style.transition='opacity .06s';blk.style.opacity=1;S.hush=1}if(t>3.4){for(const o of[a,l])if(o){o.nt.dead=1;o.cp=FALL;o.fall=2.4;N.bodies.push(o)}z.cine=0;z.hp=0;X.gone(z);cn.end()}},end(){A.stop(cn);loss(blk)}})}
@@ -51,7 +53,7 @@ export function makeNight(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P,VC,fig,drop
   X.talk('Мать и Лив лежат у порога. Звук пропадает. Слышно только сердце.');let t=0;const cn=A.play({men:[me],T:9,run(dt){t+=dt;blk.style.transition='opacity 1.6s';blk.style.opacity=t<.1?1:t>7.8?1:0;me.g.visible=true;me.g.position.copy(h);me.g.rotation.y=a+PI;me.cp=BROKEN;A.anim(me,dt);A.noHammer();
     const e=sm(t/8),r=2.6-1.5*e,ang=a+PI+.75-.5*e,hy=H(p.x,p.z);cam.position.set(h.x+sin(ang)*r,hy+.55+.5*e,h.z+cos(ang)*r);cam.lookAt(V(h.x,hy+.62+.35*e,h.z));cam.updateMatrixWorld();if(random()<dt*14)fx.push({o:X.puff(V(h.x+rnd(-2,2),hy+rnd(1.5,3),h.z+rnd(-2,2)),0x6a625c,rnd(.02,.05),.8),t:rnd(1.6,2.6),s:.02,mat:1,v:V(rnd(-.2,.2),rnd(-.7,-.35),rnd(-.2,.2))});if(t>9)cn.end()},end(){A.stop(cn);blk.style.opacity=0;setTimeout(()=>blk.remove(),1800);S.hush=0;me.cp=null;N.st='flee';N.wt=0;A.lost()}})}
  // ---- every frame
- function people(dt){const F=foes(),h=hero.position,K=kin();for(const o of men){const n=o.nt,p=o.g.position;if(n.dead||n.gone)continue;n.cd-=dt;n.hurt=max(0,(n.hurt||0)-dt);if(n.kx||n.kz){p.x+=n.kx*dt;p.z+=n.kz*dt;n.kx*=1-min(1,dt*5);n.kz*=1-min(1,dt*5)}
+ function people(dt){const F=foes(),h=hero.position,K=kin();for(const o of men){const n=o.nt,p=o.g.position;if(!n||n.dead||n.gone)continue;n.cd-=dt;n.hurt=max(0,(n.hurt||0)-dt);if(n.kx||n.kz){p.x+=n.kx*dt;p.z+=n.kz*dt;n.kx*=1-min(1,dt*5);n.kz*=1-min(1,dt*5)}
    if(n.go){o.tx=door[0];o.tz=door[1];o.fear=1;if(dist(o,...door)<1.5){n.gone=1;o.g.visible=false;X.sfx('door',.2,1,.1)}else A.walk(o,dt,n.sp);continue}
    let f=null,fd=1e9;for(const z of F){const d=dist(o,z.g.position.x,z.g.position.z)-.4*(z.g.scale.x-1);if(d<fd){fd=d;f=z}}
    let tx=p.x,tz=p.z,sp=0;const [mx,mz]=P('home');
@@ -89,4 +91,4 @@ export function makeNight(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P,VC,fig,drop
   at(){const k=kin();if(!k.length)return P('home');const p=k[0].g.position;return[p.x,p.z]},
   // the fires go on, the dead are gone: for the talk at the cliff
   hold(){N.st='warn';for(const z of [...X.zombies])if(z.night)X.gone(z)},
-  end(){A.lampsBack();scene.remove(g);for(const z of [...X.zombies])if(z.night)X.gone(z);for(const o of men){const n=o.nt;o.nt=null;o.fear=0;if(LEAVE.includes(n.k))drop(o)}S.taleNight=0;S.hush=0}}}
+  end(){A.lampsBack();scene.remove(g);for(const z of [...X.zombies])if(z.night)X.gone(z);for(const o of men){const n=o.nt;o.nt=null;o.fear=0;if(n&&LEAVE.includes(n.k))drop(o)}S.taleNight=0;S.hush=0}}}
