@@ -4,7 +4,7 @@ import {makeTable} from './wartable.js';
 import {propMesh} from './props.js';import {aged,tx,roomEnv,V,scene,cam,M,basic,mesh,puff,buildGun,buildLeaf,Kit,B,C,SP,K,T,CP,O,D,H,rnd,sheet,planar,plateTex,noiseTex,woodTex,plateB,plateR,woodB,metalTex,metalN,metalR,gritN,weaveTex,weaveN,stoneTex,stoneN,rockTex,rockN,dotTex,ember,hemi,sun,flameG,flameM} from './world.js';
 const PI=Math.PI,L=(pts,n=12)=>new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x,y)),n);
 // places where the king can do something
-export const ROOM={throne:[0,-11.6,1.9],table:[7.2,-25.2,4.5],advisor:[10.95,-21.7,2.3],rune:[-9.4,-38.6,2.7],eye:[-4.1,-42.6,2.5],brew:[-33,-27.5,3],troph:[-10.6,-21.8,2.6],cells:[[-20.6,-30.4],[-25,-30.4],[-29.4,-30.4],[-20.6,-24.6],[-25,-24.6],[-29.4,-24.6]],gold:[-5.6,-4.2,3],exit:[0,15.4,3.2],balc:[-1.2,-38.2,1.7],balcIn:[-3.2,4.8,-38.2],guns:[0,1,2,3].map(i=>[-13.6-i*3.3,-3.6,1.75]),forge:[-23.4,5.2,3],arms:[-15.6,6.2,3],egg:[23.6,1,3.4]};
+export const ROOM={wall:[7,6.2,2.3],throne:[0,-11.6,1.9],table:[7.2,-25.2,4.5],advisor:[10.95,-21.7,2.3],rune:[-9.4,-38.6,2.7],eye:[-4.1,-42.6,2.5],brew:[-33,-27.5,3],troph:[-10.6,-21.8,2.6],cells:[[-20.6,-30.4],[-25,-30.4],[-29.4,-30.4],[-20.6,-24.6],[-25,-24.6],[-29.4,-24.6]],gold:[-5.6,-4.2,3],exit:[0,15.4,3.2],balc:[-1.2,-38.2,1.7],balcIn:[-3.2,4.8,-38.2],guns:[0,1,2,3].map(i=>[-13.6-i*3.3,-3.6,1.75]),forge:[-23.4,5.2,3],arms:[-15.6,6.2,3],egg:[23.6,1,3.4]};
 export const NEST=[27,-4,1];
 
 // ===== textures
@@ -84,7 +84,7 @@ export function buildRoom(){
     k.wallM.a(C(.22,.25,7.6,7),0xc0c4d2,[q*8.95,4.6,z]);for(let i=0;i<10;i++){const f=([a,b])=>[q*(a-.05),b-.12,z];seg(k.wallM,f(VP[i]),f(VP[i+1]),.42,.42,0xd4d8e6)}
     seg(k.wallM,[x,7.2,z],[q*9,8.3,z],.34,.4,0xb4b8c8)}
   for(let i=0;i<5;i++)for(const q of[-1,1]){const a=COL[i],b=COL[i+1],m=(a+b)/2,P=t=>[q*6.6,7.1+1.55*Math.pow(Math.sin(t*PI),.7),a+(b-a)*t];for(let j=0;j<10;j++)seg(k.wallM,P(j/10),P((j+1)/10),.5,.4,0xd4d8e6);
-    if(i!==2){knight(k.metal,k.ember,q*8.05,m,-q*H,.86);
+    if(i!==2){if(q<0||Math.abs(m-6.2)>.5)knight(k.metal,k.ember,q*8.05,m,-q*H,.86);
       // stained glass with light falling through it
       const wd=mesh(new THREE.ShapeGeometry(POINT(2.1,3.6),10),basic(new THREE.Color(1.7,1.5,1.5),{map:glassT(i%2),fog:false}),q*8.97,4.4,m,hall);wd.rotation.y=-q*H;{const u=wd.geometry.attributes.uv;for(let j=0;j<u.count;j++)u.setXY(j,u.getX(j)/2.1+.5,u.getY(j)/3.6)}
       const fr=POINT(2.1,3.6,.2);fr.holes.push(new THREE.Path(POINT(2.1,3.6).getPoints(10)));const fo=mesh(new THREE.ExtrudeGeometry(fr,{depth:.22,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:1}),metal2(),q*9.02,4.4,m,hall);fo.rotation.y=-q*H;
@@ -283,12 +283,15 @@ export function buildRoom(){
   const dust=dots(170,()=>[rnd()*16-8,rnd()*10,rnd()*34-17],0xffb080,.07,hall),sparks=dots(90,()=>{const t=rnd()*6.3,q=2.4+rnd()*2;return[NEST[0]+Math.cos(t)*q,FY+rnd()*6,CZ+Math.sin(t)*q]},0xff9a40,.11,cave),forgeS=dots(26,()=>[-26.6+rnd()*1.4,1.2+rnd()*2.6,6+rnd()*1.2],0xffb050,.08,arm);
     const flames=F.map(([x,y,z,s,p])=>{const q=glowAt(x,y,z,1.5*s,0xff8a30,.6,p),o=mesh(flameG,flameM,x,y-.3*s,z,p);o.castShadow=o.receiveShadow=false;o.renderOrder=4;o.scale.setScalar(s);return[q,o,s]});
   // five moving lamps follow the lights nearest to the king
-  const LM=[[0,3.4,-11.6,0xff3a20,30],[7.2,4.9,-24.6,0xffd0a0,58],[7.2,1.8,-29.2,0xff6a24,30],[9.6,3,-20.2,0xffa860,9],[2.8,2.8,-22,0xffa860,14],[2.8,2.8,-29,0xffa860,14],[-7.6,6,-22.6,0xffc48a,60],[-3.7,3.4,-20.6,0xffa860,18],[-10.8,2.2,-27.5,0xff7a30,18],[-3.7,7.6,-29,0xffc48a,26],[-9.4,8.6,-39,0xc08aff,44],[-9.4,6.6,-37.2,0xff9a60,22],[-4.6,8.4,-42.4,0x9ab0ff,34],[-5.6,8.4,-35,0xffb070,34],[-33.2,-2.3,-26.4,0x8aff6a,34],[-20.6,-2,-27.5,0xff9a50,34],[-25,-2,-27.5,0xff9a50,34],[-29.4,-2,-27.5,0xff9a50,30],[-15.4,-.8,-27.5,0xff8a40,12],[0,8,-5,0xffc090,30],[0,8,5.5,0xffc090,30],...[-8.5,-1.5,5.5,12.5].flatMap(z=>[[-3,2.7,z,0xff9a50,13],[3,2.7,z,0xff9a50,13]]),[-6.4,2.6,-4.4,0xffc050,16],[-14,3.4,-5,0xffb070,24],[-20.4,3.6,-5,0xffa060,24],[-25.4,2.2,5.6,0xff6a20,60],[-14.6,3.4,6,0xffb070,26],[13,2,1,0xff8a3a,16],[NEST[0]-1.4,FY+1.9,CZ+2.6,0xff5a18,46],[NEST[0],FY+2.4,CZ-3.2,0xff5a18,46],[CX-5,FY+3.4,CZ+5,0xffa060,26],[CX-5,FY+3.4,CZ-5,0xffa060,26],[CX+5,FY+4,CZ+6,0xff8a40,20]];
+  const LM=[[0,3.4,-11.6,0xff3a20,30],[7.2,4.9,-24.6,0xffd0a0,58],[7.2,1.8,-29.2,0xff6a24,30],[9.6,3,-20.2,0xffa860,9],[2.8,2.8,-22,0xffa860,14],[2.8,2.8,-29,0xffa860,14],[-7.6,6,-22.6,0xffc48a,60],[-3.7,3.4,-20.6,0xffa860,18],[-10.8,2.2,-27.5,0xff7a30,18],[-3.7,7.6,-29,0xffc48a,26],[-9.4,8.6,-39,0xc08aff,44],[-9.4,6.6,-37.2,0xff9a60,22],[-4.6,8.4,-42.4,0x9ab0ff,34],[-5.6,8.4,-35,0xffb070,34],[-33.2,-2.3,-26.4,0x8aff6a,34],[-20.6,-2,-27.5,0xff9a50,34],[-25,-2,-27.5,0xff9a50,34],[-29.4,-2,-27.5,0xff9a50,30],[-15.4,-.8,-27.5,0xff8a40,12],[0,8,-5,0xffc090,30],[0,8,5.5,0xffc090,30],...[-8.5,-1.5,5.5,12.5].flatMap(z=>[[-3,2.7,z,0xff9a50,13],[3,2.7,z,0xff9a50,13]]),[-6.4,2.6,-4.4,0xffc050,16],[6.4,2.8,6.2,0xffa060,20],[-14,3.4,-5,0xffb070,24],[-20.4,3.6,-5,0xffa060,24],[-25.4,2.2,5.6,0xff6a20,60],[-14.6,3.4,6,0xffb070,26],[13,2,1,0xff8a3a,16],[NEST[0]-1.4,FY+1.9,CZ+2.6,0xff5a18,46],[NEST[0],FY+2.4,CZ-3.2,0xff5a18,46],[CX-5,FY+3.4,CZ+5,0xffa060,26],[CX-5,FY+3.4,CZ-5,0xffa060,26],[CX+5,FY+4,CZ+6,0xff8a40,20]];
   const lamps=[0,1,2,3,4].map(()=>{const l=new THREE.PointLight(0xffffff,0,17,1.7);g.add(l);return{l,a:null,k:0}});
   // the steps of the throne
   const dais=(x,z)=>{const r=Math.hypot(x,(z+13.6)/.78);return r>5.4?0:Math.min(1.3,(5.4-r)/2*1.3)};
   g.visible=false;scene.add(g);let t=0,lastK=-1;
-  const room={g,EGG,egg,guns,table,adv,talk:0,trophies,cells,
+  /* the stele by the east wall: a small likeness of the Wall of the line, the way to it */{const q=new Kit(),e=[new Kit(),new Kit(),new Kit()],X=8.35,Z=6.2;q.a(B(.55,.5,3.5),0x6a6670,[X,.25,Z]).a(B(.36,3.7,2.9),0x55525c,[X+.05,2.3,Z]).a(B(.5,.34,3.3),0x7a7680,[X,4.3,Z]).a(B(.42,.3,2.2),0x6a6670,[X,4.6,Z]);for(const s of[-1,1])q.a(C(.17,.19,3.6,10),0x7a7680,[X-.14,2.3,Z+s*1.5]);
+   [0xff4a24,0xffb030,0x58c878].forEach((c,i)=>{for(let j=0;j<5;j++){const y=1+j*.72,z=Z+(1-i)*.92+(j%2?-.13:.13);q.a(C(.24,.26,.12,12),0x4a4750,[X-.17,y,z],[0,0,H]);e[i].a(T(.17,.026,6,18),0xffffff,[X-.24,y,z],[0,H,0]).a(O(.075),0xffffff,[X-.24,y,z])}});
+   mesh(planar(q.geo(),.5),rockM,0,0,0,hall);e.forEach((k,i)=>mesh(k.geo(),basic(new THREE.Color([0xff4a24,0xffb030,0x58c878][i]).multiplyScalar(1.5),{fog:false}),0,0,0,hall))}
+  const room={g,EGG,lamps,egg,guns,table,adv,talk:0,trophies,cells,
     // prisoners sit behind the bars, they are the same enemies that came with the waves
     setCaps(list,make){cells.forEach((q,i)=>{const n=list[i],id=n?n.t+(n.k||0)+n.id:'';if(q.id===id)return;q.id=id;if(q.g){dun.remove(q.g);q.g=null}if(n){const m=make(n);q.m=m;q.g=m.g;m.g.position.set(q.x,DY,q.z);m.g.rotation.y=q.ry;m.g.traverse(o=>o.castShadow=false);dun.add(m.g)}})},
     // the air outside as it is seen through the balcony door: k from night 0 to day 1
