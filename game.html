@@ -420,6 +420,7 @@ body.isle.touch #jump{display:block;right:calc(20px + env(safe-area-inset-right)
 body.isle.touch #map{display:inline-flex!important;align-items:center}#islefound{white-space:nowrap}@media (max-width:620px){#islemap .ihead{gap:10px}#islefound{font-size:13px}#islemap h2{font-size:17px}}
 @media (orientation:landscape) and (max-height:560px){.touch #isletip{top:auto;bottom:14px;max-width:calc(100vw - 300px);font-size:14px}#islebig{top:26%;font-size:34px}}
 body:not(.isle) :is(#islebig,#isletip){display:none}
+body.isle.unarmed :is(#right,#swap,#reload,#zoomb,#cross,#ammo){display:none!important}body.isle.bound :is(#dash,#jump){display:none!important}
 
 /* the campaign: health, deeds, forge */
 #islehp{position:absolute;left:calc(18px + env(safe-area-inset-left));top:calc(74px + env(safe-area-inset-top));width:210px;height:13px;background:#0a0507d0;border:1px solid #8a6a30;border-radius:2px;overflow:hidden}#islehp i{display:block;height:100%;background:linear-gradient(#ff6a50,#a01418 60%,#5a080c);transform-origin:0 50%;transition:transform .2s}
@@ -644,7 +645,7 @@ BOOT(.03);
 <script>
 // the game itself is one big file: it is fetched here, so that the progress is real
 window.ISLEV='3c8a9e8c3a';window.ISLEN=5819676;
-(async()=>{const V='10cfd99a30',ALL=54477004,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const V='c378533f8f',ALL=54480851,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const cfg=add('config.js?v='+Math.floor(Date.now()/3e5)).catch(()=>{});
 const names=[[.08,'Меч входит в горн'],[.3,'Огонь лижет сталь'],[.52,'Руны пробуждаются']];
 // a silent line for 20 seconds counts as a break
