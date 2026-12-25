@@ -97,7 +97,8 @@ export function makeKing(king){const TN=96,tg=new THREE.BufferGeometry(),tp=new 
       const [Y,L,Z,C]=st.bo;body.rotation.set(L,Y,Z);head.rotation.set(-L*.55+cn.hn,-Y*.75*(cn.spin?0:1)+cn.ht,-Z*.6);body.position.set(0,-C*.8+cn.up,0);armL.rotation.set(.12-L,0,-armL.spread*.42+.12);armL.joint.rotation.set(-.45,0,0);if(cn.up>.04){const u=Math.min(1,cn.up*3);legL.rotation.x-=1.15*u;legL.joint.rotation.x+=1.35*u;legR.rotation.x-=.35*u;legR.joint.rotation.x+=1.05*u}st.lun=0;st.air=cn.up>.04?Math.min(1,cn.up*2.2):0}
     else if(hk){st.still=0;st.planted=false;st.long='';st.alert=0;st.pose=POSE.guard;st.l=0;st.r=1;const [Y,L,Z,C]=hk.bo;for(let c=0;c<4;c++)st.bo[c]=hk.bo[c]*.6;
       body.rotation.y=body.rotation.y*(1-hk.rw*.6)+Y;body.rotation.x+=L;body.rotation.z=body.rotation.z*(1-hk.rw*.6)+Z;head.rotation.y+=-Y*.8+hk.ht;head.rotation.x+=-L*.6+hk.hn;head.rotation.z-=Z*.6;body.position.y+=-C*.8+hk.up;st.lun=0;st.air=hk.up>.04?Math.min(1,hk.up*2.2):0;
-      if(hk.up>.04){const u=Math.min(1,hk.up*3);legL.rotation.x-=1.15*u;legL.joint.rotation.x+=1.35*u;legR.rotation.x-=.35*u;legR.joint.rotation.x+=1.05*u}}
+      if(hk.up>.04){const u=Math.min(1,hk.up*3);legL.rotation.x-=1.15*u;legL.joint.rotation.x+=1.35*u;legR.rotation.x-=.35*u;legR.joint.rotation.x+=1.05*u}
+      if(hk.leg&&hk.leg[0]>.001){const [w,a1,b1,a2,b2]=hk.leg;for(const [l,x,y] of[[legL,a1,b1],[legR,a2,b2]]){l.rotation.x=lerp(l.rotation.x,x,w);l.joint.rotation.x=lerp(l.joint.rotation.x,y,w)}}}
     else if(bw){// the left shoulder turns to the target, the string comes to the cheek
       st.still=0;st.planted=false;st.long='';const k=sm(st.bw),e=st.el,Yw=-.98,L=armL.position,q=.6;bd.set(Math.cos(e)*Math.sin(.98),Math.sin(e),Math.cos(e)*Math.cos(.98));go(POSE.bow,13,dt);const lh=[L.x+bd.x*q-.03,L.y+bd.y*q-.04,L.z+bd.z*q],rr=.16+.52*st.pull;st.pose={...POSE.bow,lh,rh:[lh[0]-bd.x*rr,lh[1]-bd.y*rr,lh[2]-bd.z*rr],rp:[-1,.25,-.5]};
       body.rotation.set(-.12*k*st.pull,Yw*k,0);head.rotation.set(-.42*k*(e/1.13),.86*k,0);body.position.set(0,-.05*k,0);legL.rotation.x-=.3*k;legL.joint.rotation.x+=.24*k;legR.rotation.x+=.3*k;legR.joint.rotation.x+=.1*k;legL.rotation.z+=.06*k;legR.rotation.z-=.08*k}
@@ -152,12 +153,12 @@ export function makeKing(king){const TN=96,tg=new THREE.BufferGeometry(),tp=new 
     st.was=S.dash>0;
     if(!swing&&!cn&&!hk){const e=Math.exp(-dt*10),b=st.bo;for(let c=0;c<4;c++)b[c]*=e;if(Math.abs(b[0])+Math.abs(b[1])>.004){body.rotation.y+=b[0];body.rotation.x+=b[1];body.rotation.z+=b[2];body.position.y-=b[3]*.5;head.rotation.y-=b[0]*.75;head.rotation.x-=b[1]*.5}}
     // ---- from the waist down: the trunk bends at the belt, the hips keep level over the feet
-    const free0=S.sit||S.down>0,F=S.sit?1:Math.max(sm(st.fly),st.air>0?sm(st.air*1.6)*.8:0,S.air||S.swim?.75:0);st.full=(st.full||0)+(F-(st.full||0))*Math.min(1,dt*(F>st.full?30:12));const fl_=S.sit?1:st.full;
+    const free0=S.sit||S.down>0,F=S.sit?1:Math.max(sm(st.fly),st.air>0?sm(st.air*1.6)*.8:0,S.air||S.swim?.75:0,hk&&hk.leg?hk.leg[0]*.75:0);st.full=(st.full||0)+(F-(st.full||0))*Math.min(1,dt*(F>st.full?30:12));const fl_=S.sit?1:st.full;
     if(!free0){// the lean turns round the belt, not round the heels
       const k=1-fl_,sx=Math.sin(body.rotation.x)*1.1,sz=Math.sin(body.rotation.z)*1.1;body.position.z-=sx*.72*k;body.position.x+=sz*.72*k;body.position.y+=(1-Math.cos(body.rotation.x))*.6*k}
     hips.rotation.set(lerp(body.rotation.x*.32,body.rotation.x,fl_),lerp(body.rotation.y*(swing&&swing.spin||cn&&cn.spin?1:.45)-c*.1*slow-c*.12*R_,body.rotation.y,fl_),lerp(body.rotation.z*.3+s*.035*slow,body.rotation.z,fl_));
     const seat=()=>{hips.position.set(0,1.1,0).applyQuaternion(body.quaternion).add(body.position);hips.position.sub(gp.set(0,1.1,0).applyQuaternion(hips.quaternion))};seat();
-    const foot=st.ft||(st.ft=[0,1].map(i=>({x:0,z:0,y:0,t:0,g:1,yaw:0,h:0,o:{}}))),W0=S.sit||S.down>0?0:(1-sm(st.fly))*(st.air>0?1-sm(st.air*2.4):1)*(S.air?0:1)*(S.swim?0:1);
+    const foot=st.ft||(st.ft=[0,1].map(i=>({x:0,z:0,y:0,t:0,g:1,yaw:0,h:0,o:{}}))),W0=S.sit||S.down>0?0:(1-sm(st.fly))*(st.air>0?1-sm(st.air*2.4):1)*(S.air?0:1)*(S.swim?0:1)*(hk&&hk.leg?1-hk.leg[0]:1);
     if(W0>.01){const A=sm(a),hy=king.g.parent?king.g.parent.position:null,cy=Math.cos(yaw),sy=Math.sin(yaw),turnH=hips.rotation.y;let low=9;
       [[legL,0,1],[legR,.5,-1]].forEach(([l,off,q],i)=>{const f=foot[i];
         // where the pose itself would put this foot
