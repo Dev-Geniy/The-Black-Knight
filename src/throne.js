@@ -1,8 +1,8 @@
-// ===== the prologue: the real throne hall, kneeling ranks on both sides of the carpet, trophies on black stands by the
-// throne, and among them a small dragon that a child once carved out of wood
+// ===== the prologue: the real throne hall, kneeling ranks on both sides of the carpet, the trophies of seven kings high on the
+// columns, and by the throne a small dragon that a child once carved out of wood
 import * as THREE from 'three';
 import {zombieModel,foeAnim} from './foes.js';
-import {trophyModel} from './trophy.js';
+import {ORDER} from './hang.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=x=>x<0?0:x>1?1:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},{sin,cos,PI,max,min,random}=Math;
 const FACE={w:1,kneel:1,ax:[-.55,-.25],az:[-.12,.2],el:[-.9,-.4],tilt:.42,hx:.5,jaw:.02};
 // carved with a knife: round belly, a bent neck, two thin wings with cuts, one ear a little shorter
@@ -13,7 +13,7 @@ export function woodDragon(){const g=new THREE.Group(),wd=new THREE.MeshStandard
   for(const z of[-.14,.14])add(new THREE.CylinderGeometry(.03,.022,.16,7),wd,[q*.085,.05,z],[0,0,q*.12])}
  for(let i=0;i<7;i++){const t=.2+i*.075,c=sp.getPointAt(t);add(new THREE.ConeGeometry(.018,.055,4),dk,[c.x,c.y+R(t)*1.05,c.z],[0,PI/4,0])}return g}
 // from, to: where the camera stands and looks, in the hall's own metres
-const SHOT=[[0,7,[0,7.2,15.6],[0,1.75,8.4],[0,2,-9],[0,2.3,-13]],[7,12.6,[-5.2,1.15,7.6],[-4.7,1.35,1.4],[.2,1.2,-3],[.4,2,-9]],[12.6,18.4,[1.9,1.9,-7.4],[.75,2.75,-10.9],[0,2.45,-13],[0,2.95,-12.9]],[18.4,22,[-3.05,2.62,-10.9],[-2.8,2.56,-11.1],[-.75,2.55,-13],[-.95,2.5,-13]],[22,27,[-2.7,2.42,-11.2],[-2.45,2.33,-11.5],[-1.75,2.12,-12.6],[-1.8,2.06,-12.5]]];
+const SHOT=[[0,6.5,[0,6.6,15.8],[0,3.1,8.6],[0,2.2,-9],[0,2.5,-13]],[6.5,12,[-2.1,4.9,8.4],[-1.7,4.7,-1.2],[-5.6,4.55,3.4],[-5.6,4.5,-6.6]],[12,17,[1.7,4.6,-9.6],[2.1,4.95,-1.8],[5.6,4.5,-6.6],[5.6,4.6,2.6]],[17,22,[1.9,1.9,-7.4],[.75,2.75,-10.9],[0,2.45,-13],[0,2.95,-12.9]],[22,26.5,[2.5,3.7,-14.9],[1.2,3.9,-15.1],[-.4,1.6,-2],[-.3,1.4,0]],[26.5,29.5,[-3.05,2.62,-10.9],[-2.8,2.56,-11.1],[-.75,2.55,-13],[-.95,2.5,-13]],[29.5,34.5,[-2.7,2.42,-11.2],[-2.45,2.33,-11.5],[-1.75,2.12,-12.6],[-1.8,2.06,-12.5]]];
 export function makePrologue(X){const {scene,cam,room}=X,O=V(-2100,620,-2100),rg=room.g,p0=rg.position.clone(),g=new THREE.Group(),v=V(),w=V();
  g.position.copy(O);scene.add(g);const night=new THREE.Mesh(new THREE.SphereGeometry(90,18,12),new THREE.MeshBasicMaterial({color:0x020101,side:THREE.BackSide,fog:false}));g.add(night);
  rg.position.copy(O);rg.visible=true;X.roomLight(true);
@@ -21,19 +21,19 @@ export function makePrologue(X){const {scene,cam,room}=X,O=V(-2100,620,-2100),rg
  const f={amp:0,walk:0,slash:0,dash:0,dashAll:.4,swing:null,vk:0,down:0,sit:true,sitPose:0,nuke:null,room:true,cheer:0,slamT:0,throwT:0,rune:[0,0,0],sword:0};
  // the light that belongs to the king: a red eye, a cold edge from behind
  const eye=new THREE.PointLight(0xff2008,8,7,1.6);eye.position.set(0,3.2,-12);g.add(eye);const rim=new THREE.PointLight(0x8a9cff,34,12,1.5);rim.position.set(1.8,5.2,-15.6);g.add(rim);const key=new THREE.PointLight(0xffa868,44,9,1.5);key.position.set(-1.9,3.7,-10.6);g.add(key);
- // black stands with the seven trophies; the wooden one is on the lowest, nearest to his hand
+ // the wooden dragon has a black stand of its own, nearest to his hand
  const st=new THREE.MeshStandardMaterial({color:0x24262c,roughness:.42,metalness:.35}),gd=new THREE.MeshStandardMaterial({color:0xb88a3a,roughness:.38,metalness:.9}),stand=(x,y,z,h)=>{for(const [a,b,c,m,q] of[[.3,.34,.1,st,.05],[.13,.2,h-.2,st,h/2],[.27,.15,.12,st,h-.06],[.285,.285,.03,gd,h+.005]]){const o=new THREE.Mesh(new THREE.CylinderGeometry(a,b,c,8),m);o.position.set(x,y+q,z);o.castShadow=o.receiveShadow=true;g.add(o)}return y+h+.02};
- const trophies=[];['troll','queen','raven','sand','root','dragon'].forEach((id,i)=>{const q=i<3?-1:1,k=i%3,x=q*(3.05+k*.92),z=-11.9+k*1.05,y=max(0,1.3-max(0,3.4-(5.4-Math.hypot(x,(z+13.6)/.78)))/2*1.3)*0,h=1.25+.1*k,o=trophyModel(id);o.position.set(x,stand(x,y,z,h)+.34,z);o.scale.setScalar(.62);o.rotation.y=-q*.5;g.add(o);trophies.push(o)});
+ const hang=X.hang,h0=hang?hang.ids:[];hang&&hang.set(ORDER);
  const toy=woodDragon();toy.position.set(-1.92,stand(-1.92,.62,-12.4,1.05),-12.4);toy.scale.setScalar(.7);toy.rotation.y=.75;g.add(toy);const spot=new THREE.PointLight(0xffc890,0,3.2,1.4);spot.position.set(-2.5,2.7,-11.6);g.add(spot);
  // the ranks: they kneel towards the throne, a spear stands beside every second one
  const men=[],sh=[];for(let r=0;r<11;r++)for(const q of[-1,1])for(let c=0;c<3;c++){const z=-6.6+r*1.95,x=q*(2.35+c*1.5+(r%2)*.22);if([-8.5,-1.5,5.5,12.5].some(b=>Math.hypot(Math.abs(x)-3,z-b)<.95)||Math.hypot(Math.abs(x)-6.6,((z+100)%7)-3)<.2)continue;const o=zombieModel('skel',null,false);o.g.position.set(O.x+x,O.y,O.z+z);o.g.rotation.y=PI+(random()-.5)*.12;o.g.scale.setScalar(1.02+random()*.08);scene.add(o.g);o.cp={...FACE,tilt:FACE.tilt+random()*.12,hx:FACE.hx+random()*.2};men.push(o);if((r+c)%2)sh.push([x+q*.42,z+.1])}
  const pole=new THREE.InstancedMesh(new THREE.CylinderGeometry(.018,.022,2.5,6),new THREE.MeshStandardMaterial({color:0x3a2a1c,roughness:.9}),sh.length),tip=new THREE.InstancedMesh(new THREE.ConeGeometry(.045,.26,4),new THREE.MeshStandardMaterial({color:0x9aa2ae,roughness:.3,metalness:.9}),sh.length),M=new THREE.Object3D();sh.forEach(([x,z],i)=>{M.rotation.set((random()-.5)*.06,random(),(random()-.5)*.06);M.position.set(x,1.25,z);M.updateMatrix();pole.setMatrixAt(i,M.matrix);M.position.y=2.6;M.updateMatrix();tip.setMatrixAt(i,M.matrix)});g.add(pole,tip);
  let t=0,beat=0;const at=V();
- return{T:27,men,K,get t(){return t},set t(x){t=x},step(dt,fx){t+=dt;let q=SHOT[SHOT.length-1];for(const s of SHOT)if(t<s[1]){q=s;break}const k=cl((t-q[0])/(q[1]-q[0])),e=k*.35+sm(k)*.65;
+ return{T:34.5,men,K,get t(){return t},set t(x){t=x},step(dt,fx){t+=dt;let q=SHOT[SHOT.length-1];for(const s of SHOT)if(t<s[1]){q=s;break}const k=cl((t-q[0])/(q[1]-q[0])),e=k*.35+sm(k)*.65;
    v.set(...q[2]).lerp(w.set(...q[3]),e).add(O);v.y+=sin(t*.9)*.012;v.x+=sin(t*.7)*.014;const l=V(...q[4]).lerp(w.set(...q[5]),e).add(O);cam.position.copy(v);cam.lookAt(l);cam.updateMatrixWorld();
-   rg.visible=true;rg.position.copy(O);at.copy(cam.position).sub(O);at.y=0;room.tick(dt,t<7?{x:0,y:0,z:3-t}:t<12.6?{x:0,y:0,z:-1}:{x:0,y:0,z:-9});X.hallMood('hall',1);X.hemi.intensity=.62;X.sun.intensity=.42;scene.fog.color.setRGB(.022,.012,.01);scene.fog.near=13;scene.fog.far=46;
-   rig.update({look:null,dt,speed:0,yaw:0,S:f,time:performance.now()/1000});const hk=sm((t-19.2)/1.6);K.head.rotation.y-=hk*.62;K.head.rotation.x+=hk*.1;K.g.updateMatrixWorld();K.wave&&K.wave(performance.now()/1000,0,dt,O.y);
-   eye.intensity=8+2.5*sin(t*3);spot.intensity=7*sm((t-18.4)/1.5);key.intensity=44+4*sin(t*9)+2*sin(t*17);for(const m of men){m.g.visible=true;foeAnim(m,dt,{})}
-   if(t>12.6&&t<22&&t-beat>1.35){beat=t;X.beep(44,.32,'sine',.3,.6);X.beep(40,.3,'sine',.18,.55)}
-   if(random()<dt*9)fx.push({o:X.puff(V(O.x+(random()-.5)*1.4,O.y+1.4+random()*1.4,O.z-13+(random()-.5)*.8),0x120e10,.5+random()*.8,.45),t:1.4+random(),s:.5,mat:1,v:V((random()-.5)*.3,.3+random()*.4,.15)});return t<27},
-  end(){scene.remove(g);rg.position.copy(p0);rg.visible=false;X.roomLight(false);g.traverse(o=>{if(o.isMesh&&o.parent===g)o.geometry.dispose()})}}}
+   rg.visible=true;rg.position.copy(O);at.copy(cam.position).sub(O);at.y=0;room.tick(dt,t<6.5?{x:0,y:0,z:3-t}:t<17?{x:0,y:0,z:0}:{x:0,y:0,z:-9});X.hallMood('hall',1);X.hemi.intensity=.62;X.sun.intensity=.42;scene.fog.color.setRGB(.022,.012,.01);scene.fog.near=13;scene.fog.far=46;
+   rig.update({look:null,dt,speed:0,yaw:0,S:f,time:performance.now()/1000});const hk=sm((t-27.2)/1.5);K.head.rotation.y-=hk*.62;K.head.rotation.x+=hk*.1;K.g.updateMatrixWorld();K.wave&&K.wave(performance.now()/1000,0,dt,O.y);
+   eye.intensity=8+2.5*sin(t*3);spot.intensity=7*sm((t-26.4)/1.5);key.intensity=44+4*sin(t*9)+2*sin(t*17);for(const m of men){m.g.visible=true;foeAnim(m,dt,{})}
+   if(t>17&&t<26.5&&t-beat>1.35){beat=t;X.beep(44,.32,'sine',.3,.6);X.beep(40,.3,'sine',.18,.55)}
+   if(t<21&&random()<dt*9)fx.push({o:X.puff(V(O.x+(random()-.5)*1.4,O.y+1.4+random()*1.4,O.z-13+(random()-.5)*.8),0x120e10,.5+random()*.8,.45),t:1.4+random(),s:.5,mat:1,v:V((random()-.5)*.3,.3+random()*.4,.15)});return t<34.5},
+  end(){if(hang)hang.set(h0);scene.remove(g);rg.position.copy(p0);rg.visible=false;X.roomLight(false);g.traverse(o=>{if(o.isMesh&&o.parent===g)o.geometry.dispose()})}}}
