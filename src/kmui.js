@@ -1,6 +1,6 @@
 // The player's own screen: size of the panels and of the touch buttons, what is shown at all, where each thing stands, and which key does what.
 const PARTS=[ // id, name, where: b battle, i island, t only with fingers
- ['left','Шаг','t'],['right','Прицел','t'],['dash','Рывок','t'],['jump','Прыжок','it'],['hitb','Удар','it'],['gren','Бросок','bt'],['air','Стрела','bt'],['army','Отряд','bt'],['disco','Танец','bt'],['reload','Заряд','t'],['zoomb','Зум','t'],['swap','Оружие','t'],
+ ['left','Шаг','t'],['right','Прицел','t'],['dash','Рывок','t'],['jump','Прыжок','it'],['hitb','Удар','it'],['grabb','Захват','it'],['gren','Бросок','bt'],['air','Стрела','bt'],['army','Отряд','bt'],['disco','Танец','bt'],['reload','Заряд','t'],['zoomb','Зум','t'],['swap','Оружие','t'],
  ['hud','Здоровье','b'],['mini','Карта','b'],['top','Верхние кнопки',''],['quest','Задание','b'],['boss','Полоса босса',''],['islecomp','Компас','i'],['isleq','Задание','i'],['islehp','Здоровье','i'],['isleres','Запасы','i']];
 export const HIDES=[['quest','Задание','#quest,#isleq',''],['map','Карта и компас','#mini,#islecomp,#islemk',''],['res','Дерево, камень и души','#isleres,#islereg','i'],['buffs','Значки бонусов','#buffs','b'],['next','Состав следующей волны','#next','b'],['nums','Цифры урона и монет','.pop:not(.talk)','b'],['combo','Серия ударов','#combo','b'],['disco','Кнопка танца','#disco','bt']];
 const CSS=`body :is(#hud,#mini,#top,#quest,#boss,#islehud,#buffs,#next,#toast,#adv,#team,#hint,#panel){zoom:var(--ui,1)}body #islehud :is(#boss){zoom:1}
@@ -40,8 +40,8 @@ export function makeUI(X){const s=X.set,ui=s.ui=Object.assign({size:1,btn:1,hide
   apply();return{ui,apply,edit,shut,editing:()=>box.classList.contains('on'),reset(){ui.size=ui.btn=1;ui.hide={};ui.pos={};apply()}}}
 
 // ===== keys. The game knows each action by its first key; a changed key is translated before anyone hears it
-export const ACTS=[['Герой',[['KeyW','Вперёд'],['KeyS','Назад'],['KeyA','Влево'],['KeyD','Вправо'],['ShiftLeft','Рывки, пока держишь'],['KeyC','Один рывок'],['Space','Прыжок, пропуск сцены'],['CapsLock','Шаг или бег в кампании']]],
- ['Бой',[['KeyE','Прицел'],['KeyQ','Бросок'],['KeyR','Казнь, перезарядка, поворот'],['KeyZ','Сменить оружие'],['KeyF','Ядерная стрела'],['KeyV','Танец мертвецов']]],
+export const ACTS=[['Герой',[['KeyW','Вперёд'],['KeyS','Назад'],['KeyA','Влево'],['KeyD','Вправо'],['ShiftLeft','Рывки, пока держишь'],['KeyC','Один рывок'],['Space','Прыжок, удар схваченным о землю, пропуск сцены'],['CapsLock','Шаг или бег в кампании']]],
+ ['Бой',[['KeyE','Прицел'],['KeyQ','Бросок'],['KeyR','Казнь, перезарядка, поворот'],['KeyZ','Сменить оружие'],['KeyF','Ядерная стрела, захват и бросок руками'],['KeyV','Танец мертвецов']]],
  ['Дела',[['KeyK','Действие рядом, построить'],['KeyJ','Журнал, вся сторона стен'],['KeyL','Ремонт'],['KeyN','Нанять воина'],['KeyO','Войти в замок и выйти'],['KeyT','Стройка'],['KeyY','Пушки или ловушки'],['KeyU','Улучшить пушку, первый путь'],['KeyI','Улучшить пушку, второй путь'],['KeyX','Убрать постройку']]],
  ['Меню',[['KeyG','Начать волну'],['KeyB','Магазин'],['KeyM','Карта'],['KeyP','Пауза'],['KeyH','Подсказка']]]];
 const ALL=ACTS.flatMap(a=>a[1].map(b=>b[0])),NAME={Space:'Пробел',ShiftLeft:'Shift',ShiftRight:'Правый Shift',CapsLock:'Caps Lock',Tab:'Tab',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Backslash:'\\',Comma:',',Period:'.',Slash:'/',Insert:'Insert',Delete:'Delete',Home:'Home',End:'End',PageUp:'Page Up',PageDown:'Page Down',IntlBackslash:'\\'};
