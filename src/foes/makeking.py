@@ -2,9 +2,9 @@
 # hd is the body for looking at closely: it is loaded apart from the game. The left side is baked once and serves the right side as a mirror.
 import sys,time;from king import *;from make import bounds,F,fl;from skimage import measure;import fast_simplification as fs,xatlas;from PIL import Image
 from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components;from scipy.ndimage import distance_transform_edt as edt
-HD='hd' in sys.argv;S,TOTAL,HK,OUT=(4096,118000,.5,'hraw') if HD else (3072,33000,.8,'kraw');t0=time.time();E=allprims();lib.env(F(E),0);M=[]
+HD='hd' in sys.argv;S,TOTAL,HK,OUT=(4096,118000,.5,'hraw') if HD else (3072,34000,.8,'kraw');t0=time.time();E=allprims();lib.env(F(E),0);M=[]
 # how much of the picture a piece deserves
-IMP=dict(helm=2.0,crown=1.7,breast=1.5,gorget=1.4,clasp=1.7,pa1L=1.3,pa2L=1.15,chain=1.2,handL=1.35,fgAL=1.2,fgBL=1.2,thumbL=1.2,vamL=1.1,blade=1.1,guard=1.35,under=.75,arms=.85,legs=.45,mantle=.4,rime=.3,culet=.8,sabL=.8,toeL=.8,greaveL=.85,cuisL=.85,back=.9,rereL=.8)
+IMP=dict(helm=2.0,crown=1.7,breast=1.5,gorget=1.4,clasp=1.7,pa1L=1.3,pa2L=1.15,rosette=1.3,rod=1.2,yoke=1.1,handL=1.35,fgAL=1.2,fgBL=1.2,thumbL=1.2,vamL=1.1,blade=1.1,guard=1.35,under=.75,arms=.85,legs=.45,mantle=.4,rime=.3,culet=.8,sabL=.8,toeL=.8,greaveL=.85,cuisL=.85,back=.9,rereL=.8)
 side=lambda n:n[-1]=='R' and n[:-1]+'L' in P;mirror=lambda n:n[-1]=='L' and n[:-1]+'R' in P
 for n,(f,k,h) in P.items():
     if side(n):continue

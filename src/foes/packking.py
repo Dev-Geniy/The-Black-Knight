@@ -14,7 +14,8 @@ tmp=f'/tmp/{K}e.bin';open(tmp,'wb').write(np.array([len(v),len(idx)],'u4').tobyt
 def webp(im,q,size=None):im=im.resize(size,Image.LANCZOS) if size and im.size!=size else im;b=io.BytesIO();im.save(b,'WEBP',quality=q,method=6 if not HD else 4);return b.getvalue()
 def panels(k,s):# side by side pictures are made smaller one by one, so that they do not run into each other
     im=Image.open(f'foes/{K}_{k}.png');n=im.width//im.height;h=im.height;o=Image.new('L',(s*n,s));[o.paste(im.crop((i*h,0,i*h+h,h)).resize((s,s),Image.LANCZOS),(i*s,0)) for i in range(n)];return o
-base=dict(n=len(v),lod=[int(x) for x in c],lo=[round(float(x),5) for x in lo],hi=[round(float(x),5) for x in hi],names=z['names'].tolist(),J=np.round(z['J'],4).tolist())
+from king import MARK
+base=dict(line={k:v.round(4).tolist() for k,v in MARK.items()},n=len(v),lod=[int(x) for x in c],lo=[round(float(x),5) for x in lo],hi=[round(float(x),5) for x in hi],names=z['names'].tolist(),J=np.round(z['J'],4).tolist())
 if HD:
     import cv2
     # fine grain and hair scratches of worked steel, repeats without a seam: two pictures, the slopes along x and y
