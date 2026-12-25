@@ -25,9 +25,9 @@ export function makePages(X){
     clan:{t:'Мой род',rows:()=>[{node:X.clan}]},
     settings:{t:'Настройки',first:'gfx',list:()=>[{t:'Графика',go:'gfx'},{t:'Звук',go:'sound'},{t:'Управление',go:'control'},{t:'Игра',go:'play'},{t:'Интерфейс',go:'ui'},{t:'Назад',back:1}]},
     gfx:{t:'Графика',rows:()=>[
-      {t:'Качество',one:X.GFX.length>3,note:()=>s.gfxPick?'':`Игра сама подбирает под твоё устройство. Сейчас: ${X.GFX[s.gfx].toLowerCase()}.`,opts:[['auto','Авто'],...X.GFX.map((n,i)=>[i,n])],get:()=>s.gfxPick?s.gfx:'auto',set:v=>{if(v==='auto'){s.gfxPick=0;s.gfx=touch?1:2}else{s.gfxPick=1;s.gfx=v}X.hard()}},
+      {t:'Качество',one:X.GFX.length>3,note:()=>(s.gfxPick?'':`Игра сама подбирает под твоё устройство. Сейчас: ${X.GFX[s.gfx].toLowerCase()}. `)+`Точек в кадре: ${X.pix()}.`,opts:[['auto','Авто'],...X.GFX.map((n,i)=>[i,n])],get:()=>s.gfxPick?s.gfx:'auto',set:v=>{if(v==='auto'){s.gfxPick=0;s.gfx=X.autoGfx}else{s.gfxPick=1;s.gfx=v}X.hard()}},
       {t:'Яркость',min:.6,max:1.6,step:.05,get:get('bright'),set:put('bright')},
-      sw('Счётчик кадров','fps','Показывает внизу, насколько плавно идёт игра.')],reset:()=>{s.gfxPick=0;s.gfx=touch?1:2;s.bright=1;s.fps=false;X.hard()}},
+      sw('Счётчик кадров','fps','Показывает внизу, насколько плавно идёт игра.')],reset:()=>{s.gfxPick=0;s.gfx=X.autoGfx;s.bright=1;s.fps=false;X.hard()}},
     sound:{t:'Звук',rows:()=>[
       vol('Общая громкость','vol',{off:()=>s.mute,on:v=>s.mute=!v,try:'ding'}),
       vol('Музыка','vMus',{off:()=>!s.music,on:v=>s.music=v}),vol('Голоса','vVoc',{off:()=>!s.voice,on:v=>s.voice=v}),
