@@ -65,12 +65,13 @@ function groundMat(){const m=new THREE.MeshStandardMaterial({roughness:.95,metal
 `+AIR+ROCKG+`const float KS[9]=float[9](.27,.25,.24,.13,.085,.24,.11,.12,.2);const vec3 GAIN[9]=vec3[9](vec3(1.75,1.7,1.5),vec3(1.7,1.75,1.7),vec3(1.7,1.75,1.55),vec3(.96,.95,.98),vec3(1.5),vec3(1.12),vec3(.60,.61,.64),vec3(1.9),vec3(1.75,1.8,1.7));
 vec3 gN,gC;float gR;
 void lay9(){vec2 p=vW.xz,uv=(p/3.+512.5)/1024.;vec4 a=texture(tO1,uv),b=texture(tO2,uv),g=texture(tG,uv);vec3 N;N.xz=g.xy*2.-1.;N.xz*=abs(N.xz)*1.0+.0;N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));N=normalize(N);
- float dist=length(vW-cameraPosition),far=smoothstep(14.,${LQ?'40.':'95.'},dist),mac=texture(tW,p*.0031).r,mic=texture(tW,p*.021+.3).r,sl=length(N.xz)/N.y;
+ float dist=length(vW-cameraPosition),near=1.-smoothstep(4.,26.,dist),far=smoothstep(14.,${LQ?'40.':'95.'},dist),mac=texture(tW,p*.0031).r,mic=texture(tW,p*.021+.3).r,sl=length(N.xz)/N.y;
  float w[9];w[1]=a.r;w[2]=a.g;w[3]=a.b;w[5]=a.a;w[6]=b.r;w[7]=b.g;w[8]=b.b;w[0]=max(0.,1.-dot(a,vec4(1.))-dot(b.rgb,vec3(1.)));w[4]=0.;
  float rk=smoothstep(.72+w[6]*.7+w[3]*.15,1.02+w[6]*.9+w[3]*.15,sl+(mic-.5)*.55);float pt=g.w*smoothstep(.12,.62,g.w+(mic-.5)*.6);for(int i=0;i<9;i++)w[i]*=(1.-rk)*(1.-pt);w[4]=rk;w[5]+=pt*(1.-rk);
  vec3 dpx=dFdx(vW),dpy=dFdy(vW),c[9];float h[9],mx=0.;vec2 nn[9];
  for(int i=0;i<9;i++){h[i]=0.;c[i]=vec3(0.);nn[i]=vec2(0.);if(i==4||w[i]<.03)continue;float k=KS[i],L=float(i);vec2 u=p*k,gx=dpx.xz*k,gy=dpy.xz*k;vec3 q=textureGrad(tN,vec3(u,L),gx,gy).xyz;vec3 col=lin(textureGrad(tA,vec3(u,L),gx,gy).rgb);
 ${LQ?'':'  vec2 u2=vec2(p.y,-p.x)*k*.137+.37;col=mix(col,lin(textureGrad(tA,vec3(u2,L),gx.yx*.137,gy.yx*.137).rgb),.35+.5*far);'}
+${LQ?'':'  vec2 fine_=vec2(0.);if(near>.01){vec2 u3=mat2(.8,.6,-.6,.8)*u*5.3,g3=mat2(.8,.6,-.6,.8)*gx*5.3,h3=mat2(.8,.6,-.6,.8)*gy*5.3;vec3 d=lin(textureGrad(tA,vec3(u3,L),g3,h3).rgb),m=lin(textureLod(tA,vec3(u3,L),7.).rgb);const vec3 Y=vec3(.3,.55,.15);col*=mix(1.,clamp(dot(d,Y)/max(dot(m,Y),.004),.35,2.1),near*.62);fine_=(textureGrad(tN,vec3(u3,L),g3,h3).xy*2.-1.)*near*.7;}q.xy+=fine_*.5;'}
   c[i]=col*GAIN[i];nn[i]=(q.xy*2.-1.)*(1.-far*.75);h[i]=q.z*.7+.3;mx=max(mx,w[i]+h[i]*.35);}
  if(rk>.03){vec3 rn;vec4 r=rockTri(vW,N,.085,4.,rn);vec3 r2;vec4 q=rockTri(vW+7.,N,.019,4.,r2);c[4]=mix(r.rgb,q.rgb,.45)*GAIN[4]*mix(.8,1.25,mac);c[4]=mix(c[4],c[4]*vec3(1.9,1.35,.86),smoothstep(.1,.5,a.b));c[4]=mix(c[4],c[4]*vec3(.5,.45,.47),smoothstep(.1,.6,b.g));h[4]=r.a*.7+.3;mx=max(mx,w[4]+h[4]*.35);N=normalize(N+(rn*(1.-far*.6)+r2*.9)*rk*.85);}
  mx-=.16;gC=vec3(0.);vec2 t=vec2(0.);float W=0.;for(int i=0;i<9;i++){if(w[i]<.03)continue;float q=max(w[i]+h[i]*.35-mx,0.);gC+=c[i]*q;t+=nn[i]*q;W+=q;}gC/=W;t/=W;
