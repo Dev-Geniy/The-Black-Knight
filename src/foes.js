@@ -178,7 +178,7 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n;let G=GAIT[n];const p=z.
     else if(n==='skel'){SETQ[E0]=null}}
   function u0(a,e){return sm(a/e)}
   // ---- on the belly: the arms reach out in turn, dig in and pull; one leg pushes, the other only drags. u: 1 he crawls, 0 he lies as if dead
-  function prone(){const P=z.cp.prone,u=b.pu=(b.pu??0)+(P.u-(b.pu??0))*min(1,dt*(P.u>.5?6:3)),c0=cos(yaw),s0=sin(yaw),gr=(x,q)=>hOf===flat?0:cl((hOf(p.x+(x*c0+q*s0)*s,p.z+(-x*s0+q*c0)*s)-p.y)/s,-.5,.5),gA=gr(0,.6),gB=gr(0,-.75),al=Math.atan2(gA-gB,1.35),br=sin(t*2.1),sw=sin(ph),cw=cos(ph),pull=.5-.5*cos(2*ph-.6);
+  function prone(){const P=z.cp.prone,u=b.pu=(b.pu??0)+(P.u-(b.pu??0))*min(1,dt*(P.u>.5?6:3)),c0=cos(yaw),s0=sin(yaw),gr=(x,q)=>hOf===flat||z.floor?0:cl((hOf(p.x+(x*c0+q*s0)*s,p.z+(-x*s0+q*c0)*s)-p.y)/s,-.5,.5),gA=gr(0,.6),gB=gr(0,-.75),al=Math.atan2(gA-gB,1.35),br=sin(t*2.1),sw=sin(ph),cw=cos(ph),pull=.5-.5*cos(2*ph-.6);
     RT.y=.155-k.J[PEL][1]+lerp(gB,gA,.36)+.012*u*pull+.004*br;RT.z=-.24+u*(.045*sin(2*ph-.6));RT.x=u*.03*sw;
     E(PEL,PI/2-al-.03*u,u*.17*sw,u*.13*cw);E(SPI,-.1*u+.02*br,-u*.1*sw,-u*.12*cw);E(CHE,-.26*u-.05*u*pull+.02*br,-u*.14*sw,-u*.13*cw);
     E(NEC,-.42*u+.05*(1-u),lerp(.5,-.12*sw,u)+b.look*.2*u,0);E(HEA,-.5*u-.12*u*pull+.05*(1-u),lerp(.62,.08*sw,u)+b.look*.25*u,lerp(.12,.06*cw,u));b.jaw+=((.25+.2*pull*u+.05*br)-b.jaw)*min(1,dt*10);E(JAW,cl(b.jaw,0,1)*.5);carry(k);

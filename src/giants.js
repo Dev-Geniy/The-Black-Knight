@@ -1,6 +1,7 @@
 // ===== the sons of the Troll King: three giants, one fight. One throws boulders from the hill, one carries a log
 // to the palisade, one lifts his fallen brothers. Kill one and the other two go mad; split them up to win.
 import * as THREE from 'three';
+import {boulder,rockMat,trunk,barkMat} from './rock.js';
 import {foeAnim,boneAt,BONE} from './foes.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},rnd=(a,b)=>a+Math.random()*(b-a),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),{sin,cos,hypot,PI,min,max}=Math;
 const ROLES={throw:{n:'Метатель',s:3.2},ram:{n:'Таран',s:3.6},lift:{n:'Знахарь',s:3.0}};
@@ -13,7 +14,7 @@ export function makeGiants(X){const {S,hero,scene,FX,fx,ISL}=X,H=(x,z)=>ISL.H(x,
  const dust=(x,q,n,r)=>{const y=H(x,q);for(let i=0;i<n;i++){const a=i/n*6.283,k=r*rnd(.5,1.1);fx.push({o:X.puff(V(x+sin(a)*k,y+.4,q+cos(a)*k),i%3?0x8a7a62:0x6a5c48,rnd(1,2.2),.5),t:rnd(.6,1.3),s:2.4,mat:1,v:V(sin(a)*2.6,rnd(.4,1.6),cos(a)*2.6)})}};
  const quake=(x,q,r,n=14)=>{const p=V(x,H(x,q),q);S.shake=max(S.shake,cl(1.1-p.distanceTo(hero.position)/55,0,.9));X.thud(1,30);X.sfx('cannon',.4*cl(1.2-p.distanceTo(hero.position)/70),.5,.1);dust(x,q,n,r);FX.sparks(V(x,p.y+.3,q),20,[2.4,1.2,.4],8,.12,.6);X.Z.wave(p,r*1.3,0xffa050,.45)};
  const mark=()=>{let m=aims.find(a=>!a.visible);if(!m){m=X.Z.disc(3,0,0xff8a3a,'shadow');aims.push(m)}return m};
- const rockG=new THREE.DodecahedronGeometry(1,1),rockM=new THREE.MeshStandardMaterial({color:0x8a8478,roughness:1,flatShading:true}),logG=new THREE.CylinderGeometry(.42,.5,7,7),logM=new THREE.MeshStandardMaterial({color:0x4a3826,roughness:1});
+ const rockG=boulder(1,5),rockM=rockMat(),logG=trunk(7,.46),logM=barkMat();
  // where they come from: a dry slope about sixty metres out of the palisade
  function hill(){const c=C0();let best=null;for(let i=0;i<16;i++){const a=i/16*6.283,x=c[0]+sin(a)*62,q=c[1]+cos(a)*62,g=H(x,q);if(ISL.water(x,q)>g-.3)continue;const s=g-H(c[0],c[1]);if(!best||s>best.s)best={a,x,q,s}}return best||{a:0,x:c[0],q:c[1]+62}}
  function make(role,x,q,hp=1){const z=X.foe('giant',x,q,{now:1,keep:11});z.g.scale.setScalar(ROLES[role].s);z.T={...z.T,size:ROLES[role].s};z.role=role;z.hp=z.max*hp;z.st='walk';z.t=0;z.cd=rnd(1,3);z.cp=null;z.rage=0;z.took=0;z.bar.visible=false;z.own[1].color.setRGB(...({throw:[.82,.88,1],ram:[1,.9,.8],lift:[.85,1,.82]}[role]));
