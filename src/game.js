@@ -19,7 +19,7 @@ import {makeAshKing} from './ashking.js';
 import {makeHang} from './hang.js';import {makeTale} from './tale.js';import {makeDruids} from './druids.js';
 import {kingSmoke,smokeBurst,scrape} from './smoke.js';
 import * as ISL from './isle.js';import {Flora,KIND as TREES} from './isleflora.js';import {Places,tomb,drowned,hunters} from './isleplaces.js';import {Life,airSound} from './islelife.js';import {smokePts} from './smoke.js';import {sun,hemi,flare} from './world.js';
-import {mix,gunSfx,initSound,thud,rush,toll,song,dragon as roarD,sfx,say,voiceStep,hush,track,has,_dbg,omen,hammerSnd} from './sound.js';import {makeMenu} from './kmenu.js';import {makeUI,makeKeys} from './kmui.js';import {makePages,upgradeSettings} from './kmset.js';
+import {mix,gunSfx,initSound,thud,rush,toll,song,dragon as roarD,sfx,say,voiceStep,hush,track,has,_dbg,omen,hammerSnd} from './sound.js';import {makeMenu} from './kmenu.js';import {skin} from './kmskin.js';import {makeUI,makeKeys} from './kmui.js';import {makePages,upgradeSettings} from './kmset.js';
 const $=id=>document.getElementById(id),clamp=THREE.MathUtils.clamp;
 let LIM=42+YO;const WH=11.9,WU=14.05,WY=W3.WY,DECK=1.5*WY,STAIRS=[-3,-1,1,3].map(k=>WU+k*MOUNT-1.9);
 // ---- the place of the battle on the island: SITE is [x, y, z] there, WAY knows the land and the ways of the enemy
@@ -872,7 +872,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)keepBuild()
 function toggleMap(){if(S.isle){isleMap();return}if(!S.started||S.room)return;setAim(false);S.map=!S.map;S.pan=0;$('map').textContent=S.map?'✕':'Карта';if(S.map&&locked())document.exitPointerLock()}
 function pause(on){if(!S.started||S.over||S.choosing)return;S.paused=on;fireHeld=false;for(const k in keys)keys[k]=0;if(on){if(locked())document.exitPointerLock();KM.open('root')}else KM.close()}
 // Esc lets the mouse go before the game hears the key, so a lost mouse opens the pause too; every window of the game lets it go by itself
-document.addEventListener('pointerlockchange',()=>{if(touch||locked())return;setTimeout(()=>{if(locked()||!document.hasFocus()||!S.started||S.over||S.paused||S.choosing||S.map||S.mapI||S.shop||S.nuke||KM.on()||$('help').style.display==='flex'||$('chat').style.display==='flex')return;if(S.build>=0&&!S.isle){buildMode();return}pause(true)},60)});
+document.addEventListener('pointerlockchange',()=>{if(touch||locked())return;setTimeout(()=>{if(locked()||!document.hasFocus()||!S.started||S.over||S.paused||S.choosing||S.map||S.mapI||S.shop||S.nuke||KM.on()||$('chat').style.display==='flex')return;if(S.build>=0&&!S.isle){buildMode();return}pause(true)},60)});
 const tap=(id,fn)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();wake();fn()});
 $('gren').addEventListener('pointerdown',e=>{e.preventDefault();wake();thrDown()});for(const n of['pointerup','pointerleave','pointercancel'])$('gren').addEventListener(n,()=>n==='pointerup'?thrUp():thrStop());tap('dronebtn',droneMode);tap('army',sendSquad);tap('hold',toggleHold);tap('dash',()=>S.room?S.wantDash=true:dash());tap('swap',()=>swap());tap('shopbtn',openShop);tap('hammer',buildMode);$('leave').onclick=openShop;tap('disco',disco);tap('air',airstrike);tap('reload',startReload);tap('wave',nextWave);tap('map',toggleMap);tap('pbtn',()=>pause(true));
 tap('mark',()=>{const o=$('mark').o;if(o)choosePart(o)});tap('zoomb',()=>{S.zoom=((S.zoom||0)+1)%ZOOM.length;beep(700+S.zoom*140,.04,'triangle',.03,1)});if(touch){tap('mini',toggleMap);tap('adv',()=>tellOff());tap('quest',()=>$('quest').classList.toggle('min'))}
@@ -880,23 +880,18 @@ tap('eye',()=>{setClean(!settings.clean);beep(settings.clean?300:520,.06,'triang
 // ===== the campaign's saves: the running game saves itself, and the king can keep copies to come back to
 const CSAVES='bk-isle-saves',campSaves=()=>store(CSAVES)||[],whenS=t=>new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),chap=o=>o&&o.tale0>0&&o.tale0<99?'Пролог: Сольвик':((DEEDS[(o&&o.deed)||0]||{}).t||'Начало');
 function addSlot(name){const o=store('bk-isle');if(!o)return false;const L=campSaves();L.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:name||chap(o),t:Date.now(),data:o});store(CSAVES,L.slice(0,8));return true}
-function campOpen(){const o=store('bk-isle');$('campgo').style.display=o?'':'none';$('campnote').textContent=o?'Сейчас: '+chap(o):'Сохранённой кампании пока нет';const L=campSaves(),box=$('camplist');box.innerHTML=L.length?'':'<p class="ask" style="margin:0">Сохранённых игр нет. В паузе есть «Сохранить игру».</p>';
-  for(const q of L){const r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid #5a2a20;border-radius:8px;background:#1a0c0acc';r.innerHTML=`<div style="flex:1;text-align:left"><b style="display:block">${q.name.replace(/[<>&]/g,'')}</b><span style="opacity:.7;font-size:14px">${whenS(q.t)}</span></div><button data-load="${q.id}">Загрузить</button><button data-del="${q.id}" aria-label="Удалить сохранение">✕</button>`;box.appendChild(r)}
-  box.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{const q=campSaves().find(x=>x.id===b.dataset.load);if(!q)return;store('bk-isle',q.data);$('camp').style.display='none';openIsle()});
-  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Удалить?';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='✕'}},2500);return}store(CSAVES,campSaves().filter(x=>x.id!==b.dataset.del));campOpen()});
-  $('camp').style.display='flex'}
-$('campgo').onclick=()=>{$('camp').style.display='none';openIsle()};$('campback').onclick=()=>{$('camp').style.display='none'};
-$('campnew').onclick=()=>{const b=$('campnew'),o=store('bk-isle');if(o&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Начать заново? Текущая игра попадёт в список';setTimeout(()=>{b.dataset.sure='';b.textContent='Новая кампания'},3500);return}b.dataset.sure='';b.textContent='Новая кампания';if(o)addSlot('Перед новой кампанией · '+chap(o));localStorage.removeItem('bk-isle');$('camp').style.display='none';openIsle()};
+const campOpen=()=>KM.open('camp');
 $('again').onclick=()=>menu();
 // ===== the pause and the settings: the pages are in kmset.js, the look in kmenu.js
 const GFX=touch?['Быстрая','Средняя','Высокая']:['Быстрая','Средняя','Высокая','Ультра'],whereAmI=()=>S.isle?chap({deed:S.deed,tale0:S.tale0}):`${MAPS[mapId]?MAPS[mapId].n:''}${S.tut&&S.tut<99?', обучение':S.wave?', волна '+S.wave:''}`;
-const backUp=t=>{saveIsle();addSlot(t+' · '+chap(store('bk-isle')))};
-const PG={};let UI,KEYSET;const KM=makeMenu($('pause'),{grab:e=>KEYSET.grab(e),pages:makePages(Object.assign(PG,{S,set:settings,touch,autoGfx,pix:()=>gfx.info().text,get NET(){return NET},HOST:()=>HOST(),GFX,KM:()=>KM,where:whereAmI,safe:s=>safe(s),
+const backUp=t=>{saveIsle();if(store('bk-isle'))addSlot(t+' · '+chap(store('bk-isle')))};
+skin();const PG={};let UI,KEYSET;const KM=makeMenu($('pause'),{grab:e=>KEYSET.grab(e),pages:makePages(Object.assign(PG,{S,set:settings,touch,autoGfx,pix:()=>gfx.info().text,get NET(){return NET},HOST:()=>HOST(),GFX,KM:()=>KM,where:whereAmI,safe:s=>safe(s),
   resume:()=>{pause(false);if(!S.map)lock()},menu:()=>{KM.close();S.paused=false;menu()},tutQuit:()=>{KM.close();tutQuit()},
   invite:()=>{KM.close();S.paused=false;$('invlink').value=link();$('invite').style.display='flex';S.choosing=true},clan:()=>{netBox();return clanBox},
   campSaves,when:whenS,saveNow:()=>{saveIsle();addSlot();return(campSaves()[0]||{}).id},delSave:id=>store(CSAVES,campSaves().filter(q=>q.id!==id)),
-  loadSave:id=>{const q=campSaves().find(q=>q.id===id);if(!q)return;backUp('Перед загрузкой');KM.close();S.paused=false;menu();store('bk-isle',q.data);openIsle()},
-  restart:()=>{backUp('Перед новой кампанией');KM.close();S.paused=false;menu();localStorage.removeItem('bk-isle');openIsle()},
+  loadSave:id=>{const q=campSaves().find(q=>q.id===id);if(!q)return;backUp('Перед загрузкой');KM.close();S.paused=false;if(!S.inMenu)menu();store('bk-isle',q.data);openIsle()},
+  campGo:()=>{KM.close();openIsle()},hasCamp:()=>!!store('bk-isle'),campAt:()=>{const o=store('bk-isle');return o?chap(o):''},enemies:()=>enemyTable(),
+  restart:()=>{backUp('Перед новой кампанией');KM.close();S.paused=false;if(!S.inMenu)menu();localStorage.removeItem('bk-isle');openIsle()},
   keys:k=>{const d=document.createElement('div');d.className='km-keys';d.dataset.nav=1;d.innerHTML=KEYS[k].map(([t,l])=>`<section><h3>${t}</h3>${l.map(([a,b])=>`<p><kbd>${KEYSET.word(a)}</kbd><span>${b}</span></p>`).join('')}</section>`).join('');return d},
   ui:()=>UI,keyset:()=>KEYSET,edit:()=>{KM.cover(()=>UI.shut());UI.edit(()=>KM.uncover())},
   hard:()=>applySet(),soft:()=>softSet()})),
@@ -950,11 +945,11 @@ function init(diff){if(S.room)leaveRoom();clearAll();setMap(S.mapPick??Math.max(
     up:0,hy:0,vk:0,weapon:0,owned:[0],ammoBy:{},bought:{},shop:false,endless:false,build:-1,sel:null,selT:0,bs:null,near:99,ropen:null,dash:0,dashAll:.4,dashN:3,dashR:0,dashGap:0,pace:0,disco:0,discoCd:0,droneCd:0,talkT:5,multi:0,multiT:0,event:null,awards:{},yaw:0,pitch:0,camYaw:0,camPitch:.62,dist:11,walk:0,amp:0,throwT:0,starCd:0,nuke:null,nk:0,zoom:0,ess:0,cap:[],capN:0,thr:0,know:{},brew:null,brewOn:null,rune:[0,0,0],troph:[],fate:null,met:0,tut:0,tutT:0,hits:0,np:1,hd:0,seenWorld:false,speedNow:0,spdA:0,sitPose:2,poseT:0,tableV:false,tv:0,nx:null,nxW:-1,knifeCd:0,slamT:0,slamCd:0,bow:0,ct:null});
   hero.position.set(0,0,S.inMenu?15+YO:17);hero.rotation.set(0,0,0);hero.visible=true;gun.visible=false;fireHeld=false;shown='';showGun(0);$('hammer').classList.remove('sel');
   $('cross').style.display=$('ammo').style.display='none';$('map').textContent='Карта';$('speed').textContent='×1';
-  guideOff($('gps'));$('tut').style.display='none';KM.close();for(const id of['over','levelup','shop','help','tutend','first'])$(id).style.display='none';$('buffs').innerHTML=$('panel').innerHTML='';cam.position.set(-3,11,0)}
+  guideOff($('gps'));$('tut').style.display='none';KM.close();for(const id of['over','levelup','shop','tutend','first'])$(id).style.display='none';$('buffs').innerHTML=$('panel').innerHTML='';cam.position.set(-3,11,0)}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 let best=store('ninja-maps2')||{};
 const record=()=>Math.max(+store('ninja-best')||0,...Object.values(best).map(b=>b.s||0));
-let page='home',helpFor='';
+let page='home';
 function show(p){page=p;$('start').dataset.page=p;if(p==='maps')cards();if(p==='clan')clanPage();{const o=store('ninja-save'),b=$('resumeRun');b.style.display=o&&MAPS[o.map]?'block':'none';if(o&&MAPS[o.map])b.textContent=`Продолжить: ${MAPS[o.map].n}, волна ${o.s.wave+1}`}$('record').textContent=record()?'Рекорд: '+record():''}
 function cards(){const el=$('mapcards');el.innerHTML='';MAPS.forEach((m,i)=>{const b=document.createElement('button'),r=best[i];b.className='mapcard'+(i===mapId?' sel':'');
     b.innerHTML=`<img alt="" src="${(window.PREV||[])[i]||''}"><span class="st">${r&&r.m?'★'.repeat(r.m)+'☆'.repeat(3-r.m):''}</span><b>${m.n}</b><small>${m.d}</small><em>Сложность <i>${'■'.repeat(m.lvl)}</i><i class="dim">${'■'.repeat(5-m.lvl)}</i></em>${r?`<em>Рекорд ${r.s}</em>`:''}`;
@@ -968,11 +963,8 @@ const KEYS={pc:[['Герой',[['W A S D','шаг короля'],['Shift','дл�
  tel:[['Бой',[['⌖','правый джойстик: прицел, огонь сам'],['💣','бросок, а если держать: граната, клинки, сюрикены'],['🥷','отправить отряд ниндзя'],['🛸','дроны: с королём или над замком'],['🏹','ядерная стрела: выбери зону, нажми ещё раз'],['↻','перезарядка'],['⇄','сменить оружие']]],
   ['Стройка',[['Нажми','на пушку, стену, ворота или замок: откроется карточка'],['🔨','пушки: нажми, куда ставить, и ещё раз, чтобы поставить'],['Ловушки','заборы, стены, колья, бочки на пути врага'],['Удар','нажми на экран рядом с врагом'],['⏳','пауза между волнами'],['✔','поставить']]],
   ['Умения',[['⚡','рывок сквозь врагов'],['💃','зомби танцуют 6 секунд'],['🛒','магазин'],['Два пальца','ближе и дальше'],['Миникарта','нажми: вся карта'],['Начать','бой раньше срока']]]]};
-function helpBody(k){helpFor=k;document.querySelectorAll('[data-dev]').forEach(b=>b.classList.toggle('sel',b.dataset.dev===k));
-  $('keys').innerHTML=(k==='tel'?'<div class="phone"><span class="l">Бег</span><span class="m">Веди пальцем:<br>камера</span><span class="r">Прицел</span><u>⚡</u><u>💣</u><u>🏹</u><u>🥷</u></div>':'')+KEYS[k].map(([t,l])=>`<section><h3>${t}</h3>${l.map(([a,b])=>`<p><kbd>${a}</kbd>${b}</p>`).join('')}</section>`).join('')+`<section><h3>Сколько живут враги</h3>${Object.entries(TYPES).filter(([k])=>k!=='boss').map(([k,t])=>`<p><kbd>${Math.round(t.hp*DF().hp)}</kbd>${t.n}</p>`).join('')}<p><kbd>${Math.round(BOSSHP[0]/2.1*DF().hp)}+</kbd>Боссы</p></section>`}
-let afterHelp=null;
-function help(on,then){if(on){if(S.started&&(S.over||S.choosing))return;afterHelp=then||null;S.helpPause=S.started&&!S.paused;if(S.helpPause)S.paused=true;fireHeld=false;if(locked())document.exitPointerLock();helpBody(helpFor||(touch?'tel':'pc'));$('helpok').textContent=then?'Понятно, в бой!':'Понятно';$('nohelp').checked=!!settings.nohelp;$('helpnote').style.display=then?'flex':'none';$('help').style.display='flex'}
-  else{$('help').style.display='none';settings.nohelp=$('nohelp').checked;saveSet();if(S.helpPause)S.paused=false;S.helpPause=false;const f=afterHelp;afterHelp=null;f&&f()}}
+const enemyTable=()=>`<section><h3>Сколько живут враги</h3>${Object.entries(TYPES).filter(([k])=>k!=='boss').map(([k,t])=>`<p><kbd>${Math.round(t.hp*DF().hp)}</kbd><span>${t.n}</span></p>`).join('')}<p><kbd>${Math.round(BOSSHP[0]/2.1*DF().hp)}+</kbd><span>Боссы</span></p></section>`;
+function help(on,then){if(S.started){if(!S.paused)pause(true);if(KM.on())KM.push('memo')}else KM.open(then?{...KM.pages.memo,go:then}:'memo')}
 const saveSet=()=>store('ninja-settings',settings);
 function applySet(){setQuality(settings.gfx);room.setQuality(settings.gfx);softSet()}
 const newbie=()=>!settings.trained&&!store('ninja-save')&&!record();
@@ -980,7 +972,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{wake();if(b.dat
 document.querySelectorAll('[data-train]').forEach(b=>b.onclick=()=>{wake();$('first').style.display='none';train()});
 $('knows').onclick=()=>{wake();settings.trained=1;saveSet();$('first').style.display='none';show('maps')};
 $('tutgo').onclick=()=>{wake();S.tut=0;$('tutend').style.display='none';S.choosing=false;for(const k in keys)keys[k]=0;S.next=90;save();banner('Битва продолжается: волна 3')};$('tutmap').onclick=()=>{wake();menu();show('maps')};$('tutx').onclick=()=>{wake();tutQuit()};
-document.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>{wake();help(true)});document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>helpBody(b.dataset.dev));$('helpok').onclick=()=>{wake();help(false)};
+document.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>{wake();help(true)});
 document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{S.diff=+b.dataset.diff;document.querySelectorAll('[data-diff]').forEach(x=>x.classList.toggle('sel',x===b))});
 $('retry').onclick=async()=>{wake();if(await needIsle())resume()};$('resumeRun').onclick=async()=>{wake();if(await needIsle())resume()};
 $('go').onclick=async()=>{wake();if(!await needIsle())return;settings.nohelp?start():help(true,()=>start())};
