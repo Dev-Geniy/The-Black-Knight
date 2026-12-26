@@ -13,9 +13,9 @@ export class Stones{constructor(seg=.16,rich=1){this.seg=seg;this.rich=rich;this
  add(L,o,rn){const seg=o.seg||this.seg,gap=o.gap??.03,bev=o.bev??.035,dep=o.dep??.14,rough=o.rough??.014,lift=o.lift||0,ta=o.tilt?(rn()-.5)*o.tilt:0,tb=o.tilt?(rn()-.5)*o.tilt:0,map=o.map;
   let A=0,cx=0,cy=0;for(let i=0;i<L.length;i++){const p=L[i],q=L[(i+1)%L.length],w=p[0]*q[1]-q[0]*p[1];A+=w;cx+=(p[0]+q[0])*w;cy+=(p[1]+q[1])*w}if(abs(A)<.004)return;cx/=3*A;cy/=3*A;if(A<0)L=L.slice().reverse();
   // the outline in even steps, its corners worn off
-  const cr=o.round??.055,K=L.length,R=[],tan=(a,b)=>{const l=hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l,l]};
+  const cr=o.round??.06,K=L.length,R=[],tan=(a,b)=>{const l=hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l,l]};
   for(let i=0;i<K;i++){const o_=L[(i+K-1)%K],p=L[i],q=L[(i+1)%K],e=L[(i+2)%K],t0=tan(o_,p),t=tan(p,q),t1=tan(q,e);if(t[2]<1e-3)continue;const s0=t0[0]*t[0]+t0[1]*t[1]<.86,s1=t[0]*t1[0]+t[1]*t1[1]<.86,c0=s0?min(cr*(.6+rn()*.9),t[2]*.3):0,c1=s1?min(cr*(.6+rn()*.9),t[2]*.3):0,len=t[2]-c0-c1,n=max(1,round(len/seg));
-   if(s0&&this.rich)R.push([p[0]+(t[0]-t0[0])*c0*.24,p[1]+(t[1]-t0[1])*c0*.24]);for(let j=0;j<(s1?n+1:n);j++){const d=c0+len*j/n;R.push([p[0]+t[0]*d,p[1]+t[1]*d])}}const N=R.length;if(N<3)return;
+   if(s0&&this.rich&&c0>.04)R.push([p[0]+(t[0]-t0[0])*c0*.24,p[1]+(t[1]-t0[1])*c0*.24]);for(let j=0;j<(s1?n+1:n);j++){const d=c0+len*j/n;R.push([p[0]+t[0]*d,p[1]+t[1]*d])}}const N=R.length;if(N<3)return;
   const nr=R.map((p,i)=>{const a=R[(i+N-1)%N],b=R[(i+1)%N],x=b[1]-a[1],y=a[0]-b[0],l=hypot(x,y)||1;return[x/l,y/l]});
   let near=9;for(const p of R)near=min(near,hypot(p[0]-cx,p[1]-cy));const sz=o.id??rn()*97,chips=[];if(o.chip)for(let i=0;i<3;i++)if(rn()<o.chip)chips.push([rn()*N,rn()*.06+.03,(rn()*.16+.09)/seg]);
   const cut=R.map((p,i)=>{let d=gap/2+rough*(vn(p[0]*5+sz,p[1]*5)*2-.7);for(const [c,h,w] of chips){let q=abs(i-c);q=min(q,N-q);d+=h*Math.exp(-q*q/w/w)}return min(d,near*.4)});
@@ -24,7 +24,7 @@ export class Stones{constructor(seg=.16,rich=1){this.seg=seg;this.rich=rich;this
   const b0=this.n,put=(u,v,h,ao,e,nx=0,ny=0)=>{const p=map(u,v,h);this.P.push(p[0],p[1],p[2]);const s=u-nx*h,t=v-ny*h;this.U.push((s*ca-t*sa)*us+uo,(s*sa+t*ca)*us+up);this.C.push(cc[0]*ao,cc[1]*ao,cc[2]*ao);this.E.push(e);this.n++};
   // rings: foot of the side, its top, the worn edge in two steps, the face, a ring half way in
   const RG=[[0,-dep,.10,1,1],[0,-bev*1.15,.42,.8,1],[.32,-.36,.72,.45,2],[1,-.05,.94,.12,2]];if(this.rich)RG.push([2.7,0,1,0,3]);const G=RG.length;
-  for(const [inn,h,ao,e,m] of RG)for(let i=0;i<N;i++){const p=R[i],n=nr[i],d=min(near*.72,cut[i]+inn*bev),u=p[0]-n[0]*d,v=p[1]-n[1]*d,y=top(u,v);put(u,v,m===1?h+(h>-bev*1.2?y:0):m===2?y+h*bev:y,ao,e,m===1?n[0]:0,m===1?n[1]:0)}
+  for(const [inn,h,ao,e,m] of RG)for(let i=0;i<N;i++){/* the joint goes straight in, the worn edge towards the middle: so no two points can change places at a corner */const p=R[i],n=nr[i],d=cut[i],k=1-min(.72,inn*bev/near),u=cx+(p[0]-n[0]*d-cx)*k,v=cy+(p[1]-n[1]*d-cy)*k,y=top(u,v);put(u,v,m===1?h+(h>-bev*1.2?y:0):m===2?y+h*bev:y,ao,e,m===1?n[0]:0,m===1?n[1]:0)}
   for(let i=0;i<N;i++){const p=R[i],u=cx+(p[0]-cx)*.5,v=cy+(p[1]-cy)*.5;put(u,v,top(u,v),1,0)}put(cx,cy,top(cx,cy),1,0);
   const ix=[];for(let k=0;k<G;k++)for(let i=0;i<N;i++){const a=b0+k*N+i,b=b0+k*N+(i+1)%N;ix.push(a,b,a+N,b,b+N,a+N)}const c=b0+(G+1)*N;for(let i=0;i<N;i++)ix.push(b0+G*N+i,b0+G*N+(i+1)%N,c);
   // which way is out? asked once for each stone, so a map may turn the plane over
