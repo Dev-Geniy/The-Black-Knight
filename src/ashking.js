@@ -89,7 +89,7 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
  // the played end is over: now it is written down, and the last pictures come
  function last(k){S.ending=k;X.save();if(g)g.visible=false;for(const o of troph)o.visible=false;epilogue(k)}
  const heat=k=>{const u=crustM.userData.u;if(u)u.uHeat.value=k},hide=()=>{if(g)g.visible=false;for(const o of troph)o.visible=false};
- function gray(k){K.g.traverse(m=>{if(m.material&&m.material.color){if(!m.userData.ash){m.material=m.material.clone();m.userData.ash=m.material.color.clone()}m.material.color.copy(m.userData.ash).lerp(tmp.set(.5,.48,.46),k)}})}
+ const GREY=new THREE.Color(.42,.4,.38);function gray(k){K.g.traverse(m=>{if(m.material&&m.material.color){if(!m.userData.ash){m.material=m.material.clone();m.userData.ash=m.material.color.clone()}m.material.color.copy(m.userData.ash).lerp(GREY,k)}})}
  // ---- the epilogue: who lived, who did not, what became of Solvik
  function people(k){const st_=S.folk||{gone:[],dead:[]},gone=st_.gone||[],dead=st_.dead||[],nm=id=>(PEOPLE.find(p=>p.id===id)||{}).n,L=[];const alive=PEOPLE.filter(p=>!gone.includes(p.id)&&!dead.includes(p.id));
   if(gone.length)L.push('Их унёс Дракон, и они не вернулись: '+gone.map(nm).filter(Boolean).join(', ')+'.');if(dead.length)L.push('Сгорели во дворе драконоборцев: '+dead.map(nm).filter(Boolean).join(', ')+'. Их кости похоронены у кузницы.');
