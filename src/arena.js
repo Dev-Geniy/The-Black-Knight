@@ -30,22 +30,26 @@ export function makeArena(X){const {scene,lite,TYPES}=X,g=new THREE.Group(),edge
   for(const [u,v,s] of[[0,0,.95],[.17,.1,.7],[-.15,.06,.75]]){const f=new THREE.Mesh(flameG,flameM);f.position.set(u,1.36,v);f.scale.setScalar(s);f.renderOrder=4;f.frustumCulled=false;q.add(f)}const s=new THREE.Sprite(halo);s.scale.setScalar(4.4);s.position.y=1.9;q.add(s);halos.push(s)}
  const lamps=(lite?[[0,0]]:[[EDGE-2,0],[-EDGE+2,0]]).map(([x,z])=>{const l=new THREE.PointLight(0xff8a3a,0,34,1.5);l.position.set(x,4.6,z);g.add(l);return l});
  // ---- the night: stars, a big moon over the sea, black hills of the island
- const sky=new THREE.Mesh(new THREE.SphereGeometry(200,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 d;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(vec2(i,1.)),h(vec2(i+1.,1.)),f);}
+ const bm={value:0};let blood=0;/* the last round is fought under a red moon */const sky=new THREE.Mesh(new THREE.SphereGeometry(200,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{uB:bm},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform float uB;varying vec3 d;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(vec2(i,1.)),h(vec2(i+1.,1.)),f);}
 void main(){vec3 v=normalize(d);float y=v.y,a=atan(v.x,v.z);vec3 c=mix(vec3(.050,.062,.098),vec3(.006,.009,.022),smoothstep(0.,.62,y));c+=vec3(.16,.045,.015)*exp(-max(y,0.)*13.);
 vec3 m=normalize(vec3(-.42,.40,-.81));float q=dot(v,m);c+=vec3(.20,.24,.32)*pow(max(q,0.),40.)*.55+vec3(.9,.92,.86)*smoothstep(.99835,.9985,q)*(.75+.25*sin(v.x*90.)*sin(v.y*70.));
 vec2 s=vec2(a*70.,asin(clamp(y,-1.,1.))*90.),i=floor(s);float r=h(i);c+=vec3(.8,.86,1.)*step(.985,r)*smoothstep(.32,.0,length(fract(s)-.5))*smoothstep(.05,.3,y)*(.3+.7*h(i+3.));
-float e=.045+.10*n(a*4.+2.)+.05*n(a*11.)+.02*n(a*37.);c=mix(vec3(.010,.011,.017),c,smoothstep(e,e+.006,y));gl_FragColor=vec4(c,1.);
+float e=.045+.10*n(a*4.+2.)+.05*n(a*11.)+.02*n(a*37.);c=mix(vec3(.010,.011,.017),c,smoothstep(e,e+.006,y));c=mix(c,c*vec3(1.75,.5,.42)+vec3(.045,.004,.003)*exp(-max(y,0.)*4.),uB);gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
 }`}));sky.frustumCulled=false;sky.renderOrder=-10;g.add(sky);
+ // ---- sparks of the fires go up into the night
+ const EN=lite?36:90,ep=new Float32Array(EN*3),ev=[],eg=new THREE.BufferGeometry();for(let i=0;i<EN;i++){const a=(i%8)/8*2*PI+PI/8,r=EDGE-.5;ev.push([sin(a)*r,cos(a)*r,random()*6,rnd(.5,1.3),rnd(0,6.28)]);ep[i*3+1]=-5}eg.setAttribute('position',new THREE.BufferAttribute(ep,3));const emb=new THREE.Points(eg,new THREE.PointsMaterial({map:dotTex,color:new THREE.Color(2.4,.8,.2),size:.09,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));emb.frustumCulled=false;g.add(emb);
  // ---- the dead who look on. They sway, turn their heads after the fight, and howl when blood is spilled
  const KIND=['walk','run','skel','walk','armor','skel','brute'].filter(k=>TYPES[k]),crowd=[],N=lite?34:78;for(let i=0;i<N;i++){const row=i%3,a=(i+.4*random())/N*2*PI*1.0,r=EDGE+3.4+row*2.4+rnd(-.4,.4),type=KIND[random()*KIND.length|0],T=TYPES[type],q=zombieModel(type,T,false),x=sin(a)*r,z=cos(a)*r;q.g.position.set(x,H(x,z),z);q.g.rotation.y=a+PI+rnd(-.25,.25);q.g.scale.setScalar((T.size||1)*rnd(.95,1.08));scene.add(q.g);crowd.push({...q,type,T,hp:1,max:1,hit:0,hitCd:1,stun:0,arms:q.arms,kv:[0,0]})}
  let tick=0,t=0,heat=0;const own=[g,...crowd.map(z=>z.g)],at=[0,1,0];
  return{g,own,crowd,H,sky,
   show(on){for(const o of own)o.visible=on},
+  mood(k,now){blood=k;if(now)bm.value=k},get red(){return bm.value},
   // a stone or a bowl that would stand before the eye steps aside. c: the eye, x,z: where the fight is
   part(c,x,z){const X=x-c.x,Z=z-c.z,L=X*X+Z*Z||1;for(const o of edge){const p=o.position,a=p.x-c.x,b=p.z-c.z,k=cl((a*X+b*Z)/L);o.visible=hypot(a,b)>2.6&&(k>.86||hypot(a-X*k,b-Z*k)>1.7)}},
   // k: how loud, all: everyone at once
   roar(k){heat=max(heat,k);for(const z of crowd)if(!z.act&&random()<k)z.act={k:'roar',t:-random()*.35,T:ACTS.roar}},
-  step(dt,x,z){t+=dt;heat*=Math.exp(-dt);at[0]=x;at[2]=z;const f=.82+.1*sin(t*9.1)+.08*sin(t*13.7+1);for(let i=0;i<lamps.length;i++)lamps[i].intensity=(lite?120:95)*(f+.06*sin(t*17+i*2));halo.opacity=.24+.08*f;
+  step(dt,x,z){t+=dt;heat*=Math.exp(-dt);at[0]=x;at[2]=z;const f=.82+.1*sin(t*9.1)+.08*sin(t*13.7+1);for(let i=0;i<lamps.length;i++)lamps[i].intensity=(lite?120:95)*(f+.06*sin(t*17+i*2));halo.opacity=.24+.08*f+.08*bm.value;bm.value+=(blood-bm.value)*min(1,dt*.8);
+   for(let i=0;i<EN;i++){const q=ev[i],j=i*3;q[2]+=dt*q[3]*(1+bm.value*.6);if(q[2]>6){q[2]=0;q[4]=random()*6.28}const w=.12+.16*q[2];ep[j]=q[0]*(1-.02*q[2])+sin(q[4]+t*1.3+q[2])*w;ep[j+1]=1.5+q[2];ep[j+2]=q[1]*(1-.02*q[2])+cos(q[4]*2+t+q[2])*w}eg.attributes.position.needsUpdate=true;
    // a third of them moves in each frame, the eye does not see it
    const m=lite?4:3;tick=(tick+1)%m;for(let i=tick;i<crowd.length;i+=m)foeAnim(crowd[i],min(.1,dt*m),{at})}}}
