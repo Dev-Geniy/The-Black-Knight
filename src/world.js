@@ -72,45 +72,18 @@ function tx(n,color){const i=TX[n],t=i?new THREE.Texture(i):sheet(4,c=>{c.fillSt
 function toned(n,stops){const i=TX[n];if(!i)return sheet(4,c=>{c.fillStyle=css(stops[2][1]);c.fillRect(0,0,4,4)});const L=new Uint8Array(768),q=stops.map(([p,c,k=1])=>{const o=new THREE.Color(c);return[p,...[o.r,o.g,o.b].map(v=>Math.min(255,v**(1/2.2)*255*k))]});
   for(let v=0;v<256;v++){const f=v/255;let j=0;while(j<q.length-2&&f>q[j+1][0])j++;const u=Math.min(1,Math.max(0,(f-q[j][0])/(q[j+1][0]-q[j][0])));for(let k=0;k<3;k++)L[v*3+k]=q[j][k+1]+(q[j+1][k+1]-q[j][k+1])*u}
   return sheet(i.width,(c,n)=>{c.drawImage(i,0,0,n,n);const d=c.getImageData(0,0,n,n),a=d.data;for(let p=0;p<a.length;p+=4){const v=a[p]*3;a[p]=L[v];a[p+1]=L[v+1];a[p+2]=L[v+2]}c.putImageData(d,0,0)})}
-const GTILE={grass:6.5,sand:12,snow:14,metal:14,moon:16,lava:15};
 // the same tile never lies twice the same way: a second turned layer and large spots of light and shade
 const terrain=(m,mixed)=>{m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vWp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xz;');s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying vec2 vWp;float hz(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hz(i),hz(i+vec2(1.,0.)),f.x),mix(hz(i+vec2(0.,1.)),hz(i+vec2(1.,1.)),f.x),f.y);}`).replace('#include <map_fragment>',`vec4 tA=texture2D(map,vMapUv);float z1=vz(vWp*.085)*.6+vz(vWp*.23+7.)*.28+vz(vWp*.7+3.)*.12;${mixed?'tA=mix(tA,texture2D(map,mat2(.62,.52,-.52,.62)*vMapUv+.37),smoothstep(.36,.62,vz(vWp*.16+11.)));':''}tA.rgb*=${mixed?'.58+.84*z1':'.78+.44*z1'};diffuseColor*=tA;`)};return m};
-function groundTex(th){const g=th.ground,k=g.kind==='snow'?.8:.94;return toned('g_'+g.kind,[[0,g.dark,.42*k],[.24,g.dark,k],[.5,g.base,k],[.8,g.light,k],[1,g.light,1.2*k]])}
-// glowing cracks (lava) or circuit lines (city)
-function glowTex(th){const g=th.ground;return sheet(1024,(c,n)=>{c.fillStyle='#000';c.fillRect(0,0,n,n);c.lineCap='round';
-  if(g.kind==='metal'){const q=n/8;for(let i=0;i<9;i++){c.strokeStyle=rnd()<.6?'rgba(30,190,255,.65)':'rgba(255,40,170,.6)';c.lineWidth=3;const v=rnd()<.5,k=Math.floor(rnd()*8)*q+q/2,l=(1+Math.floor(rnd()*3))*q,s=Math.floor(rnd()*5)*q+q/2;c.beginPath();c.moveTo(v?k:s,v?s:k);c.lineTo(v?k:s+l,v?s+l:k);c.stroke()}}})}
 function roadTex(th){const r=th.road;return toned('road',[[0,r.gap,.55],[.13,r.gap],[.3,r.dark],[.54,r.base],[.82,r.light],[1,r.light,1.15]])}
 const dotTex=sheet(64,(c,n)=>{const q=c.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.35,'rgba(255,255,255,.45)');q.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=q;c.fillRect(0,0,n,n)});
 const noiseTex=tx('grit',1),gritN=tx('grit_n'),weaveTex=tx('cloth',1),weaveN=tx('cloth_n'),skinTex=tx('skin',1),skinN=tx('skin_n'),metalTex=tx('metal',1),metalN=tx('metal_n'),metalR=tx('metal_r'),stoneTex=tx('stone',1),stoneN=tx('stone_n'),rockTex=tx('rock',1),rockN=tx('rock_n');
-const winTex=on=>{seed=31;return sheet(128,(c,n)=>{c.fillStyle=on?'#000':'#1b2338';c.fillRect(0,0,n,n);for(let i=0;i<8;i++)for(let j=0;j<8;j++){const s=rnd(),k=rnd();c.fillStyle=on?(s<.45?(k<.5?'#ffcf80':k<.8?'#6fd8ff':'#ff5ac0'):'#000'):'#0c1120';c.fillRect(i*16+3,j*16+3,10,9)}})};
 
 // ===== themes and maps
 const TH={
- forest:{sky:[0x0a1430,0x24405a],hemi:[0xaecbff,0x2c3a30,1.5],sun:[0xc4d8ff,2.2],moon:0xe8f0ff,stars:1,hill:0x16283a,lamp:0xffb45a,weather:'fly',decor:'pine',
-  ground:{kind:'grass',base:0x2f5238,dark:0x1c3626,light:0x4d7a48},road:{base:0x8a7a62,dark:0x5a4c3c,light:0xb8a684,gap:0x3a3026},edge:0x4a3f33},
- canyon:{sky:[0x4a2350,0xf08a4a],hemi:[0xffd0a8,0x5a3524,1.5],sun:[0xffc080,2.9],moon:0xffd9a0,hill:0x8a4430,lamp:0xff9a4a,weather:'dust',decor:'cactus',
-  ground:{kind:'sand',base:0xb8743f,dark:0x8a4c28,light:0xdca068},road:{base:0xd6b083,dark:0xa07a52,light:0xf2d6a8,gap:0x7a5232},edge:0x7a4326},
- snow:{sky:[0x1c3a6a,0x9cc4e0],hemi:[0xd8ecff,0x6a7c98,1.5],sun:[0xfff0dc,2.1],moon:0xffffff,hill:0x8aa8c8,lamp:0x6fd8ff,weather:'snow',decor:'snowpine',
-  ground:{kind:'snow',base:0xb9cbdd,dark:0x8ea8c4,light:0xdfeaf4},road:{base:0x6d7f96,dark:0x4a5a72,light:0x9fb2c8,gap:0x35435a},edge:0x586a84},
- lava:{sky:[0x12060a,0x6a1c10],hemi:[0xffb090,0x40100a,1.3],sun:[0xff9a6a,2.1],moon:0xff6a3a,stars:1,hill:0x2a0f0e,lamp:0xff5a1a,weather:'ember',decor:'lava',
-  ground:{kind:'lava',base:0x2c2224,dark:0x171012,light:0x4a383a},road:{base:0x75686a,dark:0x4a4042,light:0x9c8c8a,gap:0x1e1414},edge:0x3a2624},
- neon:{sky:[0x070716,0x2c1650],hemi:[0xb8b0ff,0x201838,1.5],sun:[0xb0b8ff,1.7],moon:0xff8ad8,stars:1,hill:0x160f30,lamp:0xff3ab0,weather:'data',decor:'city',
-  ground:{kind:'metal',base:0x23293c,dark:0x141828,light:0x39425e},road:{base:0x59617a,dark:0x3a4058,light:0x818ba8,gap:0x12162a},edge:0x1d7fa0},
- grave:{sky:[0x0c1420,0x3a4a44],hemi:[0xb8d8c0,0x28302a,1.4],sun:[0xb8f0c8,1.8],moon:0xc8ffc8,stars:1,hill:0x1a2624,lamp:0x7dff8a,weather:'fly',decor:'grave',
-  ground:{kind:'grass',base:0x3b4636,dark:0x232c24,light:0x5c6650},road:{base:0x726f68,dark:0x4a4844,light:0x989488,gap:0x2a2a28},edge:0x35332f},
- moon:{sky:[0x020308,0x10162c],hemi:[0xc8d0ff,0x20222c,1.1],sun:[0xffffff,3.2],moon:0x4a8aff,stars:1,hill:0x4a4d58,lamp:0x8a7aff,weather:'',decor:'moon',
-  ground:{kind:'moon',base:0x777a84,dark:0x4a4d56,light:0xa4a8b2},road:{base:0x434c66,dark:0x2c3348,light:0x6a769a,gap:0x181c2c},edge:0x5a6480},
- autumn:{sky:[0x3a3a6a,0xe8a878],hemi:[0xffe4c8,0x4a3420,1.5],sun:[0xffd09a,2.6],moon:0xffe8c0,hill:0x8a5a3a,lamp:0xffb45a,weather:'fall',decor:'autumn',
-  ground:{kind:'grass',base:0x8a7238,dark:0x5e4a24,light:0xc09a44},road:{base:0x8f8272,dark:0x5e5448,light:0xb8aa98,gap:0x40382e},edge:0x54402c},
- mars:{sky:[0x5a2a20,0xe0906a],hemi:[0xffc8a8,0x58281a,1.4],sun:[0xffd8b8,2.8],moon:0xfff0e0,hill:0x7a3a28,lamp:0x6fe0ff,weather:'dust',decor:'mars',
-  ground:{kind:'moon',base:0xa8502e,dark:0x743018,light:0xd07a4c},road:{base:0x6a6e78,dark:0x484c56,light:0x949aa6,gap:0x2a2c34},edge:0x4a3230},
- swamp:{sky:[0x0c1c1a,0x4a6a48],hemi:[0xc0e8c0,0x24382a,1.4],sun:[0xd0ffc0,1.7],moon:0xe0ffb0,stars:1,hill:0x20382e,lamp:0xa0ff5a,weather:'fly',decor:'swamp',
-  ground:{kind:'grass',base:0x34523a,dark:0x1c3024,light:0x5a7a40},road:{base:0x7a6648,dark:0x4e3e2a,light:0xa08a64,gap:0x2a2218},edge:0x3a2e1e},
- cave:{sky:[0x0a0620,0x3a2068],hemi:[0xd0c0ff,0x281c48,1.5],sun:[0xc8b0ff,2],moon:0xc090ff,stars:1,hill:0x2a1a50,lamp:0xc07aff,weather:'data',decor:'cave',
-  ground:{kind:'moon',base:0x3e3460,dark:0x241c40,light:0x645690},road:{base:0x7a76a0,dark:0x524e78,light:0xa49ec8,gap:0x201c38},edge:0x5a3a9a},
- jungle:{sky:[0x2a7ab8,0xbfe8d8],hemi:[0xe0ffe8,0x3a5a30,1.5],sun:[0xfff2c8,3],moon:0xfff4c0,hill:0x4a8a6a,lamp:0xffd35a,weather:'leaf',decor:'palm',
-  ground:{kind:'grass',base:0x4a8a3a,dark:0x2c6428,light:0x86b84a},road:{base:0xc0a070,dark:0x8a6c44,light:0xe4cc98,gap:0x5a4428},edge:0x6a5232}};
+ forest:{sky:[0x0a1430,0x24405a],hemi:[0xaecbff,0x2c3a30,1.5],sun:[0xc4d8ff,2.2],
+  ground:{kind:'grass',base:0x2f5238,dark:0x1c3626,light:0x4d7a48},road:{base:0x8a7a62,dark:0x5a4c3c,light:0xb8a684,gap:0x3a3026},edge:0x4a3f33}
+};
 // roads: a pattern is drawn for the northern side and turned for the other three; all of them end at the base in the middle
 export const YD=26,YO=YD-9,YD0=14;
 const PT={
@@ -148,28 +121,13 @@ MAPS.forEach((m,i)=>{seed=50+i*7;m.routes=mk(m.r);
 
 // ===== sky, hills, weather: one set, recoloured for each map
 const skyU={top:{value:new THREE.Color()},bot:{value:new THREE.Color()}};
-const sky=new THREE.Mesh(SP(300,24,16),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'uniform vec3 top,bot;varying vec3 p;void main(){float h=clamp(p.y*1.7,0.,1.);gl_FragColor=vec4(mix(bot,top,pow(h,.55)),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'}));sky.renderOrder=-10;scene.add(sky);
-const stars=(()=>{const p=[];for(let i=0;i<700;i++){const a=rnd()*6.28,e=.08+rnd()*1.35;p.push(Math.cos(a)*Math.cos(e)*250,Math.sin(e)*250,Math.sin(a)*Math.cos(e)*250)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));const o=new THREE.Points(g,new THREE.PointsMaterial({color:0xdfeaff,size:1.7,sizeAttenuation:false,fog:false,transparent:true}));scene.add(o);return o})();
-const moonTex=sheet(256,(c,n)=>{c.fillStyle='#fff';c.fillRect(0,0,n,n);for(let i=0;i<40;i++){const r=4+rnd()*26;c.fillStyle=`rgba(120,130,150,${.12+rnd()*.25})`;c.beginPath();c.arc(rnd()*n,rnd()*n,r,0,7);c.fill()}});
-export const moon=mesh(SP(9,24,18),basic(0xffffff,{fog:false,map:moonTex}),70,75,190);
-const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,transparent:true,opacity:.35,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));halo.scale.setScalar(70);halo.position.copy(moon.position);scene.add(halo);
-let hills;const hillMat=basic(0,{fog:false});{const k=new Kit();for(let i=0;i<46;i++){const a=i/46*6.28+rnd()*.1,r=150+rnd()*30,h=16+rnd()*30;k.a(K(20+rnd()*18,h,5),0xffffff,[Math.cos(a)*r,h/2-5,Math.sin(a)*r],[0,rnd()*3,0])}hills=mesh(k.geo(),hillMat);hills.renderOrder=-5}
 const WN=260,wp=new Float32Array(WN*3),wv=Array.from({length:WN},()=>[rnd()*6.28,.6+rnd()*.8]);for(let i=0;i<WN;i++){wp[i*3]=(rnd()-.5)*60;wp[i*3+1]=rnd()*22;wp[i*3+2]=(rnd()-.5)*60}
 const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.BufferAttribute(wp,3));
-const flakes=new THREE.Points(wg,new THREE.PointsMaterial({map:dotTex,size:.3,transparent:true,depthWrite:false}));flakes.frustumCulled=false;scene.add(flakes);
-const WE={snow:[0xffffff,.3,-2.4,.8,0],ember:[0xff8a2a,.26,1.8,.7,1],fly:[0xc8ff7a,.28,0,.9,1],dust:[0xffd9a8,.2,-.15,3,0],data:[0x5ae0ff,.18,1.2,0,1],leaf:[0xb8e05a,.26,-1.1,1.6,0],fall:[0xff9a3a,.34,-1.3,1.7,0]};
-let theme,lampMat,time=0;
-export function ambience(dt,event,disco,site){time+=dt;flagT.value=time;if(site){lampMat.color.set(0xffc070).multiplyScalar(1.5);shieldU.t.value=time;holoU.t.value=time;portalStep(dt);for(const c of flags)c.rotation.y=Math.sin(time*2+c.id)*.3;return}const w=WE[theme.weather];
-  if(w){const x0=cam.position.x,z0=cam.position.z;for(let i=0;i<WN;i++){const q=wv[i],j=i*3;wp[j]+=(Math.sin(time*q[1]+q[0])*w[3]+(theme.weather==='dust'?2.5:0))*dt;wp[j+1]+=w[2]*q[1]*dt+(theme.weather==='fly'?Math.sin(time*2*q[1]+q[0])*.5*dt:0);wp[j+2]+=Math.cos(time*q[1]*.8+q[0])*w[3]*dt;
+export const flakes=new THREE.Points(wg,new THREE.PointsMaterial({map:dotTex,color:0xc8ff7a,size:.28,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));flakes.frustumCulled=false;scene.add(flakes);
+let time=0;const lampMat=basic(0xffffff);
+export function ambience(dt,site){time+=dt;flagT.value=time;lampMat.color.set(0xffc070).multiplyScalar(1.5);shieldU.t.value=time;holoU.t.value=time;portalStep(dt);for(const c of flags)c.rotation.y=Math.sin(time*2+c.id)*.3;flakes.visible=!site;if(site)return;
+  const x0=cam.position.x,z0=cam.position.z;for(let i=0;i<WN;i++){const q=wv[i],j=i*3;wp[j]+=Math.sin(time*q[1]+q[0])*.9*dt;wp[j+1]+=Math.sin(time*2*q[1]+q[0])*.5*dt;wp[j+2]+=Math.cos(time*q[1]*.8+q[0])*.9*dt;
       if(wp[j+1]<0)wp[j+1]+=22;if(wp[j+1]>22)wp[j+1]-=22;for(const [k,c] of[[j,x0],[j+2,z0]]){if(wp[k]-c>30)wp[k]-=60;if(wp[k]-c<-30)wp[k]+=60}}wg.attributes.position.needsUpdate=true}
-  const top=new THREE.Color(theme.sky[0]),bot=new THREE.Color(theme.sky[1]);
-  if(event==='blood'){top.set(0x2a0410);bot.set(0x7a1420)}if(event==='fog'){top.lerp(bot,.5);bot.lerp(new THREE.Color(0x8a9aa8),.4)}
-  if(disco>0){top.setHSL((disco*.6)%1,.7,.2);bot.setHSL((disco*.9+.3)%1,.7,.35)}
-  const k=Math.min(1,dt*4);skyU.top.value.lerp(top,k);skyU.bot.value.lerp(bot,k);scene.fog.color.copy(skyU.bot.value);hillMat.color.set(theme.hill).lerp(skyU.bot.value,.45);
-  moon.material.color.lerp(new THREE.Color(event==='blood'?0xff4a3a:theme.moon),k);halo.material.color.copy(moon.material.color);
-  lampMat.color.set(theme.lamp).multiplyScalar(1.5+.18*Math.sin(time*7)+.1*Math.sin(time*13));
-  shieldU.t.value=time;holoU.t.value=time;portalStep(dt);for(const c of flags)c.rotation.y=Math.sin(time*2+c.id)*.3;flare.intensity*=Math.exp(-dt*9)}
 export function flashAt(p,power=60,color=0xffa050){flare.position.copy(p);flare.color.set(color);flare.intensity=power*Math.max(.3,Math.min(1,1.75-sun.intensity*.42))}
 
 // ===== base and portal
@@ -236,38 +194,7 @@ const dome=mesh(new THREE.SphereGeometry(18,48,20,0,6.283,0,H),new THREE.ShaderM
 export function shield(f,near,dark,pulse=1){dome.visible=pulse>.01;shieldU.a.value=(.25+.75*f)*(near?.3:.8)*pulse;shieldU.c.value.set(0xff3a3a).lerp(new THREE.Color(dark?0xff5a2a:0x35d8ff),Math.min(1,f*1.3))}
 
 // ===== scenery
-const deco=M(0xffffff,{vertexColors:true,map:tx('leaf',1),normalMap:tx('leaf_n'),roughness:.92}),decoRock=M(0xffffff,{vertexColors:true,map:tx('deco',1),normalMap:tx('deco_n'),roughness:.9}),decoMetal=M(0xffffff,{vertexColors:true,map:metalTex,normalMap:metalN,roughnessMap:metalR,roughness:.8,metalness:.45});
-// a round crown with bumps
-function crown(r){const g=new THREE.SphereGeometry(r,14,10),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)/r,y=p.getY(i)/r,z=p.getZ(i)/r,f=1+.13*Math.sin(x*5.1+z*2.3)*Math.sin(y*6.2+1)+.10*Math.sin(z*7.3+y*3.7)-(y<-.4?.18*(-.4-y):0);p.setXYZ(i,x*r*f,y*r*f*.9,z*r*f)}g.computeVertexNormals();return g}
-// a skirt of fir branches: the rim goes in and out and hangs down
-function skirt(r,h,n=9){const g=new THREE.ConeGeometry(r,h,n*2,3,true),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),k=Math.round(a/Math.PI*n),f=.5-y/h,o=((k%2)+2)%2;const s=o?1+.16*f:1-.34*f*f;p.setXYZ(i,x*s,y-(o?.2:-.1)*f*f*h*.55,z*s)}g.computeVertexNormals();return g}
-const G={
- pine:(a,b,w)=>{const k=new Kit().a(C(.18,.32,1.6,6),0x4a372c,[0,.8,0]);[[1.72,1.7,1.75],[1.45,1.6,2.55],[1.15,1.5,3.35],[.84,1.4,4.1],[.5,1.2,4.85]].forEach(([r,h,y],i)=>{k.a(skirt(r,h),i%2?a:b,[0,y,0],[0,i,0]);if(w)k.a(skirt(r*.86,h*.72),0xf2f8ff,[0,y+h*.2,0],[0,i,0])});return k.geo()},
- rock:(a,b)=>new Kit().a(D(1),a,[0,.5,0],[.4,.2,.1],[1.3,.9,1]).a(D(.6),b,[1,.3,.4],[1,.5,0]).a(D(.4),a,[-1,.2,.6]).geo(),
- mesa:()=>{const k=new Kit();for(let i=0;i<5;i++)k.a(C(2.2-i*.18,2.4-i*.18,1.3,8),i%2?0xa8552e:0xc97a48,[0,.65+i*1.25,0],[0,i*.4,0]);return k.geo()},
- cactus:()=>new Kit().a(CP(.3,2.2),0x4a7a3a,[0,1.4,0]).a(CP(.2,.7),0x5a8a44,[.75,1.9,0]).a(CP(.18,.4),0x4a7a3a,[.45,1.45,0],[0,0,H]).a(CP(.2,.5),0x5a8a44,[-.7,1.5,0]).a(CP(.18,.35),0x4a7a3a,[-.42,1.15,0],[0,0,H]).a(SP(.14),0xff6a8a,[0,2.85,0]).geo(),
- palm:()=>{const k=new Kit();for(let i=0;i<6;i++)k.a(C(.17,.22,.85,7),i%2?0x8a6a44:0x75583a,[i*i*.035,.4+i*.8,0],[0,0,-.06*i]);for(let i=0;i<8;i++){const a=i*H/2;k.a(K(.42,2.6,4),i%2?0x3f9a3a:0x5ab84a,[1.2+Math.cos(a)*1.15,5-.35,Math.sin(a)*1.15],[Math.sin(a)*2,0,-Math.cos(a)*2],[1,1,.25])}return k.a(SP(.2),0x6a4a2a,[1.1,4.7,.2]).geo()},
- tree:()=>new Kit().a(C(.25,.42,2.6,7),0x6a4c34,[0,1.3,0]).a(crown(1.5),0x3f8a38,[0,3.5,0]).a(crown(1.1),0x5aa844,[1,3,.4]).a(crown(1),0x357a30,[-.9,3.1,-.3]).geo(),
- oak:(a,b,c)=>new Kit().a(C(.25,.42,2.6,7),0x5a4030,[0,1.3,0]).a(crown(1.5),a,[0,3.5,0]).a(crown(1.1),b,[1,3,.4]).a(crown(1),c,[-.9,3.1,-.3]).a(crown(.8),b,[.1,4.6,.1]).geo(),
- gem:()=>new Kit().a(K(.7,4,6),0xb07aff,[0,2,0],[0,0,.08]).a(K(.5,2.8,6),0x7ad8ff,[.8,1.3,.2],[0,0,-.3]).a(K(.4,2,6),0xff8ae0,[-.7,.9,-.2],[0,0,.35]).a(D(.7),0x4a3e74,[.1,.2,.4]).geo(),
- dead:()=>{const k=new Kit().a(C(.12,.3,3,6),0x3a322e,[0,1.5,0],[0,0,.06]);for(const [y,r,s] of[[1.8,.9,1],[2.4,-.8,.8],[2.9,.5,.7]])k.a(C(.03,.1,1.6*s,5),0x453b35,[-Math.sin(r)*.7*s,y+.5*s,0],[r*.3,0,r]);return k.geo()},
- tomb:()=>new Kit().a(B(.9,1,.22),0x8a8f8a,[0,.6,0]).a(C(.45,.45,.22,14),0x8a8f8a,[0,1.1,0],[H,0,0]).a(B(1.15,.2,.5),0x6a6f6a,[0,.1,0]).a(B(.08,.5,.04),0x4a4f4a,[0,.95,.12]).a(B(.32,.08,.04),0x4a4f4a,[0,1.05,.12]).geo(),
- cross:()=>new Kit().a(B(.2,1.7,.2),0x757a75,[0,.85,0]).a(B(.95,.2,.2),0x757a75,[0,1.2,0]).a(B(.8,.2,.6),0x5a5f5a,[0,.1,0]).geo(),
- spike:()=>new Kit().a(K(.8,3.4,5),0x32262a,[0,1.7,0],[0,0,.1]).a(K(.5,2.2,5),0x45343a,[.8,1.1,.3],[0,0,-.25]).a(K(.4,1.5,5),0x32262a,[-.7,.7,-.2],[0,0,.3]).geo(),
- dome:()=>new Kit().a(new THREE.SphereGeometry(2.2,14,8,0,6.283,0,H),0xc8d0e0,[0,.3,0]).a(C(2.3,2.4,.5,14),0x5a6480,[0,.25,0]).a(B(1,1.2,1.2),0x5a6480,[0,.6,2]).a(C(.05,.05,2.4,5),0x9aa4b8,[0,3.4,0]).geo(),
- tuft:c=>{const k=new Kit();for(let i=0;i<5;i++)k.a(K(.05,.45+.1*(i%3),3),c,[(i-2)*.08,.2,((i*7)%5-2)*.06],[((i*3)%5-2)*.12,0,(i-2)*-.16]);return k.geo()},
- pebble:c=>new Kit().a(D(.16),c,[0,.07,0],[.3,.4,0],[1.3,.7,1]).a(D(.09),c,[.22,.04,.1]).geo(),
- mush:()=>new Kit().a(C(.04,.06,.2,6),0xe8dcc8,[0,.1,0]).a(new THREE.SphereGeometry(.14,8,5,0,6.283,0,H),0xd84a3a,[0,.18,0]).geo()};
-// stone things get the rock material, plants the leaves
-for(const n in G){const o=G[n],st=/^(rock|mesa|tomb|cross|spike|pebble|gem)$/.test(n);G[n]=(...a)=>{const q=planar(o(...a),st?.45:.55);q.userData.rock=st;return q}}
-const decoOf=q=>q.userData.rock?decoRock:deco;
-const DEC={
- pine:[[()=>G.pine(0x24523e,0x2f6a4a),150,.8,1.5],[()=>G.rock(0x55606a,0x46505a),26,.6,1.4]],snowpine:[[()=>G.pine(0x2c5a5a,0x35686a,1),140,.8,1.5],[()=>G.rock(0xc8d8e8,0x9ab0c8),30,.7,1.7]],
- cactus:[[G.mesa,26,.9,2],[G.cactus,60,.8,1.4],[()=>G.rock(0xb0653a,0x8a4a2a),44,.7,1.6]],lava:[[G.spike,80,.9,2.4],[()=>G.rock(0x3a2c30,0x281e22),60,.8,2]],
- grave:[[G.dead,70,1,1.7],[G.tomb,70,.8,1.2],[G.cross,40,.8,1.2]],moon:[[()=>G.rock(0x8a8d98,0x6a6d78),110,.6,2.4],[G.dome,12,.9,1.6]],autumn:[[()=>G.oak(0xd8782a,0xf0a83a,0xb84a22),110,.9,1.7],[()=>G.oak(0xe8b83a,0xf4d45a,0xc88a24),50,.8,1.4],[()=>G.rock(0x7a7068,0x5e564e),26,.6,1.3]],
- mars:[[()=>G.rock(0x9a4a2c,0x74341e),110,.8,3],[G.dome,14,1,1.7],[()=>G.mesa(),10,1,2]],swamp:[[G.dead,80,1.1,2],[()=>G.oak(0x3a6a3a,0x4e7e3e,0x2a5230),60,.9,1.7],[()=>G.rock(0x4a5a44,0x38463a),30,.6,1.4]],
- cave:[[G.gem,90,.9,2.4],[()=>G.rock(0x4a3e74,0x382e5c),60,.8,2.4]],palm:[[G.palm,80,.9,1.5],[G.tree,70,.9,1.6],[()=>G.rock(0x6a7a5a,0x55664a),24,.6,1.3]],city:[]};
-const FLD={forest:[[()=>G.tuft(0x5a9a4c),420],[()=>G.pebble(0x7a8088),70],[G.mush,46]],canyon:[[()=>G.tuft(0xc8a050),110],[()=>G.pebble(0x9a5a34),190]],snow:[[()=>G.pebble(0x8aa0ba),120],[()=>G.tuft(0x7a9ab0),90]],lava:[[()=>G.pebble(0x4a3a3e),220]],neon:[],grave:[[()=>G.tuft(0x6a7a54),260],[()=>G.pebble(0x7a7a74),90],[G.tomb,16]],moon:[[()=>G.pebble(0xa0a4b0),240]],autumn:[[()=>G.tuft(0xd8a83a),380],[G.mush,80],[()=>G.pebble(0xd8702a),200]],mars:[[()=>G.pebble(0xc86a40),260]],swamp:[[()=>G.tuft(0x7a9a4a),420],[G.mush,120]],cave:[[()=>G.pebble(0xb08aff),200],[()=>G.tuft(0x7ad8ff),120]],jungle:[[()=>G.tuft(0x9ad04a),460],[G.mush,60],[()=>G.pebble(0x8a8a70),50]]};
+const decoRock=M(0xffffff,{vertexColors:true,map:tx('deco',1),normalMap:tx('deco_n'),roughness:.9}),decoMetal=M(0xffffff,{vertexColors:true,map:metalTex,normalMap:metalN,roughnessMap:metalR,roughness:.8,metalness:.45});
 function inst(geo,mat,ms,p,cast=true){const o=new THREE.InstancedMesh(geo,mat,ms.length);ms.forEach((m,i)=>o.setMatrixAt(i,m));o.castShadow=cast;o.receiveShadow=cast;o.frustumCulled=false;p.add(o);return o}
 const mat4=(x,y,z,s=1,ry=0)=>new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)),V(s,s,s));
 function flat(w,d,x,z,y,m,tile,p){const g=new THREE.PlaneGeometry(w,d);g.rotateX(-H);const a=g.attributes.position,u=g.attributes.uv;for(let i=0;i<a.count;i++)u.setXY(i,(a.getX(i)+x)/tile,(a.getZ(i)+z)/tile);const o=mesh(g,m,x,y,z,p);o.castShadow=false;return o}
@@ -275,42 +202,19 @@ let group;const cache={};
 export const POSTS=[];
 // the island under the castle: while the picture is drawn, the whole battle stands at this place of the island
 export const SHIFT={on:false,v:V(),y:null};
-export function buildWorld(i,site){const m=MAPS[i],th=theme=TH[site?'forest':m.th],w=m.routes;
+// the yard of the castle; the land around it is the island itself. With no island yet (the title screen) only the light is set
+export function buildWorld(i,site){const m=MAPS[i],th=TH.forest,w=m.routes;
   if(group){scene.remove(group);group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isInstancedMesh)o.dispose()});for(const x of cache.list||[])x.dispose();}
   const own=cache.list=[];const keep=x=>(own.push(x),x);group=new THREE.Group();scene.add(group);
   hemi.color.set(th.hemi[0]);hemi.groundColor.set(th.hemi[1]);hemi.intensity=th.hemi[2];sun.color.set(th.sun[0]);sun.intensity=th.sun[1];sun.position.set(30,58,-28);sun.target.position.set(0,0,0);sun.shadow.needsUpdate=true;
-  stars.visible=!!th.stars;skyU.top.value.set(th.sky[0]);skyU.bot.value.set(th.sky[1]);moon.material.color.set(th.moon);
-  seed=11+i;const gt=keep(groundTex(th)),lit=th.ground.kind==='lava'||th.ground.kind==='metal',rough=th.ground.kind==='metal'?.75:.97;
-  const gk=th.ground.kind,gr=t=>{t.repeat.setScalar(18/GTILE[gk]);return keep(t)};gr(gt);
-  const gm=keep(terrain(M(0xffffff,{map:gt,normalMap:gr(tx('g_'+gk+'_n')),roughness:rough,metalness:gk==='metal'?.25:0,...(lit?{emissive:0xffffff,emissiveMap:gr(gk==='lava'?tx('g_lava_e',1):glowTex(th)),emissiveIntensity:gk==='lava'?1.25:.9}:{})}),!lit&&gk!=='snow'));
-  if(!site)flat(340,340,0,0,0,gm,18,group);sky.visible=moon.visible=halo.visible=hills.visible=!site;if(site)stars.visible=false;
+  skyU.top.value.set(th.sky[0]);skyU.bot.value.set(th.sky[1]);scene.fog.color.set(th.sky[1]);seed=11+i;
   const rm=keep(terrain(M(0xffffff,{map:keep(roadTex(th)),normalMap:keep(tx('road_n')),roughness:.78,envMapIntensity:.5}))),em=keep(M(th.edge,{roughness:.95,map:noiseTex,normalMap:gritN})),cm=keep(M(0xffffff,{map:decoRock.map,normalMap:decoRock.normalMap,roughness:.88})),cg=keep(planar(new Kit().a(C(.40,.47,.24,4),0xffffff,[0,.1,0],[0,H/2,0],[1,1,.62]).geo(),.6)),ca=new THREE.Color(th.road.base).lerp(new THREE.Color(th.road.dark),.35),cb=new THREE.Color(th.road.light).lerp(ca,.55);
-  const plan=keep(basic(th.road.light,{transparent:true,opacity:.08,depthWrite:false}));routes=[];
-  w.forEach((w,s)=>{const G=new THREE.Group(),PL=new THREE.Group();group.add(G,PL);routes.push({road:G,plan:PL});if(site){lampMat=lampMat||basic(0xffffff);POSTS.length=0;const [x,z]=w[0];portals[s].position.set(x,site(x,z),z);portals[s].rotation.y=Math.atan2(-x,-z);return}portals[s].position.set(w[0][0],0,w[0][1]);portals[s].rotation.y=ROT[s]+Math.PI;
-  for(let k=1;k<w.length;k++){const [ax,az]=w[k-1],[bx,bz]=w[k],W=Math.abs(bx-ax),D=Math.abs(bz-az),x=(ax+bx)/2,z=(az+bz)/2;flat(W+4.6,D+4.6,x,z,.02,em,3,G);flat(W+4,D+4,x,z,.045,rm,4,G);flat(W+4,D+4,x,z,.03,plan,4,PL)}
-  // uneven curb stones on both sides
-  {const cs=[];for(let k=1;k<w.length;k++){const [ax,az]=w[k-1],[bx,bz]=w[k],l=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/l,uz=(bz-az)/l;for(const sd of[-1,1])for(let d=-2.1;d<l+2.1;d+=.7){const X=ax+ux*d+uz*2.16*sd,Z=az+uz*d-ux*2.16*sd,M0=Math.max(Math.abs(X),Math.abs(Z));if(allDist(m,X,Z)<2.1||M0<YD+1.4||Math.hypot(X-w[0][0],Z-w[0][1])<4.4||cs.some(q=>Math.abs(q[0]-X)+Math.abs(q[1]-Z)<.4))continue;cs.push([X,Z,Math.atan2(-uz,ux)])}}
-   const o=inst(cg,cm,cs.map(([X,Z,a])=>mat4(X,rnd()*.07-.04,Z,.9+rnd()*.2,a+rnd()*.24-.12)),G);cs.forEach((_,i)=>o.setColorAt(i,new THREE.Color().copy(ca).lerp(cb,rnd())))}
-  // lamps along the road
-  lampMat=lampMat||basic(0xffffff);if(!s)POSTS.length=0;const L=[],P=[],Q=[];let side=1;
-  for(const [x,z,ux,uz] of along(w,8.5)){side=-side;const X=x+uz*2.5*side,Z=z-ux*2.5*side;if(allDist(m,X,Z)<2.35||Math.max(Math.abs(X),Math.abs(Z))>41+YO||Math.max(Math.abs(X),Math.abs(Z))<13+YO)continue;L.push(mat4(X,0,Z,1,Math.atan2(-uz*side,ux*side)));POSTS.push([X,Z]);P.push(X,2.15,Z);Q.push(mat4(X,.07,Z))}
-  {const k=new Kit().a(C(.045,.075,1.5,8),0x24272d,[0,1.12,0]).a(C(.2,.27,.14,8),0x4a4c50,[0,.07,0]).a(C(.12,.18,.16,8),0x3c3e44,[0,.22,0]).a(C(.085,.085,.05,8),0x34363c,[0,.62,0]).a(C(.08,.08,.05,8),0x34363c,[0,1.5,0]).a(C(.17,.07,.12,6),0x24272d,[0,1.9,0]).a(C(.19,.19,.03,6),0x34363c,[0,1.98,0]).a(C(.2,.2,.03,6),0x34363c,[0,2.34,0]).a(K(.25,.24,6),0x24272d,[0,2.47,0]).a(K(.035,.2,5),0x34363c,[0,2.66,0]);for(let i=0;i<6;i++){const a=i/6*6.283;k.a(C(.012,.012,.36,4),0x24272d,[Math.sin(a)*.165,2.16,Math.cos(a)*.165]);if(i%2)k.a(K(.022,.16,4),0x34363c,[Math.sin(a)*.2,2.42,Math.cos(a)*.2])}inst(k.geo(),decoMetal,L,G)}
-  inst(O(.1),lampMat,L.map(q=>q.clone().multiply(new THREE.Matrix4().makeTranslation(0,2.16,0))),G,false);
-  const pg=new THREE.PlaneGeometry(7,7);pg.rotateX(-H);inst(pg,keep(basic(th.lamp,{map:dotTex,transparent:true,opacity:.3,depthWrite:false,blending:THREE.AdditiveBlending})),Q,G,false);
-  const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.add(new THREE.Points(hg,keep(new THREE.PointsMaterial({map:dotTex,color:th.lamp,size:2.2,transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending}))))});
-  if(site){flakes.visible=false;/* the stone floor of the yard: a slab with a rim of blocks */const S0=YD*2+2.6,sl=mesh(new THREE.BoxGeometry(S0,1.2,S0),em,0,-.606,0,group);sl.castShadow=false;const bl=[];for(let s=0;s<4;s++)for(let u=-YD-1;u<=YD+1;u+=.92){if(Math.abs(u)<1.9)continue;const [x,z]=toW(s,u,YD+1.3);bl.push(mat4(x,-.02+rnd()*.05,z,1.05+rnd()*.25,ROT[s]+rnd()*.16-.08))}const o=inst(cg,cm,bl,group);bl.forEach((_,i)=>o.setColorAt(i,new THREE.Color().copy(ca).lerp(cb,rnd())));
-    flat(YD*2+1.8,YD*2+1.8,0,0,.012,rm,4,group);for(let s=0;s<4;s++)openRoute(s,s===0);ambience(1,null,0,1);return group}
-  // big scenery outside the field, small plants inside
-  const ring=()=>{for(;;){const x=(rnd()-.5)*170,z=(rnd()-.5)*170;if(Math.max(Math.abs(x),Math.abs(z))>45.5+YO&&Math.abs(x)+Math.abs(z)<140&&w.every(q=>Math.hypot(x-q[0][0],z-q[0][1])>9))return[x,z]}};
-  for(const [f,n,a,b] of DEC[th.decor]){const l=[];for(let k=0;k<n;k++){const [x,z]=ring();l.push(mat4(x,0,z,a+rnd()*(b-a),rnd()*6.28))}const q=f();inst(q,th.decor==='moon'&&!q.userData.rock?decoMetal:decoOf(q),l,group)}
-  if(th.decor==='city'){const wm=keep(M(0xffffff,{map:keep(winTex(false)),emissive:0xffffff,emissiveMap:keep(winTex(true)),emissiveIntensity:1.1,roughness:.5}));
-    for(const [W,Hh,D,n] of[[5,12,5,22],[6,20,6,18],[4,8,7,24],[7,28,6,10]]){const g=B(W,Hh,D),u=g.attributes.uv;for(let k=0;k<u.count;k++)u.setXY(k,u.getX(k)*W/13,u.getY(k)*Hh/14);g.translate(0,Hh/2,0);const l=[];for(let k=0;k<n;k++){let [x,z]=ring();if(Math.max(Math.abs(x),Math.abs(z))<50+YO){x*=1.14;z*=1.14}l.push(mat4(x,0,z,1,Math.floor(rnd()*4)*H))}inst(g,wm,l,group)}}
-  for(const [f,n] of FLD[m.th]){const l=[];for(let t=0;l.length<n&&t<n*12;t++){const x=(rnd()-.5)*98,z=(rnd()-.5)*98;if(allDist(m,x,z)<2.6||Math.max(Math.abs(x),Math.abs(z))<11+YO)continue;l.push(mat4(x,0,z,.7+rnd()*.8,rnd()*6.28))}const q=f();inst(q,decoOf(q),l,group,false).receiveShadow=true}
-  flakes.visible=!!WE[th.weather];if(flakes.visible){const q=WE[th.weather];Object.assign(flakes.material,{size:q[1],blending:q[4]?THREE.AdditiveBlending:THREE.NormalBlending});flakes.material.color.set(q[0]);flakes.material.needsUpdate=true}
-  // paved yard of the base
-  flat(YD*2+2.6,YD*2+2.6,0,0,.016,em,3,group);flat(YD*2+1.6,YD*2+1.6,0,0,.024,rm,4,group);for(let s=0;s<4;s++)openRoute(s,s===0);
-  ambience(1,null,0);return group}
-let routes=[];export function openRoute(s,on){routes[s].road.visible=portals[s].visible=on;routes[s].plan.visible=!on}
+  routes=[];
+  w.forEach((w,s)=>{const G=new THREE.Group();group.add(G);routes.push({road:G});const [x,z]=w[0];portals[s].position.set(x,site?site(x,z):0,z);portals[s].rotation.y=Math.atan2(-x,-z)});POSTS.length=0;
+  if(site){/* the stone floor of the yard: a slab with a rim of blocks */const S0=YD*2+2.6,sl=mesh(new THREE.BoxGeometry(S0,1.2,S0),em,0,-.606,0,group);sl.castShadow=false;const bl=[];for(let s=0;s<4;s++)for(let u=-YD-1;u<=YD+1;u+=.92){if(Math.abs(u)<1.9)continue;const [x,z]=toW(s,u,YD+1.3);bl.push(mat4(x,-.02+rnd()*.05,z,1.05+rnd()*.25,ROT[s]+rnd()*.16-.08))}const o=inst(cg,cm,bl,group);bl.forEach((_,i)=>o.setColorAt(i,new THREE.Color().copy(ca).lerp(cb,rnd())));
+    flat(YD*2+1.8,YD*2+1.8,0,0,.012,rm,4,group);for(let s=0;s<4;s++)openRoute(s,s===0);}
+  ambience(1,site);return group}
+let routes=[];export function openRoute(s,on){routes[s].road.visible=portals[s].visible=on}
 
 // ===== towers: every kind has its own shape, more detail with each level
 const tMat=M(0xffffff,{vertexColors:true,map:metalTex,normalMap:metalN,roughnessMap:metalR,metalness:.6,roughness:.85,envMapIntensity:.8});
@@ -626,8 +530,8 @@ export const flameG=new THREE.PlaneGeometry(1,1.5,1,1);flameG.translate(0,.7,0);
 export const flameM=new THREE.ShaderMaterial({uniforms:{t:{value:0}},transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
   vertexShader:'varying vec2 u;varying float h;void main(){u=uv;\n#ifdef USE_INSTANCING\nmat4 M=modelMatrix*instanceMatrix;\n#else\nmat4 M=modelMatrix;\n#endif\nvec4 w=M*vec4(0.,0.,0.,1.);h=w.x*1.7+w.z*2.3;float s=length(M[0].xyz);vec4 c=viewMatrix*(w+vec4(0.,position.y*s,0.,0.));c.x+=position.x*s;gl_Position=projectionMatrix*c;}',
   fragmentShader:'uniform float t;varying vec2 u;varying float h;float n(vec2 p){return sin(p.x*3.1+sin(p.y*2.3))*sin(p.y*2.7+sin(p.x*1.9));}void main(){float y=u.y,T=t*2.6+h;float x=(u.x-.5)*2.+n(vec2(y*2.6-T*1.7,h))*.34*y+n(vec2(y*6.-T*3.,h+4.))*.14*y;float w=.62*pow(1.-y,.75)*smoothstep(0.,.12,y);float f=1.-smoothstep(w*.35,w,abs(x));f*=.78+.22*n(vec2(x*5.,y*7.-T*4.));float k=clamp(f*(1.25-y),0.,1.);gl_FragColor=vec4(mix(vec3(1.1,.16,.02),vec3(2.1,1.05,.3),k*k)*k,k*.72);\n#include <colorspace_fragment>\n}'});
-export const PROPS=[];
-{const Y=new THREE.Group();base.add(Y);const flameAt=[],k=new Kit(),e=new Kit(),st=0x5a5e68,dk=0x2e3138,wd=0x6a4a2e,wl=0x8a6440,gd=0xb8873a,ir=0x7c8290;
+export const PROPS=[],yard=new THREE.Group();
+{const Y=yard;base.add(Y);const flameAt=[],k=new Kit(),e=new Kit(),st=0x5a5e68,dk=0x2e3138,wd=0x6a4a2e,wl=0x8a6440,gd=0xb8873a,ir=0x7c8290;
  const tex=sheet(1024,(c,n)=>{c.clearRect(0,0,n,n);const m=n/2,q=n/28;c.translate(m,m);
    for(let s=0;s<4;s++){c.save();c.rotate(s*Math.PI/2);c.fillStyle='rgba(18,14,18,.62)';c.fillRect(-1.95*q,4.6*q,3.9*q,9.4*q);for(let i=0;i<10;i++)for(let j=-1;j<2;j++){c.fillStyle=`rgba(${(i+j)%2?'74,66,72':'52,46,54'},.55)`;c.fillRect((j*1.2-.56)*q,(4.7+i*.93)*q,1.12*q,.86*q)}c.fillStyle='rgba(190,138,56,.75)';for(const x of[-1.93,1.83])c.fillRect(x*q,4.6*q,.1*q,9.4*q);c.restore()}
    const ring=(r,w,col)=>{c.strokeStyle=col;c.lineWidth=w*q;c.beginPath();c.arc(0,0,r*q,0,7);c.stroke()};c.fillStyle='rgba(20,15,19,.72)';c.beginPath();c.arc(0,0,7.1*q,0,7);c.fill();ring(6.95,.16,'rgba(200,146,60,.85)');ring(6.05,.07,'rgba(200,146,60,.7)');ring(5,.1,'rgba(150,26,30,.8)');
@@ -637,8 +541,8 @@ export const PROPS=[];
  // eight iron fire bowls and eight banners beside the lanes
  const poles=[];for(let s=0;s<4;s++)for(const q of[-1,1]){const [x,z]=toW(s,q*3.1,17);k.a(C(.34,.42,.18,8),st,[x,.09,z]).a(C(.09,.13,1,8),dk,[x,.65,z]).a(C(.46,.2,.34,10),ir,[x,1.28,z]).a(T(.46,.045,6,16),gd,[x,1.45,z],[H,0,0]);for(let i=0;i<4;i++)k.a(K(.05,.34,4),ir,[x+Math.sin(i*H+.78)*.46,1.58,z+Math.cos(i*H+.78)*.46]);for(let i=0;i<15;i++){const t=i*2.4,q=.1*Math.sqrt(i);(i%3?e:k).a(D(.075+(i%4)*.012),i%3?0xffffff:0x1c1512,[x+Math.sin(t)*q,1.43+(i%2)*.03-q*.06,z+Math.cos(t)*q],[t,t*2,0])}flameAt.push([x,1.4,z,1]);PROPS.push({x,z,r:.5});
    /* between two flights of steps, not in one of them */const [a,b]=toW(s,q*6.2,22.6);k.a(C(.2,.26,.2,6),st,[a,.1,b]).a(C(.045,.06,3.7,6),dk,[a,1.9,b]).a(O(.13),gd,[a,3.85,b],[0,0,0],[1,1.6,1]);poles.push(mat4(a,3.3,b,1.05,ROT[s]+(q>0?0:Math.PI)));PROPS.push({x:a,z:b,r:.28})}
- // training ground
- {const X=17.6,Z=17.6;for(const [x,z,r] of[[X-.9,Z+.7,.6],[X+.9,Z-.7,-.5]]){k.a(C(.07,.09,1.5,6),wd,[x,.75,z]).a(CP(.24,.5),0xb09060,[x,1.15,z]).a(SP(.19,9,7),0xb09060,[x,1.78,z]).a(B(1.15,.1,.1),wd,[x,1.38,z],[0,r,0]).a(C(.33,.38,.1,8),wd,[x,.05,z]).a(T(.15,.025,5,14),0x9a2020,[x+Math.sin(r)*.24,1.18,z+Math.cos(r)*.24],[0,r,0]);PROPS.push({x,z,r:.42})}
+ // training ground: the two dummies themselves live in sacks.js
+ {const X=17.6,Z=17.6;for(const [x,z] of[[X-.9,Z+.7],[X+.9,Z-.7]])PROPS.push({x,z,r:.42});
   k.a(B(1.7,.1,.12),wd,[X+.2,1.15,Z+1.5]).a(B(1.7,.1,.12),wd,[X+.2,.4,Z+1.5]);for(const q of[-1,1])k.a(B(.12,1.3,.4),wd,[X+.2+q*.82,.65,Z+1.5]);for(let i=0;i<5;i++)k.a(B(.07,1.25,.025),ir,[X-.45+i*.33,.95,Z+1.42],[.1,0,(i-2)*.03]).a(B(.22,.05,.06),gd,[X-.45+i*.33,.48,Z+1.38]);PROPS.push({x:X+.2,z:Z+1.5,r:.7})}
  // stores
  {const X=-17.6,Z=17.6;for(const [x,y,z,s,r] of[[0,.42,0,.84,.2],[.95,.36,.2,.72,-.3],[.3,1.14,.05,.6,.5],[-.2,.35,.95,.7,.1]]){k.a(B(s,s,s),wl,[X+x,y,Z+z],[0,r,0]);for(const q of[-1,1])k.a(B(s*1.04,s*.12,s*1.04),wd,[X+x,y+q*s*.42,Z+z],[0,r,0])}
