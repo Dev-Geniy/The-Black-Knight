@@ -581,12 +581,15 @@ export const phone=matchMedia('(pointer:coarse)').matches;let sharp=1,roof=1;
 // a new size wipes the canvas, so it is only noted here and set in draw(), just before the next frame
 // On a computer the finished picture always has every point of the screen. What changes with the level is how many points are drawn afresh in each frame:
 // all of them from the middle level up, more than all on the highest, and only the fastest level may draw fewer when the computer is late
-let stale=true,cw=0,ch=0,cr=0;const MOST=[1.15e6,2.7e6,4.2e6,8.4e6];
-function ratio(){const px=innerWidth*innerHeight;return phone?Math.min(devicePixelRatio,Math.max(.9,Math.sqrt([.75e6,1.25e6,1.5e6][quality]*sharp/px))):Math.min(devicePixelRatio,Math.sqrt((quality?8.4e6:MOST[0]*sharp)/px))}
+let stale=true,cw=0,ch=0,cr=0,alone=0;
+// the shop and the choice of the map draw a small picture of their own straight to the screen: how many points it may have. 0 gives the screen back to the game
+export const solo=n=>{if(n!==alone){alone=n;stale=true}},sized=()=>{if(stale)resize()},smooth=()=>{if(!phone)(quick||(quick=new Quick(R))).draw()};
+const MOST=[1.15e6,2.7e6,4.2e6,8.4e6];
+function ratio(){const px=innerWidth*innerHeight;if(alone)return Math.min(devicePixelRatio*1.5,Math.sqrt(alone/px));return phone?Math.min(devicePixelRatio,Math.max(.9,Math.sqrt([.75e6,1.25e6,1.5e6][quality]*sharp/px))):Math.min(devicePixelRatio,Math.sqrt((quality?8.4e6:MOST[0]*sharp)/px))}
 function grain(){const all=innerWidth*innerHeight*cr*cr;return Math.min(quality>2&&!ease?Math.min(1.4,Math.max(1,Math.sqrt(6.2e6/all))):1,Math.sqrt(MOST[quality]/all))*Math.sqrt(quality?lean:1)}
 // what the menu may tell: the size of the screen, the size that is drawn in every frame and their ratio
 export const picture=()=>{const S=[innerWidth,innerHeight].map(v=>Math.round(v*devicePixelRatio)),d=phone||!quality?[innerWidth,innerHeight].map(v=>Math.round(v*cr)):steady?[steady.iw,steady.ih]:S;return{screen:S,drawn:d,percent:Math.round(d[0]/S[0]*100)}};
-function resize(){stale=false;const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight),r=ratio();if(w!==cw||h!==ch||Math.abs(r-cr)>.001){cw=w;ch=h;cr=r;R.setDrawingBufferSize(w,h,r)}if(comp&&post()&&(comp.cw!==w||comp.ch!==h||comp.cr!==r)){comp.cw=w;comp.ch=h;comp.cr=r;comp._pixelRatio=r;comp.setSize(w,h);crisp.uniforms.px.value.set(1/(w*r),1/(h*r))}if(steady&&post())steady.zoom(grain());cam.aspect=w/h;cam.updateProjectionMatrix()}
+function resize(){stale=false;const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight),r=ratio();if(w!==cw||h!==ch||Math.abs(r-cr)>.001){cw=w;ch=h;cr=r;R.setDrawingBufferSize(w,h,r)}if(comp&&post()&&!alone&&(comp.cw!==w||comp.ch!==h||comp.cr!==r)){comp.cw=w;comp.ch=h;comp.cr=r;comp._pixelRatio=r;comp.setSize(w,h);crisp.uniforms.px.value.set(1/(w*r),1/(h*r))}if(steady&&post()&&!alone)steady.zoom(grain());cam.aspect=w/h;cam.updateProjectionMatrix()}
 // sharpness follows the speed of the device: down at once when frames are late, back up slowly while there is room
 export function soften(k=.8){const lo=phone?.41:.3;if(sharp<lo*1.09)return false;roof=phone?Math.max(.4,sharp*.96):1;sharp=Math.max(lo,sharp*k);fit();return true}
 export function sharpen(){const n=Math.min(1,sharp*1.12);if(sharp>=1||n>roof)return false;sharp=n;fit();return true}
