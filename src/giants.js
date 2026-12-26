@@ -17,7 +17,7 @@ export function makeGiants(X){const {S,hero,scene,FX,fx,ISL}=X,H=(x,z)=>ISL.H(x,
  const rockG=boulder(1,5),rockM=rockMat(),logG=trunk(7,.46),logM=barkMat();
  // where they come from: a dry slope about sixty metres out of the palisade
  function hill(){const c=C0();let best=null;for(let i=0;i<16;i++){const a=i/16*6.283,x=c[0]+sin(a)*62,q=c[1]+cos(a)*62,g=H(x,q);if(ISL.water(x,q)>g-.3)continue;const s=g-H(c[0],c[1]);if(!best||s>best.s)best={a,x,q,s}}return best||{a:0,x:c[0],q:c[1]+62}}
- function make(role,x,q,hp=1){const z=X.foe('giant',x,q,{now:1,keep:11});z.g.scale.setScalar(ROLES[role].s);z.T={...z.T,size:ROLES[role].s};z.role=role;z.hp=z.max*hp;z.st='walk';z.t=0;z.cd=rnd(1,3);z.cp=null;z.rage=0;z.took=0;z.bar.visible=false;z.own[1].color.setRGB(...({throw:[.82,.88,1],ram:[1,.9,.8],lift:[.85,1,.82]}[role]));
+ function make(role,x,q,hp=1){const z=X.foe('giant',x,q,{now:1,keep:11});z.g.scale.setScalar(ROLES[role].s);z.T={...z.T,size:ROLES[role].s};z.b.bare=1;z.role=role;z.hp=z.max*hp;z.st='walk';z.t=0;z.cd=rnd(1,3);z.cp=null;z.rage=0;z.took=0;z.bar.visible=false;z.own[1].color.setRGB(...({throw:[.82,.88,1],ram:[1,.9,.8],lift:[.85,1,.82]}[role]));
   if(role==='ram'){const l=new THREE.Mesh(logG,logM);l.castShadow=true;scene.add(l);z.log=l}gs.push(z);return z}
  function start(){if(on||ended)return;const h=hill(),c=C0();on=true;dead=[];revived={};rageT=0;S.giantsOn=1;const L=['throw','ram','lift'];
   L.forEach((r,i)=>{const a=h.a+(i-1)*.25,d=62+(r==='throw'?10:0);make(r,c[0]+sin(a)*d,c[1]+cos(a)*d)});
