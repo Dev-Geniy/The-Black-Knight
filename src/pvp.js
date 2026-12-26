@@ -210,6 +210,6 @@ export function makePvp(X){const {scene,cam,sun,hemi,S,FX,puff,lite}=X,touch=X.t
   things();for(let i=D.tmp.length-1;i>=0;i--){const q=D.tmp[i];q.t+=dt;const k=min(1,q.t/q.T);q.f(k,dt);if(k>=1){D.tmp.splice(i,1);if(!q.keep){scene.remove(q.o);if(q.o.material&&q.o.isSprite)q.o.material.dispose()}}}
   gore.step(dt);FX.step(dt);X.flare(dt);const p=M2[0].g.position,q=M2[1].g.position;A.step(dt,(p.x+q.x)/2,(p.z+q.z)/2);camera(dt);A.part(cam.position,(p.x+q.x)/2,(p.z+q.z)/2);hud(dt)}
  const letGoEdges=()=>{for(const k in press)delete press[k]};
- return{get on(){return!!D},get crowd(){return A?A.crowd:[]},get war(){return!!D&&D.ph!=='done'},sky:()=>D?SKY:null,step,open,close,view,men:()=>M2,get D(){return D},WAYS,LEVELS}}
+ return{get on(){return!!D},get crowd(){return A?A.crowd:[]},get war(){return!!D&&D.ph!=='done'},sky:()=>D?SKY:null,step,open,close,view,men:()=>M2,get arena(){return A},get D(){return D},WAYS,LEVELS}}
 // what steel mirrors here
 const SKY={uZen:{value:new THREE.Color(.03,.045,.09)},uHor:{value:new THREE.Color(.12,.12,.17)},uNight:{value:1}};
