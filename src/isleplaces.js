@@ -1,6 +1,6 @@
 // ===== what stands on the island: ruins, bones, giants of stone, the castle on the shore
 import * as THREE from 'three';
-import {propMesh,propMat} from './props.js';import {aged,clothMat,flagG,dropG,_bt as brickTex,brickB,V,M,Kit,B,C,SP,K,T,CP,D,planar,tx,stoneTex,stoneN,woodTex,woodB,rockTex,rockN,buildPart,toW,ROT,YD0 as YD,basic,dotTex,metalTex,metalN,sheet,weaveTex,weaveN} from './world.js';
+import {propMesh,propMat} from './props.js';import {phone,quality,aged,clothMat,flagG,dropG,_bt as brickTex,brickB,V,M,Kit,B,C,SP,K,T,CP,D,planar,tx,stoneTex,stoneN,woodTex,woodB,rockTex,rockN,buildPart,toW,ROT,YD0 as YD,basic,dotTex,metalTex,metalN,sheet,weaveTex,weaveN} from './world.js';
 import {makeVillage} from './village.js';
 import {H,atmo,INFO,U,water} from './isle.js';
 import {G,crown,limbs,hang,hsh,U_,seed,dirA,sideOf} from './isleflora.js';
@@ -186,7 +186,7 @@ export class Places{static VD=VD;constructor(fl){this.fl=fl;this.g=new THREE.Gro
       else if(t<.78){// a stone balanced on a stone
         fl.put(2,x,y+q*.35,z,[q*.42,q*.8,q*.42],[0,i,0],col,q*.42);fl.put(0,x+.2,y+q*1.45,z,[q*.72,q*.5,q*.6],[.1,i*2,.08],col)}
       else{const a=i;for(const k of[-1,1])fl.put(1,x+Math.sin(a)*k*q*.62,y+q*.7,z+Math.cos(a)*k*q*.62,[q*.32,q,q*.4],[0,a,k*.06],col,q*.36);fl.put(1,x,y+q*1.72,z,[q*.45,q*.17,q*1.25],[0,a,0],col)}}}
-  step(p){for(const l of this.L)l.g.visible=!l.no&&Math.hypot(l.x-p.x,l.z-p.z)<l.far}
+  step(p){/* on the light levels small places far away are left out: there they are a few points in the haze */const k=phone?1:[.55,.75,1,1.25][quality];for(const l of this.L)l.g.visible=!l.no&&Math.hypot(l.x-p.x,l.z-p.z)<(l.far>900?l.far:l.far*k)}
   // is the point under a roof of straw or inside a house: the camera has nothing to do there
   under(x,y,z){for(const [cx,cz,c,s,a,b,top,k,lo] of this.roofs||[]){const dx=x-cx,dz=z-cz;if(Math.abs(dx)>9||Math.abs(dz)>9)continue;const u=c*dx-s*dz,v=s*dx+c*dz;if(Math.abs(u)<a&&Math.abs(v)<b&&y>lo&&y<top+k*(1-Math.abs(v)/b))return true}return false}
   // near the castle its own walls decide; the king asks for them himself, because he may walk in and climb
