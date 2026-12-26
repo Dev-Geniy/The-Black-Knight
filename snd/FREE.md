@@ -21,4 +21,4 @@
 ## Сделано без сервисов
 
 - `snd/raid.mp3`: сирена воздушной тревоги, посчитана программой, прав третьих лиц нет.
-- `voice/herald_001.mp3`, `voice/herald_002.mp3`: диктор «Казнь короля», «Соперник добит». Основа: голос RHVoice «Aleksandr HQ» (Artem Plaksin, Sergey Parshakov, Beka Gozalishvili, Aleksander Karlov), лицензия CC BY-SA 4.0, понижен и обработан.
+- `voice/herald_001.mp3`, `voice/herald_002.mp3`: диктор «Казнь короля», «Соперник добит». Голос придуман по описанию и создан моделью Qwen3-TTS 1.7B VoiceDesign (лицензия Apache 2.0), это не запись и не копия живого человека; затем понижен и обработан.
