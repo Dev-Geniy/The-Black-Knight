@@ -1,5 +1,5 @@
 import './icons.js';
-import {credits} from './credits.js';
+import {credits} from './credits.js';import {makeRow,drive,arrows} from './reel.js';import {makeStall} from './stall.js';import {makeFly} from './fly.js';
 import * as THREE from 'three';
 import {buildArmy} from './figure.js';import {buildKing,fillKing} from './khero.js';import {fillProps} from './props.js';
 import {MENV,V,rand,R,scene,cam,M,basic,glow,mesh,box,MAPS,buildWorld,splat,clearSplats,puff,ambience,flashAt,shield,holoMat,holoColor,beamMat,setQuality,draw,roadDist,allDist,toW,toL,ROT,openRoute,buildPart,buildTrap,buildGun,armyGun,armyGunMat,YD,YO,PROPS,MOUNT,shadowAt,holoBase} from './world.js';import {buildKeep,castleD,castleClear,castlePush,castleFloor,castleSolid,castleTop as HQTOP,CASTLE,inGate} from './keep.js';W3.setKeeper(buildKeep);
@@ -8,7 +8,7 @@ import {portals,portalPulse,buildKeg,buildCrystal} from './world.js';
 import {makeNuke} from './bow.js';
 import {buildTower,towerParts} from './turret.js';
 import {makeShells} from './shells.js';
-import {lazy,quality,relax,soften,sharpen,resharp,sharpness,onDraw,phone,moving,picture} from './world.js';import {Pace} from './pace.js';import {twoEyes,fatherEye} from './eye.js';import {zombieModel,foeAnim,foeDead,foeCrowd,ACTS,groundIs,flat,dressAll,dressFolk,KINDSF,newBody,boneAt,boneDir,BONE,SANDU,WETU,ROOTU} from './foes.js';import {guide,guideOff,way} from './guide.js';import * as net from './net.js';import {makeZones} from './zones.js';import {TROPHY,DEED_TROPHY,trophyModel,trophyLive} from './trophy.js';import {makeSiege} from './siege.js';const {NET}=net;
+import {solo,lazy,quality,relax,soften,sharpen,resharp,sharpness,onDraw,phone,moving,picture} from './world.js';import {Pace} from './pace.js';import {twoEyes,fatherEye} from './eye.js';import {zombieModel,foeAnim,foeDead,foeCrowd,ACTS,groundIs,flat,dressAll,dressFolk,KINDSF,newBody,boneAt,boneDir,BONE,SANDU,WETU,ROOTU} from './foes.js';import {guide,guideOff,way} from './guide.js';import * as net from './net.js';import {makeZones} from './zones.js';import {TROPHY,DEED_TROPHY,trophyModel,trophyLive} from './trophy.js';import {makeSiege} from './siege.js';const {NET}=net;
 // who acts right now: 0 is this king, otherwise a friend whose order is being carried out
 let ACT=0,CTX=null;
 
@@ -264,8 +264,9 @@ const LOOT=[
  ()=>{const L=PERKS.filter(p=>p.id!=='star'||perk('star')<3),p=L[Math.floor(rand(0,L.length))];addPerk(p);return `${p.i} ${p.n}: ${p.f(perk(p.id))}`},
  ()=>{S.charge=100;return 'Ядерная стрела готова'}];
 const chestK={};function chestKit(gold){const k=gold?1:0;if(chestK[k])return chestK[k];const box_=(w,h,d)=>new THREE.BoxGeometry(w,h,d),lid=new THREE.CylinderGeometry(.27,.27,.86,18,1,false,0,Math.PI),arc=new THREE.TorusGeometry(.278,.022,6,14,Math.PI);return chestK[k]={body:box_(.86,.42,.54),lid,arc,strap:box_(.055,.43,.57),rim:box_(.9,.05,.58),lock:box_(.15,.17,.05),hole:box_(.03,.07,.02),slit:box_(.84,.012,.565),wood:new THREE.MeshStandardMaterial({color:gold?0x9a6a48:0xb08a66,map:W3.woodTex,normalMap:W3.woodB,roughness:.8}),iron:new THREE.MeshStandardMaterial({color:gold?0xc8963a:0x6a6a70,metalness:gold?.95:.8,roughness:gold?.34:.5}),glow:basic(gold?0xffd35a:0xff8a3a)}}
+function chestModel(gold){const c=chestKit(gold),q=new THREE.Group();q.position.y=.02;const add=(ge,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=mesh(ge,m,x,y,z,q);o.rotation.set(rx,ry,rz);return o};add(c.body,c.wood,0,.24,0);add(c.lid,c.wood,0,.44,0,0,0,Math.PI/2);for(const x of[-.36,-.13,.13,.36]){add(c.strap,c.iron,x,.24,0);add(c.arc,c.iron,x,.44,0,0,Math.PI/2,0)}add(c.rim,c.iron,0,.44,0);add(c.rim,c.iron,0,.035,0);add(c.lock,c.iron,0,.42,.295);add(c.hole,c.glow,0,.42,.337);add(c.slit,c.glow,0,.447,0);return q}
 function drop(p,gold){const g=new THREE.Group();g.position.set(clamp(p.x,-LIM,LIM),0,clamp(p.z,-LIM,LIM));atY(g.position,0);scene.add(g);
-  {const c=chestKit(gold),q=new THREE.Group();q.position.y=.02;g.add(q);const add=(ge,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=mesh(ge,m,x,y,z,q);o.rotation.set(rx,ry,rz);return o};add(c.body,c.wood,0,.24,0);add(c.lid,c.wood,0,.44,0,0,0,Math.PI/2);for(const x of[-.36,-.13,.13,.36]){add(c.strap,c.iron,x,.24,0);add(c.arc,c.iron,x,.44,0,0,Math.PI/2,0)}add(c.rim,c.iron,0,.44,0);add(c.rim,c.iron,0,.035,0);add(c.lock,c.iron,0,.42,.295);add(c.hole,c.glow,0,.42,.337);add(c.slit,c.glow,0,.447,0)}
+  g.add(chestModel(gold));
   mesh(new THREE.CylinderGeometry(.03,.05,7,6,1,true),basic(0xffc060,{transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false}),0,3.9,0,g);drops.push({g,t:30,gold,id:++dropN})}let dropN=0;
 
 // ===== towers
@@ -906,12 +907,12 @@ addEventListener('mouseup',e=>{if(e.button===2)rmb=false;if(e.button===0){fireHe
 addEventListener('mousemove',e=>{if(locked()&&!S.paused)look(e.movementX,e.movementY)});
 // building: the wheel turns the list over, after the guns come the traps
 let wheelT=0;function pickBuild(d){let k=S.build+d;if(k>=(S.tab?TRAPS:KINDS).length){S.tab=1-S.tab;k=0}else if(k<0){S.tab=1-S.tab;k=(S.tab?TRAPS:KINDS).length-1}S.build=k;shown='';beep(400+k*30,.04,'triangle',.04)}
-addEventListener('wheel',e=>{if(holdT){held=true;clearTimeout(holdT);nextThrow(Math.sign(e.deltaY)||1);holdT=setTimeout(()=>{},9e5);return}const up=Math.sign(e.deltaY);if(!up)return;if(S.nuke){if(S.nuke.st==='aim')S.nuke.R=clamp(S.nuke.R-up*2.5,6,54);return}if(S.aim){if(e.timeStamp-wheelT<70)return;wheelT=e.timeStamp;const z=clamp((S.zoom||0)-up,0,ZOOM.length-1);if(z!==S.zoom){S.zoom=z;beep(700+z*140,.04,'triangle',.03,1)}return}
+addEventListener('wheel',e=>{if(S.shop||S.inMenu)return;if(holdT){held=true;clearTimeout(holdT);nextThrow(Math.sign(e.deltaY)||1);holdT=setTimeout(()=>{},9e5);return}const up=Math.sign(e.deltaY);if(!up)return;if(S.nuke){if(S.nuke.st==='aim')S.nuke.R=clamp(S.nuke.R-up*2.5,6,54);return}if(S.aim){if(e.timeStamp-wheelT<70)return;wheelT=e.timeStamp;const z=clamp((S.zoom||0)-up,0,ZOOM.length-1);if(z!==S.zoom){S.zoom=z;beep(700+z*140,.04,'triangle',.03,1)}return}
   if(S.build>=0&&!S.room){if(e.timeStamp-wheelT<70)return;wheelT=e.timeStamp;pickBuild(up);return}S.dist=clamp(S.dist+Math.sign(e.deltaY)*1.2,5,24)},{passive:true});
 addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if(!S.started)return;if(e.code==='Tab'){e.preventDefault();if(!e.repeat&&!S.room&&!S.shop)cycleBuild();return}keys[e.code]=1;if(e.repeat)return;const n=+e.key;if(S.isle){isleKey(e);return}
+addEventListener('keydown',e=>{if(!S.started)return;if(e.code==='Tab'){e.preventDefault();if(!e.repeat&&!S.room&&!S.shop)cycleBuild();return}keys[e.code]=1;if(e.repeat&&S.shop&&/Arrow|Key[ADWS]$/.test(e.code)){shopKey(e);return}if(e.repeat)return;const n=+e.key;if(S.isle){isleKey(e);return}
   if(S.room&&!S.choosing){if(e.code==='Enter'&&NET.on){e.preventDefault();chat(true);return}if(e.code==='KeyO')door();else if(e.code==='KeyK')roomKey();else if(e.code==='KeyC')S.wantDash=true;else if(at==='rune'&&n>0&&n<4)carve(n-1);else if(at==='brew'&&n>0&&n<4)brew(n-1);else if(at.startsWith('cell')&&e.code==='KeyJ')captive('turn');else if(at.startsWith('cell')&&e.code==='KeyL')captive('melt');else if(at==='table'&&n===6)sendSquad();else if(at==='table'&&e.code==='KeyF'){if(S.active)inWorld(airstrike)}else if(at==='table'&&e.code==='KeyL')repairAll();else if(at==='table'&&e.code==='KeyJ')strengthen(weakSide());else if(n>=1&&n<=3&&at==='egg')buyEgg(n-1);else if(e.code==='KeyP'||e.code==='Escape')pause(!S.paused);return}
-  if(S.shop){if(e.code==='KeyB'||e.code==='Escape')openShop();return}
+  if(S.shop){if(e.code==='KeyB'||e.code==='Escape')openShop();else shopKey(e);return}
   if(e.code==='KeyB')openShop();if(e.code==='KeyT')buildMode();if(e.code==='Escape'){if(S.build>=0)buildMode();else if(S.nuke)cancelNuke();else if(S.map)toggleMap();else pause(!S.paused)}if(e.code==='KeyZ')swap();
   if(n>=1&&n<=5){if(S.choosing){if(n<=3&&!S.shop)choose(n-1)}else build(n-1)}
   if(e.code==='KeyQ')thrDown();if(n===8)droneMode();if(e.code==='KeyK')slotUp();if(e.code==='KeyJ')sideUp();if(e.code==='KeyL')fix();if(e.code==='KeyN')hire();if(e.code==='KeyO')door();if(n===6)sendSquad();if(n===7)toggleHold();if(e.code==='KeyY')setTab();
@@ -963,22 +964,33 @@ stick($('right'),aimStick,()=>setAim(true),()=>setAim(false));
 
 // ===== shop (the game waits while it is open)
 const WARES=[
- {n:'Аптечка',d:'Полное здоровье',price:50,ok:()=>S.hp<maxHp(),buy:()=>S.hp=maxHp()},
- {n:'Ремонт базы',d:'+3 к прочности',price:120,grow:60,buy:()=>addLives(3)},
- {n:'Починить все стены',d:'Стены и ворота как новые',price:90,grow:20,ok:()=>slots.some(q=>q.lv&&q.hp<q.max),buy:()=>mendAll()},
- {n:'Гранаты',d:'Полный запас',price:40,ok:()=>S.gren<grenMax(),buy:()=>S.gren=grenMax()},
- {n:'Ядерная стрела',d:'Готов сразу',price:150,grow:50,ok:()=>S.charge<100,buy:()=>S.charge=100},
- {n:'Случайный бонус',d:'Навсегда, складывается с прежними',price:180,grow:90,buy:()=>{const L=PERKS.filter(p=>p.id!=='star'||perk('star')<3),p=L[Math.floor(rand(0,L.length))];addPerk(p);banner(`${p.i} ${p.n}: ${p.f(perk(p.id))}`)}},
- {n:'Ярость',d:'Двойной урон, +40 с к запасу',price:140,grow:40,buy:()=>S.boost=Math.max(0,S.boost)+40}];
-function shop(){const el=$('wares');el.innerHTML='';$('purse').textContent=S.gold;
-  const card=(name,desc,label,off,fn)=>{const b=document.createElement('button');b.innerHTML=`<b>${name}</b><span>${desc}</span><i>${label}</i>`;if(off)b.className='off';else b.onclick=()=>{wake();fn();coinSound();shop()};el.appendChild(b)};
-  const head=t=>{const h=document.createElement('h3');h.textContent=t;el.appendChild(h)};head('Оружие');
-  WEAPONS.forEach((w,i)=>{if(!i&&S.owned.length<2)return;const has=S.owned.includes(i);card(w.n,w.d||'Быстрый и точный',has?(S.weapon===i?'В руках':'Взять'):`🪙${w.price}`,has?S.weapon===i:S.gold<w.price,()=>has?useWeapon(i):spend(w.price,()=>{S.owned.push(i);useWeapon(i)}))});
-  head(`Мастерская: ${weapon().n}`);[['Тяжёлые патроны','урон',25],['Лёгкий затвор','темп',15],['Большой магазин','патроны',25]].forEach(([n,d,v],i)=>{const l=wm()[i],price=Math.round(80*(1+.55*l)/5)*5;card(`${n} ${l+1}`,l?`${d} +${l*v}% → +${(l+1)*v}%`:`${d} +${v}%`,`🪙${price}`,S.gold<price,()=>spend(price,()=>{wm()[i]++;if(i===2)S.ammo=magSize()}))});
-  head('Снаряжение');
-  WARES.forEach((w,i)=>{const price=w.price+(w.grow||0)*(S.bought[i]||0);card(w.n,w.d,`🪙${price}`,S.gold<price||w.ok&&!w.ok(),()=>spend(price,()=>{S.bought[i]=(S.bought[i]||0)+1;w.buy()}))})}
-function openShop(){if(S.shop){S.shop=S.choosing=false;$('shop').style.display='none';for(const k in keys)keys[k]=0;hud(0);return}
-  if(!canAct())return;setAim(false);S.aimToggle=false;S.shop=S.choosing=true;fireHeld=false;if(locked())document.exitPointerLock();$('shop').style.display='flex';shop()}
+ {key:'heal',full:'Здоровье и так полное',n:'Аптечка',d:'Полное здоровье',price:50,ok:()=>S.hp<maxHp(),buy:()=>S.hp=maxHp()},
+ {key:'base',n:'Ремонт базы',d:'+3 к прочности',price:120,grow:60,buy:()=>addLives(3)},
+ {key:'wall',full:'Все стены целы',n:'Починить все стены',d:'Стены и ворота как новые',price:90,grow:20,ok:()=>slots.some(q=>q.lv&&q.hp<q.max),buy:()=>mendAll()},
+ {key:'gren',full:'Запас и так полный',n:'Гранаты',d:'Полный запас',price:40,ok:()=>S.gren<grenMax(),buy:()=>S.gren=grenMax()},
+ {key:'arrow',full:'Стрела уже готова',n:'Ядерная стрела',d:'Готова сразу',price:150,grow:50,ok:()=>S.charge<100,buy:()=>S.charge=100},
+ {key:'bonus',n:'Случайный бонус',d:'Навсегда, складывается с прежними',price:180,grow:90,buy:()=>{const L=PERKS.filter(p=>p.id!=='star'||perk('star')<3),p=L[Math.floor(rand(0,L.length))];addPerk(p);const t=`${p.i} ${p.n}: ${p.f(perk(p.id))}`;banner(t);return'Получено: '+t}},
+ {key:'fury',n:'Ярость',d:'Двойной урон, +40 с к запасу',price:140,grow:40,buy:()=>S.boost=Math.max(0,S.boost)+40}];
+// what lies on the shelves now: a row for each kind. go is what happens to the coins and the king, why tells what is in the way
+function shelves(){const lack=p=>S.gold<p?`Не хватает: ${p-S.gold} 🪙`:'',W=S.weapon||0,guns=[];
+  WEAPONS.forEach((w,i)=>{if(!i&&S.owned.length<2)return;const has=S.owned.includes(i);guns.push(has?{key:'gun:'+i,n:w.n,d:w.d||'Быстрый и точный',tag:S.weapon===i?'В руках':'Куплено',act:'Взять в руки',why:S.weapon===i?'Уже в руках':'',go:()=>useWeapon(i)}:{key:'gun:'+i,n:w.n,d:w.d,price:w.price,why:lack(w.price),go:()=>spend(w.price,()=>{S.owned.push(i);useWeapon(i)})})});
+  const work=[['Тяжёлые патроны','урон',25,'ammo:'+W],['Лёгкий затвор','темп',15,'bolt'],['Большой магазин','патроны',25,'mag']].map(([n,d,v,key],i)=>{const l=wm()[i],price=Math.round(80*(1+.55*l)/5)*5;return{key,n:`${n} ${l+1}`,d:l?`${d} +${l*v}% → +${(l+1)*v}%`:`${d} +${v}%`,price,why:lack(price),go:()=>spend(price,()=>{wm()[i]++;if(i===2)S.ammo=magSize()})}});
+  const gear=WARES.map((w,i)=>{const price=w.price+(w.grow||0)*(S.bought[i]||0);return{key:w.key,n:w.n,d:w.d,price,why:w.ok&&!w.ok()?w.full:lack(price),go:()=>spend(price,()=>{S.bought[i]=(S.bought[i]||0)+1;const got=w.buy();if(typeof got==='string')SHOP.said=got})}});
+  return[['Оружие',guns],[`Мастерская: ${weapon().n}`,work],['Снаряжение',gear]]}
+const SHOP={at:0,pos:0,rows:null,said:'',box:null};let STALL=null;
+function shop(){const el=$('shopreel'),L=shelves();if(!SHOP.rows){SHOP.rows=L.map(([t])=>makeRow(el,{flat:true,label:t}));SHOP.arr=arrows(el,shopBy);drive(el,{row:()=>SHOP.rows[SHOP.at],by:shopBy,over:shopRow,pick:shopBuy,on:()=>S.shop});
+    L.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.onclick=()=>{b.blur();shopRow(i-SHOP.at)};$('shoprows').appendChild(b)});$('shopbuy').onclick=()=>shopBuy()}
+  SHOP.list=L;SHOP.rows.forEach((r,k)=>{r.fill(L[k][1].length,i=>{const q=L[k][1][i];return[`<p>${q.n}<i>${q.tag||'🪙'+q.price}</i></p>`,q.why?'off':'']});r.size()});
+  [...$('shoprows').children].forEach((b,i)=>{b.textContent=L[i][0];b.classList.toggle('on',i===SHOP.at);b.setAttribute('aria-pressed',i===SHOP.at)});$('purse').textContent=S.gold;shopTell()}
+function shopTell(){const r=SHOP.rows[SHOP.at],q=SHOP.list[SHOP.at][1][r.cur],b=$('shopbuy');SHOP.rows.forEach((x,i)=>x.el.classList.toggle('on',i===SHOP.at));SHOP.arr(r);$('shopname').textContent=q.n;$('shopdesc').textContent=SHOP.said||q.d;$('shopdesc').className=SHOP.said?'got':'';b.disabled=!!q.why;b.innerHTML=q.why||(q.act||`Купить за 🪙${q.price}`)}
+function shopBy(d){const r=SHOP.rows[SHOP.at],to=clamp(r.cur+d,0,r.n-1);if(to===r.cur){beep(150,.05,'triangle',.05);return}r.cur=to;r.mark();SHOP.said='';beep(520+to*36,.05,'triangle',.05,1);shopTell()}
+function shopRow(d){const to=clamp(SHOP.at+d,0,SHOP.rows.length-1);if(to===SHOP.at)return;SHOP.at=to;SHOP.said='';[...$('shoprows').children].forEach((b,i)=>b.classList.toggle('on',i===to));beep(380+to*60,.07,'triangle',.06,1);shopTell()}
+function shopBuy(){const q=SHOP.list[SHOP.at][1][SHOP.rows[SHOP.at].cur];wake();if(q.why){beep(120,.15,'square',.05);return}SHOP.said='';q.go();coinSound();STALL.bought(q.key);shop()}
+function shopKey(e){const c=e.code;if(c==='ArrowLeft'||c==='KeyA')shopBy(-1);else if(c==='ArrowRight'||c==='KeyD')shopBy(1);else if(c==='ArrowUp'||c==='KeyW')shopRow(-1);else if(c==='ArrowDown'||c==='KeyS')shopRow(1);else if(c==='Home')shopBy(-99);else if(c==='End')shopBy(99);else if(c==='Enter'||c==='Space'||c==='KeyE'){if(e.target.closest&&e.target.closest('button'))return;shopBuy()}else return;e.preventDefault()}
+// one frame of the open shop: the rows go up and down, the things turn
+function shopFrame(dt){const el=$('shopreel');SHOP.pos+=(SHOP.at-SHOP.pos)*(1-Math.exp(-dt*9));if(Math.abs(SHOP.at-SHOP.pos)<.002)SHOP.pos=SHOP.at;const q=el.getBoundingClientRect(),v=[];const slim=innerWidth<=820&&innerHeight>innerWidth;SHOP.rows.forEach((r,k)=>{r.sp=slim?1:1.2;r.left=slim?9:1.2;const o=k-SHOP.pos,dy=o*q.height*.92,al=clamp(1.15-Math.abs(o)*1.5,0,1);if(k===SHOP.at||r.w<1)r.size();r.step(dt,dy,al);v.push({row:r,keys:SHOP.list[k][1].map(x=>x.key),dy,al})});STALL.frame(dt,v,{x:q.left+q.width/2,y:q.top+q.height/2})}
+function openShop(){if(S.shop){S.shop=S.choosing=false;$('shop').style.display='none';document.body.classList.remove('shopping');STALL.close();for(const k in keys)keys[k]=0;hud(0);return}
+  if(!canAct())return;setAim(false);S.aimToggle=false;S.shop=S.choosing=true;fireHeld=false;if(locked())document.exitPointerLock();STALL=STALL||makeStall({chest:chestModel});SHOP.said='';SHOP.pos=SHOP.at;document.body.classList.add('shopping');$('shop').style.display='flex';STALL.open(draw);shop();SHOP.rows.forEach(r=>r.pos=r.cur)}
 
 // ===== level up
 function offer(){tellOff();S.choosing=true;S.levelups--;fireHeld=false;if(locked())document.exitPointerLock();
@@ -1008,12 +1020,21 @@ function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(
 let best=store('ninja-maps2')||{};
 const record=()=>Math.max(+store('ninja-best')||0,...Object.values(best).map(b=>b.s||0));
 let page='home';
-function show(p){page=p;$('start').dataset.page=p;if(p==='maps')cards();if(p==='clan')clanPage();{const o=store('ninja-save'),b=$('resumeRun');b.style.display=o&&MAPS[o.map]?'block':'none';if(o&&MAPS[o.map])b.textContent=`Продолжить: ${MAPS[o.map].n}, волна ${o.s.wave+1}`}$('record').textContent=record()?'Рекорд: '+record():''}
-function cards(){const el=$('mapcards');el.innerHTML='';MAPS.forEach((m,i)=>{const b=document.createElement('button'),r=best[i];b.className='mapcard'+(i===mapId?' sel':'');
-    b.innerHTML=`<img alt="" src="${(window.PREV||[])[i]||''}"><span class="st">${r&&r.m?'★'.repeat(r.m)+'☆'.repeat(3-r.m):''}</span><b>${m.n}</b><small>${m.d}</small><em>Сложность <i>${'■'.repeat(m.lvl)}</i><i class="dim">${'■'.repeat(5-m.lvl)}</i></em>${r?`<em>Рекорд ${r.s}</em>`:''}`;
-    b.onclick=()=>{wake();if(mapId!==i){S.mapPick=i;setMap(i)}[...el.children].forEach((x,j)=>x.classList.toggle('sel',j===i))};el.appendChild(b)});const s=el.querySelector('.sel');s&&s.scrollIntoView({block:'nearest',inline:'center'})}
+function show(p){if(p!=='maps')solo(0);page=p;$('start').dataset.page=p;if(p==='maps')cards();if(p==='clan')clanPage();{const o=store('ninja-save'),b=$('resumeRun');b.style.display=o&&MAPS[o.map]?'block':'none';if(o&&MAPS[o.map])b.textContent=`Продолжить: ${MAPS[o.map].n}, волна ${o.s.wave+1}`}$('record').textContent=record()?'Рекорд: '+record():''}
+// the choice of the map: big cards on the reel, behind them a flight over the place itself, under them four stones with the king's sword in the chosen one
+const landPic=(i,k='')=>MAPS[i]?`img/maps/${i}${k}.webp`:'',MR={row:null,foot:false};let FLY=null;
+function cards(){const el=$('mapreel');if(!MR.row){MR.row=makeRow(el,{cls:'mc',label:'Карты'});MR.arr=arrows(el,mapBy);drive(el,{row:()=>MR.row,by:mapBy,pick:()=>$('go').click(),on:()=>page==='maps'});FLY=makeFly({url:landPic,flat:$('mapback')});$('stones').addEventListener('wheel',e=>{e.preventDefault();const t=e.timeStamp;if(t-(MR.t||0)<110)return;MR.t=t;stoneBy(Math.sign(e.deltaY))},{passive:false})}
+  const r=MR.row;r.cur=S.mapPick??Math.max(0,mapId);r.fill(MAPS.length,i=>{const m=MAPS[i],q=best[i];return[`<img alt="" decoding="async" draggable="false" src="${landPic(i,'c')}">${q&&q.m?`<span class="st">${'★'.repeat(q.m)+'☆'.repeat(3-q.m)}</span>`:''}<div><b>${m.n}</b><span>${m.d}</span><em>Сложность <i>${'■'.repeat(m.lvl)}</i><i class="dim">${'■'.repeat(5-m.lvl)}</i></em>${q?`<em>Рекорд ${q.s}</em>`:''}</div>`]});r.size();r.pos=r.cur;MR.foot=false;solo(1.3e6);document.querySelectorAll('[data-diff]').forEach(x=>{const on=+x.dataset.diff===(S.diff??1);x.classList.toggle('sel',on);x.setAttribute('aria-checked',on)});mapTell()}
+function mapTell(){const r=MR.row;S.mapPick=r.cur;$('mapn').textContent=`${r.cur+1} из ${r.n}`;MR.arr(r);$('stones').classList.toggle('lit',MR.foot);clearTimeout(MR.w);MR.w=setTimeout(()=>{if(page!=='maps')return;FLY.show(r.cur);MR.w=setTimeout(()=>{FLY.near(r.cur+1);FLY.near(r.cur-1)},900)},FLY.shown?170:0);FLY.shown=1}
+function mapBy(d){const r=MR.row,to=clamp(r.cur+d,0,r.n-1);wake();if(to===r.cur){beep(150,.05,'triangle',.05);return}r.cur=to;r.mark();MR.foot=false;beep(440+to*22,.06,'triangle',.05,1);mapTell()}
+const stoneBy=d=>{const q=document.querySelector(`#stones [data-diff="${clamp((S.diff??1)+d,0,3)}"]`);if(+q.dataset.diff!==(S.diff??1))q.click()};
+function stoneSet(b){S.diff=+b.dataset.diff;document.querySelectorAll('[data-diff]').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-checked',x===b)});setTimeout(()=>{sfx('clang',.22,.7,.05);thud(.5,58)},190)}
+// the arrows walk over the cards, down goes to the stones, up comes back
+addEventListener('keydown',e=>{if(page!=='maps'||S.started||KM.on()||$('start').style.display==='none'||['first','isleload','wait','clanask'].some(i=>$(i)&&$(i).style.display==='flex'))return;const c=e.code,x=c==='ArrowLeft'||c==='KeyA'?-1:c==='ArrowRight'||c==='KeyD'?1:0;
+  if(x)MR.foot?stoneBy(x):mapBy(x);else if(c==='ArrowDown'||c==='KeyS'){if(!MR.foot){MR.foot=true;$('stones').classList.add('lit');beep(380,.05,'triangle',.05)}}else if(c==='ArrowUp'||c==='KeyW'){if(MR.foot){MR.foot=false;$('stones').classList.remove('lit');beep(440,.05,'triangle',.05)}}else if(c==='Home'||c==='End')mapBy(c==='Home'?-99:99);else if(c==='Escape')show('mode');else if(c==='Enter'||c==='Space'){if(e.target.closest&&e.target.closest('button'))return;$('go').click()}else return;e.preventDefault()});
+addEventListener('resize',()=>{if(MR.row&&page==='maps')MR.row.size()});
 function menu(){if(S.isle)leaveIsle();else keepBuild();if(NET.on)leaveNet();$('gone').style.display=$('invite').style.display='none';hush();S.inMenu=true;S.started=false;init(S.diff??1);if(locked())document.exitPointerLock();$('start').style.display='flex';document.body.classList.add('inmenu');show('home')}
-function start(diff=S.diff){S.inMenu=false;init(diff);resetBase();S.started=true;$('start').style.display='none';document.body.classList.remove('inmenu');banner('Строй базу! Атака будет с СЕВЕРА');if(HOST()){NETS.wtext='';NET.info.map=mapId;NET.info.diff=S.diff;for(const p of NET.peers.values())if(p.open)net.send(p,['init',{you:p.pid,map:mapId,diff:S.diff,info:NET.info,men:roster()}])}}
+function start(diff=S.diff){solo(0);S.inMenu=false;init(diff);resetBase();S.started=true;$('start').style.display='none';document.body.classList.remove('inmenu');banner('Строй базу! Атака будет с СЕВЕРА');if(HOST()){NETS.wtext='';NET.info.map=mapId;NET.info.diff=S.diff;for(const p of NET.peers.values())if(p.open)net.send(p,['init',{you:p.pid,map:mapId,diff:S.diff,info:NET.info,men:roster()}])}}
 const KEYS={pc:[['Герой',[['W A S D','шаг короля'],['Shift','длинные рывки, пока держишь'],['Мышь','крутит камеру'],['Колесо','камера, зум прицела, выбор постройки'],['C','один рывок сквозь врагов'],['R','казнь ослабленного врага, когда над ним горит знак. В стройке поворачивает преграду'],['Пробел','пропустить сцену добивания']]],
   ['Бой',[['ПКМ или E','прицел от первого лица'],['ЛКМ','удар мечом, а в прицеле огонь'],['Держать ЛКМ','поднять меч и расколоть землю вокруг'],['Q','бросок: граната, клинки или сюрикены'],['Держать Q','сменить, что бросаешь'],['6','отправить отряд ниндзя'],['8','дроны: с королём или над замком'],['R','перезарядка'],['Z','сменить оружие']]],
   ['Стройка',[['K','построить или укрепить стену, ворота'],['J','вся сторона сразу'],['L','ремонт'],['N','нанять воина у замка'],['O','войти в замок и выйти, даже во время боя (внутри K: действие)'],['7','пауза между волнами'],['Tab','пушки → ловушки → улучшения рядом → чистый вид'],['T / Y','сразу пушки или ловушки'],['1 – 5','выбрать, клик: поставить'],['U / I','улучшить пушку'],['X','убрать или продать постройку, Shift + X весь ряд']]],
@@ -1027,11 +1048,11 @@ const saveSet=()=>store('ninja-settings',settings);
 function applySet(){setQuality(settings.gfx);room.setQuality(settings.gfx);softSet()}
 const newbie=()=>!settings.trained&&!store('ninja-save')&&!record();
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{wake();if(b.dataset.go==='isle'){campOpen();return}if(b.dataset.go==='set'){KM.open('settings');return}if(b.dataset.go==='maps'&&page!=='maps'&&newbie()){$('first').style.display='flex';return}show(b.dataset.go)});
-document.querySelectorAll('[data-train]').forEach(b=>b.onclick=()=>{wake();$('first').style.display='none';train()});
+document.querySelectorAll('[data-train]').forEach(b=>b.onclick=async()=>{wake();$('first').style.display='none';/* the lesson too is given on the island */if(await needIsle())train()});
 $('knows').onclick=()=>{wake();settings.trained=1;saveSet();$('first').style.display='none';show('maps')};
 $('tutgo').onclick=()=>{wake();S.tut=0;$('tutend').style.display='none';S.choosing=false;for(const k in keys)keys[k]=0;S.next=90;save();banner('Битва продолжается: волна 3')};$('tutmap').onclick=()=>{wake();menu();show('maps')};$('tutx').onclick=()=>{wake();tutQuit()};
 document.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>{wake();help(true)});
-document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{S.diff=+b.dataset.diff;document.querySelectorAll('[data-diff]').forEach(x=>x.classList.toggle('sel',x===b))});
+document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{wake();stoneSet(b)});
 $('retry').onclick=async()=>{wake();if(await needIsle())resume()};$('resumeRun').onclick=async()=>{wake();if(await needIsle())resume()};
 $('go').onclick=async()=>{wake();if(!await needIsle())return;settings.nohelp?start():help(true,()=>start())};
 $('peace').onclick=()=>menu();
@@ -1451,7 +1472,7 @@ const kb=s=>s.replace(/\[([^\]]+)\]/g,'<kbd>$1</kbd>');
 const outFree=(x,z)=>{if(castleD(x,z)<.9)return false;const p=V(x,0,z);collide(p,.45);return Math.hypot(p.x-x,p.z-z)<.06},roomFree=(x,z)=>room.free(x,z);
 const roadAt=k=>{const w=routes()[0];let L=0;for(let i=1;i<w.length;i++)L+=Math.hypot(w[i][0]-w[i-1][0],w[i][1]-w[i-1][1]);let d=L*k;for(let i=1;i<w.length;i++){const [ax,az]=w[i-1],[bx,bz]=w[i],l=Math.hypot(bx-ax,bz-az);if(d<=l)return{x:ax+(bx-ax)*d/l,z:az+(bz-az)*d/l};d-=l}return{x:0,z:20}};
 // a free place beside the middle of the road, close enough for frost to reach it
-const frostAt=()=>{for(const k of[.5,.45,.55,.6,.4,.65]){const o=roadAt(k);for(const r of[3.5,4,4.6,5.2])for(let a=0;a<16;a++){const x=Math.round((o.x+Math.sin(a*Math.PI/8)*r)*2)/2,z=Math.round((o.z+Math.cos(a*Math.PI/8)*r)*2)/2;if(!why(x,z)&&outFree(x,z)&&![[1,0],[-1,0],[0,1],[0,-1]].some(q=>why(x+q[0],z+q[1])))return{x,z,h:2.2}}}return roadAt(.5)};
+const frostAt=()=>{/* the road of the island is long: there the place is taken nearer to the walls */for(const k of SITE?[.85,.82,.88,.79,.75,.7]:[.5,.45,.55,.6,.4,.65]){const o=roadAt(k);for(const r of[3.5,4,4.6,5.2])for(let a=0;a<16;a++){const x=Math.round((o.x+Math.sin(a*Math.PI/8)*r)*2)/2,z=Math.round((o.z+Math.cos(a*Math.PI/8)*r)*2)/2;if(!why(x,z)&&outFree(x,z)&&![[1,0],[-1,0],[0,1],[0,-1]].some(q=>why(x+q[0],z+q[1])))return{x,z,h:2.2}}}return roadAt(.5)};
 const barAt=()=>{for(let k=.97;k>.3;k-=.01){const o=roadAt(k);if(!whyTrap(0,o.x,o.z))return{...o,h:1.8}}return roadAt(.7)};
 const wallSpot=()=>{const q=sides[0].L.lv?sides[0].R:sides[0].L,[x,z]=toW(0,q.u,YD-1.9);return{x,z,h:2.6}},left=()=>zombies.filter(z=>!z.dead).length+S.queue.length;
 const mountSpot=()=>{const m=mounts.find(m=>m.type==='wall'&&m.slot.side===0&&m.slot.hp>0&&!taken(m));if(!m)return wallSpot();const [wx,wz]=toW(0,toL(0,m.x,m.z)[0],YD-2.3);return{x:m.x,z:m.z,y:m.y,h:1.9,wx,wz}};
@@ -1612,9 +1633,9 @@ function hud(dt){
 // menu: the hero stands on the chosen map, on the map page the camera flies over it
 let mt=0;const menuPos=V(),menuAt=V(0,2,0);
 function menuStep(dt){mt+=dt;const tall=cam.aspect<1;let p,at;
-  if(page==='maps'){const a=mt*.08;p=V(Math.sin(a)*68,48,-Math.cos(a)*68);at=V(0,0,0)}
-  else{const h=hero.position,a=Math.sin(mt*.25)*.25;p=G_(h.x+Math.sin(a)*5.2,1.15,h.z+Math.cos(a)*5.2);at=V(h.x-(tall?0:1.75),tall?1.5:2,h.z)}
-  army.begin();if(page!=='maps')for(let i=0;i<4;i++)for(const q of[-1,1])army.put(q*(1.9+i*.95),0,13.4+YO-i*1.1,q*.12,0,0,false,0,1.12);army.end();
+  if(page==='maps'){MR.row.step(dt);return}
+  {const h=hero.position,a=Math.sin(mt*.25)*.25;p=G_(h.x+Math.sin(a)*5.2,1.15,h.z+Math.cos(a)*5.2);at=V(h.x-(tall?0:1.75),tall?1.5:2,h.z)}
+  army.begin();for(let i=0;i<4;i++)for(const q of[-1,1])army.put(q*(1.9+i*.95),0,13.4+YO-i*1.1,q*.12,0,0,false,0,1.12);army.end();
   const k=Math.min(1,dt*2.4);if(menuPos.lengthSq()<1){menuPos.copy(p);menuAt.copy(at)}menuPos.lerp(p,k);menuAt.lerp(at,k);cam.position.copy(menuPos);cam.lookAt(menuAt);hero.rotation.y=0;animate(dt,0,false);
   shadowAt(0,0,true);scene.fog.near=60;scene.fog.far=200;ambience(dt,null,0);shield(.4,false,true,0);ghost.visible=rangeRing.visible=false;for(const c of crystals)c.c.rotation.y+=dt;cam.updateMatrixWorld()}
 for(let i=0;i<1;i++)menu();applySet();if((wanted||/[?&]clan/.test(location.search))&&net.online()){show('clan');if(wanted){$('wait').style.display='flex';$('waitt').textContent='Читаю приглашение…'}}
@@ -1629,11 +1650,11 @@ const FR=[];let frT=0;function speedo(raw){const o=$('fps');if(!settings.fps){if
 const pace=phone?null:new Pace(R,{level:()=>settings.gfx,auto:()=>!settings.gfxPick,top:()=>autoGfx,set:q=>{settings.gfx=q;applySet()},relax,soften,sharpen,sharpness,lazy});
 if(!phone)onDraw(()=>{moving.length=0;if(hero.visible&&hero.parent)moving.push({o:hero,r:1.05,h:2.7});const c=cam.position,l=[];for(const z of zombies){const p=z.g&&z.g.position;if(!p||z.dead)continue;const d=(p.x-c.x)**2+(p.z-c.z)**2;if(d<700)l.push([d,z])}l.sort((a,b)=>a[0]-b[0]);for(const [,z] of l.slice(0,7)){const k=z.g.scale.y||1;moving.push({o:z.g,r:.75*k,h:2.3*k})}});
 let oops=0;function tick(t){const raw=t-last;let left=Math.min(NET.on?.2:.05,Math.max(0,raw)/1000);last=t;do{const dt=Math.min(.05,left);left-=dt;try{if(S.started)for(let i=0;i<(NET.on?1:S.speed||1);i++)step(dt);else menuStep(dt)}catch(e){if(oops++<5)console.error(e)}if(NET.on)try{coopStep(dt)}catch(e){if(oops++<5)console.error(e)}}while(left>.001);room.stele.visible=!(S.isle&&TALE.C);if(WALL.on)WALL.step(Math.min(.05,Math.max(0,raw)/1000));return raw}
-function loop(t){requestAnimationFrame(loop);if(!window.__pause){const raw=tick(t);music(Math.min(.05,Math.max(0,raw)/1000));if(pace)pace.open();draw();if(pace)pace.close();
+function loop(t){requestAnimationFrame(loop);if(!window.__pause){const raw=tick(t);music(Math.min(.05,Math.max(0,raw)/1000));if(S.shop&&STALL&&STALL.on)shopFrame(Math.min(.05,Math.max(0,raw)/1000));else if(S.inMenu&&page==='maps'&&FLY){if(FLY.ok)FLY.frame(Math.min(.05,Math.max(0,raw)/1000))}else{if(pace)pace.open();draw();if(pace)pace.close()}
     // if the device cannot keep up, lower the picture quality once by itself
     if(raw<400&&!document.hidden){ft+=(raw-ft)*.05;speedo(raw);
-      if(!phone)pace.frame(raw,S.started&&!S.paused);
-      else if(S.started&&!S.paused){slowT=ft>27?slowT+raw*(ft>36?1.6:1):Math.max(0,slowT-raw*2);easyT=ft<18.5?easyT+raw:0;
+      if(!phone)pace.frame(raw,S.started&&!S.paused&&!S.shop);
+      else if(S.started&&!S.paused&&!S.shop){slowT=ft>27?slowT+raw*(ft>36?1.6:1):Math.max(0,slowT-raw*2);easyT=ft<18.5?easyT+raw:0;
         if((keepT-=raw)>0)slowT=0;
         // the phone itself may hold 30 frames (power saving): a softer picture does not help then, so give the sharpness back
         if(slowT>1600&&was&&ft<36&&ft>was*.94){resharp();was=0;slowT=0;keepT=60000}
