@@ -116,14 +116,14 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
   // the mirrors
   for(let i=copies.length-1;i>=0;i--){const c=copies[i],u=c.userData;u.t+=dt;u.an+=dt*.8;if(u.t<u.lunge){tmp.set(h.x+sin(u.an)*8,Y,h.z+cos(u.an)*8);c.position.lerp(tmp,min(1,dt*3))}else{const a=dirTo(c.position,h);c.position.x+=sin(a)*dt*14;c.position.z+=cos(a)*dt*14;if(hypot(h.x-c.position.x,h.z-c.position.z)<1.8){hitKing(14,c.position.x,c.position.z,5,.25);u.t=0;u.lunge=rnd(1.5,3)}}c.rotation.y=dirTo(c.position,h);
    const shot=(S.slash>0||performance.now()-(S.fistAt||0)<260)&&hypot(h.x-c.position.x,h.z-c.position.z)<4.2&&abs(wrap(dirTo(h,c.position)-hero.rotation.y))<1.4;if(shot||u.t>14){scene.remove(c);copies.splice(i,1);for(let k=0;k<14;k++)fx.push({o:X.puff(V(c.position.x+rnd(-1,1),Y+rnd(.5,3.5),c.position.z+rnd(-1,1)),k%2?0x3a5a1a:0x6a8a2a,rnd(.5,1.2),.7),t:rnd(.5,1),s:1,mat:1,v:V(rnd(-3,3),rnd(-1,2),rnd(-3,3))});X.sfx('splash',.4,1,.1)}}
-  if(st==='intro'){g.rotation.y=dirTo(P(),h);if(t>6){st='fight';t=0;sp=3;cd=1.5}}
+  if(st==='intro'){g.rotation.y=dirTo(P(),h);if(t>6&&(!S.talkOn||t>19)){st='fight';t=0;sp=3;cd=1.5}}
   else if(st==='gift'){g.rotation.y=dirTo(P(),h);if(t>1.8){st='fight';t=0;SPEC[GIFTS[ph]]();sp=rnd(7,9)}}
-  else if(st==='memory'){if(t>12){st='gift';t=0;gift(ph)}}
+  else if(st==='memory'){if(t>12&&(!S.talkOn||t>34)){st='gift';t=0;gift(ph)}}
   else if(st==='fight'){const n=min(6,Math.floor((1-z.hp/z.max)*7));if(n>ph){ph=n;if(ph===3&&!mem){memory();return}gift(ph);return}
    cd-=dt;sp-=dt;const p=P(),d=hypot(h.x-p.x,h.z-p.z);if(g.visible&&f.slash<=0){const a=dirTo(p,h);g.rotation.y+=wrap(a-g.rotation.y)*min(1,dt*5);if(d>4.2){const s=min(d-4,(d>14?6.4:3.8)*dt);p.x+=sin(a)*s;p.z+=cos(a)*s;f.walk=1}else f.walk=0;if(d<5.4&&cd<=0){cd=rnd(1.4,2.2);swing()}}
    if(sp<=0){sp=rnd(7,9.5);SPEC[GIFTS[max(0,ph)]]()}
    const rr=hypot(p.x-C[0],p.z-C[1]);if(rr>R-3){p.x=C[0]+(p.x-C[0])*(R-3)/rr;p.z=C[1]+(p.z-C[1])*(R-3)/rr}}
-  else if(st==='kneel'){g.rotation.y+=wrap(dirTo(P(),h)-g.rotation.y)*min(1,dt*2);for(const o of troph)trophyLive(o,performance.now()/1000);if(t>4.5&&!S.choosing&&!seq){seq=-1;ask()}}
+  else if(st==='kneel'){g.rotation.y+=wrap(dirTo(P(),h)-g.rotation.y)*min(1,dt*2);for(const o of troph)trophyLive(o,performance.now()/1000);if(t>4.5&&(!S.talkOn||t>12)&&!S.choosing&&!seq){seq=-1;ask()}}
   animate(dt,f.walk);
   if(z){z.g.position.set(P().x,Y,P().z);z.g.visible=false;z.bar.visible=false;z.g.scale.setScalar(2.4)}}
  function animate(dt,walk){if(!g||!g.visible&&st!=='end')return;f.slash=max(0,f.slash-dt);const p=P();p.y=Y;rig.update({look:null,dt,speed:walk?4.5:0,yaw:g.rotation.y,S:f,time:performance.now()/1000});g.updateMatrixWorld();K.wave&&K.wave(performance.now()/1000,0,dt,p.y);rig.trail(dt,f.slash>0,1);lamp.position.set(p.x,Y+5,p.z);lamp.intensity=st==='end'?max(0,12-t*2):12}
