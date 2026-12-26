@@ -69,7 +69,7 @@ export function makeFight(wa,wb,rnd=Math.random){const F={t:0,state:'fight',left
  F.step=(ia,ib)=>{const dt=TICK,[A,B]=F.men;if(F.state!=='fight')return;F.t+=dt;F.left-=dt;man(A,ia,dt);man(B,ib,dt);
   // two bodies do not go through each other, nobody leaves the ring
   const d=far(A,B),g=1.3;if(d<g){const a=d>.01?dir(A,B):0,k=(g-d)/2;A.x-=sin(a)*k;A.z-=cos(a)*k;B.x+=sin(a)*k;B.z+=cos(a)*k}for(const m of F.men){const l=hypot(m.x,m.z);if(l>RING){m.x*=RING/l;m.z*=RING/l}}
-  for(let i=F.arrows.length-1;i>=0;i--){const q=F.arrows[i],o=F.men[1-q.by],v=25*dt;q.t+=dt;q.x+=sin(q.a)*v;q.z+=cos(q.a)*v;if(hypot(o.x-q.x,o.z-q.z)<.72){const M={dmg:12,guard:20,stun:.25};meet(o,F.men[q.by],'shoot',M,q.a);F.arrows.splice(i,1)}else if(hypot(q.x,q.z)>RING+5)F.arrows.splice(i,1)}
+  for(let i=F.arrows.length-1;i>=0;i--){const q=F.arrows[i],o=F.men[1-q.by],v=25*dt;q.t+=dt;q.x+=sin(q.a)*v;q.z+=cos(q.a)*v;if(hypot(o.x-q.x,o.z-q.z)<.72){const M={dmg:10,guard:20,stun:.25};meet(o,F.men[q.by],'shoot',M,q.a);F.arrows.splice(i,1)}else if(hypot(q.x,q.z)>RING+5)F.arrows.splice(i,1)}
   for(let i=F.fires.length-1;i>=0;i--){const q=F.fires[i],o=F.men[1-q.by],l=hypot(o.x-q.x,o.z-q.z);q.t+=dt;if(q.ring){q.r=.8+q.t*11;if(!q.hit&&abs(l-q.r)<.5){q.hit=1;const was=o.hp;meet(o,F.men[q.by],'ring',{dmg:15,guard:30,stun:.4,push:1.5},atan2(o.x-q.x,o.z-q.z));if(was-o.hp>8)o.burn=max(o.burn,3)}if(q.t>.62)F.fires.splice(i,1)}else{if(l<q.r&&!(o.act==='dash'))o.burn=max(o.burn,.6);if(q.t>3)F.fires.splice(i,1)}}
   if(A.hp<=0||B.hp<=0||F.left<=0){const a=A.hp/A.max,b=B.hp/B.max;F.win=abs(a-b)<.005?-1:a>b?0:1;F.state=F.win>=0&&++F.wins[F.win]>=WINS?'end':'over';say('over',{win:F.win,time:A.hp>0&&B.hp>0})}};
  F.start();return F}

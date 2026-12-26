@@ -93,7 +93,7 @@ const WALL={
   [1,W_({rw:.15,lw:.15,R:[-.42,1.05,.2],L:[.42,1.05,.2],bo:[0,.06,0,.05],lun:.35})]]}};
 for(const n in WALL){WALL[n].n=n;WALL[n].tr=track(WALL[n].k)}
 export function wallPose(n,u,o){sample(WALL[n].tr,min(1,u),o.r||(o.r=row(BASE)));unrow(o.r,o);o.claw=0;o.ff=0;o.kick[4]=1;return o}
-export const wallMove=n=>MOVES.indexOf(WALL[n]),wallT=n=>WALL[n].T;
+export const fistMove=n=>MOVES.indexOf(B[n]),FISTS=B,wallMove=n=>MOVES.indexOf(WALL[n]),wallT=n=>WALL[n].T;
 // what follows what: each row is one thought. The last blow of a row ends it
 const ROWS={man:[['jab','cross','hookL','kick'],['cross','hookL','upper'],['jab','jab','cross','back'],['bodyR','hookL','elbow','kickL'],['claw','clawL','head'],['jab','upper','smash'],['hookL','body','upper'],['cross','clawL','back'],['elbow','elbowL','kick'],['jabR','crossL','hook','smash']],
  big:[['body','bodyR','hook','leap'],['kick','cross','crossL','leapL'],['claw','clawL','smash'],['bodyR','upperL','kick'],['cross','body','hook','smash'],['clawL','claw','leap']]};
