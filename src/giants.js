@@ -29,6 +29,8 @@ export function makeGiants(X){const {S,hero,scene,FX,fx,ISL}=X,H=(x,z)=>ISL.H(x,
    if(k>=1){scene.remove(r.o);r.m.visible=false;rocks.splice(i,1);quake(r.b.x,r.b.z,3.4,12);const h=hero.position;if(hypot(h.x-r.b.x,h.z-r.b.z)<3.4&&h.y-r.b.y<2.5)hitKing(22,r.b.x,r.b.z,7,.3)}}}
  // what each of them does, by his trade
  function step(dt,D,z){if(!on||!z||z.dead)return;const p=z.g.position,h=hero.position,c=C0(),dh=hypot(h.x-p.x,h.z-p.z),rg=z.rage?1.35:1;z.t+=dt;z.cd-=dt*rg;let goal=null,sp=(z.role==='ram'?2.2:2.0)*rg,look=h;
+  // he comes back from the ground: the hands first, then the knee, then the roar
+  if(z.st==='rise'){const u=min(1,z.t/2.6),k=sm(u/.75),y=H(p.x,p.z);z.cp=u<.72?{...P_KNEEL,w:1,tilt:.6+.7*(1-k),hx:.5*(1-k)}:{...P_UP,w:sm((u-.72)/.16)*(1-sm((u-.94)/.06))};foeAnim(z,dt,{at:[h.x,h.y,h.z]});p.y=y-2.6*(1-k)*(1-k);z.g.rotation.x=.9*(1-k);if(Math.random()<dt*24)dust(p.x+rnd(-1.5,1.5),p.z+rnd(-1.5,1.5),1,1.2);if(u>.74&&!z.up){z.up=1;X.banner('Брат поднялся!');X.sfx('roar',.8,.55,.1);S.shake=max(S.shake,.6)}if(u>=1){z.st='walk';z.cd=1;z.cp=null;z.g.rotation.x=0;p.y=y}carry(z);return}
   if(z.st==='act'){act(z,dt);foeAnim(z,dt,{at:[h.x,h.y,h.z]});p.y=H(p.x,p.z);carry(z);return}
   // anyone too close gets the foot
   if(dh<5.5&&z.cd<=0){go(z,'stomp',1.6);return}
@@ -49,9 +51,9 @@ export function makeGiants(X){const {S,hero,scene,FX,fx,ISL}=X,H=(x,z)=>ISL.H(x,
   else if(a.k==='raise'||a.k==='mend'){z.cp=P_KNEEL;if(Math.random()<dt*14){const q=a.k==='raise'?V(a.o.x,H(a.o.x,a.o.q)+.5,a.o.q):a.o.g.position;fx.push({o:X.puff(V(q.x+rnd(-1.5,1.5),q.y+rnd(0,2),q.z+rnd(-1.5,1.5)),0xd8b060,rnd(.1,.25),.9,true),t:rnd(.6,1.2),s:-.2,mat:1,v:V(0,rnd(1,3),0)})}
    if(z.took>z.max*.06){X.banner('Знахарь сбит');z.cd=4;a.T=0}
    else if(a.k==='mend'&&!a.o.dead)a.o.hp=min(a.o.max,a.o.hp+a.o.max*.035*dt);
-   else if(a.k==='raise'&&u>=1){revived[a.o.role]=1;dead=dead.filter(d=>d!==a.o);make(a.o.role,a.o.x,a.o.q,.4);X.banner('Брат поднялся!');X.sfx('roar',.7,.6,.1)}}
+   else if(a.k==='raise'&&u>=1){revived[a.o.role]=1;dead=dead.filter(d=>d!==a.o);const b=make(a.o.role,a.o.x,a.o.q,.4);b.born=1;b.st='rise';b.t=0;b.g.rotation.y=Math.atan2(h.x-a.o.x,h.z-a.o.q);quake(a.o.x,a.o.q,3,14)}}
   if(a.t>=a.T){z.st='walk';z.cd=(a.k==='hurl'?rnd(3.2,4.5):a.k==='stomp'?3:a.k==='bash'?2.2:2.6);z.cp=null;z.swing=0;if(a.m)a.m.visible=false}}
- function hurt(n,by,z){if(z&&z.st==='act'&&z.a&&(z.a.k==='raise'||z.a.k==='mend'))z.took+=n;return n*(z&&z.role==='throw'&&z.st==='act'?1.25:1)}
+ function hurt(n,by,z){if(z&&z.st==='rise')n*=.4;if(z&&z.st==='act'&&z.a&&(z.a.k==='raise'||z.a.k==='mend'))z.took+=n;return n*(z&&z.role==='throw'&&z.st==='act'?1.25:1)}
  // the whole fight, every frame
  function tick(dt){const h=hero.position,c=C0(),D=hypot(h.x-c[0],h.z-c[1]);rockStep(dt);
   if(!on&&!ended&&S.isle&&S.deed===5&&!S.giants&&D<95&&!S.ev&&!S.cine&&!S.bossOn)start();
