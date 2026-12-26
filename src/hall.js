@@ -288,10 +288,10 @@ export function buildRoom(){
   // the steps of the throne
   const dais=(x,z)=>{const r=Math.hypot(x,(z+13.6)/.78);return r>5.4?0:Math.min(1.3,(5.4-r)/2*1.3)};
   g.visible=false;scene.add(g);let t=0,lastK=-1;
-  /* the stele by the east wall: a small likeness of the Wall of the line, the way to it */{const q=new Kit(),e=[new Kit(),new Kit(),new Kit()],X=8.35,Z=6.2;q.a(B(.55,.5,3.5),0x6a6670,[X,.25,Z]).a(B(.36,3.7,2.9),0x55525c,[X+.05,2.3,Z]).a(B(.5,.34,3.3),0x7a7680,[X,4.3,Z]).a(B(.42,.3,2.2),0x6a6670,[X,4.6,Z]);for(const s of[-1,1])q.a(C(.17,.19,3.6,10),0x7a7680,[X-.14,2.3,Z+s*1.5]);
+  const stele=new THREE.Group();hall.add(stele);/* the stele by the east wall: a small likeness of the Wall of the line, the way to it */{const q=new Kit(),e=[new Kit(),new Kit(),new Kit()],X=8.35,Z=6.2;q.a(B(.55,.5,3.5),0x6a6670,[X,.25,Z]).a(B(.36,3.7,2.9),0x55525c,[X+.05,2.3,Z]).a(B(.5,.34,3.3),0x7a7680,[X,4.3,Z]).a(B(.42,.3,2.2),0x6a6670,[X,4.6,Z]);for(const s of[-1,1])q.a(C(.17,.19,3.6,10),0x7a7680,[X-.14,2.3,Z+s*1.5]);
    [0xff4a24,0xffb030,0x58c878].forEach((c,i)=>{for(let j=0;j<5;j++){const y=1+j*.72,z=Z+(1-i)*.92+(j%2?-.13:.13);q.a(C(.24,.26,.12,12),0x4a4750,[X-.17,y,z],[0,0,H]);e[i].a(T(.17,.026,6,18),0xffffff,[X-.24,y,z],[0,H,0]).a(O(.075),0xffffff,[X-.24,y,z])}});
-   mesh(planar(q.geo(),.5),rockM,0,0,0,hall);e.forEach((k,i)=>mesh(k.geo(),basic(new THREE.Color([0xff4a24,0xffb030,0x58c878][i]).multiplyScalar(1.5),{fog:false}),0,0,0,hall))}
-  const room={g,EGG,lamps,egg,guns,table,adv,talk:0,trophies,cells,
+   mesh(planar(q.geo(),.5),rockM,0,0,0,hall);e.forEach((k,i)=>mesh(k.geo(),basic(new THREE.Color([0xff4a24,0xffb030,0x58c878][i]).multiplyScalar(1.5),{fog:false}),0,0,0,stele))}
+  const room={g,EGG,lamps,stele,egg,guns,table,adv,talk:0,trophies,cells,
     // prisoners sit behind the bars, they are the same enemies that came with the waves
     setCaps(list,make){cells.forEach((q,i)=>{const n=list[i],id=n?n.t+(n.k||0)+n.id:'';if(q.id===id)return;q.id=id;if(q.g){dun.remove(q.g);q.g=null}if(n){const m=make(n);q.m=m;q.g=m.g;m.g.position.set(q.x,DY,q.z);m.g.rotation.y=q.ry;m.g.traverse(o=>o.castShadow=false);dun.add(m.g)}})},
     // the air outside as it is seen through the balcony door: k from night 0 to day 1
