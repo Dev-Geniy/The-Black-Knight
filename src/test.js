@@ -7,6 +7,8 @@
 //           duel(the way of the king, the way of the bot): blade, fire or stone
 //   launch  0, or async t=>{…}: t.G is window.game, see the helpers in makeRun
 //   options {film:1} the opening film is a part of the scene; {bad:'why'} does not work yet; {still:1} nothing to win here
+// THE MEASURE OF SPEED: the line below the name of the place shows pictures a second, the worst picture, jerks (longer than 50 ms), the level of
+//   graphics, the size and the video card. F8 or the button copies the lines of all places opened since the last copy; H hides everything
 const LOCK={salt:'xUHUTJo7lFP/6vhSlb5k9Q==',iter:600000,check:'ikV1a3TsDPsj3qMz9f1yMsbfkHa/z2X4zPtigJtEp6w='};
 const KEY='bk-test',enc=new TextEncoder(),dec=new TextDecoder(),sleep=ms=>new Promise(r=>setTimeout(r,ms)),{sin,cos,hypot,atan2,PI,min,max,floor}=Math;
 const b64=u=>btoa(String.fromCharCode(...u)),un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),url64=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),unurl=s=>un64(s.replace(/-/g,'+').replace(/_/g,'/'));
