@@ -384,9 +384,8 @@ button.big[data-go=mode]:hover{filter:brightness(1.2)}button.big[data-go=mode]:a
 
 /* modes that are still being made */
 .two .early{position:relative}.two .early b{padding-right:128px}.two .early i{position:absolute;right:16px;top:16px;font:400 15px Philosopher,serif;color:#ffe6b0;padding:4px 10px;background:#5a0f16;border:1px solid #c8963e;border-radius:2px}
-.two .soon{position:relative;cursor:default!important;filter:saturate(.45) brightness(.8)}.two .soon b{padding-right:128px}.two .soon i{position:absolute;right:16px;top:16px;font:400 15px Philosopher,serif;color:#ffe6b0;padding:4px 10px;background:#000a;border:1px solid #c8963e;border-radius:2px}.two .soon:active{transform:none!important}
-@media (min-width:761px){.two{grid-template-columns:repeat(6,minmax(0,1fr));max-width:1060px}.two button{grid-column:span 2}.two button:nth-child(-n+2){grid-column:span 3}}
-@media (orientation:landscape) and (max-height:560px){.two{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.two button{grid-column:span 2;padding:12px 14px!important}.two button:nth-child(-n+2){grid-column:span 3}.two .soon i{right:10px;top:10px;font-size:13px;padding:2px 8px}.two .soon b{padding-right:104px}}
+@media (min-width:761px){.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1060px}}
+@media (orientation:landscape) and (max-height:560px){.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.two button{padding:12px 14px!important}}
 
 /* ===== the island */
 #islehud,#islemap,#isleload,#jump{display:none}body.isle #islehud{display:block}
@@ -619,7 +618,7 @@ BOOT(.03);
   <button id="resumeRun"></button><button class="big" data-go="mode">Играть</button>
   <div class="row"><button data-train>Обучение</button><button data-help>Управление</button><button data-go="set">Настройки</button></div></div>
  <div class="mode"><header><button data-go="home" aria-label="Назад">←</button><h2>Как будешь сражаться?</h2></header>
-  <div class="two"><button class="early" data-go="isle"><i>Путь Эйрика</i><b>Кампания</b><span>Кузнец Эйрик теряет деревню в Ночь пепла и восстаёт Чёрным рыцарем. Семь павших королей, вулкан Короля пепла и три финала.</span></button><button data-go="maps"><b>Одиночная битва</b><span>Ты один против всех волн. Интернет не нужен.</span></button><button data-go="clan"><b>Битва рода</b><span>Один замок на двоих, троих или четверых. Общая казна, общие враги.</span></button><button class="soon" disabled><i>В разработке</i><b>PvP</b><span>Два замка на огромном острове. Найди врага раньше, чем он найдёт тебя.</span></button><button data-go="kings"><b>Арена</b><span>Король против короля на арене мёртвых. Дуэль до двух побед, пока с ботом.</span></button></div></div>
+  <div class="two"><button class="early" data-go="isle"><i>Путь Эйрика</i><b>Кампания</b><span>Кузнец Эйрик теряет деревню в Ночь пепла и восстаёт Чёрным рыцарем. Семь павших королей, вулкан Короля пепла и три финала.</span></button><button data-go="maps"><b>Защита замка</b><span>Ты один держишь замок против волн. Интернет не нужен.</span></button><button data-go="clan"><b>Битва рода</b><span>Один замок на двоих, троих или четверых. Общая казна, общие враги.</span></button><button data-go="kings"><b>Битва</b><span>Король против короля. Открыта Арена с ботами, остальные режимы и PvP в разработке.</span></button></div></div>
  <div class="clan"><header><button data-go="mode" aria-label="Назад">←</button><h2>Битва рода</h2></header><p id="clannote"></p>
   <div class="cols"><section><h3>Сейчас сражаются</h3><div id="rooms"></div></section>
   <section class="new"><h3>Ты</h3><label>Имя короля<input id="nick" maxlength="16" autocomplete="nickname" placeholder="Твоё имя"></label><div class="lab">Цвет плаща<div id="colors"></div></div>
@@ -644,7 +643,7 @@ BOOT(.03);
 <script>
 // the game itself is one big file: it is fetched here, so that the progress is real
 window.ISLEV='3c8a9e8c3a';window.ISLEN=5819676;
-(async()=>{const V='ad71fbdf85',ALL=59296699,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const V='1f39a12865',ALL=59298223,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const cfg=add('config.js?v='+Math.floor(Date.now()/3e5)).catch(()=>{});
 const names=[[.08,'Меч входит в горн'],[.3,'Огонь лижет сталь'],[.52,'Руны пробуждаются']];
 // a silent line for 20 seconds counts as a break

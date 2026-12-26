@@ -17,7 +17,7 @@ ${W} .seg button.sel{background:var(--k-bone)!important;color:var(--k-ink)!impor
 ${W} header button[aria-label]{min-width:52px;padding:0!important;font-size:24px!important}
 /* how to fight */
 #start .mode .two button{display:flex;flex-direction:column;justify-content:flex-start;position:relative;min-height:176px;padding:28px 30px!important;background:#15171ce6!important;box-shadow:inset 0 0 0 1px var(--k-line)!important}#start .mode .two button:not(:disabled):hover,#start .mode .two button:not(:disabled):focus-visible{background:linear-gradient(#ffffff14,#0000 45%,#0000003d),#7c1520!important;box-shadow:inset 0 0 0 1px #c4505a!important}
-.mode .two b{font-size:31px;color:var(--k-bone)}.mode .two span{color:#cfc7b6}.mode .two i{color:var(--k-ink)!important;background:var(--k-bone)!important;border:0!important;border-radius:0!important;top:10px!important;right:10px!important;font-size:13px!important;padding:2px 8px!important}.mode .two .soon i{color:var(--k-mut)!important;background:#0a0b0e!important}
+.mode .two b{font-size:31px;color:var(--k-bone)}.mode .two span{color:#cfc7b6}.mode .two i{color:var(--k-ink)!important;background:var(--k-bone)!important;border:0!important;border-radius:0!important;top:10px!important;right:10px!important;font-size:13px!important;padding:2px 8px!important}
 /* clans, names */
 .clan .cols h3{margin-bottom:12px}.clan .roomrow{padding:12px 16px!important;text-align:left}.clan .roomrow b{color:var(--k-bone)}
 ${W} :is(input[type=text],#nick,#cname,#cpass,#invlink,select){color:var(--k-bone);background-color:#0a0b0e!important;border:1px solid var(--k-line);border-radius:0;min-height:48px;font-size:18px}${W} label,${W} .lab{color:var(--k-mut);font-size:16px}
