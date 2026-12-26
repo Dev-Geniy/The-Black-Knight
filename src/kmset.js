@@ -56,4 +56,4 @@ export function makePages(X){
       {t:'Сцены добивания',opts:[[0,'Часто'],[1,'Редко'],[2,'Выкл']],get:()=>s.cine||0,set:put('cine')},
       {t:'Тряска камеры',min:0,max:1,step:.1,get:get('shake'),set:put('shake')},
       sw('Советы по ходу игры','tips','Короткие подсказки, что можно сделать.'),
-      {t:'Памятка перед боем',note:'Управление и план боя перед одиночной битвой.',sw:1,get:()=>!s.nohelp,set:v=>{s.nohelp=!v;X.soft()}}],reset:back('cine','shake','tips','nohelp')}}}
+      {t:'Памятка перед боем',note:'Управление и план боя перед «Защитой замка».',sw:1,get:()=>!s.nohelp,set:v=>{s.nohelp=!v;X.soft()}}],reset:back('cine','shake','tips','nohelp')}}}

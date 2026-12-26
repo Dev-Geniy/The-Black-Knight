@@ -78,7 +78,7 @@ const MAPS=[],DIFF=['легко','нормально','сложно','безум
 const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const word=n=>n%10===1&&n%100!==11?'битва':n%10>1&&n%10<5&&(n%100<10||n%100>20)?'битвы':'битв';
 async function look(){if(document.hidden)return;
-  if(!window.BK_SERVER){$('list').replaceChildren(el('p','empty','Битвы с друзьями скоро откроются. Одиночная игра уже работает.'));return}
+  if(!window.BK_SERVER){$('list').replaceChildren(el('p','empty','Битвы с друзьями скоро откроются. «Защита замка» уже работает.'));return}
   try{const r=await(await fetch(BK_SERVER+'?a=list')).json(),L=r.rooms||[];$('state').textContent=L.length?L.length+' '+word(L.length):'';
     if(!L.length){$('list').replaceChildren(el('p','empty','Сейчас никто не сражается. Создай свой род и позови друзей.'));return}
     $('list').replaceChildren(...L.map(q=>{const full=q.players>=q.max,a=el(full?'div':'a','row'+(full?' full':''));if(!full)a.href='game.html?room='+encodeURIComponent(q.id);
