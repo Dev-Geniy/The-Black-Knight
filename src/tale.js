@@ -63,7 +63,7 @@ export function makeTale(X){const {S,hero,scene,FX,fx,cam}=X,H=(x,z)=>X.ISL.H(x,
    black(){const b=document.createElement('div');b.style.cssText='position:fixed;inset:0;background:#000;z-index:45;pointer-events:none;opacity:0';document.body.appendChild(b);return b},
    play(c){c.t=0;c.off=()=>{document.querySelectorAll('.nightBlk').forEach(e=>e.remove())};cine=c;return c},stop(c){if(cine===c)cine=null},
    lost(){setStep(10);const u=who('ulf');if(u){const h=hero.position;u.g.position.set(h.x+1.6,H(h.x+1.6,h.z),h.z);[u.tx,u.tz]=P('pit')}}});
-  setStep(9);X.talk();goal('Защити мать и Лив',{now:1,then:()=>{if(step_===9&&!S.talkOn)X.talk('Колокол! С холмов идёт Орда с факелами. Мертвецы ищут живых.','Мать хватает Лив за руку и бежит к дому.')}})}
+  setStep(9);X.talk();goal('Защити мать и Лив',{now:1,then:()=>{if(step_===9&&night&&!cine)night.prelude()}})}
  function nightEnd(){night.end();night=null}
  // ---- what the boy can do with K
  function near(h){if(!S.isle||!step_||step_<2||cine)return null;if(D_())return D_().near();const d=k=>{const [x,z]=P(k);return{x,z}};

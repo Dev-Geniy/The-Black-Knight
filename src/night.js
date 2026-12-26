@@ -3,6 +3,7 @@
 // and at last comes one whom a hammer cannot hurt
 import * as THREE from 'three';
 import {palmAt,BONE} from './foes.js';
+import {fuse} from './work.js';
 import {flameG,flameM} from './world.js';
 import {HOUSES} from './village.js';
 import * as HM from './hammer.js';
@@ -25,6 +26,16 @@ export function makeNight(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P,VC,fig,drop
   for(let j=0;j<11;j++){const a=(j/10-.5)*w*1.05,b=rnd(-.42,.42)*d,f=V(x+a*cos(ry)+b*sin(ry),y-Math.abs(b)*1.24-.15,z-a*sin(ry)+b*cos(ry));RF.push({p:f,s:rnd(1.5,3.1),t0:1+i*1.6+Math.abs(j-3)*.7})}});
  const L=A.lamps();for(const l of L){l.color.setHex(0xff5a1a);l.distance=30;l.intensity=0}// the lamps of the village are used again: a new light would stop the picture for a second
  const tw=new THREE.MeshStandardMaterial({color:0x4a3422,roughness:1}),stick=new THREE.CylinderGeometry(.025,.032,1.1,6);
+ // ---- behind the ones who are here come the ones who are not here yet: a line of torches on the hills, and over it somebody as high as a tower
+ const HA=2.885,FN=46,far_=new THREE.InstancedMesh(flameG,flameM,FN),FT=[],dark=new THREE.MeshBasicMaterial({color:0x080306,fog:false});far_.frustumCulled=false;far_.renderOrder=4;g.add(far_);
+ for(let i=0;i<FN;i++)FT.push({a:HA+(i/(FN-1)-.5)*1.5+rnd(-.02,.02),r:rnd(0,9),q:rnd(0,6)});const troll=(()=>{const S_=(x)=>new THREE.SphereGeometry(x,12,9),C_=(a,b,l)=>new THREE.CylinderGeometry(a,b,l,9),q=new THREE.Group(),part=(L,x,y,z)=>{const m=fuse(L,dark);m.castShadow=m.receiveShadow=m.frustumCulled=false;m.position.set(x,y,z);q.add(m);return m};
+  part([[S_(.42),0,[0,1.1,0],[0,0,0],[1.15,1.05,.95]],[S_(.4),0,[0,1.52,.04],[0,0,0],[1.5,.85,1]],[S_(.17),0,[0,1.83,.3],[0,0,0],[1,1.05,1.1]],[S_(.1),0,[0,1.74,.44],[0,0,0],[1.3,.7,1]],...[-1,1].flatMap(e=>[[new THREE.ConeGeometry(.045,.3,6),0,[e*.15,1.98,.24],[0,0,-e*.55]],[new THREE.ConeGeometry(.025,.13,5),0,[e*.08,1.82,.52]],[S_(.23),0,[e*.56,1.6,0]]]),...[0,1,2,3].map(i=>[new THREE.ConeGeometry(.05,.24,5),0,[(i-1.5)*.17,1.86-.04*Math.abs(i-1.5),-.16],[-.5,0,-(i-1.5)*.2]])],0,0,0);
+  const arm=e=>part([[C_(.15,.12,.62),0,[0,-.3,0]],[C_(.14,.17,.6),0,[e*.03,-.8,.06],[-.18,0,0]],[S_(.17),0,[e*.03,-1.12,.12]],...(e>0?[[C_(.05,.16,1.35),0,[.05,-1.3,.62],[1.15,0,0]]]:[])],e*.62,1.58,.02),leg=e=>part([[C_(.2,.16,.5),0,[0,-.22,0]],[C_(.16,.2,.46),0,[0,-.62,.02]],[S_(.2),0,[0,-.86,.1],[0,0,0],[1,.55,1.4]]],e*.24,.9,0);
+  return{g:q,a:[arm(-1),arm(1)],l:[leg(-1),leg(1)]}})();troll.g.scale.setScalar(8);g.add(troll.g);
+ const hz_=(()=>{const q=document.createElement('canvas');q.width=128;q.height=64;const e=q.getContext('2d'),d=e.createRadialGradient(64,64,2,64,64,62);d.addColorStop(0,'rgba(255,96,30,.95)');d.addColorStop(.4,'rgba(190,40,14,.5)');d.addColorStop(1,'rgba(90,8,4,0)');e.fillStyle=d;e.fillRect(0,0,128,64);const o=new THREE.Mesh(new THREE.PlaneGeometry(150,46),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(q),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));o.position.set(c[0]+sin(HA)*112,32,c[1]+cos(HA)*112);o.rotation.y=HA+PI;o.renderOrder=-1;g.add(o);return o})();
+ function hills(dt){const on=N.st==='run'||N.st==='exec',k=cl(N.t/90);far_.visible=troll.g.visible=hz_.visible=on;hz_.material.opacity=(.8+.2*k)*sm(N.t/4)*(.94+.06*sin(N.t*2.3));if(!on)return;const R=58-14*k;FT.forEach((f,i)=>{const r=R+f.r,x=c[0]+sin(f.a)*r,z=c[1]+cos(f.a)*r;mk.position.set(x,H(x,z)+1.9+.12*Math.abs(sin(N.t*3+f.q)),z);mk.scale.setScalar(1.15+.18*sin(N.t*8+f.q));mk.updateMatrix();far_.setMatrixAt(i,mk.matrix)});far_.instanceMatrix.needsUpdate=true;
+  const p=troll.g.position,a=HA+.16*sin(N.t*.035),r=78-9*k;p.set(c[0]+sin(a)*r,0,c[1]+cos(a)*r);p.y=max(H(p.x,p.z),14.5)-1.2+.5*Math.abs(sin(N.t*.9));troll.g.rotation.y=HA+PI+.1*sin(N.t*.45);troll.g.rotation.z=.035*sin(N.t*.9);const w=sin(N.t*.9);troll.a[0].rotation.x=-.12+.3*w;troll.a[1].rotation.x=-.2-.22*w;troll.l[0].rotation.x=-.32*w;troll.l[1].rotation.x=.32*w
+  if((N.foot=(N.foot??3)-dt)<=0){N.foot=3.5;X.thud(.22,30)}}
  // ---- the living
  const men=[];const add=(k,o)=>{const D=KIN[k]||{hp:3,sp:3,go:1};if(!o)return;o.nt={k,...D,max:D.hp,cd:0,run:0,tired:0,u:0};o.cp=null;o.hug=0;men.push(o);return o};
  for(const k of Object.keys(KIN))add(k,who(k));
@@ -47,6 +58,16 @@ export function makeNight(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P,VC,fig,drop
   const m=who('tord');if(live(m)){m.g.rotation.y=-.75;m.cp=m.nt.hurt>.2?HIT:{w:1,ax:[-.35,-.35],az:[-.95,.95],el:[-.15,-.15],tilt:-.1,hx:.05,jaw:.2+.1*sin(N.t*7)};A.anim(m,dt)}
   // nobody can be saved for ever: the dead find each of them in his hour
   for(const k in FATE){const o=who(k),[w_,s_]=FATE[k];if(live(o)&&!o.nt.doom&&(N.wave>w_||N.wave===w_&&N.wt>s_)&&!A.busy()&&!S.talkOn){o.nt.doom=1;o.nt.hp=min(o.nt.hp,2)}if(live(o)&&o.nt.doom){const z=F.sort((a,b)=>dist(o,a.g.position.x,a.g.position.z)-dist(o,b.g.position.x,b.g.position.z))[0];if(z&&!z.exec){z.man=o;z.wn=1}}}}
+ // ---- how it begins: the bell, the hills on fire with torches, the mother takes the little one by the hand
+ function prelude(){const l=who('leif'),a=who('asne'),b=who('liv'),u=smith,me=A.me,h=hero.position,L_=['Колокол! С холмов идёт Орда с факелами. Мертвецы ищут живых.','Мать хватает Лив за руку и бежит к дому.'],hx=sin(HA),hz=cos(HA),O=[c[0]+hx*9,c[1]+hz*9];let lt=0,t=0,s=-1,E=9;N.pre=1;if(!a||!b||!l)return X.talk(...L_);
+  const set=(o,x,z,ry)=>{o.g.position.set(x,H(x,z),z);o.g.rotation.y=ry;o.g.visible=true};
+  const cn=A.play({men:[me,a,b,l,u].filter(Boolean),T:99,run(dt){t+=dt;lt+=dt;A.noHammer();me.g.visible=true;const k=t<3?0:t<8.2?1:2;if(k!==s){s=k;if(k===1){X.talk(L_[0]);set(me,O[0]+hz*.9,O[1]-hx*.9,HA);set(a,O[0]-hz*.75,O[1]+hx*.75,HA);set(b,O[0]-hz*.2-hx*.15,O[1]+hx*.2-hz*.15,HA);u&&set(u,O[0]+hz*2.5-hx*1.2,O[1]-hx*2.5-hz*1.2,HA);X.sfx('horn',.5,.5,.1)}if(k===2)X.talk(L_[1])}
+    if((N.bell-=dt)<=0){N.bell=1.5;X.sfx('clang',.6,.32,.1)}const w=sin(N.bell/1.5*PI*2);l.g.rotation.y=.9;l.cp={w:1,ax:[-2.2-.5*w,-2.3-.5*w],az:[.1,-.1],el:[-.5+.3*w,-.5+.3*w],tilt:.12-.14*w,hx:-.2,jaw:.35};A.anim(l,dt);
+    if(k===0){const p=l.g.position,q=.9-.75-.1*t;L[1]&&(L[1].position.set(p.x+sin(q)*1.8,p.y+2.2,p.z+cos(q)*1.8),L[1].intensity=11+2*sin(N.t*11));cam.position.set(p.x+sin(q)*2.9,p.y+1.0+.1*t,p.z+cos(q)*2.9);cam.lookAt(w_.set(p.x,p.y+1.75,p.z))}
+    else{const f=k===1?sm((t-3)/5):0;L[1]&&(L[1].position.set(O[0]+hx*3.2,H(...O)+3,O[1]+hz*3.2),L[1].intensity=15+3*sin(N.t*8));me.cp={w:.8,ax:[-.35,-.2],az:[-.1,.12],el:[-.6,-.5],tilt:.04,hx:-.05,jaw:.12,soft:1};if(k===2)me.g.rotation.y+=wrap(atan2(a.g.position.x-me.g.position.x,a.g.position.z-me.g.position.z)-me.g.rotation.y)*min(1,dt*3);A.anim(me,dt);if(u){u.cp={w:1,ax:[-.5,-.9],az:[-.15,.2],el:[-.9,-1.1],tilt:.05,hx:-.05,jaw:.06,soft:1};A.anim(u,dt)}
+     if(k===1){a.cp={w:1,ax:[-1.35*sm((t-5)/1),-.2],az:[.25,.1],el:[-.5,-.4],tilt:.05,hx:0,jaw:.15,soft:1};b.cp={w:1,ax:[-.5,-1.3],az:[-.1,-.1],el:[-1,-.9],tilt:-.05,hx:-.2,jaw:.35,soft:1};A.anim(a,dt);A.anim(b,dt);cam.position.set(O[0]-hx*(4.6-.9*f)+hz*.1,H(...O)+2.0-.15*f,O[1]-hz*(4.6-.9*f)-hx*.1);cam.lookAt(w_.set(O[0]+hx*40,H(...O)+5.4,O[1]+hz*40))}
+     else{const [mx,mz]=P('home');for(const o of[a,b]){o.tx=mx+(o===b?1:0);o.tz=mz+1.2;o.cp=null;o.fear=1;A.walk(o,dt,o===b?3.7:3.5)}const p=a.g.position,d=atan2(mx-O[0],mz-O[1]);cam.position.set(O[0]+sin(d+.8)*3.4,H(...O)+1.45,O[1]+cos(d+.8)*3.4);w_.set(p.x,p.y+1.1,p.z);cam.lookAt(w_)}}
+    cam.updateMatrixWorld();if(t>E+2.9)cn.end()},off(){},end(){A.stop(cn);N.pre=0;me.cp=null;for(const o of[a,b,u])if(o){o.cp=null;o.fear=0}h.set(O[0]+hz*.9,0,O[1]-hx*.9);h.y=H(h.x,h.z);hero.rotation.y=S.camYaw=HA;N.rest=max(N.rest,3.5);if(s<1)X.talk(...L_)}})}
  // ---- a wave
  function spawn(ty,a,r,o={}){const x=c[0]+sin(a)*r,z=c[1]+cos(a)*r,m=X.foe(ty,x,z,{now:1,keep:12,...o});m.night=1;m.boy=rnd(.6,1.05);m.g.rotation.y=a+PI;if(o.torch){const t=new THREE.Group(),s=new THREE.Mesh(stick,tw),f=new THREE.Mesh(flameG,flameM);f.position.y=.52;f.scale.setScalar(.4);f.frustumCulled=false;f.renderOrder=4;t.add(s,f);t.position.set(-.42,1.55,.34);t.rotation.x=.25;m.g.add(t);m.torch=t}return m}
  function wave(i){const W=WAVES[i];N.wave=i;N.wt=0;X.banner(W.n);X.sfx('horn',.5,.6,.1);const a0=2.885;W.l.forEach((ty,j)=>spawn(ty,a0+[0,2.2,-2.1][i?j%(i+1):0]+rnd(-.5,.5),rnd(30,40)+j*.7,{torch:ty==='walk'&&j%2===0}))}
@@ -107,8 +128,8 @@ export function makeNight(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P,VC,fig,drop
   hm.visible=live(smith)&&smith.g.visible}
  const near_=(p,h)=>hypot(p.x-h.x,p.z-h.z);
  function step(dt){N.t+=dt;N.wt+=dt;N.vox-=dt;S.clock=Math.floor(S.clock)+.88;/* the night does not end by itself */const h=hero.position;
-  RF.forEach((f,i)=>{mk.position.copy(f.p);mk.scale.setScalar(max(.01,f.s*sm((N.t-f.t0)/3)*(1+.1*sin(N.t*7+f.p.x))));mk.updateMatrix();roof.setMatrixAt(i,mk.matrix)});roof.instanceMatrix.needsUpdate=true;
-  if((N.lt=(N.lt||0)-dt)<=0){N.lt=.5;N.fires.sort((a,b)=>hypot(a[0]-h.x,a[2]-h.z)-hypot(b[0]-h.x,b[2]-h.z))}L.forEach((l,i)=>{const f=N.fires[i];l.position.lerp(w.set(...f),i||l.intensity<1?1:min(1,dt*2));l.intensity=(24+7*sin(N.t*9+i*2))*sm(N.t/6)});
+  RF.forEach((f,i)=>{mk.position.copy(f.p);mk.scale.setScalar(max(.01,f.s*sm((N.t-f.t0)/3)*(1+.1*sin(N.t*7+f.p.x))));mk.updateMatrix();roof.setMatrixAt(i,mk.matrix)});roof.instanceMatrix.needsUpdate=true;hills(dt);
+  if((N.lt=(N.lt||0)-dt)<=0){N.lt=.5;N.fires.sort((a,b)=>hypot(a[0]-h.x,a[2]-h.z)-hypot(b[0]-h.x,b[2]-h.z))}L.forEach((l,i)=>{if(i&&N.pre)return;const f=N.fires[i];l.position.lerp(w.set(...f),i||l.intensity<1?1:min(1,dt*2));l.intensity=(24+7*sin(N.t*9+i*2))*sm(N.t/6)});
   for(const f of N.fires)if(random()<dt*4.5)fx.push({o:X.puff(V(f[0]+rnd(-1.5,1.5),f[1]+rnd(0,2),f[2]+rnd(-1.5,1.5)),random()<.4?0xff6a1a:0x1a1412,rnd(.8,2),.7,random()<.4),t:rnd(.8,1.6),s:1.6,mat:1,v:V(rnd(-.5,.5),rnd(2,4),rnd(-.5,.5))});
   if(N.st==='flee'&&S.hp<X.maxHp()*.3)S.hp=X.maxHp()*.3;const F=foes();vg.style.opacity=A.busy()||N.st==='flee'?0:N.low?.95:N.dn>0?.85:cl(.75-S.hp/X.maxHp()*1.5);
   // on the ground: he does not move, then crawls at most
@@ -122,11 +143,11 @@ export function makeNight(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P,VC,fig,drop
   // they come after him while he runs to the cliff
   if(N.st==='flee'&&F.length<5&&N.wt>2){N.wt=0;const a=atan2(h.x-c[0],h.z-c[1])+PI+rnd(-.7,.7),r=rnd(14,20),m=X.foe(random()<.3?'run':'walk',h.x+sin(a)*r,h.z+cos(a)*r,{now:1,keep:12});m.night=1;m.prey=X.prey}
   if(S.hush&&(N.beat=(N.beat||0)-dt)<=0){N.beat=.95;X.beep(52,.18,'sine',.35,.6);setTimeout(()=>X.beep(46,.16,'sine',.28,.6),180)}}
- const w=V();
- return{step,hunt,struck,fell,get low(){return N.low||N.dn>0},get st(){return N.st},N,men,kin,
+ const w=V(),w_=V();
+ return{prelude,step,hunt,struck,fell,get low(){return N.low||N.dn>0},get st(){return N.st},N,men,kin,
   // the words of the quest: who is alive, how many are left
   text(){if(N.st==='flee'||N.st==='loss')return null;const F=foes().length,k=kin(),nm={asne:'мать',liv:'Лив'};return`<b>${N.st==='exec'||N.st==='blow'?'Палач идёт к ним':N.low?'Ползи к ним':'Защити мать и Лив'}</b><span>${k.length?'Живы: '+k.map(o=>nm[o.nt.k]).join(' и '):''}${F?'. Врагов рядом: '+F:''}</span>`},
   at(){const k=kin();if(!k.length)return P('home');const p=k[0].g.position;return[p.x,p.z]},
   // the fires go on, the dead are gone: for the talk at the cliff
   hold(){N.st='warn';vg.style.opacity=0;for(const z of [...X.zombies])if(z.night)X.gone(z)},
-  end(){vg.remove();A.lampsBack();scene.remove(g);for(const z of [...X.zombies])if(z.night)X.gone(z);for(const o of men){const n=o.nt;o.nt=null;o.fear=0;if(n&&(LEAVE.includes(n.k)||n.post))drop(o)}drop(jarl);S.taleNight=0;S.hush=0}}}
+  end(){vg.remove();dark.dispose();hz_.material.map.dispose();hz_.material.dispose();A.lampsBack();scene.remove(g);for(const z of [...X.zombies])if(z.night)X.gone(z);for(const o of men){const n=o.nt;o.nt=null;o.fear=0;if(n&&(LEAVE.includes(n.k)||n.post))drop(o)}drop(jarl);S.taleNight=0;S.hush=0}}}
