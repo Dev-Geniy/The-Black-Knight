@@ -4,7 +4,7 @@
 // Solvik before the Night of Ash. Beaten, he kneels among the trophies, and the son chooses how it ends.
 import {fatherEye} from './eye.js';
 import {boulder,rockMat} from './rock.js';
-import {makeEpilogue} from './epilogue.js';
+import {makeEpilogue} from './epilogue.js';import {fetchGlb} from './glb.js';
 import {credits} from './credits.js';
 import * as THREE from 'three';
 import {PEOPLE} from './folk.js';
@@ -35,7 +35,7 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
  // ---- state
  let st='idle',t=0,z=null,ph=-1,sp=5,cd=2,mem=0,troph=[],copies=[],fog0=null,seq=null,ended=false,talked=0;const v=V(),tmp=V();
  const P=()=>g.position,dirTo=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
- function begin(){body();st='intro';t=0;ph=-1;mem=0;S.crust=1;S.ashOn=1;S.bossOn=1;ground(true);crust.visible=true;g.visible=true;const u=[hero.position.x-C[0],hero.position.z-C[1]],l=hypot(...u)||1;
+ function begin(){fetchGlb('dragon_hatchling');body();st='intro';t=0;ph=-1;mem=0;S.crust=1;S.ashOn=1;S.bossOn=1;ground(true);crust.visible=true;g.visible=true;const u=[hero.position.x-C[0],hero.position.z-C[1]],l=hypot(...u)||1;
   g.position.set(C[0],Y,C[1]);g.rotation.y=Math.atan2(u[0],u[1]);hero.position.set(C[0]+u[0]/l*30,Y+.1,C[1]+u[1]/l*30);S.air=false;S.vy=0;X.fade();K.resetCloth&&K.resetCloth();
   z=X.foe('harald',C[0],C[1],{now:1,keep:11});z.g.visible=false;z.bar.visible=false;z.hp=z.max;X.sfx('door',.8,.4,.2);X.banner('Король пепла');
   X.talk('Лава застыла у вас под ногами, князь. Это его воля: он хочет говорить.','«Хальвдан. Сын. Ты пришёл в моих доспехах и с моими дарами».','Это король Харальд, ваш отец. Он будет биться всем, что вы забрали у семи королей.')}
@@ -115,7 +115,7 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
   for(let i=act.length-1;i>=0;i--)if(!act[i].step(dt))act.splice(i,1);
   // the mirrors
   for(let i=copies.length-1;i>=0;i--){const c=copies[i],u=c.userData;u.t+=dt;u.an+=dt*.8;if(u.t<u.lunge){tmp.set(h.x+sin(u.an)*8,Y,h.z+cos(u.an)*8);c.position.lerp(tmp,min(1,dt*3))}else{const a=dirTo(c.position,h);c.position.x+=sin(a)*dt*14;c.position.z+=cos(a)*dt*14;if(hypot(h.x-c.position.x,h.z-c.position.z)<1.8){hitKing(14,c.position.x,c.position.z,5,.25);u.t=0;u.lunge=rnd(1.5,3)}}c.rotation.y=dirTo(c.position,h);
-   const shot=S.slash>0&&hypot(h.x-c.position.x,h.z-c.position.z)<4.2&&abs(wrap(dirTo(h,c.position)-hero.rotation.y))<1.4;if(shot||u.t>14){scene.remove(c);copies.splice(i,1);for(let k=0;k<14;k++)fx.push({o:X.puff(V(c.position.x+rnd(-1,1),Y+rnd(.5,3.5),c.position.z+rnd(-1,1)),k%2?0x3a5a1a:0x6a8a2a,rnd(.5,1.2),.7),t:rnd(.5,1),s:1,mat:1,v:V(rnd(-3,3),rnd(-1,2),rnd(-3,3))});X.sfx('splash',.4,1,.1)}}
+   const shot=(S.slash>0||performance.now()-(S.fistAt||0)<260)&&hypot(h.x-c.position.x,h.z-c.position.z)<4.2&&abs(wrap(dirTo(h,c.position)-hero.rotation.y))<1.4;if(shot||u.t>14){scene.remove(c);copies.splice(i,1);for(let k=0;k<14;k++)fx.push({o:X.puff(V(c.position.x+rnd(-1,1),Y+rnd(.5,3.5),c.position.z+rnd(-1,1)),k%2?0x3a5a1a:0x6a8a2a,rnd(.5,1.2),.7),t:rnd(.5,1),s:1,mat:1,v:V(rnd(-3,3),rnd(-1,2),rnd(-3,3))});X.sfx('splash',.4,1,.1)}}
   if(st==='intro'){g.rotation.y=dirTo(P(),h);if(t>6){st='fight';t=0;sp=3;cd=1.5}}
   else if(st==='gift'){g.rotation.y=dirTo(P(),h);if(t>1.8){st='fight';t=0;SPEC[GIFTS[ph]]();sp=rnd(7,9)}}
   else if(st==='memory'){if(t>12){st='gift';t=0;gift(ph)}}
