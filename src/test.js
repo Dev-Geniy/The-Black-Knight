@@ -43,9 +43,11 @@ const HOUR={dawn:.07,kari:.08,forge:.12,arm:.17,wood:.22,build:.42,gate:.55,folk
 const kid=(step,o={})=>isle({tale0:step,seen:seen([...VIL,260]),toy:step>7?1:0,...o});
 const PROM={hakon:1,tora:1,arne:1,frida:1,ulf:1,ingrid:2};
 const prince=(step,o={})=>{const five=step>=25;return isle({tale0:step,toy:1,seen:seen([...VIL,520]),days:{done:1,prom:PROM,son:1},cave:step>=15?'K':null,yard:step>=16?{n:9,x:1}:null,souls:step>=20?60:0,folk:{gone:five?['brand','eyvind']:[],news:null,dead:[]},...o})};
+// the troubles of Solvik he has already helped with
+const WOE={stone:5,well:10,young:14,crow:15,name:20,face:24,sea:25,girl:30,fork:35,graves:39},woesBy=(d,but)=>Object.fromEntries(Object.keys(WOE).filter(k=>d>=WOE[k]&&k!==but).map(k=>[k,1]));
 function king(deed,o={}){const n=KINGS.filter((k,i)=>deed>=[9,14,19,24,29,34,39][i]).length,own=KINGS.slice(0,n),perks=floor((3*n+floor(deed/4))*.45),wp=stones(perks),due=DUE.filter(d=>deed>=d).length,sword=deed<3?0:min(7,1+(deed>5)+(deed>9)+(deed>14)+(deed>24)+(deed>30)+(deed>39));
  const fires=[...(deed>3?['village']:[]),...(deed>4?['camp']:[])];
- return isle({tale0:99,toy:1,deed,days:{done:1,prom:PROM,son:1},cave:'K',yard:{n:9,x:1},sword,armor:max(0,sword-1),wood:deed===2?10:deed<2?0:6+deed%5*2,stone:deed===2?4:deed<2?0:4+deed%4*2,souls:deed<3?20:40+deed*12,wp,sealU:floor((3*n+floor(deed/4))*.8),shards:own,shardAt:null,fires,found:['castle','village',...(deed>0?['sword']:[]),...(deed>4?['camp']:[])],folk:{gone:PREY.slice(0,max(2,due)),news:null,dead:deed>=36?['bjorn']:[]},
+ return isle({tale0:99,toy:1,deed,days:{done:1,prom:PROM,son:1},cave:'K',yard:{n:9,x:1},sword,armor:max(0,sword-1),wood:deed===2?10:deed<2?0:6+deed%5*2,stone:deed===2?4:deed<2?0:4+deed%4*2,souls:deed<3?20:40+deed*12,wp,sealU:floor((3*n+floor(deed/4))*.8),shards:own,shardAt:null,fires,found:['castle','village',...(deed>0?['sword']:[]),...(deed>4?['camp']:[])],gun:1,woes:woesBy(deed),folk:{gone:PREY.slice(0,max(2,due)),news:null,dead:deed>=36?['bjorn']:[]},
   giants:deed>5?1:0,tph:deed>7?3:0,coc:deed>11?7:0,qph:deed>12?3:0,fir:deed>16?7:0,rph:deed>17?3:0,mir:deed>21?3:0,sph:deed>22?3:0,memo:deed>22?['tora','hakon','arne','solveig','astrid','frida','kari','ulf']:[],memory:deed>22?1:0,bel:deed>26?2:0,wph:deed>27?3:0,walkN:deed>27?3:0,walked:deed>27?1:0,druids:deed>30?1:0,undroot:deed>31?1:0,oph:deed>32?3:0,march:deed>35?2:0,dph:deed>37?3:0,buried:deed>39?1:0,
   serpDead:deed>40?1:0,fang:deed>40?1:0,letter:deed>40?1:0,ending:deed>41?2:0,seen:seen(...WAY_.slice(0,min(12,4+floor(deed/4))).map(p=>[...p,330])),clock:[.3,.42,.55,.36][deed%4],...o})}
 const day=(d,name,o={},w0)=>{const PL={1:[1,15,2,14,3],2:[4,13,5,12,6],3:[11,7,10,8,9]},ASK={1:['tora','hakon','astrid','torstein'],2:['brand','arne','frida','found'],3:['eyvind','bjorn','halli','ingrid']},ORD={1:['dawn','wood','build','folk','sleep','night'],2:['kari','forge','arm','wood','build','gate','folk','watch','night'],3:['dawn','wood','build','folk','oath','night','rest','rope','break','back']}[d],s=ORD.indexOf(name),past=q=>s>ORD.indexOf(q),hp=new Array(16).fill(0),met=[];
@@ -125,7 +127,9 @@ const step=n=>async t=>{await t.until(()=>t.G.TALE.step===n||t.G.TALE.film,25);a
 const dawn=(s,who,go,d=6)=>async t=>{const D=await t.until(()=>{const D=t.G.TALE.dawn;return D&&D.st===s&&D},25);await t.skip();if(who){const p=()=>D.men.find(o=>o.id===who).g.position;await t.wait(.3);t.to([p().x,p().z],go?2.4:d);if(go){await t.act(go);await t.show();return}}};
 const wave=n=>async t=>{const N=(await t.until(()=>t.G.TALE.night,10)).N;t.S.clock=floor(t.S.clock)+.88;if(n){N.wave=n-1;N.st='run';N.clear=1;N.wt=999;N.rest=3}else N.rest=max(N.rest||0,3);await t.show()};
 const at_=(t,id)=>{const p=t.G.ISL.placeOf(id);return[-p.e,p.n]},two=s=>({...s,ls:{'bk-father':'1'}});
-const gunnar=async(t,k)=>{await step(16)(t);await t.act(/Ингрид/);await t.until(()=>t.G.TALE.step===17&&t.G.TALE.A4.gun,8);const p=t.G.TALE.A4.gun.g.position,c=at_(t,'village');t.to([p.x,p.z],5,atan2(c[0]-p.x,c[1]-p.z));t.G.tellOff();await t.show(1);t.G.TALE.pick(k)};
+const court=async t=>{await step(18)(t);const p=t.G.TALE.at();t.to(p,4);await t.act(/Гуннар/);await t.skip(.6)},gunnar=async(t,k)=>{await court(t);t.G.choose(t.G.TALE.on.Q.L.length-1);await t.skip(.6);await t.until(()=>t.S.choosing,10);await t.show(1);t.G.choose(k-1)};
+// a trouble of Solvik: it begins by itself when he comes to the village
+const trouble=async t=>{await t.until(()=>t.G.TALE.on,25);await t.show()},woe=(k,name,check,o={})=>['trouble-'+({name:'names',sea:'sleepers',graves:'burial'}[k]||k),name,check,()=>king(WOE[k],{woes:woesBy(WOE[k],k),...o}),trouble,{film:1}];
 const scout=async t=>{await step(21)(t);const q=t.G.TALE.on.Q;q.seen=[1,1,1];q.phase=1;const p=t.G.TALE.at();t.put(...p);t.S.talkOn=0};
 const khaez=hp=>async t=>{await step(43)(t);await t.until(()=>t.G.TALE.on.Q.F&&t.G.TALE.on.Q.F[0]&&t.G.TALE.on.Q.F[0].z_,20);await t.show(2.5);t.G.TALE.on.Q.F[0].z_.hp=hp};
 const dragon=async t=>{const D=t.G.DRAGON;t.G.toFire('peak');t.land();t.face(D.place().at(0,0));await t.skip(.4);await t.show(2.5);const p=D.place().at(0,12);t.put(...p);await t.until(()=>D.on||t.S.cine,14);await t.skip(.4)};
@@ -208,11 +212,14 @@ const PLACES=[
 ['Акт 4. Возвращение в Сольвик'],
 ['act4-yard','Двор: голые руки','Схватить за горло, бросить на колья, девять мертвецов',()=>prince(15),step(15)],
 ['act4-executioner','Двор: Палач','Сначала ослабить кулаками, потом схватить',()=>prince(15,{yard:{n:9,x:0}}),step(15)],
-['act4-ingrid','Ингрид с ножом','Она не сразу узнаёт его',()=>prince(16),step(16)],
-['act4-gunnar','Гуннар на стене','Поднять предателя за горло, дальше выбор',()=>prince(16),async t=>{await step(16)(t);await t.act(/Ингрид/);await t.until(()=>t.G.TALE.step===17&&t.G.TALE.A4.gun,8);const p=t.G.TALE.A4.gun.g.position;t.to([p.x,p.z],9)}],
-['act4-gunnar-absorb','Гуннар: поглотить','Что говорят люди и доспехи после этого',()=>prince(16),async t=>{await gunnar(t,1)}],
-['act4-gunnar-drop','Гуннар: сбросить со стены','Падение и слова жителей',()=>prince(16),async t=>{await gunnar(t,2)}],
-['act4-velgar','Вельгар у ворот','Незнакомец говорит о прежнем хозяине доспехов',()=>prince(16),async t=>{await gunnar(t,2);await t.until(()=>t.G.TALE.step===18,30);const p=t.G.TALE.at();t.to(p,7)}],
+['act4-ulf','Двор: Ульф у ворот','Опуститься к нему, закрыть глаза, отнести к наковальне',()=>prince(16),step(16)],
+['act4-cellar','Стук из погреба','Балка поднимается рывками, внизу Ингрид с ножом и дети',()=>prince(17),step(17)],
+['act4-court','Гуннар на стене','Поднять предателя за горло, люди смотрят снизу',()=>prince(18),step(18)],
+['act4-questions','Гуннар: три вопроса','Ворота, Халли, слово «сын»: ответы помнят акт 2',()=>prince(18),court],
+['act4-gunnar-absorb','Гуннар: поглотить','Что говорят люди и доспехи после этого',()=>prince(18),async t=>{await gunnar(t,1)}],
+['act4-gunnar-drop','Гуннар: сбросить со стены','Падение и слова жителей',()=>prince(18),async t=>{await gunnar(t,2)}],
+['act4-pyre','Костёр на троих','Факел, огонь, имена, песня Ингрид, рассвет',()=>prince(19,{gun:2}),step(19)],
+['act4-velgar','Вельгар у ворот','Незнакомец говорит о прежнем хозяине доспехов',()=>prince(19,{gun:2}),async t=>{await step(19)(t);const T=t.G.TALE;t.put(...T.at());await t.act(/факел/);t.put(...T.at());await t.act(/огонь/);await t.skip(.6);await t.until(()=>T.on.Q.v,10);t.to(T.at(),7)}],
 ['Акт 5. Вторая смерть'],
 ['act5-wall','Стена ночью','Ингрид, Торстейн, тишина после боя',()=>prince(20),step(20)],
 ['act5-star','Огонь за холмами','Падает огненный шар, князь уходит один',()=>prince(20),async t=>{await step(20)(t);await t.show(1);const q=t.G.TALE.on.Q;q.phase=1;q.w=3}],
@@ -240,32 +247,40 @@ const PLACES=[
 ['kings-bell','Колокол деревни','Три волны на сожжённую деревню',()=>king(3),task(8)],
 ['kings-camp','Лагерь мертвецов','Двенадцать врагов и вожак в еловой чаще',()=>king(4),task(34)],
 ['Глава первая. Сыновья Тролля'],
+woe('stone','Камни с неба','Держать крышу, пока выходят люди',{giants:0}),
 ['kings-giants','Три великана у Сольвика','Валуны летят, братья воют друг о друге',()=>king(5),task(30)],
 ['kings-giants-forge','После великанов: вторая ступень меча','Дорога к горну и цена ступени',()=>king(5,{giants:1,sword:1,wood:14,stone:10,souls:120}),task(12)],
 ['kings-gates','Каменные врата','Дорога к пещере Короля-Тролля',()=>king(6),task(60)],
 ['kings-troll-crown','Каменная корона','Поднять корону, новая сила земли',()=>king(8),task(9)],
 ['kings-rune1','Первая руна гаснет','Осколок вкладывают в Меч великана',()=>king(9),task(14)],
 ['Глава вторая. Королева Топи'],
+woe('well','Седая Ингрид','Три колодца, вода уходит, люди молодеют'),
 ['kings-witch','Хижина ведьмы','Записка в котле, вид на болота',()=>king(10),task(30)],
 ['kings-cocoons','Три кокона','Рубить коконы, твари рядом',()=>king(11),task(20)],
 ['kings-mirror','Золотое зеркальце','Взять осколок второй короны',()=>king(13),task(9)],
 ['kings-rune2','Вторая руна гаснет','Удары мечом теперь лечат',()=>king(14),task(14)],
 ['Глава третья. Вороний король'],
+woe('young','Ингрид снова молодая','Осталась одна седая прядь'),
+woe('crow','Петля для пастуха','Идти за Бьёрном в темноте, вороны, пёс Бран, петля'),
 ['kings-crow-tree','Воронье дерево','Стая над деревом, дорога к нему',()=>king(15),task(85,t=>t.G.RAVEN.place().at(0,0))],
 ['kings-fires','Три костра','Стоять у огня, пока не разгорится',()=>king(16),task(12)],
 ['kings-mask','Железная маска','Взять осколок третьей короны',()=>king(18),task(9)],
 ['kings-rune3','Третья руна гаснет','Плащ ворона: парить с высоты',()=>king(19),task(14)],
 ['Глава четвёртая. Король Песка'],
+woe('name','Имена под песком','Вспомнить имена, доски под песком, камень с именами'),
 ['kings-grave','Могила без имени','Пустыня, игла и корона в песке',()=>king(20),task(50)],
 ['kings-mirrors','Три зеркала','Луч проходит по зеркалам до короны',()=>king(21),task(12)],
 ['kings-sceptre','Скипетр солнечных часов','Взять осколок четвёртой короны',()=>king(23),task(9)],
 ['kings-rune4','Четвёртая руна гаснет','Рывок уносит вдвое дальше',()=>king(24),task(14)],
 ['Глава пятая. Утонувшая королева'],
+woe('face','Лицо Лив','Она стоит у камня с именами и тает'),
+woe('sea','Лунатики','Нести спящих к огню, ответить песне Ингрид у воды'),
 ['kings-shoal','Поющая отмель','Песня из-под воды, восточный берег',()=>king(25),task(50)],
 ['kings-bells','Песня под водой','Запомнить порядок и повторить на колоколах',()=>king(26),task(12)],
 ['kings-ring','Обручальное кольцо','Взять осколок пятой короны',()=>king(28),task(9)],
 ['kings-rune5','Пятая руна гаснет','Теперь можно идти по воде',()=>king(29),task(14)],
 ['Глава шестая. Король-Корень'],
+woe('girl','Пустая постель','Арне молчит, следы Сольвейг в траве'),
 ['kings-arne','Похищенная девочка: Арне','Вести Арне через лес и беречь от пней',()=>king(30),task(16)],
 ['kings-druids','Круг друидов','Пять друидов, у каждого своя сила',()=>king(30),async t=>{const D=t.G.DRUIDS;t.to(D.at(),5);await t.skip(.4);const a=await t.until(()=>D.arne,15);t.put(a.g.position.x+2,a.g.position.z+2);await t.until(()=>D.st==='lead',12);const s=D.spot(),x=s.x+s.dx*24.6,z=s.q+s.dz*24.6;t.put(x+s.dx*3,z+s.dz*3);t.face([s.x,s.q]);a.g.position.set(x,t.H(x,z),z);await t.until(()=>D.st!=='lead',15);await t.skip(.4)}],
 ['kings-roots','Корни в Сольвике','Три узла, вырвать людей из корней',()=>king(31),task(16)],
@@ -273,10 +288,12 @@ const PLACES=[
 ['kings-heart','Сердце-семя','Взять осколок шестой короны',()=>king(33),task(9)],
 ['kings-rune6','Шестая руна гаснет','Тяжёлый удар поднимает корни',()=>king(34),task(14)],
 ['Глава седьмая. Дракон'],
+woe('fork','Вилы и факелы','Вечер перед драконом: вилы, дверь, шёпот, люди у колокола'),
 ['kings-march','Поход к Дракону','Люди берут вилы и факелы и идут следом',()=>king(35),task(9)],
 ['kings-ballista','Сбить дракона','Три баллисты, золотое кольцо на прицеле',()=>king(36),task(8)],
 ['kings-horn','Рог с короной','Взять осколок последней короны',()=>king(38),task(9)],
 ['kings-rune7','Седьмая руна гаснет','Огонь дракона в мече',()=>king(39),task(14)],
+woe('graves','Камни у дверей','После дракона: камень под каждым именем',{buried:0}),
 ['Глава восьмая. Дверь под вулканом'],
 ['kings-fang','Клык змея','Взять клык-ключ у мёртвого змея',()=>king(40,{serpDead:1}),async t=>{await t.until(()=>t.G.SERP.near(),15);const n=t.G.SERP.near();t.to([n.x,n.z],6);await t.skip(.4)}],
 ['kings-door','Последняя дверь','Клык открывает дверь, за ней письмо',()=>king(40,{serpDead:1,fang:1}),async t=>{await t.until(()=>t.G.SERP.near(),15);const n=t.G.SERP.near();t.to([n.x,n.z],12);await t.skip(.4)}],
@@ -327,10 +344,7 @@ const PLACES=[
 ['Беды деревни'],
 ['trouble-dawn','Дракон на рассвете','Колокол, люди бегут, дракон уносит жителя',()=>king(9,{clock:.05}),async t=>{t.to(at_(t,'village'),14);await t.skip(.4);await t.until(()=>t.G.FOLK.list.length,25);await t.show(2.5);t.G.FOLK.test()}],
 ['trouble-news','Весть дозорного','Дракон прилетал, пока князя не было',()=>king(11,{folk:{gone:['brand','eyvind','astrid'],news:'astrid',dead:[]}}),task(12,t=>at_(t,'village')),{still:1}],
-['trouble-names','Песок засыпал имена','Спросить восемь имён и вырезать их на камне',()=>king(20,{memo:[],memory:0}),async t=>{t.to(at_(t,'village'),12);await t.skip(.4);await t.show()}],
-['trouble-sleepers','Люди уходят в море','Ночью спящих нужно унести домой',()=>king(26,{walkN:0,walked:0,clock:.9}),async t=>{t.to(at_(t,'village'),12);await t.skip(.4);await t.show()}],
 ['trouble-roots','Корни хватают людей','Три узла, вырвать каждого, кого схватили',()=>king(31),task(16)],
-['trouble-burial','Похороны у дверей','Дракон мёртв, камни с именами у домов',()=>king(39,{buried:0}),async t=>{t.to(at_(t,'village'),12);await t.skip(.4);await t.show()},{still:1}],
 ['trouble-refugees','Беженцы у костра','Старик, женщина, ребёнок и мужчина греются у огня',()=>king(12),async t=>{t.to(t.G.TALE.fire,5);await t.skip(.4);await t.show()},{still:1}],
 ['trouble-lighthouse','Последний свет','Зажечь маяк на берегу, нужно десять дерева',()=>king(14,{wood:12}),async t=>{t.to(at_(t,'light'),14);await t.skip(.4);await t.show()}],
 ['Оборона замка: волны'],
