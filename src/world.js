@@ -330,7 +330,7 @@ const cyan=M(0x35d8ff,{emissive:0x22c4ff,emissiveIntensity:1.3});
 const pcache={},STAIR=-2.2;
 export const MOUNT=2.975,WALLK=.862,WY=1.6;
 // cloth flags on the gates move by themselves
-const flagT={value:0},flagTex=tx('flag',1),flagN=tx('flag_n'),dropTex=tx('drop',1),dropN=tx('drop_n');
+export const flagT={value:0},flagTex=tx('flag',1),flagN=tx('flag_n'),dropTex=tx('drop',1),dropN=tx('drop_n');
 // cloth that the wind moves: folds bend the light too
 export function clothMat(drop,wrap){const m=M(0xffffff,{map:drop?dropTex:flagTex,normalMap:drop?dropN:flagN,side:THREE.DoubleSide,roughness:.9,alphaTest:.5,envMapIntensity:.25});if(wrap)wrap(m);const prev=m.onBeforeCompile,had=!!wrap;m.onBeforeCompile=(s,r)=>{if(had)prev.call(m,s,r);s.uniforms.ft=flagT;s.vertexShader=`uniform float ft;
 float fzF(vec2 u,float t){${drop?'float k=1.-u.y;return k*(.075*sin(k*4.-t*1.9+u.x*2.)+.03*sin(k*9.-t*3.1-u.x*4.))+.030*sin(u.x*15.+k*1.5)*(.55+k*.6);':'float k=u.x;return k*(.15*sin(k*6.3-t*5.+u.y*1.3)+.055*sin(k*12.5-t*8.3-u.y*2.6))+.035*k*sin(u.y*8.+k*3.);'}}
