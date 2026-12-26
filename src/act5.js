@@ -14,7 +14,7 @@ export const std=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,
 export const HANDSUP={w:1,ax:[-.2,-.2],az:[-.1,.1],el:[-.5,-.5],tilt:.12,hx:.2,jaw:.02,soft:1},COWER={w:1,kneel:1,ax:[-1.5,-1.5],az:[.15,-.15],el:[-1.5,-1.5],tilt:.5,hx:.35,jaw:.1,soft:1},WEEP={w:1,kneel:1,ax:[-1.35,-1.3],az:[.2,-.2],el:[-1.7,-1.7],tilt:.45,hx:.5,jaw:.15,soft:1};
 
 // ---- the story of tale.js with the later acts put in front of it: while an act goes on, the game asks the act; what it does not know, the old story answers
-export function withActs(T,X,A,acts){const {S}=X;let on=null;const go=n=>{for(const [a,b,k] of acts)if(n>=a&&n<b){on=k;k.start(n);return}on=null;A.end()},R=Object.create(T);A.next=()=>{const i=acts.findIndex(q=>q[2]===on);on=null;acts[i+1]?go(acts[i+1][0]):A.end()};A.quit=()=>{on=null;A.end()};
+export function withActs(T,X,A,acts){const {S}=X;let on=null;const go=n=>{for(const [a,b,k] of acts)if(n>=a&&n<b){on=k;k.start(n);return}on=null;A.end()},R=Object.create(T);A.next=()=>{const i=acts.findIndex(q=>q[2]===on);on=null;/* the last act is opened at its door, never by the act before it */acts[i+1]&&acts[i+1][0]<120?go(acts[i+1][0]):A.end()};A.quit=()=>{on=null;A.end()};
  let lt=0;for(const k of['near','q','at','pick','skip','step','film','cine','bare','rise'])Object.defineProperty(R,k,{get:()=>on?on[k==='cine'?'film':k]:T[k]});
  R.draw=d=>{const n=performance.now(),dt=d??(lt?max(0,min(.05,(n-lt)/1000)):.016);lt=n;on?on.draw(S.paused?0:dt):T.draw()};
  R.bound=()=>on?on.film:T.bound();R.fell=()=>on?on.film:T.fell();R.go=go;Object.defineProperty(R,'armed',{get:()=>!!on&&!!on.armed});Object.defineProperty(R,'arsenal',{get:()=>!!on&&!!on.arsenal});Object.defineProperty(R,'on',{get:()=>on});

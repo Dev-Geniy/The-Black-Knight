@@ -18,7 +18,7 @@ const {sin,cos,hypot,PI,min,max,atan2,abs,random,floor}=Math,cl=(x,a=0,b=1)=>x<a
 NAME.velgar='Вельгар';SIZE.velgar=1.02;
 const C=[-300,770],FY=182.5;
 export function makeAct8(X,A){const {S,hero,scene,cam,FX,fx}=X;let step=0,Q=null,t=0,open=0,done=0,D=null,LL=[],boy=null,hm=null;const ham=HM.makeHammer(),TALKS={},v=V(),w=V();
- const gone=k=>((S.folk||{}).gone||[]).includes(k)||((S.folk||{}).dead||[]).includes(k),fin=()=>S.fin||(S.fin={}),F=()=>X.ash();
+ const gone=k=>((S.folk||{}).gone||[]).includes(k)||((S.folk||{}).dead||[]).includes(k),fin=()=>S.road||(S.road={}),F=()=>X.ash();
  const E=makeTeller(X,A,TALKS,{gone,light:()=>lights(),wants:o=>!!(Q&&Q.wants&&Q.wants(o.id)),picked:(k,n)=>{if(k==='ingrid')fin().ing=n}}),{st,H,h,men,who,add,put,turn,walk,loc,dist,say,talk}=E;
  const P=o=>[o.g.position.x,o.g.position.z],near_=(x,z)=>dist(h,x,z);
  const lights=()=>{const q=E.film||D?cam.position:h;LL.sort((a,b)=>hypot(a[0]-q.x,a[2]-q.z)-hypot(b[0]-q.x,b[2]-q.z));for(const i of[0,1]){const l=LL[i];if(l)st.light(i,l[0],l[1],l[2],l[4]||0xff8a3a,l[3]*(1+.1*sin(t*9+i*2)+.05*sin(t*23)),l[5]||18);else st.light(i,h.x,h.y+3,h.z,0xff8a3a,0)}};
@@ -97,7 +97,7 @@ export function makeAct8(X,A){const {S,hero,scene,cam,FX,fx}=X;let step=0,Q=null
   st.play({T:9.5,cues:[[.8,()=>say(SAY8.kill.home[i])]],run(T,dt){const k=sm((T-2.2)/2.6),wy=max(H(x+s*2.4,z+c*2.4),X.ISL.water(x+s*2.4,z+c*2.4));o.position.set(x+s*(.8+1.6*k),y+1.35+.5*sin(k*PI)-(y+1.35-wy)*k*k-.5*sm((T-4.6)/1.4),z+c*(.8+1.6*k));o.rotation.y=T;o.visible=T<6;S.cheer=T<2.6?.4:0;if(k>=1&&!d){d=1;if(i<2){X.sfx('splash',.5,1,.1);FX.sparks(V(x+s*2.4,wy+.2,z+c*2.4),40,i?[.8,2.4,.8]:[.8,1.8,2.6],4,.1,.9)}else{X.sfx('rune',.4,1.2,.1);FX.sparks(V(x+s*2.4,wy+.3,z+c*2.4),50,[1.2,2.6,.6],3,.1,1.4)}}},shots:[[0,9.5,pt(3.8,2.8,1.5),pt(4.6,3.4,2.2),pt(.9,0,1.2),pt(1.6,0,.8)]],end(){home(i+1)}})}
  function peace(){close8(2)}
  // ===== 126: he walks to the fire, and the armour does not want to
- function burn(){const p=kg(),a=dirF();Q={phase:0,a:a+PI,r0:0,n:0,pull:0,went:0};const q=Q;h.set(p.x+sin(q.a)*4.4+cos(q.a)*3,FY,p.z+cos(q.a)*4.4-sin(q.a)*3);const u=[h.x-C[0],h.z-C[1]],l=hypot(...u);if(l<20)q.a=l>1?atan2(u[0],u[1]):q.a;hero.rotation.y=q.a;S.camYaw=q.a;S.camPitch=.14;S.dist=5.4;F().f.down=0;say(SAY8.burn.go);goal('Дойди до края',{now:1});LL.push([0,0,0,18,0xff6a2a,18]);q.lamp=LL[0];q.end=[C[0]+sin(q.a)*52,C[1]+cos(q.a)*52];q.d0=near_(...q.end)}
+ function burn(){const p=kg(),a=dirF();Q={phase:0,a:a+PI,r0:0,n:0,pull:0,went:0};const q=Q;h.set(p.x+sin(q.a)*4.4+cos(q.a)*3,FY,p.z+cos(q.a)*4.4-sin(q.a)*3);const u=[h.x-C[0],h.z-C[1]],l=hypot(...u);if(l<20)q.a=l>1?atan2(u[0],u[1]):q.a;hero.rotation.y=q.a;/* the father stands behind: look past him */S.camYaw=q.a+.75;S.camPitch=.14;S.dist=5;F().f.down=0;say(SAY8.burn.go);goal('Дойди до края',{now:1});LL.push([0,0,0,18,0xff6a2a,18]);q.lamp=LL[0];q.end=[C[0]+sin(q.a)*52,C[1]+cos(q.a)*52];q.d0=near_(...q.end)}
  function burnTick(dt){const q=Q;q.lamp[0]=h.x+sin(q.a)*4;q.lamp[1]=FY+2.4;q.lamp[2]=h.z+cos(q.a)*4;lights();h.y=max(h.y,FY);const d=near_(...q.end),k=cl(1-d/q.d0);F().heat(k*.7);if(random()<dt*(10+40*k))FX.sparks(V(h.x+rnd(-8,8),FY+.1,h.z+rnd(-8,8)),1,[3,1,.2],2.4,.06,1.6);
   // the armour pulls back: the nearer the fire, the harder. A press breaks it for a moment
   q.free=max(0,(q.free||0)-dt);const hold=q.n>=3&&q.n<5&&q.free<=0;S.heavy=k>.12?.4:.7;if(hold){h.x-=sin(q.a)*dt*.7;h.z-=cos(q.a)*dt*.7}

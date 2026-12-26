@@ -36,7 +36,7 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
  // ---- state
  let st='idle',t=0,z=null,ph=-1,sp=5,cd=2,mem=0,troph=[],copies=[],fog0=null,seq=null,ended=false,talked=0;const v=V(),tmp=V();
  const P=()=>g.position,dirTo=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
- const fin=()=>S.fin||(S.fin={});
+ const fin=()=>S.road||(S.road={});
  // he is down there and waits: the floor is cold, nothing fights yet. The played scenes of act eight move him about
  function hold(){fetchGlb('dragon_hatchling');body();st='hold';t=0;sink=0;f.down=0;S.crust=1;S.ashOn=1;S.bossOn=1;ground(true);crust.visible=true;g.visible=true;g.scale.setScalar(1.85);g.position.set(C[0],Y,C[1])}let sink=0;
  function begin(told){fetchGlb('dragon_hatchling');body();st='intro';t=told===1||fin().walk?4.6:0;ph=-1;mem=fin().mem?1:0;sink=0;f.down=0;g.scale.setScalar(1.85);S.crust=1;S.ashOn=1;S.bossOn=1;ground(true);crust.visible=true;g.visible=true;const u=[hero.position.x-C[0],hero.position.z-C[1]],l=hypot(...u)||1;
@@ -75,8 +75,8 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
  // ---- a gift is shown before it is used: the trophy flares in his hand and he says something to his son
  function gift(k){st='gift';t=0;f.slash=0;const T=TROPHY[GIFTS[k]];X.flashAt(V(P().x,Y+4,P().z),50,T.glow);X.sfx('rune',.6,.6,.1);X.talk('«'+SAY[k]+'»');FX.sparks(V(P().x,Y+3.5,P().z),40,[2.4,1.4,.6],7,.12,.9)}
  // ---- the memory: Solvik before the Night of Ash, the morning with Liv, the forge, Ingrid's song
- function memory(){st='memory';t=0;mem=1;f.slash=0;for(const a of act)a.gone&&a.gone();act=[];for(const c of copies)scene.remove(c);copies=[];X.fade();S.hp=Math.max(S.hp,X.maxHp?X.maxHp():S.hp);X.act(122)}
- function memDone(){if(st!=='memory')return;t=0;gift(ph)}
+ function memory(){st='memory';t=0;mem=1;f.slash=0;for(const a of act)a.gone&&a.gone();act=[];for(const c of copies)scene.remove(c);copies=[];/* the crater is gone from sight while he remembers */S.ashOn=S.bossOn=0;S.crust=0;ground(false);crust.visible=false;for(const m of marks)m.visible=false;if(fog0){scene.fog.near=fog0[0];scene.fog.far=fog0[1];fog0=null}g.visible=false;lamp.intensity=0;X.fade();S.hp=Math.max(S.hp,X.maxHp?X.maxHp():S.hp);X.act(122)}
+ function memDone(){if(st!=='memory')return;t=0;S.ashOn=S.bossOn=1;S.crust=1;ground(true);crust.visible=true;g.visible=true;gift(ph)}
  // ---- the hits he takes: none while he shows a gift, while the memory lasts, or once he is down
  function hurt(n,by,q){if(st!=='fight')return 0;if(z.hp-n<=1){z.hp=1;kneel();return 0}return n}
  function kneel(){st='kneel';t=0;fin().won=1;X.save();f.slash=0;f.down=1;cry('ember_d',.8)||X.sfx('roar',.6,.4,.1);X.banner('Король пепла повержен');S.shake=.8;for(const a of act)a.gone&&a.gone();act=[];for(const c of copies)scene.remove(c);copies=[];
@@ -89,7 +89,8 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
  // the played end is over: now it is written down, and the last pictures come
  function last(k){S.ending=k;X.save();if(g)g.visible=false;for(const o of troph)o.visible=false;epilogue(k)}
  const heat=k=>{const u=crustM.userData.u;if(u)u.uHeat.value=k},hide=()=>{if(g)g.visible=false;for(const o of troph)o.visible=false};
- const GREY=new THREE.Color(.42,.4,.38);function gray(k){K.g.traverse(m=>{if(m.material&&m.material.color){if(!m.userData.ash){m.material=m.material.clone();m.userData.ash=m.material.color.clone()}m.material.color.copy(m.userData.ash).lerp(GREY,k)}})}
+ // he turns to ash: the colours leave the steel, its shape stays. A cloned material keeps the drawing of the first one
+ const uAsh={value:0};function gray(k){uAsh.value=k;K.g.traverse(m=>{const o=m.material;if(!o||!o.color||m.userData.ash)return;m.userData.ash=1;const n=o.clone();n.defines={...o.defines};const f=o.onBeforeCompile,key=o.customProgramCacheKey();n.onBeforeCompile=(q,r)=>{f.call(o,q,r);q.uniforms.uAsh=uAsh;q.fragmentShader='uniform float uAsh;\n'+q.fragmentShader.replace('#include <normal_fragment_begin>','diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.285,.27)*(.45+1.6*dot(diffuseColor.rgb,vec3(.4,.4,.2))),uAsh);\n#include <normal_fragment_begin>').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n')};n.customProgramCacheKey=()=>key+'ash';m.material=n})}
  // ---- the epilogue: who lived, who did not, what became of Solvik
  function people(k){const st_=S.folk||{gone:[],dead:[]},gone=st_.gone||[],dead=st_.dead||[],nm=id=>(PEOPLE.find(p=>p.id===id)||{}).n,L=[];const alive=PEOPLE.filter(p=>!gone.includes(p.id)&&!dead.includes(p.id));
   if(gone.length)L.push('Их унёс Дракон, и они не вернулись: '+gone.map(nm).filter(Boolean).join(', ')+'.');if(dead.length)L.push('Сгорели во дворе драконоборцев: '+dead.map(nm).filter(Boolean).join(', ')+'. Их кости похоронены у кузницы.');
@@ -106,7 +107,7 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
  // ---- every frame
  function tick(dt){if(!S.isle)return;const h=hero.position;if(st==='idle'||st==='done')return;t+=dt;
   if(st==='end'||st==='hold'||st==='talk'){if(st==='hold')g.rotation.y=dirTo(P(),h);for(const o of troph)if(o.visible)trophyLive(o,performance.now()/1000);if(g.visible)animate(dt,st==='end'?f.walk:0);return}
-  if(st!=='kneel'&&(hypot(h.x-C[0],h.z-C[1])>R+14||S.down>0&&S.hp<=0)){X.banner('Отец ждёт в кратере');stop();return}
+  if(st!=='kneel'&&st!=='memory'&&(hypot(h.x-C[0],h.z-C[1])>R+14||S.down>0&&S.hp<=0)){X.banner('Отец ждёт в кратере');stop();return}
   if(!z||!X.zombies.includes(z)){stop();return}
   for(let i=act.length-1;i>=0;i--)if(!act[i].step(dt))act.splice(i,1);
   // the mirrors
