@@ -119,6 +119,8 @@ function makeRun(idx,opt,secret){const G=window.game,S=G.S;let key,name,check,st
  play()}
 
 const duel=(me,foe)=>({duel:[me,foe]});
+// the end of a duel: who falls (0 the bot, 1 the player), and which scene plays at once
+const duelEnd=(me,foe,w,kind)=>async t=>{const P=t.G.PVP;P.open(me,foe);await t.until(()=>P.D.ph==='go',15,16);const F=P.D.F;F.wins[w]=1;F.men[1-w].hp=1;F.men[1-w].burn=2;if(kind){await t.until(()=>P.doom.c&&P.doom.c.st==='pick',15,16);P.doom.play(kind)}else if(w)await t.until(()=>P.doom.on,15,16);await t.show()};
 // ===== launches used more than once
 // a king wakes in front of the hero; the picture of his waking is passed by
 const boss=(B,fire)=>async t=>{const K=t.G[B];t.G.toFire(fire);t.land();t.face(K.place().at(0,0));await t.skip(.4);await t.show(2.5);K.wake();await t.until(()=>K.on||t.S.cine,14);await t.skip(.4)};
@@ -397,6 +399,16 @@ woe('graves','Камни у дверей','После дракона: камен
 ['duel-fire','Дуэль: Ивар Уголёк, путь огня','Стрелы издали, кольцо огня, горящая земля',()=>duel('blade','fire'),0,{still:1}],
 ['duel-stone','Дуэль: Торгрим Скала, путь стойкости','Крепкий блок бота, каменная кожа',()=>duel('blade','stone'),0,{still:1}],
 ['duel-last','Дуэль: решающий раунд','Кровавая луна, счёт один на один',()=>duel('fire','stone'),async t=>{t.G.PVP.open('fire','stone',true);const D=t.G.PVP.D;D.F.wins[0]=D.F.wins[1]=1;D.F.round=3;t.G.PVP.arena.mood(1,true);await t.until(()=>D.ph==='go',15,16);await t.show()},{still:1}],
-['duel-end','Дуэль: последний удар','Добивание, итоги боя и кнопка «Реванш»',()=>duel('blade','fire'),async t=>{t.G.PVP.open('blade','fire');await t.until(()=>t.G.PVP.D.ph==='go',15,16);const F=t.G.PVP.D.F;F.wins[0]=1;F.men[1].hp=1;F.men[1].burn=2;await t.show()},{still:1}],
+['duel-end','Дуэль: выбор победителя','Кнопки «Пощадить», «Добить», «Казнить» и своя у каждого пути',()=>duel('blade','fire'),duelEnd('blade','fire',0),{still:1}],
+['duel-end-fire','Дуэль: выбор, путь огня','Четвёртая кнопка: ядерная стрела',()=>duel('fire','stone'),duelEnd('fire','stone',0),{still:1}],
+['duel-end-stone','Дуэль: выбор, путь стойкости','Четвёртая кнопка: хребет горы, голыми руками',()=>duel('stone','blade'),duelEnd('stone','blade',0),{still:1}],
+['duel-head','Дуэль: казнь «Снять корону»','Обезглавливание',()=>duel('blade','stone'),duelEnd('blade','stone',0,'head'),{still:1}],
+['duel-half','Дуэль: казнь «Надвое»','Разрубить пополам',()=>duel('blade','fire'),duelEnd('blade','fire',0,'half'),{still:1}],
+['duel-split','Дуэль: казнь «От короны до пят»','Две половины расходятся, между ними виден победитель',()=>duel('blade','stone'),duelEnd('blade','stone',0,'split'),{still:1}],
+['duel-impale','Дуэль: «Вознесение»','Поднять на клинок, путь меча',()=>duel('blade','fire'),duelEnd('blade','fire',0,'impale'),{still:1}],
+['duel-nuke','Дуэль: «Ядерная стрела»','Выстрел в небо и взрыв за спиной, путь огня',()=>duel('fire','stone'),duelEnd('fire','stone',0,'nuke'),{still:1}],
+['duel-back','Дуэль: «Хребет горы»','Голыми руками через колено, путь стойкости',()=>duel('stone','fire'),duelEnd('stone','fire',0,'back'),{still:1}],
+['duel-mercy','Дуэль: «Пощада»','Меч опущен, соперник встаёт',()=>duel('blade','stone'),duelEnd('blade','stone',0,'mercy'),{still:1}],
+['duel-fall','Дуэль: падение короля','Победил бот: последние вздохи короля, потом решение бота',()=>duel('blade','fire'),duelEnd('blade','fire',1),{still:1}],
 ];
 export{PLACES};export const ROWS=PLACES.filter(r=>r.length>1);
