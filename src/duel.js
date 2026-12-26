@@ -83,28 +83,30 @@ export function makeFight(wa,wb,rnd=Math.random){const F={t:0,state:'fight',left
 
 // ===== the king who is led by the game. He knows himself at once, but the other one only as he was a while ago: never less than a quarter of a second.
 // He never looks at the input of the other side. He errs, and he changes his manner when the same blow gets through again and again.
-export const LEVELS={even:{n:'Равный',rt:[.26,.39],wit:.8}};
+// The levels change only his head and hands, never the strength of a blow. rt: how late he sees, wit: how often he finds an answer, pace: the rest between his blows,
+// err: how far he misses the moment, rest: how often he stands and thinks, bite: how readily he uses an opening
+export const LEVELS={easy:{n:'Легко',rt:[.38,.56],wit:.55,pace:1.4,err:1.4,rest:2,bite:.5},even:{n:'Нормально',rt:[.26,.39],wit:.8,pace:1,err:1,rest:1,bite:1},hard:{n:'Сложно',rt:[.25,.31],wit:.86,pace:.88,err:.75,rest:.6,bite:1.25},mad:{n:'Безумно',rt:[.25,.27],wit:1.15,pace:.6,err:.3,rest:0,bite:2.4}};
 const MANNER={blade:{press:.55,wait:.35,far:.1},fire:{press:.3,wait:.25,far:.45},stone:{press:.42,wait:.5,far:.08}};
 // how he answers a blow: weights of [take it on the blade, catch it in time, dash aside, dash away]
 const REPLY={blade:[.3,.3,.3,.1],fire:[.2,.1,.35,.35],stone:[.6,.22,.13,.05]};
-export function makeBot(F,i,level='even',rnd=Math.random){const L=LEVELS[level],me=F.men[i],o=F.men[1-i],R=(a,b)=>a+rnd()*(b-a),pick=w=>{let s=0;for(const k in w)s+=w[k];s*=rnd();for(const k in w)if((s-=w[k])<=0)return k;return Object.keys(w)[0]};
+export function makeBot(F,i,level='even',rnd=Math.random){const L=LEVELS[level]||LEVELS.even,me=F.men[i],o=F.men[1-i],R=(a,b)=>a+rnd()*(b-a),pick=w=>{let s=0;for(const k in w)s+=w[k];s*=rnd();for(const k in w)if((s-=w[k])<=0)return k;return Object.keys(w)[0]};
  const buf=[];let rt=R(...L.rt),rtT=0,seenId=-1,mood='press',moodT=0,plan=null,chain=0,cd=.4,side=1,sideT=0,idle=0,guard=0,got=[],caught=0,wary='',sore=0,cover=0,back=0,shut=0,fake=0;const B={rt:9};
  const change=not=>{const w={...MANNER[me.way]};if(not)w[not]*=.15;if(!me.arrows)w.far*=.15;mood=pick(w);moodT=R(3.5,7.5)};
  // told by the fight what has just happened to him: this he feels himself, there is no delay
- B.feel=e=>{if(e.k==='hit'&&e.who===i&&/^[lf]\d/.test(e.move)){/* struck by a quick blow he covers himself, for the next one may come; caught it: he may answer */sore=min(3,sore+1);if(e.blocked){guard=R(.3,.7);if(rnd()<.8&&me.st>20)back=F.t+R(.25,.31)}else if(rnd()<.3+.2*sore){cover=F.t+R(.25,.36);chain=0}}if(e.k==='hit'&&e.who===i&&!e.blocked){got.push(e.move[0]==='l'&&e.move!=='lunge'||e.move[0]==='f'&&e.move!=='fheavy'?'light':e.move);if(got.length>5)got.shift();if(got.filter(k=>k===got[got.length-1]).length>=3){change(mood);wary=got[got.length-1];got=[];B.shift=(B.shift||0)+1}}if(e.k==='hit'&&e.who!==i&&e.blocked&&++caught>2){caught=0;chain=0;change(mood)}};
+ B.feel=e=>{if(e.k==='hit'&&e.who===i&&/^[lf]\d/.test(e.move)){/* struck by a quick blow he covers himself, for the next one may come; caught it: he may answer */sore=min(3,sore+1);if(e.blocked){guard=R(.3,.7);if(rnd()<.8*min(1.2,L.bite)&&me.st>20)back=F.t+R(.25,.31)}else if(rnd()<.3+.2*sore){cover=F.t+R(.25,.36);chain=0}}if(e.k==='hit'&&e.who===i&&!e.blocked){got.push(e.move[0]==='l'&&e.move!=='lunge'||e.move[0]==='f'&&e.move!=='fheavy'?'light':e.move);if(got.length>5)got.shift();if(got.filter(k=>k===got[got.length-1]).length>=3){change(mood);wary=got[got.length-1];got=[];B.shift=(B.shift||0)+1}}if(e.k==='hit'&&e.who!==i&&e.blocked&&++caught>2){caught=0;chain=0;change(mood)}};
  B.think=()=>{const I={mx:0,mz:0,hit:false,heavy:false,block:false,dash:false,shoot:false,power:false},dt=TICK;
   buf.push({x:o.x,z:o.z,act:o.act,at:o.at,id:o.id,block:o.block,sword:o.sword,stun:o.stun,t:F.t});if(buf.length>50)buf.shift();if(F.t<.03){buf.splice(0,buf.length-1);seenId=-1;plan=null;chain=0;cd=R(.3,.8);got=[];wary='';sore=cover=back=shut=fake=0;change()}
-  if((rtT-=dt)<=0){rtT=R(.6,1.4);rt=R(...L.rt)}const S=buf[max(0,buf.length-1-Math.ceil(rt/dt))],age=F.t-S.t;cd-=dt;moodT-=dt;shut=cl(shut+(S.block?dt:-dt*.8),0,1.6);/* how long the other one has been hiding behind his blade */idle-=dt;guard-=dt;if((sideT-=dt)<0){sideT=R(.8,2.6);side=rnd()<.5?-1:1}if(moodT<0)change();if(shut>1&&mood!=='press'&&me.st>45){mood='press';moodT=2.5}
+  if((rtT-=dt)<=0){rtT=R(.6,1.4);rt=R(...L.rt)}const S=buf[max(0,buf.length-1-Math.ceil(rt/dt))],age=F.t-S.t;cd-=dt/L.pace;moodT-=dt;shut=cl(shut+(S.block?dt:-dt*.8),0,1.6);/* how long the other one has been hiding behind his blade */idle-=dt;guard-=dt;if((sideT-=dt)<0){sideT=R(.8,2.6);side=rnd()<.5?-1:1}if(moodT<0)change();if(shut>1&&mood!=='press'&&me.st>45){mood='press';moodT=2.5}
   const dx=S.x-me.x,dz=S.z-me.z,d=hypot(dx,dz)||.01,ux=dx/d,uz=dz/d,go=(f,s)=>{const l=max(1,hypot(f,s));I.mx=(ux*f+uz*s)/l;I.mz=(uz*f-ux*s)/l};
   // ---- a blow is seen: one answer to one blow, and not always a good one
   if(S.id!==seenId&&age>=.25){seenId=S.id;const k=S.act;if(attack(k)&&k!=='dash'){B.rt=min(B.rt,age+S.at);const M=MOVES[k],kind=/^[lf]\d/.test(k)?'light':k,known=got.filter(q=>q===kind).length+(wary===kind?3:0),near=k==='shoot'||k==='ring'&&d<7||k==='lunge'&&d<9||d<(M.reach||0)+(M.step||0)+.4;
-    const left=M.hit-S.at-age+(k==='shoot'?d/25:k==='ring'?max(0,d-.8)/11:0);if(near&&!me.act&&me.stun<=0&&left>-.05&&rnd()<min(.93,L.wit*(kind==='light'?.8:1)+.13*known)){const w=REPLY[me.way],q=pick({block:w[0]*(k==='heavy'?.35:1)*(me.st>35?1:.2),parry:w[1]*(me.sword?1:0)*(1+.25*known),side:w[2]*(kind==='light'?.5:1.6)*(me.st>25?1:.1),back:w[3]*(k==='shoot'?.1:1)*(me.st>25?1:.1)});
+    const left=M.hit-S.at-age+(k==='shoot'?d/25:k==='ring'?max(0,d-.8)/11:0);if(near&&!me.act&&me.stun<=0&&left>-.05&&rnd()<min(L.wit>1?.98:.93,L.wit*(kind==='light'?.8:1)+.13*known)){const w=REPLY[me.way],q=pick({block:w[0]*(k==='heavy'?.35:1)*(me.st>35?1:.2),parry:w[1]*(me.sword?1:0)*(1+.25*known),side:w[2]*(kind==='light'?.5:1.6)*(me.st>25?1:.1),back:w[3]*(k==='shoot'?.1:1)*(me.st>25?1:.1)});
      // he feels for the moment and misses it by a tenth of a second or so
-     plan={q,at:F.t+(q==='block'?0:q==='parry'?max(0,left-.09+R(-.12,.12)):max(0,left-.16+R(-.1,.1))),s:rnd()<.5?-1:1};chain=0}}}
+     plan={q,at:F.t+(q==='block'?0:q==='parry'?max(0,left-.09+L.err*R(-.12,.12)):max(0,left-.16+L.err*R(-.1,.1))),s:rnd()<.5?-1:1};chain=0}}}
   if(plan&&F.t>=plan.at){const q=plan.q,s=plan.s;plan=null;if(q==='block'||q==='parry'){guard=q==='block'?R(.45,.9):.3;if(rnd()<.45)cd=min(cd,guard)}else{if(q==='side')go(.15,s);else go(-1,.3*s);I.dash=true;cd=min(cd,.28);return I}}
   sore=max(0,sore-dt*.45);if(cover&&F.t>=cover){cover=0;guard=R(.35,.8)}if(back&&F.t>=back){back=0;if(me.stun<=0&&d<3.4){guard=0;cd=0;chain=2+(rnd()*2|0)}}
   if(guard>0){I.block=true;go(0,.4*side);return I}
-  if(idle>0)return I;if(rnd()<dt*.16)idle=R(.15,.45);
+  if(idle>0)return I;if(rnd()<dt*.16*L.rest)idle=R(.15,.45);
   // ---- the sword is on the ground
   if(!me.sword&&!me.act){const sx=me.sx-me.x,sz=me.sz-me.z,l=hypot(sx,sz)||1;if(mood!=='press'||d>2.6){I.mx=sx/l;I.mz=sz/l;return I}}
   // ---- now and then a heavy blow is only a threat
@@ -114,7 +116,7 @@ export function makeBot(F,i,level='even',rnd=Math.random){const L=LEVELS[level],
   if(me.act||me.stun>0){go(.4,side);return I}
   const tired=me.st<30,open=S.stun>0||MOVES[S.act]&&S.at>MOVES[S.act].hit&&d<3.4,start=(n,c)=>{chain=n;cd=c};
   if(me.pow>=100&&cd<=0&&rnd()<dt*2.2&&(me.way==='blade'?d>2.4&&d<6.5:me.way==='fire'?d<4.6:me.hp<me.max*.75||d<3.4)){I.power=true;cd=.6;return I}
-  if(open&&!tired&&d<3.6&&cd<.25&&rnd()<dt*9){if(rnd()<.24&&S.stun>.3)I.heavy=true;else start(1+(rnd()*me.W.chain.length|0),0);cd=.35;return I}
+  if(open&&!tired&&d<3.6&&cd<.25&&rnd()<dt*9*L.bite){if(rnd()<.24&&S.stun>.3)I.heavy=true;else start(1+(rnd()*me.W.chain.length|0),0);cd=.35;return I}
   if(tired){go(d<4.5?-1:0,side*.8);if(d<2.7&&rnd()<dt*1.5)guard=R(.3,.7);return I}
   if(mood==='press'){if(d>2.9)go(1,.25*side);else{go(.2,side*.6);if(cd<=0&&sore>.9&&rnd()<.5){guard=R(.4,.9);cd=guard}else if(cd<=0){if(shut>.45&&rnd()<.85||S.block&&rnd()<.6||rnd()<.17)I.heavy=true;else start(1+(rnd()*me.W.chain.length|0),0);cd=shut>.45?R(.15,.4):R(.45,1.15)}else if(rnd()<dt*(wary==='light'?2.4:1))guard=R(.25,.6)}if(d>5.5&&me.st>70&&rnd()<dt*.8){go(1,.2*side);I.dash=true}}
   else if(mood==='wait'){go(d>4?1:d<3.1?-.8:.05,side*.8);if(cd<=0&&d<4.3){if(rnd()<(shut>.45?.8:.3))I.heavy=true;else start(1+(rnd()*3|0),0);cd=shut>.45?R(.3,.7):R(1,2.1)}if(d<3.2&&rnd()<dt*(wary==='light'?3:1.6))guard=R(.3,.8);if(d>5&&me.arrows&&cd<=0&&rnd()<dt*.7){I.shoot=true;cd=1}}

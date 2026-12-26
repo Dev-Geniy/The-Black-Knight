@@ -9,7 +9,7 @@ export const ARENAS=[
   mirror:[[.03,.045,.09],[.12,.13,.17],1],fly:['ember','glow'],ivy:1,trees:'dead',crest:'skull',top:'teeth',post:'pier',bones:1,rubble:1,litter:[0x5a3a1c,0x6a5a24,0x3c3a18]},
  {id:'snow',n:'Снежный двор',d:'Лёд на плитах и северное сияние над стеной',step:'snow',air:{l_night:.55,l_fire:.2},
   floor:'court',carve:'knot',stone:[.50,.56,.64],wall:[.46,.52,.60],core:0x76808e,cover:'snow',snow:1,lay:.5,pool:1,rune:0x3aa8ff,dirt:0x3a4250,
-  lamp:.62,fire:0xffa050,sun:[0xc4dcff,2.3,28,34,-26],hemi:[0x9ab8ea,0x4a5a78,1.35],fog:[24,105,0x1c2c44],
+  lamp:.40,fire:0xffa050,sun:[0xc4dcff,2.3,28,34,-26],hemi:[0x9ab8ea,0x4a5a78,1.35],fog:[24,105,0x1c2c44],
   sky:{top:[.008,.018,.050],hor:[.085,.135,.215],glow:[.03,.06,.09],hill:[.050,.072,.105],moon:[.55,.34,-.76],mc:[.82,.92,1],disc:.9988,stars:1.2,cloud:.12,aurora:1,cap:1},
   mirror:[[.05,.09,.17],[.20,.27,.36],1],fly:['ember','snow'],ivy:0,trees:'firs',crest:'shield',top:'teeth',post:'pier',bones:0,rubble:1,ruin:0},
  {id:'forge',n:'Кузня у лавы',d:'Чёрный базальт, а в щелях между плитами огонь',step:'stone',air:{l_volcano:.5,l_fire:.4},
