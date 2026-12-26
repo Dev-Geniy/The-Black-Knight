@@ -1,6 +1,6 @@
 // ===== the caves behind Solvik: a labyrinth of low passages between chambers, cut out of the rock by one distance function.
 // The same function gives the walls, the floor under the elbows, the place for the camera and the shade in the corners
-import * as THREE from 'three';
+import * as THREE from 'three';import {Lamp} from './lamps.js';
 import {PLAIN} from './detail.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {Kit,B,C,SP,K,CP,rockTex,rockN,stoneTex,stoneN,woodTex,woodB,dotTex,phone} from './world.js';
@@ -112,7 +112,7 @@ export function buildCave(){const g=new THREE.Group(),c=phone?.34:.27,rockM=TRI(
    const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.setAttribute('color',new THREE.BufferAttribute(Cq,3));G.setIndex(T);G.computeBoundingSphere();const o=new THREE.Mesh(G,rockM);o.receiveShadow=true;g.add(o);parts.push(o);yield}};
  // ---- light: where it comes from. Only the three nearest places really shine
  const LAMP=[[0,4.6,0,0x9fbcff,46,13],[0,1.2,.6,0x9fbcff,7,8],[6.6,.1,-7.6,0x3fe0cc,5,7],[4.5,2.6,-17,0x9fbcff,40,13],[9.3,-1,-20.8,0x3fe0cc,5,7],[13.2,-.6,-24.2,0x3fe0cc,4.5,7],[20.6,-.2,-18.4,0x3fe0cc,4.5,7],[26.4,1.6,-9,0xff7a30,10,9,1],[28,1.5,-24.5,0x86a4e8,15,11],[25,-1.4,-29.6,0x3fe0cc,4,7],[22.3,-1.5,-34.3,0x3fe0cc,4.5,7],[11.6,-1.6,-40.6,0xff3c18,17,10,2],[17.4,-1.7,-35.9,0x3fe0cc,5,8],[11.4,-1.3,-36.9,0xff3c18,8,8,2],[11,4.6,-48,0x9ab8ff,44,15],[11,-.7,-52.7,0xff3214,17,9,2],[16.4,-1.7,-56.2,0xc6d6ff,16,9],[21.4,-.6,-60.4,0xb8ccff,12,10],[27.6,1.7,-65,0xd6e2ff,34,12],[-12.6,-.4,-15.4,0x5fe0d0,7,8]].map(([x,y,z,c,i,r,f])=>({p:V(x,y,z),c:new THREE.Color(c),i,r,f:f||0}));
- const PL=[0,1,2].map(()=>{const l=new THREE.PointLight(0,0,10,1.6);l.lamp=null;g.add(l);return l});
+ const PL=[0,1,2].map(()=>{const l=new Lamp(0,0,10,1.6);l.lamp=null;g.add(l);return l});
  const shaftM=(c,k)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false,uniforms:{t:{value:0},c:{value:new THREE.Color(c)},k:{value:k}},vertexShader:'varying vec2 u;varying float f;void main(){u=uv;vec4 p=modelViewMatrix*vec4(position,1.);f=abs(dot(normalize(normalMatrix*normal),normalize(p.xyz)));gl_Position=projectionMatrix*p;}',fragmentShader:'uniform float t,k;uniform vec3 c;varying vec2 u;varying float f;void main(){float s=.7+.3*sin(u.x*44.+sin(t*.23+u.x*17.)*2.);gl_FragColor=vec4(c*pow(f,2.)*s*k*smoothstep(0.,.35,u.y)*(.25+.75*u.y*u.y),1.);\n#include <colorspace_fragment>\n}'}),SH=[],shaft=(x,y,z,r0,r1,h,c,k,rx=0,rz=0)=>{const G=new THREE.CylinderGeometry(r0,r1,h,24,1,true);G.translate(0,-h/2,0);const m=new THREE.Mesh(G,shaftM(c,k));m.position.set(x,y,z);m.rotation.set(rx,0,rz);m.frustumCulled=false;m.renderOrder=3;g.add(m);SH.push(m);return m};
  shaft(0,9,0,1.15,1.75,9,0x7f9fe0,.5);shaft(4.1,3.6,-16.6,.16,1.3,5.4,0x86a6f0,.75,.12,-.1);shaft(5.3,3.3,-17.9,.1,.7,5,0x86a6f0,.5,-.1,.12);shaft(28.3,2,-24.2,.1,.75,4,0x7f9fe0,.42,.1,.16);
  // the sky over the shaft, and the day that waits at the end of the last passage

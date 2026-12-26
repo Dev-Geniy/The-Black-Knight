@@ -7,7 +7,7 @@ import {fatherEye} from './eye.js';
 import {boulder,rockMat} from './rock.js';
 import {makeEpilogue} from './epilogue.js';import {fetchGlb} from './glb.js';
 import {credits} from './credits.js';import {after8} from './act8talk.js';
-import * as THREE from 'three';
+import * as THREE from 'three';import {Lamp} from './lamps.js';
 import {PEOPLE} from './folk.js';
 import {trophyModel,trophyLive,TROPHY} from './trophy.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},rnd=(a,b)=>a+Math.random()*(b-a),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),{sin,cos,hypot,PI,min,max,abs}=Math;
@@ -27,7 +27,7 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
  function body(){if(K)return;K=X.buildKing();rig=X.makeKing(K);K.carry(0);g=new THREE.Group();g.add(K.g);g.scale.setScalar(1.85);g.visible=false;scene.add(g);
   for(const m of[K.cape,K.tab])if(m&&m.material){m.material.color.setHex(0x3a0a04);m.material.emissive&&m.material.emissive.setHex(0x4a0c02)}/* the other eye of the family burns in the father's helm: his son has the left one */K.eyes.own=true;K.eyes.set(0,1);K.eyes.tint(1.25,.16,.02);
   const cr=new THREE.Group(),cm=new THREE.MeshStandardMaterial({color:0x1a1412,roughness:.6,metalness:.5,emissive:0x5a1404,flatShading:true});for(let i=0;i<9;i++){const a=i/9*2*PI,s=new THREE.Mesh(new THREE.ConeGeometry(.028,.14+(i%2)*.07,4),cm);s.position.set(sin(a)*.11,.25,cos(a)*.11);s.rotation.set(cos(a)*.18,0,-sin(a)*.18);cr.add(s)}const ring=new THREE.Mesh(new THREE.TorusGeometry(.115,.018,5,18),cm);ring.rotation.x=PI/2;ring.position.y=.2;cr.add(ring);(K.head||K.g).add(cr)}
- const lamp=new THREE.PointLight(0xff6a20,0,30,1.6);scene.add(lamp);
+ const lamp=new Lamp(0xff6a20,0,30,1.6);scene.add(lamp);
  // ---- helpers
  const hitKing=(n,x,q,up=7,push=.3)=>{if(!X.kingUp()||S.dash>0||S.cine||st==='memory')return false;S.hp-=n*X.DF().d;X.hurt();S.shake=max(S.shake,.7);X.thud(1,40);const a=Math.atan2(hero.position.x-x,hero.position.z-q);S.vy=up;S.air=true;S.airT=0;S.dash=push;S.dashAll=push;S.dashDir=a;S.dashHit=S.dashHit||new Set();return true};
  const dust=(x,z,n,col=0x2a2220)=>{for(let i=0;i<n;i++){const a=rnd(0,6.28),r=rnd(0,2);fx.push({o:X.puff(V(x+sin(a)*r,Y+rnd(.2,1.2),z+cos(a)*r),col,rnd(.8,1.8),.6),t:rnd(.6,1.3),s:1.6,mat:1,v:V(sin(a)*2.5,rnd(.6,2.5),cos(a)*2.5)})}};

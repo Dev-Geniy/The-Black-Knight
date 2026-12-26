@@ -1,7 +1,7 @@
 // ===== the beginning: a prologue in a dark throne room, then one ordinary day of Eirik, seventeen, apprentice to
 // Ulf the smith in Solvik, and the Night of Ash that ends it. The king's armour is not on him yet: he is a boy with a
 // hammer, and the people he meets that day are the ones he will lose or keep.
-import * as THREE from 'three';
+import * as THREE from 'three';import {Lamp} from './lamps.js';
 import {zombieModel,foeAnim,boneAt,boneDir,palmAt,BONE} from './foes.js';
 import * as HM from './hammer.js';
 import {makeTrail} from './blood.js';
@@ -44,8 +44,8 @@ export function makeTale(X){const {S,hero,scene,FX,fx,cam}=X,H=(x,z)=>X.ISL.H(x,
   const coal=put(new THREE.CircleGeometry(.5,14),new THREE.MeshBasicMaterial({color:0xff6a18,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}),'forge',[-.85,1.0,-.85],[-PI/2,0,0]);props.coal=coal;
   iron=put(new THREE.BoxGeometry(.34,.045,.075),new THREE.MeshBasicMaterial({color:0x331a10}),'anvil',[0,.885,0]);
   {const [x,z]=P('pit');props.pit=makePit(x,z,H);props.add(props.pit.g)}
-  const l=new THREE.PointLight(0xff7a2a,0,14,1.6);const [fx_,fz]=P('forge');l.position.set(fx_,H(fx_,fz)+2.2,fz);props.add(l);props.light=l;
-  const fl=new THREE.PointLight(0xff8a3a,0,16,1.6);const [bx,bz]=P('fire');fl.position.set(bx,H(bx,bz)+1.6,bz);props.add(fl);props.fire=fl;props.flames=new THREE.Group();for(let i=0;i<4;i++){const f=new THREE.Mesh(flameG,flameM);f.position.set(bx+[0,.25,-.22,.05][i],H(bx,bz)+.35,bz+[0,.1,.05,-.25][i]);f.scale.setScalar([1.7,1.1,1.2,1][i]);f.frustumCulled=false;f.renderOrder=4;props.flames.add(f)}props.flames.visible=false;props.add(props.flames)}
+  const l=new Lamp(0xff7a2a,0,14,1.6);const [fx_,fz]=P('forge');l.position.set(fx_,H(fx_,fz)+2.2,fz);props.add(l);props.light=l;
+  const fl=new Lamp(0xff8a3a,0,16,1.6);const [bx,bz]=P('fire');fl.position.set(bx,H(bx,bz)+1.6,bz);props.add(fl);props.fire=fl;props.flames=new THREE.Group();for(let i=0;i<4;i++){const f=new THREE.Mesh(flameG,flameM);f.position.set(bx+[0,.25,-.22,.05][i],H(bx,bz)+.35,bz+[0,.1,.05,-.25][i]);f.scale.setScalar([1.7,1.1,1.2,1][i]);f.frustumCulled=false;f.renderOrder=4;props.flames.add(f)}props.flames.visible=false;props.add(props.flames)}
  // two lamps are enough for the whole first act: whatever burns nearest takes them
  const lamps=()=>[props.fire,props.light],lampsBack=()=>{if(!props)return;for(const [l,k,h,c,d] of[[props.light,'forge',2.2,0xff7a2a,14],[props.fire,'fire',1.6,0xff8a3a,16]]){const [x,z]=P(k);l.position.set(x,H(x,z)+h,z);l.color.setHex(c);l.distance=d;l.intensity=0}};
  const shine=(L,h=hero.position)=>{L.sort((a,b)=>hypot(a[0]-h.x,a[2]-h.z)-hypot(b[0]-h.x,b[2]-h.z));lamps().forEach((l,i)=>{const q=L[i];if(!q){l.intensity=0;return}l.position.set(q[0],q[1],q[2]);l.intensity=q[3]})};
@@ -63,7 +63,7 @@ export function makeTale(X){const {S,hero,scene,FX,fx,cam}=X,H=(x,z)=>X.ISL.H(x,
    black(){const b=document.createElement('div');b.style.cssText='position:fixed;inset:0;background:#000;z-index:45;pointer-events:none;opacity:0';document.body.appendChild(b);return b},
    play(c){c.t=0;c.off=()=>{document.querySelectorAll('.nightBlk').forEach(e=>e.remove())};cine=c;return c},stop(c){if(cine===c)cine=null},
    lost(){setStep(10);const u=who('ulf');if(u){const h=hero.position;u.g.position.set(h.x+1.6,H(h.x+1.6,h.z),h.z);[u.tx,u.tz]=P('pit')}}});
-  setStep(9);X.talk();goal('Защити мать и Лив',{now:1,then:()=>{if(step_===9&&!S.talkOn)X.talk('Колокол! С холмов идёт Орда с факелами. Мертвецы ищут живых.','Мать хватает Лив за руку и бежит к дому.')}})}
+  setStep(9);X.talk();goal('Защити мать и Лив',{now:1,then:()=>{if(step_===9&&night&&!cine)night.prelude()}})}
  function nightEnd(){night.end();night=null}
  // ---- what the boy can do with K
  function near(h){if(!S.isle||!step_||step_<2||cine)return null;if(D_())return D_().near();const d=k=>{const [x,z]=P(k);return{x,z}};
@@ -95,26 +95,56 @@ export function makeTale(X){const {S,hero,scene,FX,fx,cam}=X,H=(x,z)=>X.ISL.H(x,
  // the iron: it glows and cools, a good blow shapes it
  function strike(){if(bl){if(bl.t>bl.T*.45)bl.more=1;return}swing('anvil');bl.anvil=()=>{const df=!!days&&days.forging;if(!df&&!(dawn&&dawn.forging))return;const k=.5+.5*sin(glowT*2.4),[ax,az]=P('anvil'),p=V(ax,H(ax,az)+.93,az);
    if(k>.45){good++;X.hammerSnd('anvil',.55);X.shake(.12);FX.sparks(p,34,[3,1.4,.4],6,.1,.6);X.flashAt(p,14,0xff8a3a);if(df){good%=3;days.forged(1)}if(iron)iron.scale.set(1+good*.1,max(.5,1-good*.09),1+good*.05);if(!df&&good>=5){S.taleShoe=1;dawn.forged()}}else{X.hammerSnd('dull',.5);X.shake(.05);X.banner('Железо остыло: бей, пока светится')}}}
- // ---- the evening: everyone sits round the fire for the last time. The camera goes slowly about them
- function evening(then,said){X.fade();S.clock=Math.floor(S.clock)+.688;step_=8.5;t=0;const [fx_,fz]=P('fire'),A=[['ulf',.5,1.9,1],['asne',1.25,2,1],['liv',1.68,1.75,1],['eirik',2.35,1.9,1],['tora',3.1,1.9,1],['sven',3.95,2.1,1],['orm',4.7,2.2,0],['ingrid',5.6,1.55,0],['gunnar',2.7,4.6,0]],men=[];
-  for(const [k,a,r,sit] of A){const o=k==='eirik'?me:who(k)||fig(k,fx_,fz);const x=fx_+sin(a)*r,z=fz+cos(a)*r;o.g.position.set(x,H(x,z)-(sit?.02:0),z);o.tx=x;o.tz=z;o.g.rotation.y=k==='gunnar'?a+.5:Math.atan2(fx_-x,fz-z);o.g.visible=true;o.sit=sit;o.k0=k;men.push(o)}
-  const c=cine={men,t:0,T:15,eve:1,run(dt){c.t+=dt;const T=c.t;props.flames.visible=true;props.fire.intensity=26+6*sin(T*9)+4*sin(T*23);X.sun.intensity*=.55;const e=sm(T/c.T),a=3.9+e*1.9,r=5.6-2*sm((T-5)/8),b=[[5.6,1.55,1.5],[1.6,1.9,.8]][T<9?0:1];
-    const cx=fx_+sin(a)*r,cz=fz+cos(a)*r;cam.position.set(cx,H(cx,cz)+1.75-.45*e,cz);const l=V(fx_,H(fx_,fz)+.95,fz),q=V(fx_+sin(b[0])*b[1],H(fx_,fz)+b[2],fz+cos(b[0])*b[1]);l.lerp(q,.55*sm((T-(T<9?2:9))/3));if(T>=9)l.lerp(V(fx_+sin(5.6)*1.55*.45,H(fx_,fz)+1.25,fz+cos(5.6)*1.55*.45),1-sm((T-9)/2.4));cam.lookAt(l);cam.updateMatrixWorld();
-    for(const o of men){const w=sin(T*.9+o.tx*3),k=o.k0;o.cp=k==='ingrid'?{w:1,ax:[-.55-.18*sin(T*1.1),-.7+.2*sin(T*1.1+.6)],az:[-.25,.3],el:[-.8,-.7],tilt:.02+.02*w,hx:-.12+.08*sin(T*.7),jaw:.12+.16*max(0,sin(T*5.2))*max(0,sin(T*.9+.4)),soft:1}:o.sit?{w:1,kneel:1,ax:[-.75,-.75],az:[-.1,.1],el:[-1,-1],tilt:.12+.03*w,hx:.05+.05*w,jaw:.02,soft:1}:null;foeAnim(o,dt,{})}
-    if(hammer)hammer.visible=false;held(dt);if(Math.random()<dt*9)fx.push({o:X.puff(V(fx_+rnd(-.3,.3),H(fx_,fz)+1.2,fz+rnd(-.3,.3)),0xff8a30,rnd(.03,.07),1,true),t:rnd(.8,1.6),s:.02,mat:1,v:V(rnd(-.4,.4),rnd(1.2,2.2),rnd(-.4,.4))});if(T>c.T)c.end()},
-   end(){if(cine!==c)return;cine=null;props.flames.visible=false;for(const o of men){o.cp=null;o.sit=0;if(!then&&['ingrid','tora','gunnar'].includes(o.k0))drop(o)}X.fade();const [hx,hz]=P('fire');hero.position.set(hx-1.5,H(hx-1.5,hz-2),hz-2);if(then){step_=2;then()}else nightStart()}};
-  X.talk(...said)}
+ // ---- the evening: everyone sits round the fire for the last time. Each line has its own picture: all of them, the singer, the blind one and the jarl, the little one
+ function evening(then,said=[]){X.fade();S.clock=Math.floor(S.clock)+.688;step_=8.5;t=0;const [fx_,fz]=P('fire'),A=[['ulf',.5,1.95,1],['asne',1.2,2,1],['liv',1.68,1.75,1],['eirik',2.35,1.95,1],['tora',3.1,1.9,1],['sven',3.95,2.1,1],['orm',4.7,2.2,1],['ingrid',5.6,1.8,0],['gunnar',2.55,6.2,0]],men=[],by={};
+  const pol=(a,r,y,o=V())=>{const x=fx_+sin(a)*r,z=fz+cos(a)*r;return o.set(x,H(x,z)+y,z)},stand=(o,a,r,ry,sit)=>{const q=pol(a,r,sit?-.02:0);o.g.position.copy(q);o.tx=q.x;o.tz=q.z;o.sit=sit;o.g.rotation.y=ry??Math.atan2(fx_-q.x,fz-q.z)};
+  for(const [k,a,r,sit] of A){const o=k==='eirik'?me:who(k)||fig(k,fx_,fz);stand(o,a,r,k==='gunnar'?a+.35:undefined,sit);o.g.visible=true;o.k0=k;by[k]=o;men.push(o)}
+  let i=-1,lt=0,shot=-1,q=0;const l=V(),flat=P('fire'),turnTo=(o,p,dt)=>{const d=Math.atan2(p.x-o.g.position.x,p.z-o.g.position.z)-o.g.rotation.y;o.g.rotation.y+=Math.atan2(sin(d),cos(d))*min(1,dt*3)};
+  const c=cine={men,t:0,T:60,eve:1,run(dt){c.t+=dt;lt+=dt;const T=c.t;if(i<0||!S.talkOn&&lt>1.3){i++;lt=0;if(i>=max(1,said.length))return c.end();if(said[i])X.talk(said[i])}
+    props.flames.visible=true;props.fire.intensity=22+5*sin(T*9)+3*sin(T*23);X.sun.intensity*=.55;const kind=i===2&&lt>3.4?2.5:i;if(kind!==shot){shot=kind;q=0;if(kind===3){stand(by.ingrid,1.98,2.5,undefined,0);by.ingrid.g.rotation.y=1.68+PI+.35}}q+=dt;const e=sm(q/7);
+    if(shot===1){cam.position.copy(pol(.12-.16*e,1.2,1.62));cam.lookAt(pol(5.6,1.8,1.5,l))}// the singer: the fire is on her face
+    else if(shot===2){cam.position.copy(pol(2.25+.12*e,.98,1.22));cam.lookAt(pol(3.1,1.95,.98,l))}// blind Tora listens
+    else if(shot===2.5){const g=by.gunnar.g,a=g.rotation.y;cam.position.set(g.position.x+sin(a+.75)*(1.75-.25*e),g.position.y+1.66,g.position.z+cos(a+.75)*(1.75-.25*e));cam.lookAt(l.set(g.position.x-cos(a)*.25,g.position.y+1.55,g.position.z+sin(a)*.25))}// the jarl stands apart
+    else if(shot===3){cam.position.copy(pol(1.1+.1*e,.85-.1*e,1.5));cam.lookAt(pol(1.8,2.1,.92,l))}// the little one asks for one more
+    else{const a=5.05+.5*e,r=7.6-1.1*e;cam.position.copy(pol(a,r,2.5-.35*e));cam.lookAt(pol(0,0,.95,l))}
+    cam.updateMatrixWorld();
+    const sing=sin(T*1.1),u=max(0,sin(T*5.2))*max(0,sin(T*.9+.4)),on=i<2||i===2;
+    for(const o of men){const w=sin(T*.9+o.tx*3),k=o.k0;let cp;
+     if(k==='ingrid')cp=shot===3?{w:1,ax:[-.5,-.95],az:[-.2,.2],el:[-.7,-.45],tilt:.3,hx:.22,jaw:.05+.14*max(0,sin(q*8))*max(0,sin(q*2)),soft:1}:{w:1,ax:[-.55-.18*sing,-.7+.2*sin(T*1.1+.6)],az:[-.25,.3],el:[-.8,-.7],tilt:.02+.02*w,hx:-.12+.08*sin(T*.7),jaw:on?.1+.18*u:.03,soft:1};
+     else if(k==='gunnar')cp={w:.9,ax:[.15,.15],az:[-.35,.35],el:[-1.5,-1.5],tilt:.02,hx:-.06,jaw:.02,soft:1};
+     else if(k==='tora')cp={w:1,kneel:1,ax:[-.55,-.55],az:[.1,-.1],el:[-1.2,-1.2],tilt:.1+.05*sing,hx:-.18+.05*sin(T*1.1),jaw:.02,soft:1};
+     else if(k==='liv'){cp=shot===3?{w:1,kneel:1,ax:[-1.25-.15*sin(q*5),-1.15],az:[.1,-.05],el:[-.7,-.7],tilt:-.03,hx:-.32,jaw:.05+.16*max(0,sin(q*9))*(q<3?1:0),soft:1}:{w:1,kneel:1,ax:[-.7,-.7],az:[.25,-.25],el:[-1.3,-1.3],tilt:.1+.06*sing,hx:-.1,jaw:.03,soft:1};turnTo(o,shot===3?by.ingrid.g.position:{x:flat[0],z:flat[1]},dt)}
+     else cp={w:1,kneel:1,ax:[-.55-.1*w,-.6],az:[.02,-.02],el:[-.95,-1.05],tilt:.1+.04*w,hx:.03+.06*sin(T*1.1+o.tx),jaw:.02,soft:1};
+     o.cp=cp;foeAnim(o,dt,{at:shot===3&&k!=='gunnar'&&k!=='ingrid'?by.liv.g.position.toArray():k==='tora'||k==='gunnar'||k==='ingrid'?undefined:by.ingrid.g.position.toArray()})}
+    // the others sit further off: they sway with the song, some beat the time with the palm
+    if(dawn)for(const o of dawn.men)if(!men.includes(o)&&o.g.visible){const w=sin(T*1.1+o.tx),b=max(0,sin(T*2.2));o.cp=o.sit?{w:1,kneel:1,ax:[-.55,-.6-(o.tone_=o.tone_??(Math.random()<.4?1:0))*.25*b],az:[.05,-.05],el:[-.95,-1.05+.2*o.tone_*b],tilt:.09+.04*w,hx:.02+.05*w,jaw:.02,soft:1}:{w:.9,ax:[-.5,-.5],az:[.5,-.5],el:[-1.75,-1.75],tilt:.03*w,hx:.05,jaw:.02,soft:1}}
+    if(hammer)hammer.visible=false;held(dt);if(Math.random()<dt*9)fx.push({o:X.puff(V(fx_+rnd(-.3,.3),H(fx_,fz)+1.2,fz+rnd(-.3,.3)),0xff8a30,rnd(.03,.07),1,true),t:rnd(.8,1.6),s:.02,mat:1,v:V(rnd(-.4,.4),rnd(1.2,2.2),rnd(-.4,.4))})},
+   end(){if(cine!==c)return;cine=null;X.talk();props.flames.visible=false;for(const o of men){o.cp=null;o.sit=0;if(!then&&['ingrid','tora','gunnar'].includes(o.k0))drop(o)}X.fade();const [hx,hz]=P('fire');hero.position.set(hx-1.5,H(hx-1.5,hz-2),hz-2);if(then){step_=2;then()}else nightStart()}}}
  // ---- what is in his hand: the shoe for the mare, the log, the dragon; later the dragon is in Liv's
  let thing=null,thingK='';function held(){const k=dawn&&dawn.held()||((dawn||step_>=8)&&step_<11&&S.toy?'liv':'');if(k!==thingK){if(thing&&!(k===''&&thingK==='liv'))scene.remove(thing);thingK=k;thing=null;
    if(k==='shoe'){thing=new THREE.Mesh(new THREE.TorusGeometry(.075,.016,6,16,4.6),new THREE.MeshStandardMaterial({color:0x6a6c74,roughness:.4,metalness:.8}))}else if(k==='log'){thing=new THREE.Mesh(new THREE.CylinderGeometry(.055,.06,.34,9),new THREE.MeshStandardMaterial({color:0x8a6844,roughness:1}))}else if(k){thing=woodDragon();thing.scale.setScalar(.3)}if(thing)scene.add(thing)}
   if(!thing)return;const o=k==='liv'?who('liv'):me;thing.visible=!!o&&o.g.visible;if(!thing.visible)return;if(o.fell){return}if(o.cp===FALL){o.fell=1;const p=o.g.position,x=p.x+.75,z=p.z+.35;thing.position.set(x,H(x,z)+.06,z);thing.rotation.set(.1,1.1,1.35);return}
   palmAt(o,k==='liv'?BONE.HAR:BONE.HAL,v);thing.position.copy(v);if(k==='shoe')thing.rotation.set(1.1,o.g.rotation.y,.4);else if(k==='log')thing.rotation.set(1.35,0,o.g.rotation.y);else{thing.position.y+=.02;thing.rotation.set(-.15,o.g.rotation.y+.5,0)}}
  // at the cliff: the smith holds the way behind the boy and says what he has kept to himself for twenty years
- function warn(){X.fade();step_=11;t=0;if(night)night.hold();S.taleNight=1;const [x,z]=P('pit'),c=VC(),a=Math.atan2(c[0]-x,c[1]-z),u=who('ulf')||fig('ulf',x,z),h=hero.position,q=(o,d,k)=>{const X_=x+sin(a+k)*d,Z_=z+cos(a+k)*d;o.set(X_,H(X_,Z_),Z_)};q(u.g.position,2.5,-.5);q(h,2.7,.35);u.nt=null;u.fear=0;u.tx=u.g.position.x;u.tz=u.g.position.z;u.cp={w:1,kneel:1,ax:[-.5,-.95],az:[-.1,-.35],el:[-.5,-1.5],tilt:.28,hx:-.12,jaw:.12,soft:1};u.stay=1;
-  const L=V(),A_=V(),B_=V();const k=cine={men:[u,me],t:0,T:17,run(dt){k.t+=dt;const T=k.t,p=u.g.position,m=me.g;m.visible=true;m.position.copy(h);m.rotation.y=Math.atan2(p.x-h.x,p.z-h.z);me.cp={w:1,ax:[-.2,-.2],az:[-.1,.1],el:[-.5,-.5],tilt:.12,hx:.22,jaw:.02,soft:1};u.g.rotation.y=Math.atan2(h.x-p.x,h.z-p.z)-.35*sm((T-5.4)/1.2)*(1-sm((T-11)/1.2));u.cp.jaw=.08+.16*max(0,sin(T*8))*max(0,sin(T*1.7));if(hammer)hammer.visible=false;foeAnim(u,dt,{});foeAnim(me,dt,{});
-    if(props&&props.pit)props.pit.light(.34);const y=H(x,z),e=sm(T/17);if(T<5.2){const s=sm(T/5.2);A_.set(x+sin(a-.12)*(6.9-1.1*s),y+2.2-.5*s,z+cos(a-.12)*(6.9-1.1*s));B_.set(x+sin(a)*1.2,y+.7,z+cos(a)*1.2)}else if(T<11){const s=sm((T-5.2)/5.8);A_.set(x+sin(a+PI*.86)*(3.3-.4*s),y+2.5+.25*s,z+cos(a+PI*.86)*(3.3-.4*s));B_.set(x+sin(a)*(.2+.9*s),y+.2+.5*s,z+cos(a)*(.2+.9*s))}else{const s=sm((T-11)/6);A_.copy(h).lerp(p,.42);A_.x+=sin(a+.9)*(1.9-.3*s);A_.z+=cos(a+.9)*(1.9-.3*s);A_.y=p.y+1.15;B_.copy(p);B_.y+=1.02}cam.position.copy(A_);cam.position.y=max(cam.position.y,H(A_.x,A_.z)+.5);cam.lookAt(B_);cam.updateMatrixWorld();if(T>k.T)k.end()},
-   off(){},end(){if(cine!==k)return;cine=null;if(night)nightEnd();S.taleNight=0;daysGo()}};
-  X.talk('За деревней, у обрыва, среди камней чернеет провал.','Ульф: «Старая пещера. Я запер в ней то, что не смог уничтожить. Двадцать лет оно зовёт меня по ночам».','Ульф: «Услышишь голос, не отвечай. Он ждёт тебя. Он всегда ждал». Эйрик: «Кто?» Ульф не отвечает.')}
+ function warn(){X.fade();step_=11;t=0;if(night)night.hold();S.taleNight=1;const [x,z]=P('pit'),c=VC(),a=Math.atan2(c[0]-x,c[1]-z),u=who('ulf')||fig('ulf',x,z),h=hero.position,q=(o,d,k)=>{const X_=x+sin(a+k)*d,Z_=z+cos(a+k)*d;return o.set(X_,H(X_,Z_),Z_)};q(u.g.position,2.5,-.5);q(h,2.7,.35);u.nt=null;u.fear=0;u.tx=u.g.position.x;u.tz=u.g.position.z;u.cp={w:1,kneel:1,ax:[-.5,-.95],az:[-.1,-.35],el:[-.5,-1.5],tilt:.28,hx:-.12,jaw:.12,soft:1};u.stay=1;
+  // four lines, four pictures: the hole among the stones; the hole looks at the boy; the smith holds him by the shoulder; behind them their village burns and somebody laughs
+  const W_=['За деревней, у обрыва, среди камней чернеет провал.','Ульф: «Старая пещера. Я запер в ней то, что не смог уничтожить. Двадцать лет оно зовёт меня по ночам».','Ульф: «Услышишь голос, не отвечай. Он ждёт тебя. Он всегда ждал». Эйрик: «Кто?» Ульф не отвечает.','Над деревней катится тяжёлый смех. Люди так не смеются.'],A_=V(),B_=V(),A0=h.clone(),U0=u.g.position.clone(),R1=q(V(),1.95,.12),U1=V(),PG=props&&props.pit;let i=-1,lt=0,red=0,hm_=0;
+  {const e=Math.atan2(U0.x-R1.x,U0.z-R1.z);U1.set(R1.x+sin(e)*.82,0,R1.z+cos(e)*.82);U1.y=H(U1.x,U1.z)}
+  const k=cine={men:[u,me],t:0,T:99,run(dt){k.t+=dt;lt+=dt;if(i<0||!S.talkOn&&lt>1.4){i++;lt=0;if(i>=W_.length)return k.end();X.talk(W_[i]);if(i===3){X.sfx('roar',.42,.42,.04);X.after(1.1,()=>cine===k&&X.sfx('roar',.3,.5,.04));X.shake(.12)}}
+    const p=u.g.position,m=me.g,y=H(x,z),go=i===1?sm((lt-2.6)/2.2):i>1?1:0,st=i>=2?1:0,back=i===3?sm(lt/1.3):0;m.visible=true;h.lerpVectors(A0,R1,go);h.y=H(h.x,h.z);m.position.copy(h);p.lerpVectors(U0,U1,i===2?sm(lt/.55):i>2?1:0);p.y=H(p.x,p.z);
+    const toPit=Math.atan2(x-h.x,z-h.z),toU=Math.atan2(p.x-h.x,p.z-h.z),ry=i===0?toU:i===1?toPit:i===2?toPit+Math.atan2(sin(toU-toPit),cos(toU-toPit))*.8*sm((lt-.5)/.7):a;m.rotation.y+=Math.atan2(sin(ry-m.rotation.y),cos(ry-m.rotation.y))*min(1,k.t<.1?1:dt*4);
+    const uy=i<3?Math.atan2(h.x-p.x,h.z-p.z)-(i===0?.35*sm((lt-2)/1.2):0):a-.25;u.g.rotation.y+=Math.atan2(sin(uy-u.g.rotation.y),cos(uy-u.g.rotation.y))*min(1,k.t<.1?1:dt*(i===2?8:3));
+    const walk_=go>0&&go<1?sin(lt*7):0;me.cp={w:.9,ax:[-.2+.3*walk_-.15*back,-.2-.3*walk_],az:[-.1,.1],el:[-.5,-.5],tilt:.1+.12*go*(1-back),hx:i===1?.35:.08,jaw:i===2&&lt>5?.14:.04,soft:1};
+    const talk_=S.talkOn&&i>0&&i<3?.08+.16*max(0,sin(k.t*8))*max(0,sin(k.t*1.7)):.05;u.cp=st&&i===2?{w:1,ax:[-1.2,-1.25],el:[-.4,-.4],tilt:.12,hx:.02,jaw:talk_,soft:1,grab:{x:h.x+(p.x-h.x)*.26,y:h.y+1.27,z:h.z+(p.z-h.z)*.26}}:i===3?{w:1,ax:[-.35,-.5],az:[-.1,.15],el:[-.6,-.9],tilt:.24,hx:-.05,jaw:.06,soft:1}:{w:1,kneel:1,ax:[-.5,-.95],az:[-.1,-.35],el:[-.5,-1.5],tilt:.28+.03*sin(k.t*2.2),hx:-.12,jaw:talk_,soft:1};
+    if(hammer)hammer.visible=false;foeAnim(u,dt,{});foeAnim(me,dt,i===1?{at:[x,y-.6,z]}:{});
+    // it breathes down there, slowly, like somebody asleep
+    red+=((i===1||i===2&&lt<1.5?1:.15)-red)*min(1,dt*1.2);const br=.5+.5*sin(k.t*1.35);if(PG)PG.m.uniforms.l.value.setRGB(.3+.6*red*br,.3-.06*red,.34-.12*red);if((i===1||i===2)&&(hm_-=dt)<=0){hm_=2.3;X.beep(41,1.1,'sine',.09,.8)}
+    if(i<=0){const s=sm(lt/5.2);A_.set(x+sin(a-.12)*(6.9-1.1*s),y+2.2-.5*s,z+cos(a-.12)*(6.9-1.1*s));B_.set(x+sin(a)*1.2,y+.7,z+cos(a)*1.2)}
+    else if(i===1){const s=sm(lt/6.5);A_.set(x+sin(a+PI*.9)*(3.1-.5*s),y+2.35-.35*s,z+cos(a+PI*.9)*(3.1-.5*s));B_.set(x+sin(a)*(.5+.8*s),y+.35+.45*s,z+cos(a)*(.5+.8*s))}
+    else if(i===2){const s=sm(lt/8),mx=(h.x+p.x)/2,mz=(h.z+p.z)/2,e=Math.atan2(p.x-h.x,p.z-h.z),sd=cos(e+PI/2-a-PI)>0?1:-1,f=e+sd*(PI/2-.35);A_.set(mx+sin(f)*(2.5-.35*s),h.y+1.5,mz+cos(f)*(2.5-.35*s));B_.set(mx,h.y+1.32,mz)}
+    else{const s=sm(lt/6),mx=(h.x+p.x)/2,mz=(h.z+p.z)/2;A_.set(mx-sin(a)*(3.3-.4*s),h.y+1.75,mz-cos(a)*(3.3-.4*s));B_.set(mx+sin(a)*20,h.y+3.4,mz+cos(a)*20)}
+    cam.position.copy(A_);cam.position.y=max(cam.position.y,H(A_.x,A_.z)+.5);cam.lookAt(B_);cam.updateMatrixWorld()},
+   off(){},end(){if(cine!==k)return;cine=null;X.talk();if(PG)PG.light(.34);if(night)nightEnd();S.taleNight=0;daysGo()}}}
 
  // ===== act three, played: a hundred metres on his belly to the old cave at the cliff, through a yard that is the Horde's now
  const CR={w:1,kneel:1,tilt:1.5,hx:1.1,ax:[-2.4,-2.9],az:[-.4,.4],el:[-.2,-.3],jaw:.3,y:-.35},STILL={w:1,kneel:1,tilt:1.55,hx:1.2,ax:[-.2,-.3],az:[-.7,.7],el:[-.1,-.1],jaw:.5,y:-.45};
