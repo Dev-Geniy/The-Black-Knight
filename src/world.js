@@ -600,7 +600,7 @@ const mz=new THREE.Color(),mh=new THREE.Color(),mg=new THREE.Color(),ms=new THRE
   const k=[mz.r,mz.g,mz.b,mh.r,mh.g,mh.b,ms.r*.25,ms.g*.25,ms.b*.25,md.x,md.y,md.z],o=MENV.k;if(o){let d=0;for(let i=0;i<12;i++)d=Math.max(d,Math.abs(k[i]-o[i])/(i<9?.05+Math.max(k[i],o[i])*.6:1));if(d<(phone?.16:.07)){MENV.t=now+400;return}}
   MENV.k=k;MENV.t=now+(phone?5000:1200);const r=skyEnv(R,{top:mz,bot:mh,gnd:mg,sunC:ms,sunD:md});MENV.v=r.texture;if(MENV.rt)MENV.rt.dispose();MENV.rt=r}
 // what the finishing passes of the highest level know about the sun; inside the castle there is none
-const sunI={d:V(0,1,0),c:new THREE.Color(),k:0,ray:0};function sunNow(){if(MENV.room||!sun.castShadow)return null;const u=MENV.src&&MENV.src(),d=sunI.d.copy(sun.position).sub(sun.target.position).normalize(),day=u?1-u.uNight.value:.4;sunI.k=Math.min(1,sun.intensity*.4)*(.35+.65*day);sunI.ray=u?(.05+.13*Math.max(0,1-Math.abs(d.y)*1.5))*(.25+.75*day):0;sunI.c.copy(sun.color).multiplyScalar(sun.intensity*.5);return sunI}
+const sunI={d:V(0,1,0),c:new THREE.Color(),k:0,ray:0};function sunNow(){if(MENV.room||!sun.castShadow)return null;const u=MENV.src&&MENV.src(),d=sunI.d.copy(sun.position).sub(sun.target.position).normalize(),day=u?1-u.uNight.value:.4;sunI.k=Math.min(1,sun.intensity*.4)*(.35+.65*day);sunI.ray=u?(.035+.1*Math.max(0,1-Math.abs(d.y)*1.5))*(.25+.75*day):0;sunI.c.copy(sun.color).multiplyScalar(sun.intensity*.5);return sunI}
 let turn=0;const ZERO=V(),shiftWas=V();const before=[];export const onDraw=f=>before.push(f);let odd=0;
 // the last good camera: a single broken number must never leave the screen empty
 const okP=cam.position.clone(),okQ=cam.quaternion.clone();let okF=60,lost=false;
