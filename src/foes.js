@@ -109,7 +109,7 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n;let G=GAIT[n];const p=z.
   // what it looks at, with the head and not with the whole body
   let ly=0,lx=0;if(o.at){const dx=o.at[0]-p.x,dz=o.at[2]-p.z,d=hypot(dx,dz);if(d<18){ly=cl(wr(Math.atan2(dx,dz)-yaw),-1.15,1.15);if(abs(wr(Math.atan2(dx,dz)-yaw))>2.2)ly=0;lx=cl(Math.atan2((p.y+1.6*s)-(o.at[1]+1.5),d+.6),-.7,.7)}}else{ly=sin(t*.37)*sin(t*.23+1)*.8;lx=.05*sin(t*.5)}b.look+=(ly-b.look)*min(1,dt*(o.at?6:2));b.lookY+=(lx-b.lookY)*min(1,dt*5);
   // a blow shakes the body: a spring that comes to rest
-  if(z.hit>b.hurt+.02){const a=z.fk>0?(z.fs||0):Math.random()*1.6-.8,f=z.fk>0?9:4.5;b.vx-=f*(.8+.4*Math.random());b.vz-=a*f*1.1}b.hurt=z.hit;{const K=190,C=15;b.vx+=(-K*b.sx-C*b.vx)*dt;b.vz+=(-K*b.sz-C*b.vz)*dt;b.sx+=b.vx*dt;b.sz+=b.vz*dt;b.sx=cl(b.sx,-.9,.9);b.sz=cl(b.sz,-.8,.8)}
+  if(z.hit>b.hurt+.02){const a=z.fk>0?(z.fs||0):Math.random()*1.6-.8,f=z.fk>0?9:4.5;b.vx-=f*(.8+.4*Math.random());b.vz-=a*f*1.1;b.vy=(b.vy||0)-a*f*1.7;b.jaw=max(b.jaw||0,.75)}b.hurt=z.hit;{const K=190,C=15;b.vx+=(-K*b.sx-C*b.vx)*dt;b.vz+=(-K*b.sz-C*b.vz)*dt;b.sx+=b.vx*dt;b.sz+=b.vz*dt;b.sx=cl(b.sx,-.9,.9);b.sz=cl(b.sz,-.8,.8);/* the blow turns the shoulders, the head comes after them */b.vy=(b.vy||0)+(-150*(b.sy||0)-13*(b.vy||0))*dt;b.sy=cl((b.sy||0)+b.vy*dt,-.85,.85);b.sh=(b.sh||0)+(b.sy-(b.sh||0))*min(1,dt*13)}
   for(let i=0;i<NB;i++){SETQ[i]=SETP[i]=null;Q[i][0]=Q[i][1]=Q[i][2]=0;Q[i][3]=1}RT.x=RT.y=RT.z=0;RT.sx=RT.sy=1;
   // weight on a spring: the body leans into a start, hangs back at a stop, and settles
   {const a=(b.v-(b.v0??b.v))/max(dt,.008);b.v0=b.v;const tg=cl(a*.03*(b.fw>0?1:-1),-.15,.15),h=min(dt,.033);b.lv=(b.lv||0)+((tg-(b.ln||0))*110-(b.lv||0)*10)*h;b.ln=cl((b.ln||0)+b.lv*h,-.26,.26)}
@@ -159,8 +159,8 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n;let G=GAIT[n];const p=z.
     const cp=z.cp;if(cp){// held, on its knees, run through: the scene says how
       const w=cp.w??1,m=(a,q)=>lerp(a,q||0,w);if(cp.ax){ax=ax.map((q,i)=>m(q,cp.ax[i]));ay=ay.map((q,i)=>m(q,cp.ay?cp.ay[i]:0));az=az.map((q,i)=>m(q,cp.az?cp.az[i]:0));el=el.map((q,i)=>m(q,cp.el[i]))}tilt=m(tilt,cp.tilt);tx=m(tx,cp.tx);ty=m(ty,cp.ty);tz=m(tz,cp.tz);hx=m(hx,cp.hx);jaw=m(jaw,cp.jaw);lung=0;if(cp.hold){tilt+=lean+go*G.ln*.5;RT.y+=cp.y||0;if(cp.step){step=0;lung=cp.step*(cp.step>0?.3:.6)}}else{RT.x*=1-w;RT.y=cp.kneel?lerp(RT.y,-(H-k.l1-.07)*cp.kneel,w):m(RT.y,cp.y)}}
     RT.z+=lung*.55;tilt-=b.sx*.55;tz+=b.sz*.6-b.tw*.35*go;
-    E(PEL,tilt*(fly?1:.35),b.tw*.3+SW*.11*go*(run?1.3:1),RL*G.roll*.6*go+tz*.3+b.sd2*-.08*go);E(SPI,tilt*.35+br+tx,ty*.4+b.tw*.4-SW*.08*go,-RL*G.roll*.55*go+tz*.4);E(CHE,tilt*.3-b.sx*.5+tx+.03*cos(2*(ph-1.4))*go,ty*.6+b.tw*.5-SW*.12*go,-RL*G.roll*.35*go+tz*.4);
-    const hl=b.look-ty*.7;E(NEC,-tilt*(fly?.6:.45)+hx*.4+b.lookY*.4+b.sx*.6,hl*.45,sin(t*.71)*.05*(n==='walk'?2.2:1)+b.sz*.4);E(HEA,-tilt*(fly?.5:.4)+hx*.6+b.lookY*.6+b.sx*.5+.03*sin(t*2.3),hl*.55,(n==='walk'?.22*sin(t*.53)+.1:.05*sin(t*.8))+b.sz*.5);b.jaw+=(jaw-b.jaw)*min(1,dt*16);E(JAW,cl(b.jaw,0,1.1)*.55);
+    E(PEL,tilt*(fly?1:.35),b.tw*.3+SW*.11*go*(run?1.3:1),RL*G.roll*.6*go+tz*.3+b.sd2*-.08*go);E(SPI,tilt*.35+br+tx,ty*.4+b.tw*.4+(b.sy||0)*.4-SW*.08*go,-RL*G.roll*.55*go+tz*.4);E(CHE,tilt*.3-b.sx*.5+tx+.03*cos(2*(ph-1.4))*go,ty*.6+b.tw*.5+(b.sy||0)*.6-SW*.12*go,-RL*G.roll*.35*go+tz*.4);
+    const hl=b.look-ty*.7;E(NEC,-tilt*(fly?.6:.45)+hx*.4+b.lookY*.4+b.sx*.6,hl*.45+((b.sh||0)-(b.sy||0))*.8,sin(t*.71)*.05*(n==='walk'?2.2:1)+b.sz*.4);E(HEA,-tilt*(fly?.5:.4)+hx*.6+b.lookY*.6+b.sx*.5+.03*sin(t*2.3),hl*.55,(n==='walk'?.22*sin(t*.53)+.1:.05*sin(t*.8))+b.sz*.5);b.jaw+=(jaw-b.jaw)*min(1,dt*16);E(JAW,cl(b.jaw,0,1.1)*.55);
     for(const i of[0,1]){const q=i?1:-1,U=i?UAR:UAL,F=i?FAR:FAL;E(U,ax[i]+b.sx*.4,ay[i],az[i]+q*(.16+(big?.13:0)));E(F,el[i],0,0);const wr=i&&cp&&cp.wr;E(i?HAR:HAL,-.15-.2*up+.3*dn+(wr?wr[0]:0),wr?wr[1]:0,wr?wr[2]:0)}
     // things in the hands and on the back
     if(n==='shaman'){SETQ[E0]=qe([0,0,0,1],-.06+.1*sin(t*1.3)+(ak==='cast'?-.25:0),0,-.05)}
@@ -280,7 +280,7 @@ export function zombieModel(type,t,big){const b=newBody(type),g=new THREE.Group(
 export const ACTS={leap:.66,charge:1.9,smash:1.25,roar:1.1,cast:.9,back:.42,block:1.1,phase:.95};
 // one enemy, one moment
 export function foeAnim(z,dt,o){if(z.rg)return;const b=z.b,e=z.own[0].emissive,c=z.own[1].color,h=b.hit;b.dt=dt;h[0]=e.r*2.2;h[1]=e.g*2.2;h[2]=e.b*2.2;b.tint[0]=c.r;b.tint[1]=c.g;b.tint[2]=c.b;if(z.act&&(z.act.t+=dt)>=z.act.T){z.act=null}
-  z.fk=(z.fk||0)-dt;const a=z.act,u=a?a.t/a.T:0;b.burn=a&&a.k==='phase'?sm(1-abs(u*2-1))*.95:0;z.ly=a&&a.k==='leap'&&u>.24?sin((u-.24)/.76*PI)*(a.h||.9):a&&a.k==='back'?sin(u*PI)*.35:0;const y=z.g.position.y;z.g.position.y=y+z.ly;pose(z,dt,o);z.g.position.y=y}
+  z.fk=(z.fk||0)-dt;if(z.kx||z.kz){const q=1-Math.exp(-dt*15),p=z.g.position;p.x+=z.kx*q;p.z+=z.kz*q;z.kx*=1-q;z.kz*=1-q;if(abs(z.kx)+abs(z.kz)<.004)z.kx=z.kz=0}const a=z.act,u=a?a.t/a.T:0;b.burn=a&&a.k==='phase'?sm(1-abs(u*2-1))*.95:0;z.ly=a&&a.k==='leap'&&u>.24?sin((u-.24)/.76*PI)*(a.h||.9):a&&a.k==='back'?sin(u*PI)*.35:0;const y=z.g.position.y;z.g.position.y=y+z.ly;pose(z,dt,o);z.g.position.y=y}
 // a fallen one: true when nothing is left of it
 // a heavy blade: the head, an arm or the whole upper half goes its own way
 function apart(z){const r=z.b.rag,[bit,sd,c,s]=z.cutBy;if(!r||!r.P||z.b.k.nb)return;const x=sd*c*2.6+s*2.2,w=-sd*s*2.6+c*2.2;if(bit===1){if(!sever(z,[x,3.6,w]))return;z.b.cut=(z.b.cut||0)|1;return}tear(z,bit);if(bit===2)shovePart(z,[1,2,3,4,5,6,7,8,16],x*1.5,2.4,w*1.5);else shovePart(z,bit===4?[3,4,5]:[6,7,8],x*1.6,3.4,w*1.6)}
