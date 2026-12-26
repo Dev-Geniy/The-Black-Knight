@@ -6,7 +6,7 @@ import {cry} from './foley.js';
 import {fatherEye} from './eye.js';
 import {boulder,rockMat} from './rock.js';
 import {makeEpilogue} from './epilogue.js';import {fetchGlb} from './glb.js';
-import {credits} from './credits.js';
+import {credits} from './credits.js';import {after8} from './act8talk.js';
 import * as THREE from 'three';
 import {PEOPLE} from './folk.js';
 import {trophyModel,trophyLive,TROPHY} from './trophy.js';
@@ -36,10 +36,13 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
  // ---- state
  let st='idle',t=0,z=null,ph=-1,sp=5,cd=2,mem=0,troph=[],copies=[],fog0=null,seq=null,ended=false,talked=0;const v=V(),tmp=V();
  const P=()=>g.position,dirTo=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
- function begin(){fetchGlb('dragon_hatchling');body();st='intro';t=0;ph=-1;mem=0;S.crust=1;S.ashOn=1;S.bossOn=1;ground(true);crust.visible=true;g.visible=true;const u=[hero.position.x-C[0],hero.position.z-C[1]],l=hypot(...u)||1;
+ const fin=()=>S.fin||(S.fin={});
+ // he is down there and waits: the floor is cold, nothing fights yet. The played scenes of act eight move him about
+ function hold(){fetchGlb('dragon_hatchling');body();st='hold';t=0;sink=0;f.down=0;S.crust=1;S.ashOn=1;S.bossOn=1;ground(true);crust.visible=true;g.visible=true;g.scale.setScalar(1.85);g.position.set(C[0],Y,C[1])}let sink=0;
+ function begin(told){fetchGlb('dragon_hatchling');body();st='intro';t=told===1||fin().walk?4.6:0;ph=-1;mem=fin().mem?1:0;sink=0;f.down=0;g.scale.setScalar(1.85);S.crust=1;S.ashOn=1;S.bossOn=1;ground(true);crust.visible=true;g.visible=true;const u=[hero.position.x-C[0],hero.position.z-C[1]],l=hypot(...u)||1;
   g.position.set(C[0],Y,C[1]);g.rotation.y=Math.atan2(u[0],u[1]);hero.position.set(C[0]+u[0]/l*30,Y+.1,C[1]+u[1]/l*30);S.air=false;S.vy=0;X.fade();K.resetCloth&&K.resetCloth();
   z=X.foe('harald',C[0],C[1],{now:1,keep:11});z.g.visible=false;z.bar.visible=false;z.hp=z.max;X.sfx('door',.8,.4,.2);X.banner('Король пепла');
-  X.talk('Лава застыла у вас под ногами, князь. Это его воля: он хочет говорить.','«Хальвдан. Сын. Ты пришёл в моих доспехах и с моими дарами».','Это король Харальд, ваш отец. Он будет биться всем, что вы забрали у семи королей.')}
+  if(!fin().walk)X.talk('Лава застыла у вас под ногами, князь. Это его воля: он хочет говорить.','«Хальвдан. Сын. Ты пришёл в моих доспехах и с моими дарами».','Это король Харальд, ваш отец. Он будет биться всем, что вы забрали у семи королей.')}
  function stop(){st='idle';S.ashOn=0;S.bossOn=0;if(z){const i=X.zombies.indexOf(z);if(i>=0)X.zombies.splice(i,1);scene.remove(z.g);z.own.forEach(m=>m.dispose());z=null}for(const a of act)a.gone&&a.gone();act=[];for(const c of copies)scene.remove(c);copies=[];for(const m of marks)m.visible=false;if(fog0){scene.fog.near=fog0[0];scene.fog.far=fog0[1];fog0=null}if(g){g.visible=false;f.down=0}lamp.intensity=0;if(!S.ending){ground(false);crust.visible=false;S.crust=0}}
  // ---- his sword
  function swing(k){const W=X.SWING[k??Math.floor(rnd(0,X.SWING.length))];f.slash=W.T;f.swing=W;act.push({t:0,step(dt){this.t+=dt;if(this.t>=W.T*W.hit&&!this.d){this.d=1;const p=P(),h=hero.position,d=hypot(h.x-p.x,h.z-p.z),a=abs(wrap(dirTo(p,h)-g.rotation.y));X.sfx('sword',.6,.6,.1);if(d<6.2&&(a<1.4||W.all))hitKing(24,p.x,p.z,7,.35)}return this.t<W.T}})}
@@ -72,45 +75,37 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
  // ---- a gift is shown before it is used: the trophy flares in his hand and he says something to his son
  function gift(k){st='gift';t=0;f.slash=0;const T=TROPHY[GIFTS[k]];X.flashAt(V(P().x,Y+4,P().z),50,T.glow);X.sfx('rune',.6,.6,.1);X.talk('«'+SAY[k]+'»');FX.sparks(V(P().x,Y+3.5,P().z),40,[2.4,1.4,.6],7,.12,.9)}
  // ---- the memory: Solvik before the Night of Ash, the morning with Liv, the forge, Ingrid's song
- function memory(){st='memory';t=0;mem=1;X.fade();X.banner('Воспоминание');S.hp=Math.max(S.hp,X.maxHp?X.maxHp():S.hp);X.talk('Утро в Сольвике. Ещё нет никакого пепла, только дым из кузницы.','Лив смеётся у колодца и зовёт его по имени. По его настоящему имени.','Ульф протягивает ему молот: «Подкова должна звенеть, Эйрик, а не стучать».','Вечером у костра Ингрид поёт. Он не помнит слов, только мелодию.','Пепел. Кратер. Отец ждёт.')}
+ function memory(){st='memory';t=0;mem=1;f.slash=0;for(const a of act)a.gone&&a.gone();act=[];for(const c of copies)scene.remove(c);copies=[];X.fade();S.hp=Math.max(S.hp,X.maxHp?X.maxHp():S.hp);X.act(122)}
+ function memDone(){if(st!=='memory')return;t=0;gift(ph)}
  // ---- the hits he takes: none while he shows a gift, while the memory lasts, or once he is down
  function hurt(n,by,q){if(st!=='fight')return 0;if(z.hp-n<=1){z.hp=1;kneel();return 0}return n}
- function kneel(){st='kneel';t=0;f.slash=0;f.down=1;cry('ember_d',.8)||X.sfx('roar',.6,.4,.1);X.banner('Король пепла повержен');S.shake=.8;for(const a of act)a.gone&&a.gone();act=[];for(const c of copies)scene.remove(c);copies=[];
+ function kneel(){st='kneel';t=0;fin().won=1;X.save();f.slash=0;f.down=1;cry('ember_d',.8)||X.sfx('roar',.6,.4,.1);X.banner('Король пепла повержен');S.shake=.8;for(const a of act)a.gone&&a.gone();act=[];for(const c of copies)scene.remove(c);copies=[];
   const p=P();troph=GIFTS.map((id,i)=>{const o=trophyModel(id),a=g.rotation.y+PI/7+i/7*2*PI;o.position.set(p.x+sin(a)*6,Y+.6,p.z+cos(a)*6);o.scale.setScalar(1.4);scene.add(o);FX.sparks(o.position.clone(),20,[2.4,1.4,.6],5,.12,.7);return o});
-  X.talk('Он стоит на коленях, и семь трофеев лежат вокруг него на чёрном камне.','«Решай, сын. Я решал за тебя слишком долго»')}
+  X.talk('Он стоит на коленях, и семь трофеев лежат вокруг него на чёрном камне.')}
  const CH=[{i:'👑',n:'Поглотить отца',d:'Забрать его силу. Корона из семи трофеев срастётся на твоей голове',k:1},{i:'⚔',n:'Уничтожить отца',d:'Убить его и вернуть трофеи туда, откуда ты их взял',k:2},{i:'🔥',n:'Уничтожить доспехи вместе с собой',d:'Шагнуть в лаву в доспехах. Тьма уйдёт с острова',k:3}];
  function ask(){X.offer('Выбор',CH.map(c=>({i:c.i,n:c.n,d:c.d,f:'',k:c.k})))}
  // ---- the three ends
- function end(k){S.ending=k;st='end';t=0;seq=k;X.save();X.quest&&X.quest()}
- function endStep(dt){t+=dt;const p=P(),h=hero.position,k=seq;
-  if(k===1){// his strength flows into the son, the trophies fly to the son's head and grow into a crown
-   if(Math.random()<dt*50){const s=V(p.x+rnd(-1,1),Y+rnd(.5,4),p.z+rnd(-1,1));fx.push({o:X.puff(s,0x100608,rnd(.5,1.2),.8),t:1,s:.3,mat:1,v:V(h.x-s.x,h.y+2-s.y,h.z-s.z).multiplyScalar(1.1)})}
-   for(const o of troph){o.position.lerp(tmp.set(h.x,h.y+2.6,h.z),min(1,dt*.8*sm(t/2)));o.scale.setScalar(max(.25,1.4-t*.3))}if(t>3)g.visible=false;if(t>3&&!this_.eye){this_.eye=1;K.eyes.set(0,0);fatherEye()}if(t>3&&t<3.1){X.flashAt(V(h.x,h.y+3,h.z),70,0xff4010);S.shake=1;X.thud(1,30);X.sfx('roar',.8,.4,.1)}}
-  if(k===2){// one blow, tears, and the trophies fly away home in seven directions
-   if(t<.1){S.slash=0}if(t>.6&&!this_.blow){this_.blow=1;X.flashAt(V(p.x,Y+3,p.z),70,0xffffff);S.shake=1;X.thud(1,30);X.sfx('sword',.8,.6,.1);dust(p.x,p.z,30,0x777070)}if(t>.6){g.position.y-=dt*.6;K.g.traverse(m=>{if(m.material&&m.material.color&&!m.userData.ash){m.material=m.material.clone();m.userData.ash=1}if(m.material&&m.material.color&&t<4)m.material.color.lerp(tmp.set(.5,.48,.46),dt*.5)})}if(t>3.5)g.visible=false;
-   troph.forEach((o,i)=>{if(t>1.6){const a=i/7*2*PI;o.position.x+=sin(a)*dt*30*sm((t-1.6)/2);o.position.z+=cos(a)*dt*30*sm((t-1.6)/2);o.position.y+=dt*16*sm((t-1.6)/2)}})}
-  if(k===3){// he walks into the lava in the armour; the floor breaks, white light, then the crater cools and grows green
-   const u=crustM.userData.u;if(u)u.uHeat.value=sm(t/3);if(t<4){const a=dirTo(h,p);h.x+=sin(a)*dt*1.4;h.z+=cos(a)*dt*1.4}if(t>3.2){hero.visible=t<4.6&&Math.random()<.9;if(t>4.6)hero.visible=false}if(t>4.6&&t<4.7){X.flashAt(V(h.x,Y+4,h.z),90,0xffffff);S.shake=1;X.thud(1,26);X.fade()}
-   if(t>4.6){g.visible=false;troph.forEach((o,i)=>{if(GIFTS[i]!=='root')o.visible=false})}}
-  for(const o of troph)if(o.visible)trophyLive(o,performance.now()/1000);
-  if(t>7&&!talked){talked=1;epilogue(k)}}
- const this_={};
+ function end(k){st='end';t=0;seq=k;f.down=k===3?0:1;X.act(123+k)}
+ // the played end is over: now it is written down, and the last pictures come
+ function last(k){S.ending=k;X.save();if(g)g.visible=false;for(const o of troph)o.visible=false;epilogue(k)}
+ const heat=k=>{const u=crustM.userData.u;if(u)u.uHeat.value=k},hide=()=>{if(g)g.visible=false;for(const o of troph)o.visible=false};
+ function gray(k){K.g.traverse(m=>{if(m.material&&m.material.color){if(!m.userData.ash){m.material=m.material.clone();m.userData.ash=m.material.color.clone()}m.material.color.copy(m.userData.ash).lerp(tmp.set(.5,.48,.46),k)}})}
  // ---- the epilogue: who lived, who did not, what became of Solvik
  function people(k){const st_=S.folk||{gone:[],dead:[]},gone=st_.gone||[],dead=st_.dead||[],nm=id=>(PEOPLE.find(p=>p.id===id)||{}).n,L=[];const alive=PEOPLE.filter(p=>!gone.includes(p.id)&&!dead.includes(p.id));
   if(gone.length)L.push('Их унёс Дракон, и они не вернулись: '+gone.map(nm).filter(Boolean).join(', ')+'.');if(dead.length)L.push('Сгорели во дворе драконоборцев: '+dead.map(nm).filter(Boolean).join(', ')+'. Их кости похоронены у кузницы.');
   if(S.druids)L.push('Сольвейг вернулась домой. Арне больше не отходит от сестры ни на шаг.');if(S.memory)L.push('Имена на камне памяти никто больше не стирает.');if(S.walked)L.push('Рыбаки спят спокойно: море больше никого не зовёт.');
-  if(alive.find(p=>p.id==='ingrid'))L.push(k===3?'Ингрид напевает ту самую песню. Слова она вспомнила.':'Ингрид поёт у костра. Её слушают молча.');
-  L.push(k===1?'В Сольвике его по-прежнему зовут князем. Только тише.':k===2?'Жители отстроили Сольвик, и князь работает в кузнице вместе с ними.':'В Сольвике рассказывают о князе, который ушёл в огонь, чтобы тьма ушла с ним.');return L}
+  if(k>1&&alive.find(p=>p.id==='ingrid'))L.push(k===3?'Ингрид напевает ту самую песню. Слова она вспомнила.':'Ингрид поёт у костра. Её слушают молча.');
+  L.push(...after8(S,k));if(k>1)L.push(k===2?'Жители отстроили Сольвик, и князь работает в кузнице вместе с ними.':'В Сольвике рассказывают о князе, который ушёл в огонь, чтобы тьма ушла с ним.');return L}
  function epilogue(k){const A={1:['Эйрик забрал силу отца. Семь трофеев срослись в корону у него на голове.','Он стал девятым чудовищем острова. Орда склонилась перед ним.','В тронном зале, на подлокотнике, лежит деревянная игрушка дракона.'],
    2:['Эйрик убил отца и плакал над ним.','Кольцо вернулось в море, зеркальце в болото, семечко в землю. Каждый трофей вернулся туда, откуда его взяли.','Он стал князем крестьян и Лиги Теней. Дракончик спит у кузницы.'],
    3:['Эйрик шагнул в лаву вместе с доспехами. Тьма ушла с острова, и земля зацвела.','Из всех трофеев осталось только сердце-семя. Из него вырос сад Сигрид.']}[k],Z={1:'Тора, много лет спустя: «Когда-то он ковал подковы».',2:'Конец. Князь Сольвика жив.',3:'У кузницы в Сольвике стоят Ульф, Асне и Лив. То ли это мир без проклятия, то ли то, что Эйрик видел, уходя.'}[k];
-  const lines=[...A,...people(k),Z],E=makeEpilogue(k,{...X,...X.film},lines),L0=[X.film.sun.intensity,X.film.hemi.intensity];S.ashOn=0;S.bossOn=0;X.fade();
+  const lines=[...A,...people(k),Z],E=makeEpilogue(k,{...X,...X.film,lost:id=>((S.folk||{}).gone||[]).includes(id)||((S.folk||{}).dead||[]).includes(id)},lines),L0=[X.film.sun.intensity,X.film.hemi.intensity];S.ashOn=0;S.bossOn=0;X.fade();
   const c={e:E,men:E.men,t:0,T:E.T,run(dt){if(!E.step(dt))c.end()},off(){E.end();[X.film.sun.intensity,X.film.hemi.intensity]=L0},end(){if(X.film.now()!==c)return;X.film.play(null);c.off();X.fade();finish();credits(()=>{})}};X.film.play(c)}
  function finish(){st='done';ended=true;for(const o of troph)scene.remove(o);troph=[];hero.visible=true;if(g)g.visible=false;f.down=0;if(z){const i=X.zombies.indexOf(z);if(i>=0)X.zombies.splice(i,1);scene.remove(z.g);z=null}S.ashOn=0;S.bossOn=0;ground(false);crust.visible=false;S.crust=0;lamp.intensity=0;
   const u=crustM.userData.u;if(u)u.uHeat.value=0;X.home();X.save();X.quest&&X.quest()}
  // ---- every frame
  function tick(dt){if(!S.isle)return;const h=hero.position;if(st==='idle'||st==='done')return;t+=dt;
-  if(st==='end'){endStep(dt);animate(dt,0);return}
+  if(st==='end'||st==='hold'||st==='talk'){if(st==='hold')g.rotation.y=dirTo(P(),h);for(const o of troph)if(o.visible)trophyLive(o,performance.now()/1000);if(g.visible)animate(dt,st==='end'?f.walk:0);return}
   if(st!=='kneel'&&(hypot(h.x-C[0],h.z-C[1])>R+14||S.down>0&&S.hp<=0)){X.banner('Отец ждёт в кратере');stop();return}
   if(!z||!X.zombies.includes(z)){stop();return}
   for(let i=act.length-1;i>=0;i--)if(!act[i].step(dt))act.splice(i,1);
@@ -119,17 +114,17 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
    const shot=(S.slash>0||performance.now()-(S.fistAt||0)<260)&&hypot(h.x-c.position.x,h.z-c.position.z)<4.2&&abs(wrap(dirTo(h,c.position)-hero.rotation.y))<1.4;if(shot||u.t>14){scene.remove(c);copies.splice(i,1);for(let k=0;k<14;k++)fx.push({o:X.puff(V(c.position.x+rnd(-1,1),Y+rnd(.5,3.5),c.position.z+rnd(-1,1)),k%2?0x3a5a1a:0x6a8a2a,rnd(.5,1.2),.7),t:rnd(.5,1),s:1,mat:1,v:V(rnd(-3,3),rnd(-1,2),rnd(-3,3))});X.sfx('splash',.4,1,.1)}}
   if(st==='intro'){g.rotation.y=dirTo(P(),h);if(t>6&&(!S.talkOn||t>19)){st='fight';t=0;sp=3;cd=1.5}}
   else if(st==='gift'){g.rotation.y=dirTo(P(),h);if(t>1.8){st='fight';t=0;SPEC[GIFTS[ph]]();sp=rnd(7,9)}}
-  else if(st==='memory'){if(t>12&&(!S.talkOn||t>34)){st='gift';t=0;gift(ph)}}
+  else if(st==='memory'){g.rotation.y=dirTo(P(),h)}
   else if(st==='fight'){const n=min(6,Math.floor((1-z.hp/z.max)*7));if(n>ph){ph=n;if(ph===3&&!mem){memory();return}gift(ph);return}
    cd-=dt;sp-=dt;const p=P(),d=hypot(h.x-p.x,h.z-p.z);if(g.visible&&f.slash<=0){const a=dirTo(p,h);g.rotation.y+=wrap(a-g.rotation.y)*min(1,dt*5);if(d>4.2){const s=min(d-4,(d>14?6.4:3.8)*dt);p.x+=sin(a)*s;p.z+=cos(a)*s;f.walk=1}else f.walk=0;if(d<5.4&&cd<=0){cd=rnd(1.4,2.2);swing()}}
    if(sp<=0){sp=rnd(7,9.5);SPEC[GIFTS[max(0,ph)]]()}
    const rr=hypot(p.x-C[0],p.z-C[1]);if(rr>R-3){p.x=C[0]+(p.x-C[0])*(R-3)/rr;p.z=C[1]+(p.z-C[1])*(R-3)/rr}}
-  else if(st==='kneel'){g.rotation.y+=wrap(dirTo(P(),h)-g.rotation.y)*min(1,dt*2);for(const o of troph)trophyLive(o,performance.now()/1000);if(t>4.5&&(!S.talkOn||t>12)&&!S.choosing&&!seq){seq=-1;ask()}}
+  else if(st==='kneel'){g.rotation.y+=wrap(dirTo(P(),h)-g.rotation.y)*min(1,dt*2);for(const o of troph)trophyLive(o,performance.now()/1000);if(t>4&&(!S.talkOn||t>9)&&!S.choosing&&!seq){seq=-1;st='talk';X.act(123)}}
   animate(dt,f.walk);
   if(z){z.g.position.set(P().x,Y,P().z);z.g.visible=false;z.bar.visible=false;z.g.scale.setScalar(2.4)}}
- function animate(dt,walk){if(!g||!g.visible&&st!=='end')return;f.slash=max(0,f.slash-dt);const p=P();p.y=Y;rig.update({look:null,dt,speed:walk?4.5:0,yaw:g.rotation.y,S:f,time:performance.now()/1000});g.updateMatrixWorld();K.wave&&K.wave(performance.now()/1000,0,dt,p.y);rig.trail(dt,f.slash>0,1);lamp.position.set(p.x,Y+5,p.z);lamp.intensity=st==='end'?max(0,12-t*2):12}
+ function animate(dt,walk){if(!g||!g.visible&&st!=='end')return;f.slash=max(0,f.slash-dt);const p=P();p.y=Y-sink;rig.update({look:null,dt,speed:walk?4.5:0,yaw:g.rotation.y,S:f,time:performance.now()/1000});g.updateMatrixWorld();K.wave&&K.wave(performance.now()/1000,0,dt,p.y);rig.trail(dt,f.slash>0,1);lamp.position.set(p.x,Y+5,p.z);lamp.intensity=st==='end'?5:12}
  function step(dt,D,q){if(q){q.g.visible=false;q.bar.visible=false}}
  // ---- the door: the steps go down, to the father
- function near(h){if(!S.isle||S.ending||st!=='idle'||S.deed!==41||!X.door)return null;const d=X.door();return{x:d[0],z:d[1],r:5.5,t:'Спуститься к отцу',go:begin}}
- function clear(){stop();seq=null;talked=0;st='idle';troph.forEach(o=>scene.remove(o));troph=[];const e=document.getElementById('epilog');if(e)e.remove()}
- return{epi:epilogue,tick,step,hurt,near,end,clear,begin,get on(){return st==='fight'||st==='gift'||st==='intro'||st==='memory'},get st(){return st},get ph(){return ph},get z(){return z},frac(){return z?z.hp/z.max:0}}}
+ function near(h){if(!S.isle||S.ending||st!=='idle'||S.deed!==41||!X.door||!fin().door)return null;const d=X.door();return{x:d[0],z:d[1],r:5.5,t:'Спуститься к отцу',go(){if(fin().won){begin(1);z.hp=1;kneel()}else if(fin().walk)begin(1);else X.act(121)}}}
+ function clear(){stop();sink=0;heat(0);seq=null;talked=0;st='idle';troph.forEach(o=>scene.remove(o));troph=[];const e=document.getElementById('epilog');if(e)e.remove()}
+ return{hold,hide,memDone,ask,last,heat,gray,f,get g(){return g},get K(){return K},get troph(){return troph},set sink(v){sink=v},epi:epilogue,tick,step,hurt,near,end,clear,begin,get on(){return st==='fight'||st==='gift'||st==='intro'||st==='memory'},get st(){return st},get ph(){return ph},get z(){return z},frac(){return z?z.hp/z.max:0}}}
