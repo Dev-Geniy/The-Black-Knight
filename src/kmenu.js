@@ -80,7 +80,8 @@ export function makeMenu(root,X){
   const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e};
   function light(e,focus){if(lit&&lit!==e)lit.classList.remove('lit');lit=e;if(!e)return;e.classList.add('lit');if(focus){const f=e.matches('.km-r')?e.querySelector('input,.km-seg,button')||e:e;f.focus({preventScroll:true});e.scrollIntoView({block:'nearest'})}}
   const hover=e=>{e.addEventListener('pointerenter',v=>{if(v.pointerType==='mouse'&&lit!==e){kb=false;light(e)}});return e};
-  const press=(e,f)=>{e.onclick=v=>{v.stopPropagation();X.sound&&X.sound('press');f(e)};return e};
+  let born=0;/* the finger that opened the menu lifts over it a moment later: that is not a choice */
+  const press=(e,f)=>{e.onclick=v=>{v.stopPropagation();if(v.detail&&performance.now()-born<350)return;X.sound&&X.sound('press');f(e)};return e};
   const go=r=>{if(typeof r.go==='string'||r.go&&r.go.rows)open(r.go);else if(r.go)r.go()};
   // ----- one row of the sheet
   function row(r){
@@ -115,7 +116,7 @@ export function makeMenu(root,X){
   // ----- walking
   // on a wide screen a list with sections and its open section are one picture, so they open and close together
   const start=p=>isList(p)&&page(p).first&&wide()?mem[p]||page(p).first:null,has=(p,c)=>val(page(p).list).some(r=>r.go===c);
-  function open(p,fresh){if(fresh)stack=[];if(!stack.length){root.style.display='block';document.body.classList.add('kmon');hold()}wind();stack.push(p);const f=start(p);if(f)stack.push(f);draw();if(f)light(list.querySelector('.cur')||list.firstChild,true);else first()}
+  function open(p,fresh){if(fresh)stack=[];if(!stack.length){born=performance.now();root.style.display='block';document.body.classList.add('kmon');hold()}wind();stack.push(p);const f=start(p);if(f)stack.push(f);draw();if(f)light(list.querySelector('.cur')||list.firstChild,true);else first()}
   function up(){let gone=stack.pop();if(stack.length&&start(top())&&has(top(),gone))gone=stack.pop();if(!stack.length){close();X.onClose&&X.onClose();return}draw();first(gone)}
   function close(){if(covered)covered();stack=[];root.style.display='none';document.body.classList.remove('kmon');if(root.contains(document.activeElement))document.activeElement.blur()}
   const on=()=>stack.length>0;
