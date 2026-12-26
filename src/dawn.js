@@ -166,7 +166,7 @@ export function makeDawn(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
   return null}
  function forged(){prog.on=0;X.after(.7,()=>st==='forge'&&next())}
  // ================= every frame of the game
- function step(dt){if(ended)return;T+=dt;if(!busy)t+=dt;sun(dt);prog.hd=dt;sheepStep(dt);prog.hx=h.x;prog.hz=h.z;people(dt);WORK.tick(dt,DAY.includes(st));guardStep(dt);if(!busy)livStep(dt);light();if(dn>0){S.dash=0;S.slash=0;h.x=lx.x;h.z=lx.z;h.y=H(h.x,h.z);if((dn-=dt)<=0){dn=0;S.hp=X.maxHp()*.7;for(const z of foes()){const q=z.g.position,d=dist(q,h.x,h.z)||1;if(d<3.4){q.x+=(q.x-h.x)/d*1.2;q.z+=(q.z-h.z)/d*1.2;z.stun=max(z.stun||0,1)}}}}
+ function step(dt){if(ended)return;T+=dt;if(!busy)t+=dt;sun(dt);prog.hd=dt;sheepStep(dt);prog.hx=h.x;prog.hz=h.z;people(dt);WORK.tick(dt,DAY.includes(st),busy);guardStep(dt);if(!busy)livStep(dt);light();if(dn>0){S.dash=0;S.slash=0;h.x=lx.x;h.z=lx.z;h.y=H(h.x,h.z);if((dn-=dt)<=0){dn=0;S.hp=X.maxHp()*.7;for(const z of foes()){const q=z.g.position,d=dist(q,h.x,h.z)||1;if(d<3.4){q.x+=(q.x-h.x)/d*1.2;q.z+=(q.z-h.z)/d*1.2;z.stun=max(z.stun||0,1)}}}}
   if(busy)return;if(prog.cut>0)prog.cut-=dt;for(const z of foes())z.keep=12;
   if(st==='round'){fishStep(dt);if(prog.e==='lead')leadStep(dt);if(prog.e==='sheep'&&sheep.length&&sheep.every(s=>s.in)&&!prog.ok){prog.ok=1;X.after(1.4,()=>{if(st!=='round')return;const s=who('sven'),b=who('bjorn'),[x,z]=HOME.bjorn();if(dist(h,x,z)>12)at(0,x-1,z-2);put(s,x-1.6,z-1);talk('bjorn',()=>{D.did.push('sven');prog.e=null;s.spot=HOME.sven();after()})})}}
   if(st==='track'&&prog.i>=TP.length&&!prog.go){prog.go=1;X.banner('След ведёт к камням')}if(st==='track'&&dist(h,...DR)<10.5&&!S.talkOn&&(prog.i>=TP.length||(prog.w8=(prog.w8||0)+dt)>2))next();
