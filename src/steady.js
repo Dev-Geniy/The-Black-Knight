@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import {Pass,FullScreenQuad} from 'three/examples/jsm/postprocessing/Pass.js';
 import {ShadePass} from './shade.js';
+import {PAST} from './reflect.js';
 const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',NM=8;
 const RS=`uniform sampler2D tC,tH;uniform highp sampler2D tD;uniform vec2 jit,isz,osz;uniform mat4 re,iv,mM[${NM}];uniform vec4 mC[${NM}];uniform float mH[${NM}];uniform int mN;uniform float cut;varying vec2 u;
 float top(vec3 c){return max(c.r,max(c.g,c.b));}
@@ -28,7 +29,7 @@ export class SteadyPass extends Pass{constructor(scene,cam,R){super();Object.ass
   this.c=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:'uniform sampler2D t;varying vec2 u;void main(){gl_FragColor=texture2D(t,u);}',uniforms:{t:{value:null}},depthTest:false,depthWrite:false,toneMapped:false});this.q=new FullScreenQuad(this.m)}
  make(){if(this.s){this.s.depthTexture.dispose();this.s.dispose()}this.s=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:this.samples,depthTexture:new THREE.DepthTexture(4,4,THREE.UnsignedIntType)});this.iw=0}
  // level: how many looks per point, soft shade or none
- level(samples,shade,looks){if(samples!==this.samples){this.samples=samples;this.make();this.fit()}if(shade&&!this.shade){this.shade=new ShadePass(this.cam);this.iw=0;this.fit()}this.useShade=!!shade;if(shade)this.shade.samples=looks;this.cut=1}
+ level(samples,shade,looks,rich){if(samples!==this.samples){this.samples=samples;this.make();this.fit()}if(shade&&!this.shade){this.shade=new ShadePass(this.cam);this.iw=0;this.fit()}this.useShade=!!shade;if(shade){this.shade.samples=looks;this.shade.rich=!!rich;this.shade.sun=this.sun}PAST.pOn.value=0;this.rich=!!rich;this.cut=1}
  setSize(w,h){w=Math.max(2,Math.round(w));h=Math.max(2,Math.round(h));this.W=w;this.H=h;for(const x of this.h)x.setSize(w,h);this.iw=0;this.fit()}
  fit(){const w=Math.max(2,Math.round(this.W*this.scale)),h=Math.max(2,Math.round(this.H*this.scale));if(w===this.iw&&h===this.ih)return;this.iw=w;this.ih=h;this.s.setSize(w,h);this.mix.setSize(w,h);if(this.shade)this.shade.setSize(w,h);this.cut=1}
  zoom(k){if(Math.abs(k-this.scale)<.004)return;this.scale=k;this.fit()}
@@ -39,6 +40,6 @@ export class SteadyPass extends Pass{constructor(scene,cam,R){super();Object.ass
   // a jump of the camera: the past is worth nothing
   if(pos.distanceTo(this.pp)>3.5||Math.abs(qt.dot(this.pq))<.94||Math.abs(cam.fov-this.pf)>9)this.cut=1;this.pp.copy(pos);this.pq.copy(qt);this.pf=cam.fov;
   u.re.value.multiplyMatrices(this.pv,iv);u.iv.value.makeTranslation(-pos.x,-pos.y,-pos.z).multiply(iv);let c=0;const list=this.movers?this.movers():[];for(const m of list){if(c>=NM)break;const M1=m.o.matrixWorld,old=this.last.get(m.o),b=p1.setFromMatrixPosition(M1);if(old&&!this.cut&&p2.setFromMatrixPosition(old).distanceTo(b)<2.5){u.mM.value[c].copy(this.pv).multiply(old).multiply(C.copy(M1).invert()).multiply(C2.makeTranslation(b.x,b.y,b.z));u.mC.value[c].set(b.x-pos.x,b.y-pos.y,b.z-pos.z,m.r);u.mH.value[c]=m.h;c++}(old||this.last.set(m.o,new THREE.Matrix4()).get(m.o)).copy(M1)}u.mN.value=c;this.pv.copy(vp);
-  const cur=this.h[this.k],was=this.h[1-this.k];this.k=1-this.k;u.tC.value=col;u.tD.value=this.s.depthTexture;u.tH.value=was.texture;u.jit.value.set(jx,jy);u.isz.value.set(this.iw,this.ih);u.osz.value.set(this.W,this.H);u.cut.value=this.cut;this.cut=0;go(this.m,cur);this.c.uniforms.t.value=cur.texture;go(this.c,out)}
+  const cur=this.h[this.k],was=this.h[1-this.k];this.k=1-this.k;u.tC.value=col;u.tD.value=this.s.depthTexture;u.tH.value=was.texture;u.jit.value.set(jx,jy);u.isz.value.set(this.iw,this.ih);u.osz.value.set(this.W,this.H);u.cut.value=this.cut;this.cut=0;go(this.m,cur);if(this.rich&&this.useShade){PAST.pC.value=cur.texture;PAST.pD.value=this.shade.z.texture;PAST.pM.value.copy(vp);PAST.pOn.value=1}this.c.uniforms.t.value=cur.texture;go(this.c,out)}
 }
 const A=new THREE.Matrix4(),B=new THREE.Matrix4(),C=new THREE.Matrix4(),C2=new THREE.Matrix4(),p0=new THREE.Vector3(),p1=new THREE.Vector3(),p2=new THREE.Vector3(),q0=new THREE.Quaternion();
