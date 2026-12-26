@@ -1,7 +1,7 @@
 // ===== the beginning: a prologue in a dark throne room, then one ordinary day of Eirik, seventeen, apprentice to
 // Ulf the smith in Solvik, and the Night of Ash that ends it. The king's armour is not on him yet: he is a boy with a
 // hammer, and the people he meets that day are the ones he will lose or keep.
-import * as THREE from 'three';
+import * as THREE from 'three';import {Lamp} from './lamps.js';
 import {zombieModel,foeAnim,boneAt,boneDir,palmAt,BONE} from './foes.js';
 import * as HM from './hammer.js';
 import {makeTrail} from './blood.js';
@@ -44,8 +44,8 @@ export function makeTale(X){const {S,hero,scene,FX,fx,cam}=X,H=(x,z)=>X.ISL.H(x,
   const coal=put(new THREE.CircleGeometry(.5,14),new THREE.MeshBasicMaterial({color:0xff6a18,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}),'forge',[-.85,1.0,-.85],[-PI/2,0,0]);props.coal=coal;
   iron=put(new THREE.BoxGeometry(.34,.045,.075),new THREE.MeshBasicMaterial({color:0x331a10}),'anvil',[0,.885,0]);
   {const [x,z]=P('pit');props.pit=makePit(x,z,H);props.add(props.pit.g)}
-  const l=new THREE.PointLight(0xff7a2a,0,14,1.6);const [fx_,fz]=P('forge');l.position.set(fx_,H(fx_,fz)+2.2,fz);props.add(l);props.light=l;
-  const fl=new THREE.PointLight(0xff8a3a,0,16,1.6);const [bx,bz]=P('fire');fl.position.set(bx,H(bx,bz)+1.6,bz);props.add(fl);props.fire=fl;props.flames=new THREE.Group();for(let i=0;i<4;i++){const f=new THREE.Mesh(flameG,flameM);f.position.set(bx+[0,.25,-.22,.05][i],H(bx,bz)+.35,bz+[0,.1,.05,-.25][i]);f.scale.setScalar([1.7,1.1,1.2,1][i]);f.frustumCulled=false;f.renderOrder=4;props.flames.add(f)}props.flames.visible=false;props.add(props.flames)}
+  const l=new Lamp(0xff7a2a,0,14,1.6);const [fx_,fz]=P('forge');l.position.set(fx_,H(fx_,fz)+2.2,fz);props.add(l);props.light=l;
+  const fl=new Lamp(0xff8a3a,0,16,1.6);const [bx,bz]=P('fire');fl.position.set(bx,H(bx,bz)+1.6,bz);props.add(fl);props.fire=fl;props.flames=new THREE.Group();for(let i=0;i<4;i++){const f=new THREE.Mesh(flameG,flameM);f.position.set(bx+[0,.25,-.22,.05][i],H(bx,bz)+.35,bz+[0,.1,.05,-.25][i]);f.scale.setScalar([1.7,1.1,1.2,1][i]);f.frustumCulled=false;f.renderOrder=4;props.flames.add(f)}props.flames.visible=false;props.add(props.flames)}
  // two lamps are enough for the whole first act: whatever burns nearest takes them
  const lamps=()=>[props.fire,props.light],lampsBack=()=>{if(!props)return;for(const [l,k,h,c,d] of[[props.light,'forge',2.2,0xff7a2a,14],[props.fire,'fire',1.6,0xff8a3a,16]]){const [x,z]=P(k);l.position.set(x,H(x,z)+h,z);l.color.setHex(c);l.distance=d;l.intensity=0}};
  const shine=(L,h=hero.position)=>{L.sort((a,b)=>hypot(a[0]-h.x,a[2]-h.z)-hypot(b[0]-h.x,b[2]-h.z));lamps().forEach((l,i)=>{const q=L[i];if(!q){l.intensity=0;return}l.position.set(q[0],q[1],q[2]);l.intensity=q[3]})};

@@ -108,7 +108,7 @@ kbd{flex:none;min-width:24px;text-align:center;font:600 12px system-ui;color:#0a
 #boss{height:18px!important}#bossname{position:absolute;inset:0;text-align:center;font:700 11px/18px system-ui;text-shadow:0 1px 2px #000}
 #resumeRun{border-color:var(--gold)!important;color:var(--gold)}
 .home h1{text-shadow:0 4px 0 #050507,0 0 38px #ff2a1488!important}
-#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4}#fade.go{animation:fade .9s}@keyframes fade{0%,25%{opacity:1}100%{opacity:0}}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4}#fade.hold{opacity:1}#fade.go{animation:fade .9s}@keyframes fade{0%,25%{opacity:1}100%{opacity:0}}
 #army{right:calc(232px + env(safe-area-inset-right));bottom:236px;border-color:#7dffb0;opacity:.5}#army.ready{opacity:1}body:not(.touch) #army{right:232px;bottom:88px}#dcount,#acount{position:absolute;right:-6px;top:-6px;min-width:22px;padding:0 4px;height:18px;border-radius:9px;background:#7dffb0;color:#062014;font:700 11px/18px system-ui}
 .inroom .round,.inroom #mini,.inroom #wave,.inroom #hold,.inroom #speed,.inroom #hammer,.inroom #shopbtn,.inroom #map,.inroom #next,.inroom #right,.inroom #msg,.inroom #buffs{display:none!important}
 #panel button.door{border-color:#ff6a4a;background:#3a0e12e6}
@@ -643,7 +643,7 @@ BOOT(.03);
 <script>
 // the game itself is one big file: it is fetched here, so that the progress is real
 window.ISLEV='3c8a9e8c3a';window.ISLEN=5819676;
-(async()=>{const V='16f72f6aff',ALL=59301417,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const V='627a37e332',ALL=59306417,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const cfg=add('config.js?v='+Math.floor(Date.now()/3e5)).catch(()=>{});
 const names=[[.08,'Меч входит в горн'],[.3,'Огонь лижет сталь'],[.52,'Руны пробуждаются']];
 // a silent line for 20 seconds counts as a break

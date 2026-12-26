@@ -1,6 +1,6 @@
 // ===== the prologue: the real throne hall, kneeling ranks on both sides of the carpet, the trophies of seven kings high on the
 // columns, and by the throne a small dragon that a child once carved out of wood
-import * as THREE from 'three';
+import * as THREE from 'three';import {Lamp} from './lamps.js';
 import {zombieModel,foeAnim} from './foes.js';
 import {ORDER} from './hang.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=x=>x<0?0:x>1?1:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},{sin,cos,PI,max,min,random}=Math;
@@ -16,15 +16,15 @@ export function woodDragon(){const g=new THREE.Group(),wd=new THREE.MeshStandard
 const SHOT=[[0,6.5,[0,6.6,15.8],[0,3.1,8.6],[0,2.2,-9],[0,2.5,-13]],[6.5,12,[-2.1,4.9,8.4],[-1.7,4.7,-1.2],[-5.6,4.55,3.4],[-5.6,4.5,-6.6]],[12,17,[1.7,4.6,-9.6],[2.1,4.95,-1.8],[5.6,4.5,-6.6],[5.6,4.6,2.6]],[17,22,[1.9,1.9,-7.4],[.75,2.75,-10.9],[0,2.45,-13],[0,2.95,-12.9]],[22,26.5,[2.5,3.7,-14.9],[1.2,3.9,-15.1],[-.4,1.6,-2],[-.3,1.4,0]],[26.5,29.5,[-3.05,2.62,-10.9],[-2.8,2.56,-11.1],[-.75,2.55,-13],[-.95,2.5,-13]],[29.5,34.5,[-2.7,2.42,-11.2],[-2.45,2.33,-11.5],[-1.75,2.12,-12.6],[-1.8,2.06,-12.5]]];
 export function makePrologue(X){const {scene,cam,room}=X,O=V(-2100,620,-2100),rg=room.g,p0=rg.position.clone(),g=new THREE.Group(),v=V(),w=V();
  g.position.copy(O);scene.add(g);const night=new THREE.Mesh(new THREE.SphereGeometry(90,18,12),new THREE.MeshBasicMaterial({color:0x020101,side:THREE.BackSide,fog:false}));g.add(night);
- rg.position.copy(O);rg.visible=true;X.roomLight(true);
+ rg.position.copy(O);rg.visible=true;X.roomLight(true);/* the island is not seen from here, so it is not drawn */X.land&&X.land(false);
  const K=X.buildKing(),rig=X.makeKing(K);K.carry(0);const kg=new THREE.Group();kg.add(K.g);kg.position.set(0,.98,-13);kg.scale.setScalar(1.18);g.add(kg);
  const f={amp:0,walk:0,slash:0,dash:0,dashAll:.4,swing:null,vk:0,down:0,sit:true,sitPose:0,nuke:null,room:true,cheer:0,slamT:0,throwT:0,rune:[0,0,0],sword:0};
  // the light that belongs to the king: a red eye, a cold edge from behind
- const eye=new THREE.PointLight(0xff2008,8,7,1.6);eye.position.set(0,3.2,-12);g.add(eye);const rim=new THREE.PointLight(0x8a9cff,34,12,1.5);rim.position.set(1.8,5.2,-15.6);g.add(rim);const key=new THREE.PointLight(0xffa868,44,9,1.5);key.position.set(-1.9,3.7,-10.6);g.add(key);
+ const eye=new Lamp(0xff2008,8,7,1.6);eye.position.set(0,3.2,-12);g.add(eye);const rim=new Lamp(0x8a9cff,34,12,1.5);rim.position.set(1.8,5.2,-15.6);g.add(rim);const key=new Lamp(0xffa868,44,9,1.5);key.position.set(-1.9,3.7,-10.6);g.add(key);
  // the wooden dragon has a black stand of its own, nearest to his hand
  const st=new THREE.MeshStandardMaterial({color:0x24262c,roughness:.42,metalness:.35}),gd=new THREE.MeshStandardMaterial({color:0xb88a3a,roughness:.38,metalness:.9}),stand=(x,y,z,h)=>{for(const [a,b,c,m,q] of[[.3,.34,.1,st,.05],[.13,.2,h-.2,st,h/2],[.27,.15,.12,st,h-.06],[.285,.285,.03,gd,h+.005]]){const o=new THREE.Mesh(new THREE.CylinderGeometry(a,b,c,8),m);o.position.set(x,y+q,z);o.castShadow=o.receiveShadow=true;g.add(o)}return y+h+.02};
  const hang=X.hang,h0=hang?hang.ids:[];hang&&hang.set(ORDER);
- const toy=woodDragon();toy.position.set(-1.92,stand(-1.92,.62,-12.4,1.05),-12.4);toy.scale.setScalar(.7);toy.rotation.y=.75;g.add(toy);const spot=new THREE.PointLight(0xffc890,0,3.2,1.4);spot.position.set(-2.5,2.7,-11.6);g.add(spot);
+ const toy=woodDragon();toy.position.set(-1.92,stand(-1.92,.62,-12.4,1.05),-12.4);toy.scale.setScalar(.7);toy.rotation.y=.75;g.add(toy);const spot=new Lamp(0xffc890,0,3.2,1.4);spot.position.set(-2.5,2.7,-11.6);g.add(spot);
  // the ranks: they kneel towards the throne, a spear stands beside every second one
  const men=[],sh=[];for(let r=0;r<11;r++)for(const q of[-1,1])for(let c=0;c<3;c++){const z=-6.6+r*1.95,x=q*(2.35+c*1.5+(r%2)*.22);if([-8.5,-1.5,5.5,12.5].some(b=>Math.hypot(Math.abs(x)-3,z-b)<.95)||Math.hypot(Math.abs(x)-6.6,((z+100)%7)-3)<.2)continue;const o=zombieModel('skel',null,false);o.g.position.set(O.x+x,O.y,O.z+z);o.g.rotation.y=PI+(random()-.5)*.12;o.g.scale.setScalar(1.02+random()*.08);scene.add(o.g);o.cp={...FACE,tilt:FACE.tilt+random()*.12,hx:FACE.hx+random()*.2};men.push(o);if((r+c)%2)sh.push([x+q*.42,z+.1])}
  const pole=new THREE.InstancedMesh(new THREE.CylinderGeometry(.018,.022,2.5,6),new THREE.MeshStandardMaterial({color:0x3a2a1c,roughness:.9}),sh.length),tip=new THREE.InstancedMesh(new THREE.ConeGeometry(.045,.26,4),new THREE.MeshStandardMaterial({color:0x9aa2ae,roughness:.3,metalness:.9}),sh.length),M=new THREE.Object3D();sh.forEach(([x,z],i)=>{M.rotation.set((random()-.5)*.06,random(),(random()-.5)*.06);M.position.set(x,1.25,z);M.updateMatrix();pole.setMatrixAt(i,M.matrix);M.position.y=2.6;M.updateMatrix();tip.setMatrixAt(i,M.matrix)});g.add(pole,tip);
@@ -36,4 +36,4 @@ export function makePrologue(X){const {scene,cam,room}=X,O=V(-2100,620,-2100),rg
    eye.intensity=3.4+1.1*sin(t*3);spot.intensity=7*sm((t-26.4)/1.5);key.intensity=44+4*sin(t*9)+2*sin(t*17);for(const m of men){m.g.visible=true;foeAnim(m,dt,{})}
    if(t>17&&t<26.5&&t-beat>1.35){beat=t;X.beep(44,.32,'sine',.3,.6);X.beep(40,.3,'sine',.18,.55)}
    if(t<21&&random()<dt*9)fx.push({o:X.puff(V(O.x+(random()-.5)*1.4,O.y+1.4+random()*1.4,O.z-13+(random()-.5)*.8),0x120e10,.5+random()*.8,.45),t:1.4+random(),s:.5,mat:1,v:V((random()-.5)*.3,.3+random()*.4,.15)});return t<34.5},
-  end(){if(hang)hang.set(h0);scene.remove(g);rg.position.copy(p0);rg.visible=false;X.roomLight(false);g.traverse(o=>{if(o.isMesh&&o.parent===g)o.geometry.dispose()})}}}
+  end(){if(hang)hang.set(h0);scene.remove(g);rg.position.copy(p0);rg.visible=false;X.roomLight(false);X.land&&X.land(true);g.traverse(o=>{if(o.isMesh&&o.parent===g)o.geometry.dispose()})}}}
