@@ -208,7 +208,7 @@ export function makeHands(X){const {S,hero,king,fx,FX,H}=X,gore=makeGore(X.scene
   if(what==='arm'){const p=P1(6);g.str=0;tear(z,8);g.armb=8;hurtFx(p,V(-f.z,.4,f.x),1,true);X.snd('tear',.8);rend(p,V(-f.z,.4,f.x),.85);return}
   if(what==='club'){const p=P1(2);g.flash=1;g.limp=1;hurtFx(p,V(f.x,.4,f.z),1.2,true);X.snd('bone',.5);const O=z.b.rag.O[2];O[0]-=f.x*.2;O[2]-=f.z*.2;return}
   if(what==='pierce'){const p=boneAt(z,BONE.CHE,V());p.x-=f.x*.1*g.s;p.z-=f.z*.1*g.s;g.flash=.25;g.in_=1;X.snd('tear',.7);X.snd('bone',.5);X.snd('heavy',.6);X.shake(.4);S.stop=max(S.stop||0,.08);rend(p,V(-f.x,.1,-f.z),1,'grip');return}
-  if(what==='pluck'){const p=boneAt(z,BONE.CHE,V());g.str=0;X.snd('tear',.8);X.shake(.4);rend(p,V(-f.x,.35,-f.z),.75);{const q=z;gore.bleed(()=>q.b&&q.b.M?[boneAt(q,BONE.CHE,V()),V(-f.x*.6,-.5,-f.z*.6)]:null,1.5,.4)}g.hrt=1;if(g.big&&!z.b.rag)loosen();g.limp=1;return}
+  if(what==='pluck'){const p=boneAt(z,BONE.CHE,V());g.str=0;X.snd('tear',.8);X.shake(.4);rend(p,V(-f.x,.35,-f.z),.75);gore.gash(z,p,V(-f.x,0,-f.z),{w:.062,l:.15,turn:rnd(-.3,.3),runs:12,len:.5,raw:9,jet:2.6});{const q=z;gore.bleed(()=>q.b&&q.b.M?[boneAt(q,BONE.CHE,V()),V(-f.x*.6,-.5,-f.z*.6)]:null,1.5,.4)}g.hrt=1;if(g.big&&!z.b.rag)loosen();g.limp=1;return}
   if(what==='crack'){const p=P1(0).lerp(P1(1),.4);g.flash=1;g.limp=1;hurtFx(p,V(0,.6,0),1,true);X.snd('bone',1);X.thud(.9,40);X.shake(.6);rend(p,V(0,.3,0),.8);X.ring(V(h.x,H(h.x,h.z)+.05,h.z),3,0x5a3a30,.35);S.stop=.1;return}
   if(what==='body'){if(!z.b.rag)loosen();g.free=1;throwBody(z,f.x*(g.big?2.6:3.4),g.big?.6:1.4,f.z*(g.big?2.6:3.4),.4);if(g.big)setTimeout(()=>X.thud(1,32),450);if(!z.dead){z.cine=null;z.fell=1;X.kill(z);z.cine=HOLDER}X.snd('air',.3);return}
   if(what==='crush'||what==='squeeze'){const p=what==='crush'&&z.b.rag.sev?V(...z.b.rag.sev.p):palm(g.big&&g.n==='bheart'?0:1,V());g.hrt=0;{const i=g.big&&g.n==='bheart'?0:1,A=V(),dn=V(0,-1,0),hd=what==='squeeze';S.stop=max(S.stop||0,.07);X.shake(.3);X.snd('heavy',.6);gore.wet('wring',p,()=>{palm(i,A);A.y-=.05;return[A,dn]},hd?1:1.5);if(hd)gone={p:HRT.position.clone(),s:HRT.scale.x,t:0,i};else gore.fine(p,V(0,.6,0),16,2.2,.6,1.1,.05);gore.suck(p,hd?6:12,.8)}X.light(p,6,0xff2010);X.snd('bone',.5);if(z.b.rag.sev&&g.sev){const q=z.b.rag.sev;q.held=0;q.v=[f.x*1.5,1,f.z*1.5];g.sev=0}return feast()}
@@ -248,7 +248,7 @@ export function makeHands(X){const {S,hero,king,fx,FX,H}=X,gore=makeGore(X.scene
  // the body slides away after the blow, it does not jump
  const slide=dt=>{for(let i=push.length-1;i>=0;i--){const q=push[i],a0=q.t,b0=q.t=min(1,q.t+dt*5.5),k=(1-(1-b0)**3)-(1-(1-a0)**3);if(alive(q.z))X.shove(q.z,q.x*k,q.y*k);if(b0>=1)push.splice(i,1)}};
  // ---- every step of the game
- function step(dt){on=X.on();if(!on){if(S.hk){S.hk=null;king.g.rotation.y=0;m=null}S.hkZ=0;if(g)drop();flight(dt);S.hkS=0;DR.step(dt);gore.step(dt,!!S.swim);gore.torn(X.zombies,dt);ribbon(dt,0);return}
+ function step(dt){on=X.on();if(!on){if(S.hk){S.hk=null;king.g.rotation.y=0;m=null}S.hkZ=0;if(g)drop();flight(dt);S.hkS=0;DR.step(dt);gore.rich=S.cine||S.film||g&&g.has?1:0;gore.step(dt,!!S.swim);gore.torn(X.zombies,dt);ribbon(dt,0);return}
   slide(dt);flight(dt);rowT-=dt;if(want>0)want-=dt;const h=hero.position;if(X.held()&&m&&m.t>m.Q.T*.5)want=.1;if(X.held()&&!m&&!g)want=.1;
   if(m&&!free()){m=null}
   if(g){holdStep(dt)}
@@ -272,7 +272,7 @@ export function makeHands(X){const {S,hero,king,fx,FX,H}=X,gore=makeGore(X.scene
    else if(u>=1){m=null;cur[OFF.spin]=wrap(cur[OFF.spin])}}
   if(!m&&!g){const sp=X.speed(),run=cl((sp-6)/4),k=sm(fight)*(1-.75*run),t=performance.now()/1000,br=sin(t*2.6);for(let i=0;i<SZ;i++)tgt[i]=rest[i]+((i>=OFF.spin&&i<OFF.spin+1?0:B0[i])-rest[i])*k;tgt[OFF.R+1]+=.018*br*k;tgt[OFF.L+1]+=.018*sin(t*2.6+.7)*k;tgt[OFF.bo+1]+=.012*br;tgt[OFF.lun]*=1-cl(sp/2);if(sp>1)tgt[OFF.bo]*=.35}
   const e=1-exp(-dt*rate);for(let i=0;i<SZ;i++)cur[i]+=(tgt[i]-cur[i])*e;unrow(cur,K);K.claw=(1-K.rw)*(1-cl(X.speed()/9)*.7);K.ff=m?m.Q.ff:0;K.kick[4]=m&&m.Q.on==='KL'?0:1;if(K.kick[0]<.02)K.kick=[0,0,0,0,K.kick[4]];S.hk=K;S.hkB=!!m||!!g&&g.n!=='hold';S.hkS=m?.4:g?(g.n==='hold'?.72:.25):0;king.g.rotation.y=K.spin;
-  DR.step(dt);gore.step(dt,!!S.swim);gore.torn(X.zombies,dt)}
+  DR.step(dt);gore.rich=S.cine||S.film||g&&g.has?1:0;gore.step(dt,!!S.swim);gore.torn(X.zombies,dt)}
  const B0=row(BASE),spotY=(o,Q)=>spot(o,Q.to,d).y-hero.position.y;
  return{K,/* what a friend has to see: the number of the movement and how far it has gone */now(){const q=m||g,Q=m?m.Q:g&&(g.n==='hold'?MOVES[MOVES.length-1]:g.Q);return q?[MOVES.indexOf(Q),min(1,m?m.t/Q.T:g.n==='hold'?0:g.u)]:null},strike,grab,toss,slam,catchable,drop,G,fly,get held(){return g&&g.has?g.z:null},get hold(){return g},play:n=>g&&play(n),step,land,B,fins:FINS,bigs:BIGS,seizeBig,DR,get safe(){return !!(g&&g.Q&&(g.Q.fin||g.fed))},get busy(){return !!m||!!g},get move(){return m},gore,
   // after the king has taken his pose
