@@ -26,7 +26,7 @@ const MAKE={
 export function makeStall({chest}){MAKE.bonus=()=>chest(true);
  let sc=null,cam,back,bg,pad,ring,beam,dust,on=false,t=0;const made={},FOV=24,DIST=10,burn=[];
  const ready=()=>{if(sc)return;sc=new THREE.Scene();cam=new THREE.PerspectiveCamera(FOV,1,1,40);cam.position.set(0,0,DIST);
-  const key=new THREE.DirectionalLight(0xffe2ba,3.4);key.position.set(-3,5,6);const rim=new THREE.DirectionalLight(0x86a8ff,3.2);rim.position.set(4,3,-5);const low=new THREE.DirectionalLight(0xff7a3c,.9);low.position.set(3,-2,4);sc.add(key,rim,low,new THREE.HemisphereLight(0xb8c4d8,0x3a2a20,1.1));
+  const key=new THREE.DirectionalLight(0xffe2ba,3.4);key.position.set(-3,5,6);const rim=new THREE.DirectionalLight(0x86a8ff,3.2);rim.position.set(4,3,-5);const low=new THREE.DirectionalLight(0xffb48a,.4);low.position.set(3,-2,4);sc.add(key,rim,low,new THREE.HemisphereLight(0xb8c4d8,0x3a2a20,1.1));
   bg=document.createElement('canvas');back=new THREE.CanvasTexture(bg);back.colorSpace=THREE.SRGBColorSpace;sc.background=back;
   // the stone under every thing: a drum with a brass band
   const stone=M(0xa8a298,{map:stoneTex,normalMap:stoneN,roughness:.86,envMapIntensity:.5}),k=new Kit();k.a(C(.5,.54,.13,48),0xffffff,[0,-.075,0]).a(C(.56,.6,.07,48),0xffffff,[0,-.175,0]);pad={g:planar(k.geo(),2.2),m:stone,b:new THREE.TorusGeometry(.523,.012,8,72)};

@@ -968,7 +968,7 @@ const WARES=[
  {key:'base',n:'Ремонт базы',d:'+3 к прочности',price:120,grow:60,buy:()=>addLives(3)},
  {key:'wall',full:'Все стены целы',n:'Починить все стены',d:'Стены и ворота как новые',price:90,grow:20,ok:()=>slots.some(q=>q.lv&&q.hp<q.max),buy:()=>mendAll()},
  {key:'gren',full:'Запас и так полный',n:'Гранаты',d:'Полный запас',price:40,ok:()=>S.gren<grenMax(),buy:()=>S.gren=grenMax()},
- {key:'arrow',full:'Стрела уже готова',n:'Ядерная стрела',d:'Готов сразу',price:150,grow:50,ok:()=>S.charge<100,buy:()=>S.charge=100},
+ {key:'arrow',full:'Стрела уже готова',n:'Ядерная стрела',d:'Готова сразу',price:150,grow:50,ok:()=>S.charge<100,buy:()=>S.charge=100},
  {key:'bonus',n:'Случайный бонус',d:'Навсегда, складывается с прежними',price:180,grow:90,buy:()=>{const L=PERKS.filter(p=>p.id!=='star'||perk('star')<3),p=L[Math.floor(rand(0,L.length))];addPerk(p);const t=`${p.i} ${p.n}: ${p.f(perk(p.id))}`;banner(t);return'Получено: '+t}},
  {key:'fury',n:'Ярость',d:'Двойной урон, +40 с к запасу',price:140,grow:40,buy:()=>S.boost=Math.max(0,S.boost)+40}];
 // what lies on the shelves now: a row for each kind. go is what happens to the coins and the king, why tells what is in the way
