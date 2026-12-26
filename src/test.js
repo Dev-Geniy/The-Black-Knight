@@ -396,6 +396,7 @@ woe('graves','Камни у дверей','После дракона: камен
 ['duel-blade','Дуэль: Сигурд Семь Ран, путь меча','Быстрые серии бота, парирование, читается ли замах',()=>duel('fire','blade'),0,{still:1}],
 ['duel-fire','Дуэль: Ивар Уголёк, путь огня','Стрелы издали, кольцо огня, горящая земля',()=>duel('blade','fire'),0,{still:1}],
 ['duel-stone','Дуэль: Торгрим Скала, путь стойкости','Крепкий блок бота, каменная кожа',()=>duel('blade','stone'),0,{still:1}],
+['duel-last','Дуэль: решающий раунд','Кровавая луна, счёт один на один',()=>duel('fire','stone'),async t=>{t.G.PVP.open('fire','stone',true);const D=t.G.PVP.D;D.F.wins[0]=D.F.wins[1]=1;D.F.round=3;t.G.PVP.arena.mood(1,true);await t.until(()=>D.ph==='go',15,16);await t.show()},{still:1}],
 ['duel-end','Дуэль: последний удар','Добивание, итоги боя и кнопка «Реванш»',()=>duel('blade','fire'),async t=>{t.G.PVP.open('blade','fire');await t.until(()=>t.G.PVP.D.ph==='go',15,16);const F=t.G.PVP.D.F;F.wins[0]=1;F.men[1].hp=1;F.men[1].burn=2;await t.show()},{still:1}],
 ];
 export{PLACES};export const ROWS=PLACES.filter(r=>r.length>1);
