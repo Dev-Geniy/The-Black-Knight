@@ -34,7 +34,7 @@ export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
  const by={};PEOPLE.forEach(p=>by[p.id]=p);let list=[],built=null,dawn=null,lastDay=null,nearT=0,said=null;
  const C0=()=>X.isleP('village'),local=(h,a,b)=>{const [x,z,r]=HOUSES[h],q=cos(r),n=sin(r),c=C0();return[c[0]+x+a*q+b*n,c[1]+z-a*n+b*q]},door=(h,f=1.4)=>local(h,0,HOUSES[h][4]/2+f);
  const st=()=>S.folk||(S.folk={gone:[],news:null});
- const gone=id=>st().gone.includes(id)||(st().dead||[]).includes(id),alive=()=>PEOPLE.filter(p=>!gone(p.id));
+ /* the jarl opened the gate: he does not live among them any more */const gone=id=>id==='gunnar'||st().gone.includes(id)||(st().dead||[]).includes(id),alive=()=>PEOPLE.filter(p=>!gone(p.id));
  // inside a house or a ruin there is no way
  function blocked(x,z){const c=C0();for(const [hx,hz,r,w,d] of[...HOUSES,...RUINS]){const dx=x-(c[0]+hx),dz=z-(c[1]+hz),q=cos(r),n=sin(r),a=dx*q-dz*n,b=dx*n+dz*q;if(Math.abs(a)<w/2+.5&&Math.abs(b)<d/2+.5)return true}const w=[c[0]+1,c[1]+1];if(hypot(x-w[0],z-w[1])<1.9)return true;return hypot(x-c[0],z-c[1])>27}
  // ---- what stands by their doors: a post, a lamp that burns while they live, their thing hung there when they are gone, then a stone
