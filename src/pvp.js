@@ -130,7 +130,7 @@ export function makePvp(X){const {scene,cam,sun,hemi,S,FX,puff,lite}=X,touch=X.t
   for(const [q,o] of D.shown)if(!live.has(q)){scene.remove(o);D.shown.delete(q)}}const mt=new THREE.Matrix4();
  // ---- one king for one frame. m: what is seen, q: what the rules say, film: he is led by a scene instead
  function king(m,q,dt,film){const f=m.f,g=m.g,p=g.position,time=performance.now()/1000+m.i*3;let spd=0,hotT=0,bare=false;f.slash=0;f.swing=null;f.nuke=null;f.cine=null;f.slamT=0;f.air=false;f.dash=0;f.hk=null;f.fm=-1;f.cheer=film&&film.cheer?1:0;f.down=film&&film.down||0;let ky=0;
-  if(film){spd=film.spd||0;if(film.sw){const s=film.sw;f.swing=s;f.slash=max(.001,s.T*(1-film.u));if(film.u>=1){f.slash=0;f.swing=null}hotT=1}if(film.daze)f.cine={K:DAZE};bare=!!film.bare}
+  if(film){spd=film.spd||0;if(film.sw){const s=film.sw;f.swing=s;f.slash=max(.001,s.T*(1-film.u));if(film.u>=1){f.slash=0;f.swing=null}}if(film.daze)f.cine={K:DAZE};bare=!!film.bare}
   else{const x=q.x,z=q.z;spd=dt>0?hypot(x-m.px,z-m.pz)/dt:0;m.px=x;m.pz=z;p.x=x;p.z=z;let yaw=q.yaw;bare=!q.sword;const M=MOVES[q.act],s=SHOW[q.act];
    if(q.act==='dash'){const a=atan2(q.dx,q.dz),r=wrap(a-q.yaw);if(abs(r)<1.75){f.dash=max(.01,.3-q.at);f.dashAll=.3;yaw+=r}else{ky=.28*sin(PI*cl(q.at/.3));f.air=true}spd=2}
    else if(q.act==='shoot'){f.nuke=q.at<M.hit?{st:'draw',t:q.at*.85}:{st:'fly',t:q.at-M.hit};m.rig.st.el=.03;spd=0}
@@ -155,7 +155,7 @@ export function makePvp(X){const {scene,cam,sun,hemi,S,FX,puff,lite}=X,touch=X.t
  // ---- the eye
  const cp=V(),ca=V();function camera(dt){const P=M2[0].g.position,Q=M2[1].g.position,tall=cam.aspect<.8,a=atan2(Q.x-P.x,Q.z-P.z),d=hypot(Q.x-P.x,Q.z-P.z);let fov=tall?64:55,ease=6;
   if(D.ph==='walk'){const k=sm(D.t/3.2),b=-1.25+k*1.1;D.yaw=a;cp.set(sin(b)*(9.5-2.5*k)*(tall?1.35:1),1.5+k*1.1,7*k+cos(b)*2.4);if(D.t<1.5){const s=M2[D.t<.75?0:1].g.position,q=D.t<.75?1:-1;cp.set(s.x+1.5,1.5,s.z-q*4.2);ca.set(s.x,1.85,s.z);if(D.wq!==q){D.wq=q;D.cut=true}}else{ca.set(0,1.4,0);if(D.wq!==0){D.wq=0;D.cut=true}}ease=5}
-  else if(D.ph==='final'||D.ph==='done'){const w=M2[D.F.win===1?1:0].g.position,l=M2[D.F.win===1?0:1].g.position,b=(D.fa||0)+1.25+min(D.t,9)*.085,r=(tall?5.2:4.1)+(D.ph==='done'?1.6:0);cp.set((w.x+l.x)/2+sin(b)*r,1.35+min(1.2,D.t*.12),(w.z+l.z)/2+cos(b)*r);ca.set((w.x+l.x)/2,D.hitd?1.05+.25*sm((D.t-3.4)/1):1.35,(w.z+l.z)/2);if(!D.finc){D.finc=1;D.cut=true}ease=4;fov=tall?60:46}
+  else if(D.ph==='final'||D.ph==='done'){const w=M2[D.F.win===1?1:0].g.position,l=M2[D.F.win===1?0:1].g.position,b=(D.fa||0)+(D.fs||1)*(1.25+min(D.t,9)*.085),r=(tall?5.2:4.1)+(D.ph==='done'?1.6:0);cp.set((w.x+l.x)/2+sin(b)*r,1.35+min(1.2,D.t*.12),(w.z+l.z)/2+cos(b)*r);ca.set((w.x+l.x)/2,D.hitd?1.05+.25*sm((D.t-3.4)/1):1.35,(w.z+l.z)/2);if(!D.finc){D.finc=1;D.cut=true;/* from the side where there is more room */const x=(w.x+l.x)/2,z=(w.z+l.z)/2,f=D.fa||0;D.fs=x*sin(f+1.4)+z*cos(f+1.4)>0?-1:1;return camera(dt)}ease=4;fov=tall?60:46}
   else{// behind the player, a little to the side, always towards the other one; the turn is soft when they pass close by
    D.yaw+=wrap(a-D.yaw)*(1-Math.exp(-dt*(d<2?3.2:6.5)));const y=D.yaw,back=(tall?6.6:5)+.12*d,s=tall?2.9:3;cp.set(P.x-sin(y)*back-cos(y)*s,3.3+(tall?.7:0)+.05*d,P.z-cos(y)*back+sin(y)*s);const l=hypot(cp.x,cp.z);if(l>15.3){const k=15.3/l;cp.x*=k;cp.z*=k;cp.y+=(l-15.3)*.55}cp.y=max(cp.y,H(cp.x,cp.z)+1);const m=cl(.42+.02*d,0,.6);ca.set(P.x+(Q.x-P.x)*m,1.32,P.z+(Q.z-P.z)*m);ease=11}
   if(D.cut){D.cp.copy(cp);D.ca.copy(ca);D.cut=false;if(D.ph!=='walk'&&D.ph!=='final'&&D.ph!=='done')D.yaw=a}const e=1-Math.exp(-dt*ease);D.cp.lerp(cp,e);D.ca.lerp(ca,e);cam.position.copy(D.cp);D.shake*=Math.exp(-dt*7);const h=D.shake*D.shake*.22;cam.position.x+=rnd(-h,h);cam.position.y+=rnd(-h,h);if(abs(cam.fov-fov)>.05){cam.fov=fov;cam.updateProjectionMatrix()}cam.lookAt(D.ca);cam.updateMatrixWorld()}
@@ -173,7 +173,7 @@ export function makePvp(X){const {scene,cam,sun,hemi,S,FX,puff,lite}=X,touch=X.t
   else if(D.ph==='final')final(dt);
   else for(const m of M2)king(m,null,dt,m.i===F.win?{cheer:1}:{down:3,lay:1});
   things();for(let i=D.tmp.length-1;i>=0;i--){const q=D.tmp[i];q.t+=dt;const k=min(1,q.t/q.T);q.f(k,dt);if(k>=1){D.tmp.splice(i,1);if(!q.keep){scene.remove(q.o);if(q.o.material&&q.o.isSprite)q.o.material.dispose()}}}
-  gore.step(dt);FX.step(dt);X.flare(dt);const p=M2[0].g.position,q=M2[1].g.position;A.step(dt,(p.x+q.x)/2,(p.z+q.z)/2);camera(dt);hud(dt)}
+  gore.step(dt);FX.step(dt);X.flare(dt);const p=M2[0].g.position,q=M2[1].g.position;A.step(dt,(p.x+q.x)/2,(p.z+q.z)/2);camera(dt);A.part(cam.position,(p.x+q.x)/2,(p.z+q.z)/2);hud(dt)}
  const letGoEdges=()=>{for(const k in press)delete press[k]};
  return{get on(){return!!D},get crowd(){return A?A.crowd:[]},get war(){return!!D&&D.ph!=='done'},sky:()=>D?SKY:null,step,open,close,view,men:()=>M2,get D(){return D},WAYS,LEVELS}}
 // what steel mirrors here

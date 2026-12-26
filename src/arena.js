@@ -16,17 +16,17 @@ function paving(n){const c=document.createElement('canvas');c.width=c.height=n;c
  for(let i=0;i<26;i++){const a=random()*6.28,r=Math.sqrt(random())*10*k,px=n/2+sin(a)*r,py=n/2+cos(a)*r,q=rnd(.3,1.3)*k,g=x.createRadialGradient(px,py,0,px,py,q);g.addColorStop(0,i%3?'#1a050599':'#0008');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(px-q,py-q,q*2,q*2)}
  x.strokeStyle='#8a2414';x.lineWidth=n*.0028;for(let i=0;i<48;i++){x.save();x.translate(n/2,n/2);x.rotate(i/48*2*PI);x.translate(0,-6.4*k);const h=.2*k;x.beginPath();x.moveTo(0,-h);x.lineTo(0,h);const t=i*7%5;if(t!==1){x.moveTo(0,-h);x.lineTo(h*.7,-h*.3)}if(t>1){x.moveTo(0,0);x.lineTo(-h*.7,h*.5)}if(t===4){x.moveTo(0,-h*.2);x.lineTo(h*.7,h*.5)}x.stroke();x.restore()}
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
-export function makeArena(X){const {scene,lite,TYPES}=X,g=new THREE.Group();scene.add(g);
+export function makeArena(X){const {scene,lite,TYPES}=X,g=new THREE.Group(),edge=[];scene.add(g);
  const add=(ge,m,x=0,y=0,z=0,p=g)=>{const o=new THREE.Mesh(ge,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
  // ---- the floor and the land round it
  const pv=paving(lite?1024:2048),floor=add(new THREE.CircleGeometry(EDGE,72),new THREE.MeshStandardMaterial({map:pv,bumpMap:pv,bumpScale:3,roughness:.82,metalness:.05,envMapIntensity:.5}),0,.012,0);floor.rotation.x=-PI/2;floor.castShadow=false;
  {const A=96,B=26,p=[],u=[],c=[],ix=[];for(let j=0;j<=B;j++){const r=EDGE-.3+(j/B)**1.7*60;for(let i=0;i<=A;i++){const a=i/A*2*PI,x=sin(a)*r,z=cos(a)*r;p.push(x,H(x,z)-(j?0:.05),z);u.push(x*.16,z*.16);const k=.55+.25*sin(x*.7+z*.4)*sin(z*.6);c.push(k,k*.98,k*.94)}}for(let j=0;j<B;j++)for(let i=0;i<A;i++){const q=j*(A+1)+i;ix.push(q,q+A+1,q+1,q+1,q+A+1,q+A+2)}
   const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(p,3));ge.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));ge.setAttribute('color',new THREE.Float32BufferAttribute(c,3));ge.setIndex(ix);ge.computeVertexNormals();add(ge,new THREE.MeshStandardMaterial({map:rockTex,normalMap:rockN,color:0x6c6660,vertexColors:true,roughness:.97,envMapIntensity:.3,side:THREE.DoubleSide})).castShadow=false}
  // ---- tall stones, some leaning, one pair higher than the others: the gate through which the kings come
- const rk=[1,2,3].map(s=>boulder(1,s+3,lite?2:3)),rm=rockMat().clone();rm.color.setHex(0x8a837c);for(let i=0;i<14;i++){const a=(i+.5)/14*2*PI,gate=i===0||i===13||i===6||i===7,r=EDGE+1.5,x=sin(a)*r,z=cos(a)*r,h=gate?3.5:rnd(2,2.9),o=add(rk[i%3],rm,x,H(x,z)+h*.55,z);o.scale.set(rnd(.75,.95),h,rnd(.45,.6));o.rotation.set(rnd(-.07,.07),a+rnd(-.2,.2),rnd(-.09,.09))}
+ const rk=[1,2,3].map(s=>boulder(1,s+3,lite?2:3)),rm=rockMat().clone();rm.color.setHex(0x8a837c);for(let i=0;i<14;i++){const a=(i+.5)/14*2*PI,gate=i===0||i===13||i===6||i===7,r=EDGE+1.5,x=sin(a)*r,z=cos(a)*r,h=gate?3.5:rnd(2,2.9),o=add(rk[i%3],rm,x,H(x,z)+h*.55,z);o.scale.set(rnd(.75,.95),h,rnd(.45,.6));o.rotation.set(rnd(-.07,.07),a+rnd(-.2,.2),rnd(-.09,.09));edge.push(o)}
  // ---- bowls of fire
  const iron=new THREE.MeshStandardMaterial({color:0x2a2422,roughness:.6,metalness:.7}),coal=new THREE.MeshBasicMaterial({color:new THREE.Color(1.7,.42,.07)}),halo=new THREE.SpriteMaterial({map:dotTex,color:0xff7a28,transparent:true,opacity:.3,depthWrite:false,blending:THREE.AdditiveBlending}),bowl=new THREE.CylinderGeometry(.5,.26,.34,12,1,true),leg=new THREE.CylinderGeometry(.03,.045,1.3,5),lid=new THREE.CircleGeometry(.44,12);iron.side=THREE.DoubleSide;const halos=[];
- for(let i=0;i<8;i++){const a=i/8*2*PI+PI/8,x=sin(a)*(EDGE-.5),z=cos(a)*(EDGE-.5),q=new THREE.Group();q.position.set(x,H(x,z),z);g.add(q);add(bowl,iron,0,1.3,0,q);const c=add(lid,coal,0,1.4,0,q);c.rotation.x=-PI/2;c.castShadow=false;for(let j=0;j<3;j++){const b=j*2.094,l=add(leg,iron,sin(b)*.26,.62,cos(b)*.26,q);l.rotation.set(-cos(b)*.2,0,sin(b)*.2)}
+ for(let i=0;i<8;i++){const a=i/8*2*PI+PI/8,x=sin(a)*(EDGE-.5),z=cos(a)*(EDGE-.5),q=new THREE.Group();q.position.set(x,H(x,z),z);g.add(q);edge.push(q);add(bowl,iron,0,1.3,0,q);const c=add(lid,coal,0,1.4,0,q);c.rotation.x=-PI/2;c.castShadow=false;for(let j=0;j<3;j++){const b=j*2.094,l=add(leg,iron,sin(b)*.26,.62,cos(b)*.26,q);l.rotation.set(-cos(b)*.2,0,sin(b)*.2)}
   for(const [u,v,s] of[[0,0,.95],[.17,.1,.7],[-.15,.06,.75]]){const f=new THREE.Mesh(flameG,flameM);f.position.set(u,1.36,v);f.scale.setScalar(s);f.renderOrder=4;f.frustumCulled=false;q.add(f)}const s=new THREE.Sprite(halo);s.scale.setScalar(4.4);s.position.y=1.9;q.add(s);halos.push(s)}
  const lamps=(lite?[[0,0]]:[[EDGE-2,0],[-EDGE+2,0]]).map(([x,z])=>{const l=new THREE.PointLight(0xff8a3a,0,34,1.5);l.position.set(x,4.6,z);g.add(l);return l});
  // ---- the night: stars, a big moon over the sea, black hills of the island
@@ -42,6 +42,8 @@ float e=.045+.10*n(a*4.+2.)+.05*n(a*11.)+.02*n(a*37.);c=mix(vec3(.010,.011,.017)
  let tick=0,t=0,heat=0;const own=[g,...crowd.map(z=>z.g)],at=[0,1,0];
  return{g,own,crowd,H,sky,
   show(on){for(const o of own)o.visible=on},
+  // a stone or a bowl that would stand before the eye steps aside. c: the eye, x,z: where the fight is
+  part(c,x,z){const X=x-c.x,Z=z-c.z,L=X*X+Z*Z||1;for(const o of edge){const p=o.position,a=p.x-c.x,b=p.z-c.z,k=cl((a*X+b*Z)/L);o.visible=hypot(a,b)>2.6&&(k>.86||hypot(a-X*k,b-Z*k)>1.7)}},
   // k: how loud, all: everyone at once
   roar(k){heat=max(heat,k);for(const z of crowd)if(!z.act&&random()<k)z.act={k:'roar',t:-random()*.35,T:ACTS.roar}},
   step(dt,x,z){t+=dt;heat*=Math.exp(-dt);at[0]=x;at[2]=z;const f=.82+.1*sin(t*9.1)+.08*sin(t*13.7+1);for(let i=0;i<lamps.length;i++)lamps[i].intensity=(lite?120:95)*(f+.06*sin(t*17+i*2));halo.opacity=.24+.08*f;

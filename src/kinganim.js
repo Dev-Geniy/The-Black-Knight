@@ -27,6 +27,7 @@ const POSE={
  sit:{p:[0,1.3,.62],d:[0,-1,.03],x:[1,0,0],l:1,r:1},
  sit1:{p:[.62,1.2,.5],d:[.1,-.98,.18],x:[1,0,.2],l:1,r:1,rh:[-.15,1.7,.17],lh:[.58,1.22,.48],rp:[-1,-.75,.1]},
  sit2:{p:[-.52,1.13,.36],d:[1,.05,.02],x:[0,0,1],l:1,r:1,rh:[-.46,1.16,.36],lh:[.36,1.2,.38],rp:[-.9,-.5,-.2]},
+ /* he holds somebody up by the throat, the arm straight before him */throat:{p:[-.1,1.92,.74],d:[-.05,.75,.65],x:[1,0,0],l:0,r:1},
  up:{p:[-.24,2.02,.2],d:[-.12,1,.1],x:[1,0,0],l:0,r:1}};
 // attacks: [time, grip, blade, body turn, lean, tilt, crouch]; ff: which foot steps in (1 right, 0 left); tr: when the blade leaves light
 export const SWING=[
@@ -132,7 +133,7 @@ export function makeKing(king){const TN=96,tg=new THREE.BufferGeometry(),tp=new 
     else if(a>.12||speed>.5){st.still=0;st.planted=false;const P=st.alert>0?POSE.guard:v>5.2?POSE.run:st.gait%30>16&&st.gait%30<26?POSE.carry:POSE.drag;go(P,P===POSE.guard?8:4.5,dt);if(P===POSE.drag&&st.gait>.9&&a>.6&&Math.random()<dt*(3+16*Math.max(0,.5-cp)))ev.scrape=true}
     else if(st.alert>0){st.still=0;st.planted=false;go(POSE.guard,9,dt);const b=1-a;legL.rotation.x-=.24*b;legL.joint.rotation.x+=.26*b;legR.rotation.x+=.2*b;legR.joint.rotation.x+=.12*b;body.position.y-=.035*b;body.rotation.y=-.18*b;head.rotation.y=.18*b}
     else{// standing: raise the sword, drive it into the ground, rest both hands on it
-      st.still+=dt;const b=1-a;if(S.cheer>0&&!S.room){st.planted=false;st.still=0;go(POSE.up,11,dt);armL.rotation.z+=.2;head.rotation.set(-.22,0,0);body.rotation.x-=.06}
+      st.still+=dt;const b=1-a;if(S.cheer>0&&!S.room){st.planted=false;st.still=0;go(S.cheer>1.75?POSE.throat:POSE.up,11,dt);armL.rotation.z+=.2;head.rotation.set(-.22,0,0);body.rotation.x-=.06}
       else{const wait=S.inMenu?.5:7;if(st.still<wait){st.long='';st.planted=false;go(POSE.ease,6,dt);const sway=Math.sin(time*.55);body.position.x=sway*.014*b;body.rotation.z=-sway*.012*b;body.rotation.y=.12*b;head.rotation.y=-.1*b}
       else{if(!st.long||(st.longT-=dt)<=0){// the sword in the ground comes back between all other poses
           if(st.long!=='plant'){st.long='plant';st.longT=13+Math.random()*7}else{if(!st.bag.length)st.bag=['rest','shoulder','inspect','visor','side','rest','vigil','point'].sort(()=>Math.random()-.5);st.long=st.bag.shift();st.longT={rest:11,visor:3.2,point:3.6,inspect:7.5,vigil:8,shoulder:12,side:12}[st.long]}st.t0=st.still;if(st.long!=='side')st.planted=false}
