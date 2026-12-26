@@ -2,7 +2,7 @@
 // Solvik and forge spears; in the evening he sits with those who are left; at night one stands on guard and the others sleep.
 // The palisade is a real wall: the dead beat on it, walk along it and look for a hole. It would have held.
 import * as THREE from 'three';
-import {zombieModel,foeAnim,boneAt,palmAt,BONE} from './foes.js';
+import {foeAnim,boneAt,palmAt,BONE} from './foes.js';
 import * as HM from './hammer.js';
 import {palisade,gate} from './fort.js';
 import {makeBetrayal} from './betray.js';
@@ -10,6 +10,7 @@ import {HOUSES} from './village.js';
 import {flameG,flameM} from './world.js';
 import {goal,noGoal} from './goal.js';
 import {foley} from './foley.js';
+import {makeCast,NAME,SIT} from './cast.js';
 import {TALKS,WORK,NIGHT,GIVE,PLACE} from './daytalk.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),{sin,cos,atan2,hypot,PI,min,max,abs,floor,round,random}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 // ---- the ring: a gate towards the hills and fifteen lengths of stakes
@@ -18,15 +19,11 @@ const mid=i=>i?A0+GW+(i-.5)*W:A0,secAt=a=>{let d=wrap(a-A0);if(d<0)d+=2*PI;retur
 const PLAN={1:[1,15,2,14,3],2:[4,13,5,12,6],3:[11,7,10,8,9]},CREW={1:2,2:2,3:2},NEED={1:16,2:14,3:12},COST=3,ASK={1:['tora','hakon','astrid'],2:['brand','arne','frida'],3:['eyvind','bjorn','halli','ingrid']},WAY={1:-2.5,2:1.15,3:.35};
 const STAGES={1:['dawn','wood','build','folk','sleep','night'],2:['kari','forge','arm','wood','build','gate','folk','watch','night'],3:['dawn','wood','build','folk','oath','night','rest','rope','break','back']};
 const CLOCK={dawn:.07,kari:.08,forge:.12,arm:.17,wood:.22,build:.42,gate:.55,folk:.672,sleep:.75,watch:.88,night:.9,oath:.7,rest:.9,rope:.9,break:.9,back:.9};
-const NAME={ulf:'Ульф',gunnar:'Гуннар',torstein:'Торстейн',tora:'Тора',hakon:'Хакон',arne:'Арне',solveig:'Сольвейг',astrid:'Астрид',kari:'Кари',brand:'Бранд',ingrid:'Ингрид',eyvind:'Эйвинд',signe:'Сигне',bjorn:'Бьорн',halli:'Халли',frida:'Фрида',eirik:'Эйрик'};
-const SIZE={ulf:1.09,gunnar:1.07,torstein:.97,tora:.92,hakon:1.05,arne:.72,solveig:.7,astrid:.95,kari:.96,brand:1.1,ingrid:.97,eyvind:1.02,signe:.96,bjorn:.99,halli:.94,frida:.97},BODY={halli:'p_sven',frida:'p_ranveig'};
-const DOWN={w:1,kneel:1,ax:[-.9,-.5],az:[-.2,.25],el:[-.25,-.7],tilt:.75,hx:.25,jaw:.5},FALL={w:1,kneel:1,ax:[-.1,-.1],az:[-.5,.5],el:[-.2,-.2],tilt:1.1,hx:.7,jaw:.6},SIT={w:1,kneel:1,ax:[-.75,-.75],az:[-.1,.1],el:[-1,-1],tilt:.14,hx:.06,jaw:.02,soft:1},SPEAR={w:.85,ax:[-.55,-.95],az:[-.05,.12],el:[-.9,-.75],tilt:.08,hx:0,jaw:.05,soft:1},CARRY={w:.9,ax:[-2.15,-2.0],az:[-.25,.35],el:[-1.35,-1.3],tilt:.1,hx:.1,jaw:.05};
+const DOWN={w:1,kneel:1,ax:[-.9,-.5],az:[-.2,.25],el:[-.25,-.7],tilt:.75,hx:.25,jaw:.5},FALL={w:1,kneel:1,ax:[-.1,-.1],az:[-.5,.5],el:[-.2,-.2],tilt:1.1,hx:.7,jaw:.6},SPEAR={w:.85,ax:[-.55,-.95],az:[-.05,.12],el:[-.9,-.75],tilt:.08,hx:0,jaw:.05,soft:1},CARRY={w:.9,ax:[-2.15,-2.0],az:[-.25,.35],el:[-1.35,-1.3],tilt:.1,hx:.1,jaw:.05};
 // ---- the axe: held and swung as the hammer is, its edge looks where the blow goes
 export function axeMesh(){const g=new THREE.Group(),L=HM.LEN,w=new THREE.MeshStandardMaterial({color:0x6b4526,roughness:.85}),ir=new THREE.MeshStandardMaterial({color:0x9aa0aa,roughness:.34,metalness:.85}),h=new THREE.Mesh(new THREE.CylinderGeometry(.019,.024,L,8),w);h.position.y=L/2;g.add(h);
  const s=new THREE.Shape();s.moveTo(-.05,-.05);s.lineTo(.05,-.05);s.quadraticCurveTo(.12,-.07,.2,-.13);s.quadraticCurveTo(.255,0,.2,.12);s.quadraticCurveTo(.12,.06,.05,.055);s.lineTo(-.05,.05);const b=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.024,bevelEnabled:true,bevelSize:.01,bevelThickness:.012,bevelSegments:2}),ir);b.rotation.y=-PI/2;b.position.set(.012,L-.06,0);g.add(b);g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 function spearMesh(){const g=new THREE.Group(),h=new THREE.Mesh(new THREE.CylinderGeometry(.017,.02,2.1,7),new THREE.MeshStandardMaterial({color:0x7a5a38,roughness:.95})),t=new THREE.Mesh(new THREE.ConeGeometry(.045,.3,4),new THREE.MeshStandardMaterial({color:0xa8acb4,roughness:.3,metalness:.85}));t.scale.z=.35;t.position.y=1.19;g.add(h,t);g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
-let MK=null;const markTex=()=>{if(MK)return MK;const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.beginPath();x.ellipse(48,42,38,30,0,0,7);x.moveTo(34,66);x.lineTo(30,90);x.lineTo(56,70);x.fillStyle='#15171ce0';x.fill();x.lineWidth=4;x.strokeStyle='#d8a24a';x.beginPath();x.ellipse(48,42,38,30,0,0,7);x.stroke();x.fillStyle='#f0e4c8';for(const q of[-1,0,1]){x.beginPath();x.arc(48+q*17,42,5.5,0,7);x.fill()}MK=new THREE.CanvasTexture(c);MK.colorSpace=THREE.SRGBColorSpace;return MK};
-
 // A: H, P places, VC the middle of the village, me, list join/leave, play/stop a scene, lamps, shine, hammer, ham (its state), iron, crawl() what comes after
 export function makeDays(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),g=new THREE.Group();scene.add(g);
  const D=S.days=S.days&&S.days.d&&!S.days.done?S.days:{d:1,s:0,w:0,hp:Array(N+1).fill(0),met:[],prom:{},arms:[],gate:0};
@@ -59,35 +56,13 @@ export function makeDays(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
  // ---- torches: by the gate, along the ring, by the bell
  const tw=new THREE.MeshStandardMaterial({color:0x4a3422,roughness:1}),stickG=new THREE.CylinderGeometry(.03,.04,2.2,6),TOR=[[A0-.24,R-1.7],[A0+.24,R-1.7],[A0+1.5,R-1.8],[A0-1.5,R-1.8],[A0+PI,R-1.8]].map(([a,r])=>{const o=new THREE.Group(),s=new THREE.Mesh(stickG,tw),f=new THREE.Mesh(flameG,flameM);s.position.y=1.1;s.castShadow=true;f.position.y=2.3;f.scale.setScalar(.6);f.frustumCulled=false;f.renderOrder=4;o.add(s,f);o.position.copy(pos(a,r));o.f=f;g.add(o);return o});
  // ================= the people
- const men=[],who=k=>men.find(o=>o.id===k),HOME={ingrid:0,eyvind:0,signe:0,torstein:1,kari:1,brand:1,tora:1,hakon:2,arne:2,solveig:2,astrid:2,gunnar:3,bjorn:3,halli:3,frida:3},door=(i,r=1.6,o=0)=>{const [x,z,a,,d]=HOUSES[i],q=d/2+r;return loc(x+sin(a)*q+cos(a)*o,z+cos(a)*q-sin(a)*o)};
+ const CAST=makeCast(X,A,{talks:TALKS,met:D.met,busy:v=>cine_=v,hidden:()=>!!cine_,tools:(o,dt)=>tools(o,dt),light:()=>{if(dark()||eve)light()},picked:(k,n)=>{D.prom[k]=n;if(k==='ulf'&&n===1)D.son=1}}),{men,who,add,drop,mark,put,walk,turn,talk,pick}=CAST,HOME={ingrid:0,eyvind:0,signe:0,torstein:1,kari:1,brand:1,tora:1,hakon:2,arne:2,solveig:2,astrid:2,gunnar:3,bjorn:3,halli:3,frida:3},door=(i,r=1.6,o=0)=>{const [x,z,a,,d]=HOUSES[i],q=d/2+r;return loc(x+sin(a)*q+cos(a)*o,z+cos(a)*q-sin(a)*o)};
  const LIVE=()=>['ulf','gunnar','ingrid','eyvind','signe','torstein','kari','brand','tora','hakon','arne','solveig','astrid','bjorn',...(D.met.includes('found')?['halli','frida']:[])];
- function add(k,x,z){const o=zombieModel(BODY[k]||'p_'+k,null,false);o.g.scale.setScalar(SIZE[k]||1);o.g.position.set(x,H(x,z),z);if(k==='halli')o.own[1].color.setRGB(.72,.86,1.12);if(k==='frida')o.own[1].color.setRGB(1.12,.82,.72);scene.add(o.g);Object.assign(o,{id:k,n:NAME[k],c3:1,tx:x,tz:z,sp:1.2,wait:rnd(0,3),cd:0,hp:6});men.push(o);A.join(o);return o}
- function drop(o){scene.remove(o.g);for(const q of[o.sp_,o.ax,o.mk,o.lg])if(q)scene.remove(q);o.own.forEach(m=>m.dispose());const i=men.indexOf(o);if(i>=0)men.splice(i,1);A.leave(o)}
- function mark(o,on){if(on&&!o.mk){o.mk=new THREE.Sprite(new THREE.SpriteMaterial({map:markTex(),depthWrite:false,transparent:true,fog:false}));o.mk.scale.setScalar(.46);scene.add(o.mk)}if(o.mk){o.mk.visible=!!on&&o.g.visible&&!cine_;const p=o.g.position;o.mk.position.set(p.x,p.y+(o.sit?1.35:1.95)*o.g.scale.x+.28+.04*sin(T*2.6+p.x),p.z)}}
- function put(o,x,z,ry){o.g.position.set(x,H(x,z),z);o.tx=x;o.tz=z;if(ry!==undefined)o.g.rotation.y=ry;o.g.visible=true}
- function walk(o,dt,sp=1.2){const p=o.g.position,dx=o.tx-p.x,dz=o.tz-p.z,d=hypot(dx,dz);if(d>.3&&sp){let a=atan2(dx,dz);if((o.rt=(o.rt||0)-dt)>0)a+=o.rs*1.35;o.g.rotation.y+=wrap(a-o.g.rotation.y)*min(1,dt*6);const s=min(d,sp*dt),x0=p.x,z0=p.z;p.x+=sin(a)*s;p.z+=cos(a)*s;X.pl().push(p,.3);if(hypot(p.x-x0,p.z-z0)<s*.4){o.sk=(o.sk||0)+dt;if(o.sk>.3){o.sk=0;o.rs=-(o.rs||1);o.rt=rnd(.6,1.3)}}else o.sk=0}p.y=H(p.x,p.z);return d}
- const turn=(o,x,z,dt,k=5)=>{const p=o.g.position;o.g.rotation.y+=wrap(atan2(x-p.x,z-p.z)-o.g.rotation.y)*min(1,dt*k)};
  // the tools in their hands
  function tools(o,dt){if(o.ax){if(o.hd){o.ax.visible=o.g.visible&&!o.lg?.visible;HM.place(o.ax,o.hd,o.g.position,o.g.rotation.y,o.g.scale.x,palmAt(o,BONE.HAR,v))}}if(o.sp_){o.sp_.visible=o.g.visible&&!o.sit;palmAt(o,BONE.HAR,v);const a=o.g.rotation.y,k=o.poke>0?1:0;o.sp_.position.copy(v);o.sp_.rotation.set(0,0,0);o.sp_.quaternion.setFromEuler(new THREE.Euler(k?1.35:.12,a,0,'YXZ'));if(k){o.sp_.position.x+=sin(a)*.5*sin(o.poke/.4*PI);o.sp_.position.z+=cos(a)*.5*sin(o.poke/.4*PI)}}if(o.lg&&o.lg.visible)shoulder(o,o.lg)}
  function shoulder(o,m){boneAt(o,BONE.CHE,v);const a=o.g.rotation.y,s=o.g.scale.x;m.position.set(v.x+cos(a)*-.2*s,v.y+.3*s,v.z-sin(a)*-.2*s);m.rotation.set(0,0,0);m.quaternion.setFromEuler(new THREE.Euler(PI/2-.12,a,0,'YXZ'))}
  const giveSpear=k=>{const o=who(k);if(o&&!o.sp_){o.sp_=spearMesh();scene.add(o.sp_)}},giveAxe=k=>{const o=who(k);if(o&&!o.ax){o.ax=k==='ulf'&&st==='night'?HM.hammerMesh():axeMesh();o.hd=HM.makeHammer();scene.add(o.ax)}};
  LIVE().forEach((k,i)=>{const [x,z]=k==='ulf'?P('forge').map((q,j)=>q+(j?1.8:2)):door(HOME[k],1.6+(i%3)*.8,(i%5-2)*.8);add(k,x,z)});giveAxe('ulf');giveAxe('gunnar');for(const k of D.arms)giveSpear(k);
- // ================= a talk: the picture is on the one who speaks, a press goes to the next words
- function talk(k,then){const Q=TALKS[k];if(!Q)return then&&then();D.met.includes(k)||D.met.push(k);const L=Q.l,cast=[...new Set(L.map(q=>q[0]).filter(q=>q!=='eirik'&&q))].map(who).filter(Boolean),lead=who(k)||cast[0];let i=-1,lt=0,far=0;const me=A.me;if(!lead)return then&&then();
-  const p=lead.g.position;let a=atan2(h.x-p.x,h.z-p.z);{const d=dist(h,p.x,p.z);if(d>2.4||d<1.1){let b=null;for(let q=0;q<12;q++){const e=a+(q%2?1:-1)*ceil(q/2)*.5,f=V(p.x+sin(e)*1.75,0,p.z+cos(e)*1.75),x=f.x,z=f.z;X.pl().push(f,.4);if(hypot(f.x-x,f.z-z)<.1){b=[f.x,f.z,e];break}}if(b){h.set(b[0],H(b[0],b[1]),b[1]);a=b[2]}}}
-  cast.forEach((o,q)=>{if(o===lead)return;const e=a+PI+(q%2?1:-1)*(.9+.25*q);if(dist(o.g.position,p.x,p.z)>2.6||dist(o.g.position,h.x,h.z)<1)put(o,p.x+sin(a+(q%2?1:-1)*1.45)*1.15,p.z+cos(a+(q%2?1:-1)*1.45)*1.15)});hero.rotation.y=a+PI;
-  const men_=[me,...cast],E=V(),F=V(),head=(o,out)=>{boneAt(o,BONE.HEA,out);out.y+=.02;return out};
-  const next=()=>{i++;lt=0;if(i>=L.length)return fin();X.talk((L[i][0]?`${NAME[L[i][0]]}: «${L[i][1]}»`:L[i][1]))};
-  const fin=()=>{A.stop(cn);cine_=0;for(const o of cast)o.cp=null;me.cp=null;noTalk();S.camYaw=hero.rotation.y;const go=()=>{X.save();then&&then()};if(Q.ask){choice={k,go,Q};X.offer(Q.ask.t,Q.ask.o.map((q,j)=>({i:['🤝','✋'][j],n:q[0],d:q[1],f:'',k:j+1})),'tale')}else go()};
-  const cn=A.play({men:men_,talk:k,T:99,run(dt){lt+=dt;if(i<0||lt>1.1&&!S.talkOn)next();if(i>=L.length)return;const [s,,shot]=L[i],sp=s==='eirik'?me:who(s)||lead,to=sp===me?lead:me;me.g.visible=true;me.g.position.copy(h);
-    for(const o of men_){const q=o===sp?(o===me?lead:me):sp,b=q.g.position;if(!o.sit||o===me)turn(o,b.x,b.z,dt,6);const j=o===sp&&s?.05+.17*max(0,sin(lt*9))*max(0,sin(lt*2.3+.4)):.02,u=.05*sin(T*1.1+o.g.position.x);o.cp=o.sit&&o!==me?{...SIT,jaw:j,hx:-.12+u}:{w:.7,ax:[-.22+u-(o===sp?.12*max(0,sin(lt*1.7)):0),-.24-(o===sp?.3*max(0,sin(lt*1.3+1)):0)],az:[-.06,.08],el:[-.45,-.5-(o===sp?.4*max(0,sin(lt*1.3+1)):0)],tilt:.05,hx:(s?.0:.22)+u,jaw:j,soft:1};foeAnim(o,dt,{});o!==me&&tools(o,dt)}
-    A.noHammer();head(sp,E);head(to,F);const dx=F.x-E.x,dz=F.z-E.z,l=hypot(dx,dz)||1,ux=dx/l,uz=dz/l,sd=(sp===me)?-1:1,k_=sm(lt/7);
-    if(shot==='far'||!s){const r=3.1-.5*k_;cam.position.set((E.x+F.x)/2-uz*r,(E.y+F.y)/2+.12,(E.z+F.z)/2+ux*r);v.set((E.x+F.x)/2,(E.y+F.y)/2-.18,(E.z+F.z)/2)}
-    else{const r=l+.95-.3*k_,o_=F.y>E.y+.3?.95:.62;cam.position.set(E.x+ux*r-uz*o_*sd,max(E.y,F.y)+.14,E.z+uz*r+ux*o_*sd);v.set(E.x+uz*.12*sd,E.y-.1,E.z-ux*.12*sd)}
-    w.copy(cam.position);X.pl().push(w,.25);cam.position.x=w.x;cam.position.z=w.z;cam.position.y=max(cam.position.y,H(w.x,w.z)+.5);cam.lookAt(v);cam.updateMatrixWorld();if(dark()||eve)light()},
-   off(){},end(){if(i>=L.length)return;next()}});cine_=1;for(const o of men)if(o.mk)o.mk.visible=false;next()}
- const ceil=Math.ceil,noTalk=()=>X.talk();
- function pick(k){const q=choice;choice=null;if(!q)return;D.prom[q.k]=k;const r=q.Q.ask.r&&q.Q.ask.r[k-1];if(r)X.talk(r);if(q.k==='ulf'&&k===1)D.son=1;q.go()}
  // ================= the work of the day
  const F=X.fl;let trees=[],tT=0;
  function findTrees(){trees=[];const cx=floor(c[0]/48+64),cz=floor(c[1]/48+64),dir=WAY[D.d];for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const k=(cx+i)*256+cz+j,a=F().cell(k).t;for(let q=0;q<a.length;q+=8){if(a[q+6]>8)continue;const id=k*128+a[q+7],d=hypot(a[q]-c[0],a[q+2]-c[1]);if(d<29||d>105||F().dead.has(id)||abs(a[q+1]-H(...c))>9)continue;trees.push({id,x:a[q],y:a[q+1],z:a[q+2],q:d+28*abs(wrap(atan2(a[q]-c[0],a[q+2]-c[1])-dir))})}}trees.sort((a,b)=>a.q-b.q)}
@@ -217,7 +192,7 @@ export function makeDays(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
   if(st==='gate'&&D.w<4&&!D.gate&&!prog.low&&t>1.5){prog.low=1;D.w+=4;X.banner('Бранд принёс брёвна для ворот: +4')}
   if(st==='watch'&&prog.on){if(!sent&&t>7){wave()}if(sent&&!rung&&(T0+=dt)>17){X.talk(NIGHT.late);ring()}}
   if(st==='night'&&sent){T0+=dt;const L=foes(),n=L.length;if(D.d===3){if(!prog.hold&&T0>28){prog.hold=1;X.talk(...NIGHT.holds)}if(!prog.flee&&(T0>74||n<5)){prog.flee=1;X.sfx('horn',.6,.45,.1);X.banner('Орда отходит');X.talk(...NIGHT.won[3]);for(const z of L){const p=z.g.position,a=atan2(p.x-c[0],p.z-c[1]);z.go=goalAt(a,R+75,'walk',0);z.in_=0}prog.end=T0}if(prog.flee){for(const z of L)if(dist(z.g.position,...c)>R+38)X.gone(z);if(T0>prog.end+11||!n){for(const z of L)X.gone(z);X.fade();next()}}}
-   else if(!n&&!prog.end){prog.end=1;X.banner('Все живы. До рассвета тихо');X.talk(...NIGHT.won[D.d]);X.after(5,()=>{if(st!=='night')return;const o=who('gunnar');if(D.d===1&&o){const p=pos(A0+.1,R-5);h.copy(p);put(o,...at(A0+.16,R-4),1);X.fade();prog.dawn=1;talk('gunnar',next)}else dim(NIGHT.dawn,next)})}
+   else if(!n&&!prog.end){prog.end=1;X.banner('Все живы. До рассвета тихо');X.talk(...NIGHT.won[D.d]);X.after(5,()=>{if(st!=='night')return;const o=who('gunnar');if(D.d===1&&o){const p=pos(A0+.1,R-5);h.copy(p);put(o,...at(A0+.16,R-4),1);X.fade();prog.dawn=1;talk('gunnar',next,{more:TALKS.gunnar.coin[(S.morn||{}).coin]})}else dim(NIGHT.dawn,next)})}
    else for(const z of L)if(dist(z.g.position,...c)>R+110)X.gone(z)}
   if(st==='break'){if(!over&&foes().length<8&&(prog.sp=(prog.sp||0)-dt)<=0){prog.sp=1.5;spawn(random()<.2?'run':'walk',A0+rnd(-.1,.1),R+rnd(6,14),{torch:random()<.4})}if(over===2&&dn<=0||t>38)next()}}
  // ---- a cry from the wood on the second day

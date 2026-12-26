@@ -10,10 +10,12 @@ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),{sin,cos,atan2,hypot,PI,min,max,
 export const FALL={w:1,kneel:1,ax:[-.1,-.1],az:[-.5,.5],el:[-.2,-.2],tilt:1.1,hx:.7,jaw:.6};
 const HIT={w:1,ax:[-.9,-.5],az:[-.4,.5],el:[-1,-.8],tilt:-.32,hx:-.3,jaw:.7},COVER={w:1,ax:[-1.55,-1.5],az:[-.55,.55],el:[-.35,-.35],tilt:-.08,hx:-.15,jaw:.6},CLING={w:1,kneel:1,ax:[-1.35,-1.35],az:[.12,-.12],el:[-1.25,-1.25],tilt:.38,hx:.2,jaw:.3},BROKEN={w:1,kneel:1,ax:[-.25,-.2],az:[-.12,.12],el:[-.35,-.3],tilt:.42,hx:.5,jaw:.25};
 // who is out tonight: how many blows he can take, whether he fights back
-const KIN={asne:{hp:10,kin:1,sp:3.1},liv:{hp:8,kin:1,sp:3.3},sven:{hp:8,sp:3.2,arm:1},orm:{hp:6,sp:3},ulf:{hp:1e9,sp:3,arm:2}},LEAVE=['ingrid','arne','solveig','astrid','tora'];
+const KIN={asne:{hp:10,kin:1,sp:3.1},liv:{hp:8,kin:1,sp:3.3},sven:{hp:8,sp:3.2,arm:1},orm:{hp:6,sp:3},ulf:{hp:1e9,sp:3,arm:2},leif:{hp:5,sp:0,post:'bell'},tord:{hp:7,sp:0,post:'door'}},LEAVE=['ingrid','arne','solveig','astrid','tora'];
 const WAVES=[{n:'Орда с холмов',T:36,l:['walk','walk','walk','walk','walk','walk']},{n:'Вторая волна',T:40,l:['walk','walk','run','brute','walk','run','walk','hound']},{n:'Третья волна',T:44,l:['walk','run','brute','walk','run','walk','brute','hound','walk']}];
 // what he looks like when he is down: he lies, he gets on one knee, he is dragged away by the shoulders
 export const RISE={w:1,kneel:1,ax:[-.9,-.5],az:[-.2,.25],el:[-.25,-.7],tilt:.75,hx:.25,jaw:.5};const DRAGD={w:1,kneel:1,ax:[-1.25,-1.05],az:[-.16,.2],el:[-.12,-.3],tilt:-.5,hx:.12,jaw:.85},DRAGS={w:1,ax:[-.95,-.95],az:[.1,-.1],el:[-.55,-.55],tilt:.5,hx:-.15,jaw:.35};
+// the people of this morning: [wave, second] after which nothing can save them, and what the boy sees
+const FATE={leif:[0,16,'Звонарь Лейф погиб','Колокол обрывается на полузвоне. Лейф больше не звонит.'],tord:[1,14,'Мельник Торд погиб','Торд держит дверь спиной, пока Астрид бежит к погребу. Он и теперь не повышает голоса.'],sven:[1,30,'Конюх Свен погиб','Свен успел отпереть конюшню. Кобыла с новой подковой уходит в темноту.'],orm:[2,14,'Рыбак Орм погиб','Орм падает с крюком в руке. С тем самым, утренним.']};
 const VOX=['Лив: «Эйрик!»','Асне: «Эйрик, сюда!»','Асне: «Не трогай её!»','Лив: «Мама!»'];
 export function makeNight(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P,VC,fig,drop,who}=A,c=VC(),g=new THREE.Group();scene.add(g);
  S.hp=X.maxHp();const vg=document.createElement('div');vg.id='taleVig';vg.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:40;background:radial-gradient(ellipse at center,transparent 25%,#1a0204 100%);opacity:0;transition:opacity .5s';document.body.appendChild(vg);
@@ -26,16 +28,25 @@ export function makeNight(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P,VC,fig,drop
  // ---- the living
  const men=[];const add=(k,o)=>{const D=KIN[k]||{hp:3,sp:3,go:1};if(!o)return;o.nt={k,...D,max:D.hp,cd:0,run:0,tired:0,u:0};o.cp=null;o.hug=0;men.push(o);return o};
  for(const k of Object.keys(KIN))add(k,who(k));
+ const jarl=fig('gunnar',c[0]-5+sin(.22)*4.6,c[1]-18+cos(.22)*4.6);jarl.nt={k:'gunnar',gone:1};jarl.g.rotation.y=.22;N.bell=1.6;
  {const [fx_,fz]=P('fire');LEAVE.forEach((k,i)=>{const o=fig(k,fx_+sin(i*1.3)*2.2,fz+cos(i*1.3)*2.2);if(k==='arne'||k==='solveig')o.g.scale.setScalar(.7);o.nt={k,hp:9,max:9,sp:2.9+.1*i,go:1,cd:0};men.push(o)})}
  const door=[c[0]-4.2,c[1]-14.4],live=o=>o&&o.nt&&!o.nt.dead&&!o.nt.gone,kin=()=>men.filter(o=>live(o)&&o.nt.kin),dist=(a,x,z)=>hypot(a.g.position.x-x,a.g.position.z-z);
  const smith=who('ulf'),hs=HM.makeHammer(),hm=HM.hammerMesh();g.add(hm);
  // ---- whom does this dead man want: the nearest living one, the boy among them. Null means the boy himself
- function want(z){const p=z.g.position,h=hero.position;let b=null,bd=S.down>0||N.low||N.dn>0?1e9:hypot(h.x-p.x,h.z-p.z)*(z.boy||1);for(const o of men){if(!live(o)||o.nt.go)continue;const d=dist(o,p.x,p.z)*(o.nt.kin?[1.7,1.4,1.05][max(0,N.wave)]:o.nt.arm===2?1.25:1.05)*(o===z.man?.82:1);if(d<bd){bd=d;b=o}}return b}
+ function want(z){const p=z.g.position,h=hero.position;let b=null,bd=S.down>0||N.low||N.dn>0?1e9:hypot(h.x-p.x,h.z-p.z)*(z.boy||1);for(const o of men){if(!live(o)||o.nt.go)continue;const d=dist(o,p.x,p.z)*(o.nt.doom?.12:o.nt.post?1.1:o.nt.kin?[1.7,1.4,1.05][max(0,N.wave)]:o.nt.arm===2?1.25:1.05)*(o===z.man?.82:1);if(d<bd){bd=d;b=o}}return b}
  function hunt(z,dt){if(z.exec){const q=z.g.position;if(!N.low&&!N.dn&&hypot(hero.position.x-q.x,hero.position.z-q.z)<7){z.man=null;z.prey=X.prey;return null}const k=kin();z.man=k.sort((a,b)=>dist(a,z.g.position.x,z.g.position.z)-dist(b,z.g.position.x,z.g.position.z))[0]||null}else if(!z.man||!live(z.man)||(z.wn=(z.wn||0)-dt)<=0){z.wn=rnd(.5,.9);z.man=want(z)}if(!z.man)z.prey=X.prey;return z.man}
  // a blow of the dead lands on a living one
  function struck(z,o){const n=o.nt;if(!live(o)||n.go)return;const p=o.g.position,q=z.g.position,d=hypot(p.x-q.x,p.z-q.z)||1;n.hp-=z.type==='brute'?2:1;n.hurt=.5;o.hit=.12;n.kx=(p.x-q.x)/d*2.6;n.kz=(p.z-q.z)/d*2.6;X.sfx('hit',cl(.6-dist(o,hero.position.x,hero.position.z)/60),.7,.1);for(let i=0;i<5;i++)fx.push({o:X.puff(V(p.x,p.y+1.1,p.z),0x5a0c08,rnd(.1,.24),.8),t:rnd(.25,.5),s:.3,mat:1,v:V(rnd(-1,1),rnd(.3,1.6),rnd(-1,1))});
   if(n.kin&&N.vox<=0){N.vox=6;X.talk(n.k==='liv'?VOX[random()<.5?0:3]:VOX[1+(random()*2|0)])}if(n.hp<=0)die(o,z)}
- function die(o,z){const n=o.nt;n.dead=1;o.cp=FALL;o.fall=0;N.bodies.push(o);X.sfx('hit',.7,.55,.1);X.banner({sven:'Конюх Свен погиб',orm:'Рыбак Орм погиб',asne:'Мать погибла',liv:'Лив погибла'}[n.k]||'');if(n.kin&&!kin().length&&N.st!=='blow')loss()}
+ function die(o,z){const n=o.nt;n.dead=1;o.cp=FALL;o.fall=0;N.bodies.push(o);X.sfx('hit',.7,.55,.1);const f=FATE[n.k];X.banner(f?f[2]:{asne:'Мать погибла',liv:'Лив погибла'}[n.k]||'');if(f){X.talk(f[3]);glance(o,z)}if(n.kin&&!kin().length&&N.st!=='blow')loss()}
+ // ---- the picture leaves him for two seconds: he sees who has just fallen
+ function glance(o,z){if(A.busy()||N.low||N.dn>0||!['run','exec'].includes(N.st))return;const p=o.g.position,h=hero.position,hp=S.hp,at_=h.clone(),a0=atan2(h.x-p.x,h.z-p.z);let b=a0,bk=1e9;for(const q of[0,.6,-.6,1.2,-1.2,1.8,-1.8]){const e=V(p.x+sin(a0+q)*3.6,0,p.z+cos(a0+q)*3.6),x=e.x,y=e.z;X.push(e,.6);const k=hypot(e.x-x,e.z-y)*4+Math.abs(q)*.3;if(k<bk){bk=k;b=a0+q}}let t=0;const cn=A.play({men:[A.me,o,...(z?[]:[])],T:2.5,run(dt){t+=dt;const y=H(p.x,p.z),r=3.7-.5*sm(t/2.5);A.noHammer();A.me.g.visible=false;h.copy(at_);S.hp=max(S.hp,hp);o.fall+=dt;if(o.fall>.9&&!o.lain){o.lain=1;o.cp={prone:{u:0}}}A.anim(o,dt);cam.position.set(p.x+sin(b)*r,y+1.25-.3*sm(t/2.5),p.z+cos(b)*r);cam.lookAt(V(p.x,y+.95-.55*sm((t-.3)/1),p.z));cam.updateMatrixWorld();if(t>2.5)cn.end()},end(){if(t<0)return;t=-9;A.stop(cn);S.hp=max(S.hp,hp);A.me.g.visible=true}})}
+ // ---- those who stay at their place: Leif rings while he can, Tord keeps his door shut with his back
+ function posts(dt){const F=foes();jarl.cp={w:.7,ax:[-.15,-.2],az:[-.05,.06],el:[-.3,-.3],tilt:-.02,hx:.02+.06*sin(N.t*.5),jaw:.02,soft:1};jarl.g.position.y=H(jarl.g.position.x,jarl.g.position.z);A.anim(jarl,dt);if(!N.jarl&&N.wave===1&&N.wt>5&&!S.talkOn){N.jarl=1;X.talk('Ярл Гуннар стоит на своём пороге с пустыми руками. Мёртвые проходят мимо него.')}
+  const l=who('leif');if(live(l)){if((N.bell-=dt)<=0){N.bell=1.5;const d=dist(l,hero.position.x,hero.position.z);X.sfx('clang',cl(.75-d/90,.2,.7),.32,.1)}const k=sin(N.bell/1.5*PI*2);l.g.rotation.y=.9;l.cp={w:1,ax:[-2.2-.5*k,-2.3-.5*k],az:[.1,-.1],el:[-.5+.3*k,-.5+.3*k],tilt:.12-.14*k,hx:-.2,jaw:.15};A.anim(l,dt)}
+  const m=who('tord');if(live(m)){m.g.rotation.y=-.75;m.cp=m.nt.hurt>.2?HIT:{w:1,ax:[-.35,-.35],az:[-.95,.95],el:[-.15,-.15],tilt:-.1,hx:.05,jaw:.2+.1*sin(N.t*7)};A.anim(m,dt)}
+  // nobody can be saved for ever: the dead find each of them in his hour
+  for(const k in FATE){const o=who(k),[w_,s_]=FATE[k];if(live(o)&&!o.nt.doom&&(N.wave>w_||N.wave===w_&&N.wt>s_)&&!A.busy()&&!S.talkOn){o.nt.doom=1;o.nt.hp=min(o.nt.hp,2)}if(live(o)&&o.nt.doom){const z=F.sort((a,b)=>dist(o,a.g.position.x,a.g.position.z)-dist(o,b.g.position.x,b.g.position.z))[0];if(z&&!z.exec){z.man=o;z.wn=1}}}}
  // ---- a wave
  function spawn(ty,a,r,o={}){const x=c[0]+sin(a)*r,z=c[1]+cos(a)*r,m=X.foe(ty,x,z,{now:1,keep:12,...o});m.night=1;m.boy=rnd(.6,1.05);m.g.rotation.y=a+PI;if(o.torch){const t=new THREE.Group(),s=new THREE.Mesh(stick,tw),f=new THREE.Mesh(flameG,flameM);f.position.y=.52;f.scale.setScalar(.4);f.frustumCulled=false;f.renderOrder=4;t.add(s,f);t.position.set(-.42,1.55,.34);t.rotation.x=.25;m.g.add(t);m.torch=t}return m}
  function wave(i){const W=WAVES[i];N.wave=i;N.wt=0;X.banner(W.n);X.sfx('horn',.5,.6,.1);const a0=2.885;W.l.forEach((ty,j)=>spawn(ty,a0+[0,2.2,-2.1][i?j%(i+1):0]+rnd(-.5,.5),rnd(30,40)+j*.7,{torch:ty==='walk'&&j%2===0}))}
@@ -75,7 +86,7 @@ export function makeNight(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P,VC,fig,drop
     cam.updateMatrixWorld();if(random()<dt*14)fx.push({o:X.puff(V(h.x+rnd(-2,2),hy+rnd(1.5,3),h.z+rnd(-2,2)),0x6a625c,rnd(.02,.05),.8),t:rnd(1.6,2.6),s:.02,mat:1,v:V(rnd(-.2,.2),rnd(-.7,-.35),rnd(-.2,.2))});if(t>T)cn.end()},
    end(){A.stop(cn);blk.style.opacity=0;setTimeout(()=>blk.remove(),1800);S.hush=0;me.cp=null;if(u)u.cp=null;if(t>A2){h.copy(E)}S.hp=max(S.hp,X.maxHp()*.45);N.st='flee';N.wt=0;A.lost()}})}
  // ---- every frame
- function people(dt){const F=foes(),h=hero.position,K=kin();for(const o of men){const n=o.nt,p=o.g.position;if(!n||n.dead||n.gone)continue;n.cd-=dt;n.hurt=max(0,(n.hurt||0)-dt);if(n.kx||n.kz){p.x+=n.kx*dt;p.z+=n.kz*dt;n.kx*=1-min(1,dt*5);n.kz*=1-min(1,dt*5)}
+ function people(dt){const F=foes(),h=hero.position,K=kin();for(const o of men){const n=o.nt,p=o.g.position;if(!n||n.dead||n.gone)continue;n.cd-=dt;if(n.post){n.hurt=max(0,(n.hurt||0)-dt);continue}n.hurt=max(0,(n.hurt||0)-dt);if(n.kx||n.kz){p.x+=n.kx*dt;p.z+=n.kz*dt;n.kx*=1-min(1,dt*5);n.kz*=1-min(1,dt*5)}
    if(n.go){o.tx=door[0];o.tz=door[1];o.fear=1;if(dist(o,...door)<1.5){n.gone=1;o.g.visible=false;X.sfx('door',.2,1,.1)}else A.walk(o,dt,n.sp);continue}
    let f=null,fd=1e9;for(const z of F){const d=dist(o,z.g.position.x,z.g.position.z)-.4*(z.g.scale.x-1);if(d<fd){fd=d;f=z}}
    let tx=p.x,tz=p.z,sp=0;const [mx,mz]=P('home');
@@ -104,7 +115,7 @@ export function makeNight(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P,VC,fig,drop
   if(N.dn>0||N.low){S.dash=0;S.slash=0;if(S.air){S.air=false;S.vy=0}const dx=h.x-N.lx.x,dz=h.z-N.lx.z,d=hypot(dx,dz),mx=N.low?.95*dt:0;if(d>mx){h.x=N.lx.x+(d?dx/d*mx:0);h.z=N.lx.z+(d?dz/d*mx:0)}h.y=H(h.x,h.z);N.mv=N.low&&hypot(h.x-N.lx.x,h.z-N.lx.z)>.002?.35:max(0,N.mv-dt);N.lx.copy(h);S.hp=max(1,min(S.hp,X.maxHp()*.05))}
   if(N.dn>0&&(N.dn-=dt)<=0){N.dn=0;S.hp=X.maxHp()*[.6,.45][min(1,N.falls-1)];for(const z of F){const q=z.g.position,ax=q.x-h.x,az=q.z-h.z,l=hypot(ax,az)||1;if(l<3.4){q.x+=ax/l*.9;q.z+=az/l*.9;z.stun=max(z.stun||0,.7)}}}
   if(N.low&&!A.busy()&&N.st==='exec'&&(N.lowT+=dt)>12)return blow();
-  for(const z of F)z.keep=12;if(!A.busy())people(dt);
+  for(const z of F)z.keep=12;if(!A.busy()){people(dt);posts(dt)}
   if(N.st==='run'){if(!F.length&&N.wave>=0&&!N.clear){N.clear=1;N.rest=N.wave<2?8:6;const k=kin();for(const o of men)if(live(o)&&o.nt.hp<99)o.nt.hp=min(o.nt.max,o.nt.hp+2);X.banner(k.length?N.wave<2?'Волна отбита. Мать и Лив живы':'Тишина. Слишком долгая':'Волна отбита');if(k.length>1)X.talk(['Лив выглядывает из-за матери: «Они ушли?»','Асне гладит её по голове и смотрит на холмы: «Рядом со мной, Лив».','На холмах снова загораются факелы. Их больше, чем было.'][N.wave])}
    else if((N.rest-=dt)<=0&&(!F.length||N.wt>(N.wave<0?0:WAVES[N.wave].T))){if(N.wave+1<WAVES.length){wave(N.wave+1);N.rest=3;N.clear=0}else executioner()}}
   if(N.st==='exec'){const z=N.exec,k=kin();if(!k.length)loss();else if(z&&!z.dead){const d=min(...k.map(o=>dist(o,z.g.position.x,z.g.position.z)));if(d<2.9||N.wt>40)blow()}else blow()}
@@ -118,4 +129,4 @@ export function makeNight(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P,VC,fig,drop
   at(){const k=kin();if(!k.length)return P('home');const p=k[0].g.position;return[p.x,p.z]},
   // the fires go on, the dead are gone: for the talk at the cliff
   hold(){N.st='warn';vg.style.opacity=0;for(const z of [...X.zombies])if(z.night)X.gone(z)},
-  end(){vg.remove();A.lampsBack();scene.remove(g);for(const z of [...X.zombies])if(z.night)X.gone(z);for(const o of men){const n=o.nt;o.nt=null;o.fear=0;if(n&&LEAVE.includes(n.k))drop(o)}S.taleNight=0;S.hush=0}}}
+  end(){vg.remove();A.lampsBack();scene.remove(g);for(const z of [...X.zombies])if(z.night)X.gone(z);for(const o of men){const n=o.nt;o.nt=null;o.fear=0;if(n&&(LEAVE.includes(n.k)||n.post))drop(o)}drop(jarl);S.taleNight=0;S.hush=0}}}
