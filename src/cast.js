@@ -3,10 +3,10 @@
 import * as THREE from 'three';
 import {zombieModel,foeAnim,boneAt,BONE} from './foes.js';
 const {sin,cos,atan2,hypot,PI,min,max,ceil}=Math,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},wrap=a=>atan2(sin(a),cos(a));
-export const NAME={ulf:'Ульф',gunnar:'Гуннар',torstein:'Торстейн',tora:'Тора',hakon:'Хакон',arne:'Арне',solveig:'Сольвейг',astrid:'Астрид',kari:'Кари',brand:'Бранд',ingrid:'Ингрид',eyvind:'Эйвинд',signe:'Сигне',bjorn:'Бьорн',halli:'Халли',frida:'Фрида',eirik:'Эйрик',asne:'Асне',liv:'Лив',sven:'Свен',orm:'Орм',tord:'Торд',leif:'Лейф'};
-export const SIZE={ulf:1.09,gunnar:1.07,torstein:.97,tora:.92,hakon:1.05,arne:.72,solveig:.7,astrid:.95,kari:.96,brand:1.1,ingrid:.97,eyvind:1.02,signe:.96,bjorn:.99,halli:.94,frida:.97,asne:.97,liv:.66,sven:1.01,orm:1.03,tord:1.06,leif:.98};
+export const NAME={ulf:'Ульф',gunnar:'Гуннар',torstein:'Торстейн',tora:'Тора',hakon:'Хакон',arne:'Арне',solveig:'Сольвейг',astrid:'Астрид',kari:'Кари',brand:'Бранд',ingrid:'Ингрид',eyvind:'Эйвинд',signe:'Сигне',bjorn:'Бьорн',halli:'Халли',frida:'Фрида',eirik:'Эйрик',asne:'Асне',liv:'Лив',sven:'Свен',orm:'Орм',tord:'Торд',leif:'Лейф',vigi:'Вигги',roald:'Роальд'};
+export const SIZE={ulf:1.09,gunnar:1.07,torstein:.97,tora:.92,hakon:1.05,arne:.72,solveig:.7,astrid:.95,kari:.96,brand:1.1,ingrid:.97,eyvind:1.02,signe:.96,bjorn:.99,halli:.94,frida:.97,asne:.97,liv:.66,sven:1.01,orm:1.03,tord:1.06,leif:.98,vigi:1.06,roald:1.02};
 // four of them have no body of their own: the cloth is another colour
-export const BODY={halli:'p_sven',frida:'p_ranveig',tord:'p_bjorn',leif:'p_geir'},TINT={halli:[.72,.86,1.12],frida:[1.12,.82,.72],tord:[1.3,1.26,1.16],leif:[.82,.9,1.1]};
+export const BODY={halli:'p_sven',frida:'p_ranveig',tord:'p_bjorn',leif:'p_geir',vigi:'p_brand',roald:'p_sven'},TINT={halli:[.72,.86,1.12],frida:[1.12,.82,.72],tord:[1.3,1.26,1.16],leif:[.82,.9,1.1],vigi:[.62,.6,.7],roald:[.6,.62,.78]};
 export const dressed=k=>{const o=zombieModel(BODY[k]||'p_'+k,null,false);if(TINT[k])o.own[1].color.setRGB(...TINT[k]);return o};
 export const SIT={w:1,kneel:1,ax:[-.75,-.75],az:[-.1,.1],el:[-1,-1],tilt:.14,hx:.06,jaw:.02,soft:1};
 let MK=null;const markTex=()=>{if(MK)return MK;const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.beginPath();x.ellipse(48,42,38,30,0,0,7);x.moveTo(34,66);x.lineTo(30,90);x.lineTo(56,70);x.fillStyle='#15171ce0';x.fill();x.lineWidth=4;x.strokeStyle='#d8a24a';x.beginPath();x.ellipse(48,42,38,30,0,0,7);x.stroke();x.fillStyle='#f0e4c8';for(const q of[-1,0,1]){x.beginPath();x.arc(48+q*17,42,5.5,0,7);x.fill()}MK=new THREE.CanvasTexture(c);MK.colorSpace=THREE.SRGBColorSpace;return MK};
