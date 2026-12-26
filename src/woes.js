@@ -12,7 +12,7 @@ import {axeMesh} from './days.js';
 import {woodDragon} from './throne.js';
 import {HOUSES} from './village.js';
 import {SONG} from './dawntalk.js';
-import {goal,noGoal} from './goal.js';
+import {goal,noGoal} from './goal.js';import {woodTex} from './world.js';
 import {foley} from './foley.js';
 const {sin,cos,hypot,PI,min,max,atan2,abs,random,round,floor}=Math;
 const ORDER=['stone','well','crow','name','sea','girl','fork','young','face','graves'],DEED={stone:5,well:10,crow:15,name:20,sea:25,girl:30,fork:35},N=Object.fromEntries(PEOPLE.map(p=>[p.id,p]));
@@ -157,7 +157,7 @@ export function makeWoes(X,A){const {S,hero,scene,cam,FX,fx}=X;let k='',Q=null,t
   text:q=>q.phase===3?`<b>След Сольвейг</b><span>Найдено: ${q.cl.filter(m=>m.ok).length} из 3</span>`:'<b>Пустая постель</b><span></span>',at(q){const m=q.cl&&q.cl.find(m=>!m.ok);return q.phase===3&&m?[m.x,m.z]:null}};
 
  // ===== seven: pitchforks and torches. The evening before
- F.fork={go(q){clock(.7);S.taleNight=0;torch(...loc(-5,2));torch(...loc(5,-1));torch(...loc(10,4));const [a,b]=q.an=loc(-6.6,-1.6);E.folk([['kari',-7.6,.6,2.2],['hakon',14.4,5.2],['arne',15.8,4.4],['solveig',13.4,6.4],['tora',-1.2,6.2],['ingrid',-4.4,8.8],['torstein',5.4,-1.2],['bjorn',1.4,10.2],['geir',7.4,8.4],['oddny',4.6,9.8],['signe',-6.4,6]]);for(const i of['tora','ingrid','kari'])who(i).brave=1;const [dx,dz]=q.dr=loc(12.4,4.2);const dd=q.dd=st.put(own(solid(new THREE.BoxGeometry(1.1,2,.1),std(0x6a4c30),dx,H(dx,dz)+.12,dz)));dd.rotation.set(-PI/2+.1,.4,0,'YXZ');q.pull=E.pull(5);q.ir=st.put(own(new THREE.Mesh(new THREE.BoxGeometry(.5,.03,.05),new THREE.MeshBasicMaterial({color:0x331a10}))));q.ir.position.set(a,H(a,b)+.89,b);q.gl=0;q.n=0;
+ F.fork={go(q){clock(.7);S.taleNight=0;torch(...loc(-5,2));torch(...loc(5,-1));torch(...loc(10,4));const [a,b]=q.an=loc(-6.6,-1.6);E.folk([['kari',-7.6,.6,2.2],['hakon',14.4,5.2],['arne',15.8,4.4],['solveig',13.4,6.4],['tora',-1.2,6.2],['ingrid',-4.4,8.8],['torstein',5.4,-1.2],['bjorn',1.4,10.2],['geir',7.4,8.4],['oddny',4.6,9.8],['signe',-6.4,6]]);for(const i of['tora','ingrid','kari'])who(i).brave=1;const [dx,dz]=q.dr=loc(12.4,4.2);const dd=q.dd=st.put(own(solid(new THREE.BoxGeometry(1.1,2,.1),std(0x9a7850,{map:woodTex,roughness:.95}),dx,H(dx,dz)+.12,dz)));dd.rotation.set(-PI/2+.1,.4,0,'YXZ');q.pull=E.pull(5);q.ir=st.put(own(new THREE.Mesh(new THREE.BoxGeometry(.5,.03,.05),new THREE.MeshBasicMaterial({color:0x331a10}))));q.ir.position.set(a,H(a,b)+.89,b);q.gl=0;q.n=0;
    q.wants=i=>q.phase===1&&!S.talkOn&&(['kari','hakon','tora','ingrid'].includes(i)&&!q.did.includes(i)&&!q.job);st.stand(...loc(1,12),PI);const y=h.y,[x,z]=loc(1,12);st.play({T:8.5,cues:[[.8,()=>say(...SAY7.fork.eve)],[2,()=>X.hammerSnd('anvil',.4)],[3.2,()=>X.hammerSnd('anvil',.4)],[5.4,()=>X.hammerSnd('anvil',.4)]],run(T,dt){lights();E.people(dt)},shots:[[0,8.5,V(x-8,y+5,z+6),V(x-4,y+3.4,z+3),V(x-3,y+1,z-9),V(x-2,y+1.2,z-8)]],end(){q.phase=1;X.banner('Обойди людей')}})},
   mark(q,i){q.did.push(i);q.job='';X.save();if(q.did.length===4)st.after(2.4,()=>{q.phase=2;goal('Иди к колоколу',{now:1})})},
   visit(q,i){if(i==='kari')return talk('fkari',()=>{q.job='kari';X.banner('Наточи вилы на наковальне')});if(i==='hakon')return talk('fhakon',()=>{q.job='hakon';say(SAY7.fork.door)});if(i==='ingrid')return talk('fingrid',()=>this.mark(q,'ingrid'));const g=((S.folk||{}).gone||[]).map(id=>N[id]&&(N[id].g||N[id].n)).filter(Boolean);say(...SAY7.fork.tora(g));this.mark(q,'tora')},

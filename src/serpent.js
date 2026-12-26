@@ -3,6 +3,7 @@
 // it rears, then lunges in a straight line. Lure it into a pillar and it lies stunned. Three times, and it turns to
 // stone; its fang is the key to the last door, and behind the door lies the letter Sigrid never sent.
 import * as THREE from 'three';
+import {rockTex,rockN} from './world.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},rnd=(a,b)=>a+Math.random()*(b-a),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),{sin,cos,hypot,PI,min,max,abs}=Math;
 const C=[-300,770],N=44,SP=1.6,R0=2.25;
 const rad=i=>R0*(1-.8*Math.pow(i/(N-1),1.3));
@@ -36,7 +37,7 @@ export function makeSerpent(X){const {S,hero,scene,FX,fx,ISL}=X,H=(x,z)=>ISL.H(x
  const throat=mk(new THREE.SphereGeometry(.85,14,10),new THREE.MeshBasicMaterial({color:0xffb040,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}),[0,-.15,1.4],[1,.6,1.6]);throat.castShadow=false;head.add(throat);
  const lamp=new THREE.PointLight(0xff6020,0,38,1.5);lamp.position.set(0,.5,2);head.add(lamp);
  // ---- the pillars of the grove, the vein that leads there, the door, the fang
- const colG=new THREE.CylinderGeometry(1,1.12,1,6);colG.translate(0,.5,0);const colM=new THREE.MeshStandardMaterial({color:0x2b2a2e,roughness:.9,flatShading:true});
+ const colG=new THREE.CylinderGeometry(1,1.12,1,6);colG.translate(0,.5,0);const colM=new THREE.MeshStandardMaterial({color:0x68666c,map:rockTex,normalMap:rockN,roughness:.95,flatShading:true});
  let marks=[],cols=[],shards=[],pools=[],globs=[],built=false,vein=null,door=null,fangO=null,letter=null;
  function pillar(x,z,h=rnd(9,13)){const g=H(x,z),o=new THREE.Mesh(colG,colM);o.scale.set(1.5,h+4,1.5);o.position.set(x,g-4,z);o.rotation.y=rnd(0,1);o.castShadow=o.receiveShadow=true;scene.add(o);const c={o,x,z,r:1.6,up:1};cols.push(c);return c}
  function ribbon(pts,w,col){const n=pts.length,P=new Float32Array(n*2*3),I=[];for(let i=0;i<n;i++){const a=pts[max(0,i-1)],b=pts[min(n-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=hypot(dx,dz)||1,nx=-dz/l*w*(.6+.4*sin(i*.7)),nz=dx/l*w*(.6+.4*sin(i*.7));for(let s=0;s<2;s++){const q=s?1:-1,x=pts[i][0]+nx*q,z=pts[i][1]+nz*q;P.set([x,H(x,z)+.12,z],(i*2+s)*3)}if(i<n-1)I.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2)}
@@ -49,7 +50,7 @@ export function makeSerpent(X){const {S,hero,scene,FX,fx,ISL}=X,H=(x,z)=>ISL.H(x
   for(let i=0;i<7;i++){const a=Math.atan2(-UX,-UZ)+.9+i*(2*PI-1.8)/6;pillar(GR[0]+sin(a)*rnd(13,17),GR[1]+cos(a)*rnd(13,17))}
   // the last door: a basalt face with an iron door in it, a fang-shaped keyhole glowing
   const d=new THREE.Group(),f=Math.atan2(UX,UZ),g0=H(...DR);d.position.set(DR[0],g0,DR[1]);d.rotation.y=f;scene.add(d);
-  const rock=new THREE.MeshStandardMaterial({color:0x26221f,roughness:1,flatShading:true});for(let i=0;i<9;i++){const o=new THREE.Mesh(new THREE.DodecahedronGeometry(rnd(3,5),0),rock);o.position.set(rnd(-8,8),rnd(1,7),rnd(-5,-2));o.castShadow=o.receiveShadow=true;d.add(o)}
+  const rock=new THREE.MeshStandardMaterial({color:0x5c524a,map:rockTex,normalMap:rockN,roughness:1,flatShading:true});for(let i=0;i<9;i++){const o=new THREE.Mesh(new THREE.DodecahedronGeometry(rnd(3,5),0),rock);o.position.set(rnd(-8,8),rnd(1,7),rnd(-5,-2));o.castShadow=o.receiveShadow=true;d.add(o)}
   for(const q of[-1,1])d.add(mk(new THREE.BoxGeometry(1.3,7,1.3),colM,[q*2.6,3.5,0]));d.add(mk(new THREE.BoxGeometry(6.8,1.2,1.6),colM,[0,7.4,0]));
   const slab=mk(new THREE.BoxGeometry(4,6.2,.5),new THREE.MeshStandardMaterial({color:0x3a3230,roughness:.5,metalness:.6}),[0,3.1,0]);d.add(slab);const key=mk(new THREE.ConeGeometry(.22,1.1,5),new THREE.MeshBasicMaterial({color:0xff7a2a}),[0,3.2,.27],null,[PI,0,0]);slab.add(key);key.position.set(0,.1,.27);
   const nook=mk(new THREE.BoxGeometry(3.8,6,3),new THREE.MeshBasicMaterial({color:0x0a0606}),[0,3.05,-1.6]);d.add(nook);const st=mk(new THREE.BoxGeometry(1.2,.9,.9),colM,[0,.45,-2.2]);d.add(st);
@@ -147,11 +148,11 @@ export function makeSerpent(X){const {S,hero,scene,FX,fx,ISL}=X,H=(x,z)=>ISL.H(x
   head.position.copy(hp_);lamp.intensity=max(0,18*(1-k/5));throat.material.opacity=max(0,.8-k*.15);
   if(k>2.3&&!S.fangAt){S.fangAt=[hp_.x+hv.x*3,hp_.z+hv.z*3];fangs[0].visible=false;FX.sparks(V(S.fangAt[0],g+1,S.fangAt[1]),30,[3,1.3,.4],6,.12,.8);X.sfx('clang',.6,.7,.05)}
   if(k>7&&!ended){ended=true;S.serpDead=1;S.serpFell=0;X.save();X.quest&&X.quest();X.talk('Он стал камнем, князь. Весь, от головы до хвоста.','Один клык у него откололся и светится. Это ключ: возьмите его, дверь у столбов ждёт.')}}
- function readLetter(){S.letter=1;X.save();X.quest&&X.quest();X.sfx('rune',.5,.6,.2);X.talk('За дверью на камне лежит письмо. Печать не сломана, почерк женский.','«Ульф, если он когда-нибудь найдёт доспехи, скажи ему: я любила его отца до того, как тьма его забрала. Сигрид».','Сигрид. Так звали вашу мать, князь. Письмо не дошло до кузнеца. Под дверью ступени ведут вниз, к отцу.')}
+ function readLetter(){S.letter=1;X.save();X.quest&&X.quest();X.sfx('rune',.5,.6,.2)}/* what is in it is told by the first scene of act eight */
  // what the king can do here with K
  function near(h){if(!S.isle)return null;where();if(S.serpDead&&!S.fang){const f=S.fangAt||GR;return{x:f[0],z:f[1],r:3.6,t:'Взять клык змея',go(){S.fang=1;X.save();X.quest&&X.quest();X.sfx('rune',.6,.8,.1);X.banner('Клык-ключ');FX.sparks(V(h.x,h.y+1.3,h.z),40,[3,1.2,.3],6,.12,.9);X.talk('Клык ещё горячий. На нём старые зарубки, как бородка ключа.')}}}
   if(S.fang&&!S.letter&&door&&!door.t&&!door.open)return{x:DR[0],z:DR[1],r:5.5,t:'Открыть дверь клыком',go(){door.t=.01;story=0;X.sfx('door',1,.45,.2);S.shake=.4;X.banner('Последняя дверь')}};return null}
  function at(){where();if(S.letter)return DR;if(S.fang)return DR;if(S.serpDead)return S.fangAt||GR;if(st!=='sleep')return GR;return RIM}
  function prog(){if(S.letter)return'';if(S.fang)return'Открой клыком дверь у столбов';if(S.serpDead)return'Возьми клык змея';if(st==='sleep')return'Поднимись к кратеру: змей проснётся';if(hypot(hero.position.x-GR[0],hero.position.z-GR[1])>32)return'Беги вниз по красным жилам к базальтовым столбам';return`Заставь змея промахнуться и врезаться в столб: ${stage} из 3`}
  function load(){where();if(S.letter||S.serpDead)build()}
- return{tick,step,hurt,near,at,prog,load,clear(){stop();ended=!!S.serpDead},start,get on(){return st!=='sleep'&&st!=='dead'},get z(){return z},get st(){return st},get stage(){return stage},get head(){return hp_},get grove(){where();return GR},get door(){where();return DR},get cols(){return cols},frac(){return z?z.hp/z.max:0}}}
+ return{get doorA(){where();return Math.atan2(UX,UZ)},tick,step,hurt,near,at,prog,load,clear(){stop();ended=!!S.serpDead},start,get on(){return st!=='sleep'&&st!=='dead'},get z(){return z},get st(){return st},get stage(){return stage},get head(){return hp_},get grove(){where();return GR},get door(){where();return DR},get cols(){return cols},frac(){return z?z.hp/z.max:0}}}

@@ -48,7 +48,7 @@ const prince=(step,o={})=>{const five=step>=25;return isle({tale0:step,toy:1,see
 const WOE={stone:5,well:10,young:14,crow:15,name:20,face:24,sea:25,girl:30,fork:35,graves:39},woesBy=(d,but)=>Object.fromEntries(Object.keys(WOE).filter(k=>d>=WOE[k]&&k!==but).map(k=>[k,1]));
 function king(deed,o={}){const n=KINGS.filter((k,i)=>deed>=[9,14,19,24,29,34,39][i]).length,own=KINGS.slice(0,n),perks=floor((3*n+floor(deed/4))*.45),wp=stones(perks),due=DUE.filter(d=>deed>=d).length,sword=deed<3?0:min(7,1+(deed>5)+(deed>9)+(deed>14)+(deed>24)+(deed>30)+(deed>39));
  const fires=[...(deed>3?['village']:[]),...(deed>4?['camp']:[])];
- return isle({tale0:99,toy:1,deed,days:{done:1,prom:PROM,son:1},cave:'K',yard:{n:9,x:1},sword,armor:max(0,sword-1),wood:deed===2?10:deed<2?0:6+deed%5*2,stone:deed===2?4:deed<2?0:4+deed%4*2,souls:deed<3?20:40+deed*12,wp,sealU:floor((3*n+floor(deed/4))*.8),shards:own,shardAt:null,fires,found:['castle','village',...(deed>0?['sword']:[]),...(deed>4?['camp']:[])],gun:1,woes:woesBy(deed),folk:{gone:PREY.slice(0,max(2,due)),news:null,dead:deed>=36?['bjorn']:[]},
+ return isle({tale0:99,toy:1,deed,days:{done:1,prom:PROM,son:1},cave:'K',yard:{n:9,x:1},sword,armor:max(0,sword-1),wood:deed===2?10:deed<2?0:6+deed%5*2,stone:deed===2?4:deed<2?0:4+deed%4*2,souls:deed<3?20:40+deed*12,wp,sealU:floor((3*n+floor(deed/4))*.8),shards:own,shardAt:null,fires,found:['castle','village',...(deed>0?['sword']:[]),...(deed>4?['camp']:[])],gun:1,woes:woesBy(deed),morn:{done:1,coin:1,song:1},fin:deed>40?{door:1,walk:1,mem:1,toy:1,ing:1,name:1}:null,folk:{gone:PREY.slice(0,max(2,due)),news:null,dead:deed>=36?['bjorn']:[]},
   giants:deed>5?1:0,tph:deed>7?3:0,coc:deed>11?7:0,qph:deed>12?3:0,fir:deed>16?7:0,rph:deed>17?3:0,mir:deed>21?3:0,sph:deed>22?3:0,memo:deed>22?['tora','hakon','arne','solveig','astrid','frida','kari','ulf']:[],memory:deed>22?1:0,bel:deed>26?2:0,wph:deed>27?3:0,walkN:deed>27?3:0,walked:deed>27?1:0,druids:deed>30?1:0,undroot:deed>31?1:0,oph:deed>32?3:0,march:deed>35?2:0,dph:deed>37?3:0,buried:deed>39?1:0,
   serpDead:deed>40?1:0,fang:deed>40?1:0,letter:deed>40?1:0,ending:deed>41?2:0,seen:seen(...WAY_.slice(0,min(12,4+floor(deed/4))).map(p=>[...p,330])),clock:[.3,.42,.55,.36][deed%4],...o})}
 const day=(d,name,o={},w0)=>{const PL={1:[1,15,2,14,3],2:[4,13,5,12,6],3:[11,7,10,8,9]},ASK={1:['tora','hakon','astrid','torstein'],2:['brand','arne','frida','found'],3:['eyvind','bjorn','halli','ingrid']},ORD={1:['dawn','wood','build','folk','sleep','night'],2:['kari','forge','arm','wood','build','gate','folk','watch','night'],3:['dawn','wood','build','folk','oath','night','rest','rope','break','back']}[d],s=ORD.indexOf(name),past=q=>s>ORD.indexOf(q),hp=new Array(16).fill(0),met=[];
@@ -138,6 +138,7 @@ const dragon=async t=>{const D=t.G.DRAGON;t.G.toFire('peak');t.land();t.face(D.p
 const serpent=st=>async t=>{const P=t.G.SERP,p=st==='rim'?P.at():P.grove;t.to(p,st==='rim'?16:22);await t.skip(.4);await t.show(2.5);P.start(st);await t.skip(.4)};
 // the father: his seven gifts come one after another as his strength goes
 const ash=(n,past)=>async t=>{const A=t.G.ASH;t.to(t.G.SERP.door,8);await t.skip(.4);A.begin();t.G.tellOff();await t.until(()=>A.z,20);await t.until(()=>{if(t.film())t.skip(.1);t.S.talkOn=0;return A.st==='fight'||A.st==='gift'},30);if(n){A.z.hp=A.z.max*(1-n/7)-1;if(past)await t.until(()=>{if(A.st==='memory'||t.film())t.G.TALE.skip();return A.ph>=n&&A.st!=='memory'},40)}await t.show()};
+const last=n=>async t=>{t.to(t.G.SERP.door,8);await t.skip(.4);t.G.TALE.go(n);await t.show()};
 const kneel=async t=>{await ash(0)(t);const A=t.G.ASH;await t.until(()=>A.st==='fight',10);t.G.damage(A.z,A.z.max*9,'star');await t.until(()=>A.st==='kneel',5)},final=k=>async t=>{await kneel(t);t.G.tellOff();t.G.ASH.end(k)},epilogue=k=>async t=>{await t.skip(.4);t.G.ASH.epi(k);await t.show()};
 
 // the castle between two waves, and a walk to one of its places
@@ -299,7 +300,10 @@ woe('graves','Камни у дверей','После дракона: камен
 ['Глава восьмая. Дверь под вулканом'],
 ['kings-fang','Клык змея','Взять клык-ключ у мёртвого змея',()=>king(40,{serpDead:1}),async t=>{await t.until(()=>t.G.SERP.near(),15);const n=t.G.SERP.near();t.to([n.x,n.z],6);await t.skip(.4)}],
 ['kings-door','Последняя дверь','Клык открывает дверь, за ней письмо',()=>king(40,{serpDead:1,fang:1}),async t=>{await t.until(()=>t.G.SERP.near(),15);const n=t.G.SERP.near();t.to([n.x,n.z],12);await t.skip(.4)}],
-['kings-father','Спуск к отцу','Ступени за дверью, король Харальд ждёт',()=>king(41),task(12)],
+['act8-door','Последняя дверь: прощание','Письмо Сигрид, Вельгар, Ингрид, Арне с дракончиком, Торстейн',()=>king(41,{fin:null}),async t=>{t.to(t.G.SERP.door,6);await t.until(()=>t.G.TALE.on,20);await t.show()},{film:1}],
+['act8-floor','Чёрный пол','Те, кого он потерял, говорят по дороге к отцу',()=>king(41),last(121)],
+['act8-morning','Воспоминание: утро до пепла','Лив, кузница, костёр, все живы',()=>king(41),async t=>{t.to(t.G.SERP.door,8);t.G.TALE.go(122);await t.show()}],
+['kings-father','Спуск к отцу','Король Харальд ждёт, бой начинается сразу',()=>king(41),task(12)],
 ['Боссы'],
 ['boss-troll','Король-Тролль','Подрубить ноги, взобраться к короне',()=>king(7),boss('TROLL','troll')],
 ['boss-troll-2','Король-Тролль: вторая фаза','Одна трещина на короне, он злее',()=>king(7,{tph:1}),boss('TROLL','troll')],

@@ -1,6 +1,6 @@
 // ===== the people of Solvik: fourteen who lived through the Night of Ash, and two who came to the bell.
 // They have names, homes and work. From the end of the second act the dragon takes one of them at dawn.
-import * as THREE from 'three';
+import * as THREE from 'three';import {blossomTree} from './garden.js';
 import {flameG,flameM} from './world.js';
 import {zombieModel,foeAnim,boneAt,BONE} from './foes.js';
 import {makeRig} from './dragonrig.js';
@@ -120,7 +120,7 @@ export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
   if(knots.length&&knots.every(k=>k.dead)){S.undroot=1;roots=null;for(const z of list)if(z.grab)free(z,1);X.save();X.banner('Корни ушли из Сольвика');X.talk('Корни ушли вниз, туда, где их хозяин: на Красную поляну под Древом мира.','Король-Корень там, князь. Он не поднимется к нам сам, значит, мы спустимся к нему.')}}
  const knot={step(dt,D,z){if(!z||z.dead)return;const t=performance.now()/1000;z.cp={w:1,ax:[-2.5+.3*sin(t*1.3),-2.5+.3*cos(t*1.1)],az:[-.6,.6],el:[-.2,-.2],tilt:.1*sin(t*.7),hx:-.3,jaw:.4,y:0};foeAnim(z,dt,{})},hurt:(n)=>n,get on(){return!!roots&&knots.some(k=>!k.dead)},frac(){let a=0;for(const k of knots)a+=k.dead?0:max(0,k.hp)/k.max;return knots.length?a/knots.length:0}};
  const night_=()=>ISL.U.uNight.value>.55;
- function step(dt){const h=hero.position,c=C0(),D=hypot(h.x-c[0],h.z-c[1]),open=S.isle&&S.deed>=4&&!S.ev&&!(X.busy&&X.busy());
+ function step(dt){if(built)built.g.visible=!S.past;const h=hero.position,c=C0(),D=hypot(h.x-c[0],h.z-c[1]),open=S.isle&&S.deed>=4&&!S.ev&&!(X.busy&&X.busy());
   if(!open||D>210&&!crowd){if(list.length)despawn();if(R&&!dawn)R.show(false)}else{build();if(!list.length&&D<170)spawn()}
   // dawn: the island day turns over
   const day=Math.floor(S.clock||0);if(lastDay===null)lastDay=day;if(day>lastDay&&S.isle&&!(X.busy&&X.busy())){lastDay=day;const s=st(),n=due();if(s.gone.length<n&&!dawn&&!S.cine){const id=PREY.find(i=>!gone(i));if(id)startDawn(id,open&&D<170&&list.some(z=>z.p.id===id))}}
@@ -132,7 +132,7 @@ export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
   if(S.deed===35&&(S.woes||{}).fork&&!S.march&&open&&D<60&&!S.cine&&!S.marchTold&&list.length){S.marchTold=1;X.talk('Князь, люди собрались у колокола.','Торстейн говорит за всех: «Хватит ждать. Поведи нас к нему».')}
   const tr=trouble();if(tr==='roots'&&open)rootsStep(dt,D);else if(roots&&tr!=='roots'){roots=null}
   if(built&&!memo&&S.deed>=20){const [x,q]=[c[0]+3.4,c[1]-7.4];memo=new THREE.Mesh(new THREE.BoxGeometry(1.2,2.2,.5),new THREE.MeshStandardMaterial({color:0x5c574e,roughness:1,flatShading:true}));memo.position.set(x,H(x,q)+1,q);memo.castShadow=true;built.g.add(memo)}
-  if(built&&!built.tree&&S.rootDead){const [x,q]=[c[0]-5,c[1]+5],g=new THREE.Group(),tr_=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,4,7),new THREE.MeshStandardMaterial({color:0x5a3a22,roughness:1}));tr_.position.y=2;g.add(tr_);for(let i=0;i<6;i++){const l=new THREE.Mesh(new THREE.IcosahedronGeometry(1.3,0),new THREE.MeshStandardMaterial({color:i%2?0x4a8a3a:0x6aa04a,roughness:1,flatShading:true}));l.position.set(sin(i)*1.1,4+(i%3)*.6,cos(i)*1.1);g.add(l)}g.position.set(x,H(x,q),q);built.g.add(g);built.tree=g}
+  if(built&&!built.tree&&S.rootDead){const [x,q]=[c[0]-5,c[1]+5],g=blossomTree(5);g.position.set(x,H(x,q)-.1,q);built.g.add(g);built.tree=g}
   if(tr==='sand'&&open&&D<60&&!S.sandTold&&!S.cine){S.sandTold=1;X.banner('Песок засыпал имена');X.talk('Тора: «После бури люди забывают имена мёртвых. Сначала имена, потом лица».','«Спросите каждого, князь. Пусть назовёт одно имя, а вы вырежьте его на камне на площади. Пока камень стоит, песок слабее».')}
   if(!list.length)return;const night=ISL.U.uNight.value>.55,sw=tr==='sea'&&night&&seaAt();
   if(sw&&!S.walkTold&&D<70&&!S.cine){S.walkTold=1;X.talk(says('Дозорный','Князь, рыбаки по ночам встают и идут к морю. Глаза открыты, а сами спят.'),says('Дозорный','Будить нельзя и бить нельзя. Только отнести домой на руках.'))}
