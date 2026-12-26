@@ -3,7 +3,8 @@
 // HOW TO ADD A SCENE: put one line into PLACES at the end of this file, nothing else is needed.
 //   [key, name, what to check, state, launch, options]
 //   key     plain words, never a step number: the key stays in saved links
-//   state   kid(step,{…}) the boy, prince(step,{…}) the armour, king(deed,{…}) the seven kings, siege({…}) the castle battle
+//   state   kid(step,{…}) the boy, prince(step,{…}) the armour, king(deed,{…}) the seven kings, siege({…}) the castle battle,
+//           duel(the way of the king, the way of the bot): blade, fire or stone
 //   launch  0, or async t=>{…}: t.G is window.game, see the helpers in makeRun
 //   options {film:1} the opening film is a part of the scene; {bad:'why'} does not work yet; {still:1} nothing to win here
 const LOCK={salt:'xUHUTJo7lFP/6vhSlb5k9Q==',iter:600000,check:'ikV1a3TsDPsj3qMz9f1yMsbfkHa/z2X4zPtigJtEp6w='};
@@ -97,12 +98,12 @@ function makeRun(idx,opt,secret){const G=window.game,S=G.S;let key,name,check,st
  async function play(){const me=++id,t=mk(me),st=state();ready_=dead=won=0;panel.classList.remove('on');cover.classList.remove('off');window.__test={key,next};cover.children[0].textContent=name;cover.children[1].textContent=check;cover.children[2].textContent='Остров поднимается из тумана';tag.textContent=name+(opt.g?' · бессмертие':'');
   // the second eye cannot be put out again: such a place begins with a fresh page
   {const two=!!(st.ls&&st.ls['bk-father']);if(G.eyes.two()&&!two){location.reload();return}if(two&&!G.eyes.two())G.eyes.father(false)}
-  try{for(const q of['#isledead','#islebig'])document.querySelector(q)?.classList.remove('on');S.paused=false;S.over=false;/* a film of a blow holds the foe it shows: it must not outlive the island */if(!S.inMenu){try{if(G.WALL.on)G.WALL.close();if(G.SCOPE.on)G.SCOPE.close();if(S.shop)G.openShop()}catch(x){}S.choosing=S.picking=false;if(S.cine)try{G.CINE.abort()}catch(x){}S.cine=null;const e=document.querySelector('#credits button');if(e){e.click();e.parentNode.style.display='none'}G.menu()}
+  try{for(const q of['#isledead','#islebig'])document.querySelector(q)?.classList.remove('on');S.paused=false;S.over=false;if(G.PVP.on)G.PVP.close();/* a film of a blow holds the foe it shows: it must not outlive the island */if(!S.inMenu){try{if(G.WALL.on)G.WALL.close();if(G.SCOPE.on)G.SCOPE.close();if(S.shop)G.openShop()}catch(x){}S.choosing=S.picking=false;if(S.cine)try{G.CINE.abort()}catch(x){}S.cine=null;const e=document.querySelector('#credits button');if(e){e.click();e.parentNode.style.display='none'}G.menu()}
    for(const k of['bk-isle','bk-isle-saves','ninja-save','bk-father','bk-dragon'])LS.delete(k);for(const k in st.ls||{})LS.set(k,st.ls[k]);
    if(st.isle){LS.set('bk-isle',JSON.stringify(st.isle));if(await G.openIsle()===false)throw Error('остров не загрузился');await t.until(()=>S.isle&&G.isle().li,60);if(S.hp>1000)S.hp=100+40*(S.perks.hp||0)}
-   else await besiege(t,st.siege);
+   else if(!st.duel)await besiege(t,st.siege);
    if(st.isle&&st.isle.sub){await t.until(()=>G.TALE.days,20);const TD=G.TALE.days;t.shut();TD.skipTo(st.isle.days.d,st.isle.sub);if(HOUR[st.isle.sub])S.clock=floor(S.clock)+HOUR[st.isle.sub]}
-   if(launch)await launch(t);else if(st.siege){await t.wait(.6);S.next=st.siege.next||4}else if(!o.film)await t.skip();else await t.until(()=>t.film(),12).catch(e=>{if(e instanceof Stop)throw e});await t.show()}
+   if(launch)await launch(t);else if(st.duel){G.PVP.open(...st.duel);await t.until(()=>G.PVP.D.ph==='ready',15,16)}else if(st.siege){await t.wait(.6);S.next=st.siege.next||4}else if(!o.film)await t.skip();else await t.until(()=>t.film(),12).catch(e=>{if(e instanceof Stop)throw e});await t.show()}
   catch(e){if(e instanceof Stop)return;console.error('test '+key,e);window.__test={key,next,err:String(e&&e.message||e)};cover.querySelector('i').textContent='Это место не открылось. Напиши его название в заметку.';await sleep(2500);if(me===id)cover.classList.add('off')}}
  // ---- the castle a usual player has by wave w: walls and towers on the open roads, the sword, some stones of the wall
  async function besiege(t,q){await t.until(()=>1,1);if(!await G.needIsle())throw Error('остров не загрузился');G.start(1);await t.until(()=>S.started&&!S.isle,20);const w=q.w||1,b=w-1,own=min(4,1+floor(b/6));
@@ -115,6 +116,7 @@ function makeRun(idx,opt,secret){const G=window.game,S=G.S;let key,name,check,st
   if(q.kind!==undefined)(async()=>{try{const z=await t.until(()=>G.zombies.find(z=>z.type==='boss'),600,16);z.kind=q.kind;const B=G.BOSS[q.kind];z.own[1].color.set(B.c);if(B.c2)z.own[0].color.set(B.c2)}catch(e){}})()}
  play()}
 
+const duel=(me,foe)=>({duel:[me,foe]});
 // ===== launches used more than once
 // a king wakes in front of the hero; the picture of his waking is passed by
 const boss=(B,fire)=>async t=>{const K=t.G[B];t.G.toFire(fire);t.land();t.face(K.place().at(0,0));await t.skip(.4);await t.show(2.5);K.wake();await t.until(()=>K.on||t.S.cine,14);await t.skip(.4)};
@@ -372,5 +374,10 @@ const PLACES=[
 ['room-cells','Темница','Пленники: допросить или обратить',()=>rest({cap:1}),async t=>{await room('cells',1.8,-4.8)(t)}],
 ['shop','Магазин','Оружие и снаряжение, цены и описания',()=>rest(),async t=>{await t.show(.3);t.G.openShop()},{still:1}],
 ['contract','Контракт на волну','Две сделки и отказ, понятен ли риск',()=>rest(),async t=>{await t.show(.5);t.G.contract()},{still:1}],
+['Битва королей'],
+['duel-blade','Дуэль: Сигурд Семь Ран, путь меча','Быстрые серии бота, парирование, читается ли замах',()=>duel('fire','blade'),0,{still:1}],
+['duel-fire','Дуэль: Ивар Уголёк, путь огня','Стрелы издали, кольцо огня, горящая земля',()=>duel('blade','fire'),0,{still:1}],
+['duel-stone','Дуэль: Торгрим Скала, путь стойкости','Крепкий блок бота, каменная кожа',()=>duel('blade','stone'),0,{still:1}],
+['duel-end','Дуэль: последний удар','Добивание, итоги боя и кнопка «Реванш»',()=>duel('blade','fire'),async t=>{t.G.PVP.open('blade','fire');await t.until(()=>t.G.PVP.D.ph==='go',15,16);const F=t.G.PVP.D.F;F.wins[0]=1;F.men[1].hp=1;F.men[1].burn=2;await t.show()},{still:1}],
 ];
 export{PLACES};export const ROWS=PLACES.filter(r=>r.length>1);

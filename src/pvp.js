@@ -149,7 +149,7 @@ export function makePvp(X){const {scene,cam,sun,hemi,S,FX,puff,lite}=X,touch=X.t
   // the pace of time: slow about the blow
   D.slow=t>T0+TS*(hit-.12)&&t<T0+TS*(hit+.16)?.32:1;const k=sm((t-.5)/1.15),stop=2.05,go=max(0,D.fd-stop),v=t>.5&&t<1.65&&go>.1?go/1.15*1.2:0;wp.set(D.w0.x+sin(a)*go*k,0,D.w0.z+cos(a)*go*k);if(D.fd<stop){const b=(stop-D.fd)*sm(t/.8);wp.x-=sin(a)*b;wp.z-=cos(a)*b}
   W.g.rotation.y+=wrap(a-W.g.rotation.y)*min(1,dt*7);Lz.g.rotation.y+=wrap(a+PI-Lz.g.rotation.y)*min(1,dt*6);king(W,null,dt,{spd:v,sw:u>0&&u<1?sw:null,u,cheer:t>T0+TS+.35});
-  if(!D.hitd&&u>=hit){D.hitd=1;const p=V(lp.x,1.35,lp.z),d=V(sin(a),.25,cos(a));gore.slash(p,d,3);gore.spray(p,d,26,5.5,1.3);gore.wet(n==='thrust'?'thrust':'neck',p,d,1.4);gore.pool(lp.x+sin(a)*.9,lp.z+cos(a)*.9,.62,4);foley('cut',1,.7,0);X.body('heavy',.9);foley('bone',.6);X.thud(1,36);D.shake=.9;D.stop=.14;A.roar(1);X.flashAt(p,60,0xff5030);if(w===1)foley('kingpain',.6,.8,0)}
+  if(!D.hitd&&u>=hit){D.hitd=1;const p=V(lp.x,1.35,lp.z),d=V(sin(a),.25,cos(a));gore.slash(p,d,3);gore.spray(p,d,26,5.5,1.3);gore.wet(n==='thrust'?'thrust':'neck',p,d,1.4);gore.pool(lp.x+sin(a)*.9,lp.z+cos(a)*.9,.62,4);foley('cut',1,.7,0);X.body('heavy',.9);foley('bone',.6);X.thud(1,36);D.shake=.9;D.stop=.14;A.roar(1);X.flashAt(p,26,0xff5030);if(w===1)foley('kingpain',.6,.8,0)}
   const l=D.hitd?cl((t-T0-TS*hit)/.95):0,e=l*l*(2.4-1.4*l);Lz.k.g.rotation.x=-1.46*e;Lz.k.g.position.set(0,.16*e,-.1*e);king(Lz,null,dt,{down:3,lay:1});if(l>.93&&!D.fell){D.fell=1;foley('fallbig',.9,.9);X.thud(.7,44);dust(lp.x+sin(a)*1.2,lp.z+cos(a)*1.2,10);D.shake=.35}
   if(t>5.6)result()}
  // ---- the eye
