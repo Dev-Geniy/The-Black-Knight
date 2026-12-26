@@ -1,0 +1,328 @@
+// ===== Test links: the author opens any place of the game at once, as a player who has come that far.
+// The game itself does not know about this file: game.html loads it only when the address has ?x=…
+// HOW TO ADD A SCENE: put one line into PLACES at the end of this file, nothing else is needed.
+//   [key, name, what to check, state, launch, options]
+//   key     plain words, never a step number: the key stays in saved links
+//   state   kid(step,{…}) the boy, prince(step,{…}) the armour, king(deed,{…}) the seven kings, siege({…}) the castle battle
+//   launch  0, or async t=>{…}: t.G is window.game, see the helpers in makeRun
+//   options {film:1} the opening film is a part of the scene; {bad:'why'} does not work yet; {still:1} nothing to win here
+const LOCK={salt:'xUHUTJo7lFP/6vhSlb5k9Q==',iter:600000,check:'ikV1a3TsDPsj3qMz9f1yMsbfkHa/z2X4zPtigJtEp6w='};
+const KEY='bk-test',enc=new TextEncoder(),dec=new TextDecoder(),sleep=ms=>new Promise(r=>setTimeout(r,ms)),{sin,cos,hypot,atan2,PI,min,max,floor}=Math;
+const b64=u=>btoa(String.fromCharCode(...u)),un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),url64=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),unurl=s=>un64(s.replace(/-/g,'+').replace(/_/g,'/'));
+// ---- the lock. Here lies only a check of the code: half of the derived bits. The other half opens the links and is kept in the author's browser
+export async function unlock(code){const k=await crypto.subtle.importKey('raw',enc.encode(code.trim()),'PBKDF2',false,['deriveBits']),d=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:un64(LOCK.salt),iterations:LOCK.iter},k,512));if(b64(d.subarray(32))!==LOCK.check)return null;const s=b64(d.subarray(0,32));localStorage.setItem(KEY,s);return s}
+export const saved=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}},forget=()=>localStorage.removeItem(KEY);
+const aes=s=>crypto.subtle.importKey('raw',un64(s),'AES-GCM',false,['encrypt','decrypt']);
+export async function seal(s,o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(s),enc.encode(JSON.stringify(o)))),u=new Uint8Array(12+c.length);u.set(iv);u.set(c,12);return url64(u)}
+async function open(s,x){const u=unurl(x);return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},await aes(s),u.subarray(12))))}
+export const link=async(s,o)=>'game.html?x='+await seal(s,o);
+// ---- the way in. Whatever is wrong with the link or the code, the ordinary game opens and says nothing
+export async function gate(x){let o=null,s=saved();if(!s)return;try{o=await open(s,x)}catch(e){return}const i=ROWS.findIndex(r=>r[0]===o.k);if(i<0)return;
+ const base=read(localStorage,'ninja-settings')||{};if(!sandbox())return;const st=ROWS[i];LS.set('ninja-settings',JSON.stringify({...base,nohelp:true,...(o.q>=0?{gfx:+o.q,gfxPick:1}:{})}));
+ (async()=>{for(let k=0;k<9000&&!window.game;k++)await sleep(100);if(!window.game)return;for(let k=0;k<300;k++){const b=document.getElementById('boot');if(!b||b.classList.contains('cut'))break;await sleep(100)}makeRun(i,o,s)})()}
+const read=(b,k)=>{try{return JSON.parse(b.getItem(k))}catch(e){return null}};
+// ---- the real saves are out of reach: while a test runs the page has a storage of its own, in memory
+const LS=new Map();
+function sandbox(){const make=m=>{const f={getItem:k=>m.has(String(k))?m.get(String(k)):null,setItem:(k,v)=>void m.set(String(k),String(v)),removeItem:k=>void m.delete(String(k)),clear:()=>m.clear(),key:i=>[...m.keys()][i]??null};Object.defineProperty(f,'length',{get:()=>m.size});return f};
+ try{for(const [n,m] of[['localStorage',LS],['sessionStorage',new Map()]]){const f=make(m);Object.defineProperty(window,n,{value:f,configurable:false,writable:false});if(window[n]!==f)return false}localStorage.setItem('_','1');const ok=LS.get('_')==='1';LS.delete('_');return ok}catch(e){return false}}
+
+// ===== who comes in: what the hero owns by this point of the story
+// people the dragon has taken by a given deed; two of them are lost already in act five
+const PREY=['brand','eyvind','astrid','ranveig','signe','geir','oddny'],DUE=[5,9,14,19,24,29,34],KINGS=['troll','queen','raven','sand','siren','root','dragon'];
+const WEAK={wood:3,stone:2,souls:25};
+// the stones of the wall that a usual player has woken: the sword first, then what keeps him alive
+const GROW=['blade','parry','regen','reach','swing','guard','blade','fury','reap','regen','vamp','parry','blade','speed','guard','reach','crit','swing','fury','blade','regen'];
+const stones=n=>{const o={};for(let i=0;i<n;i++){const k=GROW[i%GROW.length];o[k]=(o[k]||0)+1}return o};
+// the map shows only the land he has walked over
+function seen(...at){const a=new Array(4096).fill('0');for(const [x,z,r=300] of at)for(let i=0;i<4096;i++)if(hypot((i%64+.5-32)*48-x,((i>>6)+.5-32)*48-z)<r)a[i]='1';return a.join('')}
+const VIL=[440,-800],WAY_=[[-300,-560],[440,-800],[-120,-500],[-560,560],[850,-672],[-790,870],[-884,-138],[-1224,110],[-335,-205],[496,185],[669,528],[-300,770]];
+const isle=(o,ls)=>({isle:{x:VIL[0],z:VIL[1],yaw:0,wood:0,stone:0,souls:0,sword:0,armor:0,wp:{},deed:0,hp:9999,clock:.3,tale:[],fires:[],found:['village'],folk:{gone:[],news:null},...o},ls});
+// the hour of every stage of the three days
+/* the last day of Solvik: a stage of src/dawn.js, the errands of the forge already done */const morn=(s,did=0,o={})=>isle({tale0:2,seen:seen([...VIL,260]),toy:['fire','shore','track','mound','back'].includes(s)?1:0,morn:{s,did:['sven','orm','tora'].slice(0,did),coin:0},...o});
+const HOUR={dawn:.07,kari:.08,forge:.12,arm:.17,wood:.22,build:.42,gate:.55,folk:.672,sleep:.75,watch:.88,night:.9,oath:.7};
+const kid=(step,o={})=>isle({tale0:step,seen:seen([...VIL,260]),toy:step>7?1:0,...o});
+const PROM={hakon:1,tora:1,arne:1,frida:1,ulf:1,ingrid:2};
+const prince=(step,o={})=>{const five=step>=25;return isle({tale0:step,toy:1,seen:seen([...VIL,520]),days:{done:1,prom:PROM,son:1},cave:step>=15?'K':null,yard:step>=16?{n:9,x:1}:null,souls:step>=20?60:0,folk:{gone:five?['brand','eyvind']:[],news:null,dead:[]},...o})};
+function king(deed,o={}){const n=KINGS.filter((k,i)=>deed>=[9,14,19,24,29,34,39][i]).length,own=KINGS.slice(0,n),perks=floor((3*n+floor(deed/4))*.45),wp=stones(perks),due=DUE.filter(d=>deed>=d).length,sword=deed<3?0:min(7,1+(deed>5)+(deed>9)+(deed>14)+(deed>24)+(deed>30)+(deed>39));
+ const fires=[...(deed>3?['village']:[]),...(deed>4?['camp']:[])];
+ return isle({tale0:99,toy:1,deed,days:{done:1,prom:PROM,son:1},cave:'K',yard:{n:9,x:1},sword,armor:max(0,sword-1),wood:deed===2?10:deed<2?0:6+deed%5*2,stone:deed===2?4:deed<2?0:4+deed%4*2,souls:deed<3?20:40+deed*12,wp,sealU:floor((3*n+floor(deed/4))*.8),shards:own,shardAt:null,fires,found:['castle','village',...(deed>0?['sword']:[]),...(deed>4?['camp']:[])],folk:{gone:PREY.slice(0,max(2,due)),news:null,dead:deed>=36?['bjorn']:[]},
+  giants:deed>5?1:0,tph:deed>7?3:0,coc:deed>11?7:0,qph:deed>12?3:0,fir:deed>16?7:0,rph:deed>17?3:0,mir:deed>21?3:0,sph:deed>22?3:0,memo:deed>22?['tora','hakon','arne','solveig','astrid','frida','kari','ulf']:[],memory:deed>22?1:0,bel:deed>26?2:0,wph:deed>27?3:0,walkN:deed>27?3:0,walked:deed>27?1:0,druids:deed>30?1:0,undroot:deed>31?1:0,oph:deed>32?3:0,march:deed>35?2:0,dph:deed>37?3:0,buried:deed>39?1:0,
+  serpDead:deed>40?1:0,fang:deed>40?1:0,letter:deed>40?1:0,ending:deed>41?2:0,seen:seen(...WAY_.slice(0,min(12,4+floor(deed/4))).map(p=>[...p,330])),clock:[.3,.42,.55,.36][deed%4],...o})}
+const day=(d,name,o={},w0)=>{const PL={1:[1,15,2,14,3],2:[4,13,5,12,6],3:[11,7,10,8,9]},ASK={1:['tora','hakon','astrid','torstein'],2:['brand','arne','frida','found'],3:['eyvind','bjorn','halli','ingrid']},ORD={1:['dawn','wood','build','folk','sleep','night'],2:['kari','forge','arm','wood','build','gate','folk','watch','night'],3:['dawn','wood','build','folk','oath','night','rest','rope','break','back']}[d],s=ORD.indexOf(name),past=q=>s>ORD.indexOf(q),hp=new Array(16).fill(0),met=[];
+ for(let q=1;q<=d;q++)if(q<d||past('build')){for(const i of PL[q])hp[i]=q<d?.85:1}for(let q=1;q<=d;q++)if(q<d||past('folk'))met.push(...ASK[q]);if(d===1&&past('build'))met.push('torstein');if(d===2&&past('wood'))met.push('found');
+ return kid(12,{sub:name,days:{d,s:1,w:w0??(name==='build'?{1:16,2:14,3:15}[d]:name==='gate'?4:past('build')?3:0),hp,met:[...new Set(met)],prom:d>1?{hakon:1,tora:1,...(d>2?{arne:1,frida:1}:{})}:{},arms:d>2||d===2&&past('arm')?['brand','hakon','kari']:[],gate:d>2||d===2&&past('gate')?1:0},...o})};
+const siege=(o={})=>({siege:o});
+
+// ===== the run of one place
+function makeRun(idx,opt,secret){const G=window.game,S=G.S;let key,name,check,state,launch,o;const take=i=>{idx=i;[key,name,check,state,launch,o={}]=ROWS[i]};take(idx);let id=0,sig0='',hero=G.hero,cover,panel,tag,dead=0,won=0,ready_=0;
+ const css=document.createElement('style');css.textContent=`#start{visibility:hidden!important}#tcov{position:fixed;inset:0;z-index:990;background:#070506;color:#ead9b4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;font-family:Philosopher,Georgia,serif;transition:opacity .5s}#tcov.off{opacity:0;pointer-events:none}#tcov b{font:400 clamp(24px,5vw,40px)/1.15 Forum,Georgia,serif;color:#ffe2a0;text-wrap:balance}#tcov span{font-size:18px;line-height:1.4;max-width:34em}#tcov i{font-style:normal;color:#a8966e;font-size:15px;min-height:1.3em}
+#ttag{position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:calc(4px + env(safe-area-inset-bottom));z-index:70;font:13px/1.3 Philosopher,Georgia,serif;color:#e8d8b0;opacity:.6;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
+#tpan{position:fixed;left:50%;bottom:calc(9% + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:980;display:none;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:calc(100vw - 24px);padding:12px 14px;background:#0e0a0bf2;border:1px solid #7a5c28;color:#f0dfba;font:17px/1.2 Philosopher,Georgia,serif}#tpan.on{display:flex}#tpan b{width:100%;text-align:center;font:400 21px Forum,Georgia,serif;color:#ffe2a0}#tpan button{min-height:44px;padding:8px 16px;font:inherit;color:inherit;background:#2a1a14;border:1px solid #7a5c28;border-radius:2px;cursor:pointer}#tpan button:hover,#tpan button:focus-visible{background:#4a2416;outline:none;border-color:#e0b050}`;document.head.appendChild(css);
+ const div=(i,h)=>{const e=document.createElement('div');e.id=i;e.innerHTML=h;document.body.appendChild(e);return e};
+ cover=div('tcov','<b></b><span></span><i></i>');tag=div('ttag','');panel=div('tpan','<b>Место пройдено</b><button data-a="again">Ещё раз</button><button data-a="next">Следующая ссылка</button><button data-a="list">К списку</button><button data-a="x" aria-label="Закрыть">✕</button>');
+ panel.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;panel.classList.remove('on');if(a==='again')play();if(a==='next')next();if(a==='list')location.href='test.html'};
+ for(const n of['pointerdown','mousedown','keydown'])panel.addEventListener(n,e=>e.stopPropagation());
+ addEventListener('keydown',e=>{if(e.code==='KeyH'&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))tag.style.display=tag.style.display==='none'?'':'none'},true);
+ // the next place opens in the same page, the address follows it
+ async function next(k){const i=k?ROWS.findIndex(r=>r[0]===k):ROWS.findIndex((r,j)=>j>idx&&!(r[5]&&r[5].bad));if(i<0){location.href='test.html';return}const u=await link(secret,{...opt,k:ROWS[i][0]});history.replaceState(null,'',u);take(i);return play()}
+ if(opt.g){let hp=S.hp;Object.defineProperty(S,'hp',{configurable:true,enumerable:true,get:()=>hp,set:v=>{hp=v<hp&&v<20?20:v}})}
+ // the mouse is let go when a place begins anew or the panel opens: the game must not take it for a pause
+ let calm=0;addEventListener('pointerlockchange',e=>{if(!document.pointerLockElement&&(!ready_||performance.now()<calm))e.stopImmediatePropagation()},true);
+ // what a scene may ask for. Every helper stops by itself when the place is started anew
+ class Stop extends Error{}
+ const mk=me=>{const live=()=>{if(me!==id)throw new Stop()},t={G,S,hero,key,
+  get on(){return me===id},wait:async s=>{await sleep(s*1000);live()},
+  until:async(f,s=30,step=60)=>{const e=performance.now()+s*1000;for(;;){live();let v=0;try{v=f()}catch(x){}if(v)return v;if(performance.now()>e)throw Error('не дождались: '+f);await sleep(step)}},
+  H:(x,z)=>G.ISL.H(x,z),dry:(x,z)=>G.ISL.water(x,z)<G.ISL.H(x,z)+.1&&G.ISL.slopeAt(x,z)<.75,
+  // to stand d metres from a point, on even dry ground, with the face to it
+  to:(at,d=0,from=null)=>{const [x,z]=at;let b=[x,z];if(d){let best=1e9;const a0=from??atan2(hero.position.x-x,hero.position.z-z);for(let i=0;i<48;i++)for(const k of[1,.85,1.2]){const a=a0+(i%2?1:-1)*ceil2(i)*PI/24,r=d*k,X=x+sin(a)*r,Z=z+cos(a)*r;if(!t.dry(X,Z))continue;const s=G.ISL.slopeAt(X,Z)*6+Math.abs(t.H(X,Z)-t.H(x,z))/d*8+i*.04+Math.abs(k-1)*2+(G.isle().pl.under&&G.isle().pl.under(X,t.H(X,Z)+1,Z)?20:0);if(s<best){best=s;b=[X,Z]}}}t.put(...b);t.face(at)},
+  put:(x,z)=>{hero.position.set(x,t.H(x,z),z);S.air=false;S.vy=0;S.swim=false;S.dash=0;t.land()},
+  land:()=>{const I=G.isle();if(!I||!I.gr)return;for(let i=0;i<60&&I.gr.update(hero.position,60)>0;i++);const p=hero.position.clone();try{I.pl.push(p,.5)}catch(e){}hero.position.x=p.x;hero.position.z=p.z;hero.position.y=t.H(p.x,p.z)},
+  face:at=>{const a=atan2(at[0]-hero.position.x,at[1]-hero.position.z);S.camYaw=a;hero.rotation.y=a},
+  film:()=>G.TALE.film||S.cine||G.EPIC&&G.EPIC.on,
+  // films that lead into the scene are passed by, until there is quiet
+  skip:async(s=1.2,cap=40)=>{let q=performance.now(),e=q+cap*1000;for(;;){live();if(t.film()){try{G.TALE.skip()}catch(x){}try{G.CINE.skip()}catch(x){}try{G.EPIC.skip()}catch(x){}q=performance.now()}if(performance.now()-q>s*1000)return;if(performance.now()>e)throw Error('фильм не кончается');await sleep(50)}},
+  // the thing he can do right here with K
+  act:async(re,s=12)=>{const n=await t.until(()=>{const n=G.TALE.near(hero.position);return n&&(!re||re.test(n.t))&&n},s);n.go()},
+  // the picture opens. After it the hero looks round before the enemy moves
+  show:async(s=0)=>{live();ready();if(s)await t.wait(s)},
+  shut:()=>{for(let i=G.zombies.length-1;i>=0;i--){const z=G.zombies[i];G.scene.remove(z.g);G.zombies.splice(i,1)}}};return t};
+ const ceil2=i=>Math.ceil(i/2);
+ function ready(){if(ready_)return;ready_=1;calm=performance.now()+1200;/* time to look round before the first blow */for(const z of G.zombies)if(!z.keep||z.keep!==13)z.stun=max(z.stun||0,2.5);if(S.isle&&S.tale0>=15&&S.down<=0)S.hp=100+40*(S.perks.hp||0);cover.classList.add('off');sig0=sig();won=0;window.__test={key,next,ready:1}}
+ // ---- what counts as a victory: the story has moved on
+ const sig=()=>{if(state().siege)return S.wave+':'+(S.active?1:0);const d=S.days||{},m=S.morn||{};return[S.deed,S.tale0,m.done?'':m.s,m.did?m.did.length:'',d.done?9:d.d,d.done?9:G.TALE.days?G.TALE.days.st:'',S.giants,S.druids,S.undroot,S.march?1:0,S.memory,S.walked,S.fang,S.letter,S.serpDead,S.ending,(S.folk&&S.folk.gone||[]).length,S.fires&&S.fires.length,G.TALE.night&&(G.TALE.night.st+G.TALE.night.N.wave)].join('|')};
+ function win(){won=1;const me=id;(async()=>{await sleep(3500);for(let i=0;i<120&&me===id&&(S.cine||G.TALE.film||S.down>0);i++)await sleep(500);if(me!==id||S.choosing||S.paused)return;panel.classList.add('on');if(document.pointerLockElement){calm=performance.now()+800;document.exitPointerLock()}})()}
+ setInterval(()=>{if(!ready_)return;const down=S.isle?S.down>0:!!S.over;if(down&&!dead&&!o.still){dead=1;const me=id;setTimeout(()=>{if(me===id)play()},2600)}if(!down)dead=0;if(!won&&!o.still&&!down){const q=sig();if(state().siege?S.wave>=1&&!S.active&&sig0.endsWith(':1'):q!==sig0)win();else if(state().siege)sig0=q}},250);
+ // ---- to begin the place, and to begin it anew
+ async function play(){const me=++id,t=mk(me),st=state();ready_=dead=won=0;panel.classList.remove('on');cover.classList.remove('off');window.__test={key,next};cover.children[0].textContent=name;cover.children[1].textContent=check;cover.children[2].textContent='Остров поднимается из тумана';tag.textContent=name+(opt.g?' · бессмертие':'');
+  // the second eye cannot be put out again: such a place begins with a fresh page
+  {const two=!!(st.ls&&st.ls['bk-father']);if(G.eyes.two()&&!two){location.reload();return}if(two&&!G.eyes.two())G.eyes.father(false)}
+  try{for(const q of['#isledead','#islebig'])document.querySelector(q)?.classList.remove('on');S.paused=false;S.over=false;/* a film of a blow holds the foe it shows: it must not outlive the island */if(!S.inMenu){try{if(G.WALL.on)G.WALL.close();if(G.SCOPE.on)G.SCOPE.close();if(S.shop)G.openShop()}catch(x){}S.choosing=S.picking=false;if(S.cine)try{G.CINE.abort()}catch(x){}S.cine=null;const e=document.querySelector('#credits button');if(e){e.click();e.parentNode.style.display='none'}G.menu()}
+   for(const k of['bk-isle','bk-isle-saves','ninja-save','bk-father','bk-dragon'])LS.delete(k);for(const k in st.ls||{})LS.set(k,st.ls[k]);
+   if(st.isle){LS.set('bk-isle',JSON.stringify(st.isle));if(await G.openIsle()===false)throw Error('остров не загрузился');await t.until(()=>S.isle&&G.isle().li,60);if(S.hp>1000)S.hp=100+40*(S.perks.hp||0)}
+   else await besiege(t,st.siege);
+   if(st.isle&&st.isle.sub){await t.until(()=>G.TALE.days,20);const TD=G.TALE.days;t.shut();TD.skipTo(st.isle.days.d,st.isle.sub);if(HOUR[st.isle.sub])S.clock=floor(S.clock)+HOUR[st.isle.sub]}
+   if(launch)await launch(t);else if(st.siege){await t.wait(.6);S.next=st.siege.next||4}else if(!o.film)await t.skip();else await t.until(()=>t.film(),12).catch(e=>{if(e instanceof Stop)throw e});await t.show()}
+  catch(e){if(e instanceof Stop)return;console.error('test '+key,e);window.__test={key,next,err:String(e&&e.message||e)};cover.querySelector('i').textContent='Это место не открылось. Напиши его название в заметку.';await sleep(2500);if(me===id)cover.classList.add('off')}}
+ // ---- the castle a usual player has by wave w: walls and towers on the open roads, the sword, some stones of the wall
+ async function besiege(t,q){await t.until(()=>1,1);if(!await G.needIsle())throw Error('остров не загрузился');G.start(1);await t.until(()=>S.started&&!S.isle,20);const w=q.w||1,b=w-1,own=min(4,1+floor(b/6));
+  if(!q.bare){S.wave=b;for(;S.sides<G.sidesAt(w);)G.openSide(G.ORDER[S.sides++]);S.gold=1e6;const lv=min(5,floor((b+3)/5)),up=(p,n)=>{while(p.lv<n&&G.raise(p,true));};if(lv)for(let s=0;s<S.sides;s++)for(const p of G.sideParts(G.ORDER[s]))up(p,lv);up(G.hq,1+min(4,floor(b/6)));
+   const roads=G.ORDER.slice(0,S.sides),M=G.mounts.filter(m=>m.slot.lv&&(m.slot.side===undefined||roads.includes(m.slot.side))).map((m,i)=>[m,(i*7)%5]).sort((x,y)=>x[1]-y[1]);let n=min(M.length,2+floor(b*.75));for(const [m] of M)if(n>0&&G.place([0,1,3,0,2,4][n%6],m.x,m.z))n--;
+   if(w<3)for(const [x,z] of[[-4,-9],[4,-9]])G.place(0,x,z)}
+  G.save();const o=JSON.parse(LS.get(LS.has('ninja-save')?'ninja-save':[...LS.keys()].find(k=>k.startsWith('ninja-save')))),K=[...LS.keys()].find(k=>k.startsWith('ninja-save'));o.pads.forEach((p,i)=>{p[3]=min(4,1+floor((b+i%3*2)/6));if(b>21&&i%2)p[4]=1+i%4%2;p[6]=60*p[3]});
+  Object.assign(o.s,{gold:q.bare?540:90+b*28,wave:b,level:1+floor(b*.7),perks:stones(floor(b*.7)),sword:min(6,floor(b/4)),owned:[...Array(own).keys()],weapon:own-1,treasury:min(6,floor(b/4)),army:min(5,floor(b/5)),ess:floor(b/2),quest:99,sealU:floor(b/2),seals:floor(b/2)+3,troph:[...Array(floor(b/5)).keys()],earned:b*160},q.set);if(q.set&&q.set.cap)o.s.capN=q.set.cap.length;o.squad=min(8,floor(b/3));
+  G.menu();LS.set(K,JSON.stringify(o));G.resume(K);await t.until(()=>S.started,10);S.next=q.next||9999;S.hp=100+40*(S.perks.hp||0);
+  if(q.kind!==undefined)(async()=>{try{const z=await t.until(()=>G.zombies.find(z=>z.type==='boss'),600,16);z.kind=q.kind;const B=G.BOSS[q.kind];z.own[1].color.set(B.c);if(B.c2)z.own[0].color.set(B.c2)}catch(e){}})()}
+ play()}
+
+// ===== launches used more than once
+// a king wakes in front of the hero; the picture of his waking is passed by
+const boss=(B,fire)=>async t=>{const K=t.G[B];t.G.toFire(fire);t.land();t.face(K.place().at(0,0));await t.skip(.4);await t.show(2.5);K.wake();await t.until(()=>K.on||t.S.cine,14);await t.skip(.4)};
+// a task of the seven kings: beside its mark, with the words of the teller
+const task=(d=22,at)=>async t=>{const D=t.G.DEEDS[t.S.deed],p=at?at(t):D.at&&D.at();if(p)t.to(p,d);await t.skip(.4);await t.show();if(D.go)D.go()};
+const step=n=>async t=>{await t.until(()=>t.G.TALE.step===n||t.G.TALE.film,25);await t.skip()};
+// the last day of Solvik: he stands near the one he is sent to; go: what he does there
+const dawn=(s,who,go,d=6)=>async t=>{const D=await t.until(()=>{const D=t.G.TALE.dawn;return D&&D.st===s&&D},25);await t.skip();if(who){const p=()=>D.men.find(o=>o.id===who).g.position;await t.wait(.3);t.to([p().x,p().z],go?2.4:d);if(go){await t.act(go);await t.show();return}}};
+const wave=n=>async t=>{const N=(await t.until(()=>t.G.TALE.night,10)).N;t.S.clock=floor(t.S.clock)+.88;if(n){N.wave=n-1;N.st='run';N.clear=1;N.wt=999;N.rest=3}else N.rest=max(N.rest||0,3);await t.show()};
+const at_=(t,id)=>{const p=t.G.ISL.placeOf(id);return[-p.e,p.n]},two=s=>({...s,ls:{'bk-father':'1'}});
+const gunnar=async(t,k)=>{await step(16)(t);await t.act(/Ингрид/);await t.until(()=>t.G.TALE.step===17&&t.G.TALE.A4.gun,8);const p=t.G.TALE.A4.gun.g.position,c=at_(t,'village');t.to([p.x,p.z],5,atan2(c[0]-p.x,c[1]-p.z));t.G.tellOff();await t.show(1);t.G.TALE.pick(k)};
+const scout=async t=>{await step(21)(t);const q=t.G.TALE.on.Q;q.seen=[1,1,1];q.phase=1;const p=t.G.TALE.at();t.put(...p);t.S.talkOn=0};
+const khaez=hp=>async t=>{await step(43)(t);await t.until(()=>t.G.TALE.on.Q.F&&t.G.TALE.on.Q.F[0]&&t.G.TALE.on.Q.F[0].z_,20);await t.show(2.5);t.G.TALE.on.Q.F[0].z_.hp=hp};
+const dragon=async t=>{const D=t.G.DRAGON;t.G.toFire('peak');t.land();t.face(D.place().at(0,0));await t.skip(.4);await t.show(2.5);const p=D.place().at(0,12);t.put(...p);await t.until(()=>D.on||t.S.cine,14);await t.skip(.4)};
+const serpent=st=>async t=>{const P=t.G.SERP,p=st==='rim'?P.at():P.grove;t.to(p,st==='rim'?16:22);await t.skip(.4);await t.show(2.5);P.start(st);await t.skip(.4)};
+// the father: his seven gifts come one after another as his strength goes
+const ash=(n,past)=>async t=>{const A=t.G.ASH;t.to(t.G.SERP.door,8);await t.skip(.4);A.begin();t.G.tellOff();await t.until(()=>A.z,20);await t.until(()=>{if(t.film())t.skip(.1);t.S.talkOn=0;return A.st==='fight'||A.st==='gift'},30);if(n){A.z.hp=A.z.max*(1-n/7)-1;if(past)await t.until(()=>{if(A.st==='memory'||t.film())t.G.TALE.skip();return A.ph>=n&&A.st!=='memory'},40)}await t.show()};
+const kneel=async t=>{await ash(0)(t);const A=t.G.ASH;await t.until(()=>A.st==='fight',10);t.G.damage(A.z,A.z.max*9,'star');await t.until(()=>A.st==='kneel',5)},final=k=>async t=>{await kneel(t);t.G.tellOff();t.G.ASH.end(k)},epilogue=k=>async t=>{await t.skip(.4);t.G.ASH.epi(k);await t.show()};
+
+// the castle between two waves, and a walk to one of its places
+const rest=o=>siege({w:10,next:900,set:o&&o.cap?{cap:[{t:'boss',k:0,id:1},{t:'brute',k:0,id:2},{t:'armor',k:0,id:3}]}:{}});
+const room=(id,d=0,y=0)=>async t=>{const G=t.G,C=G.CASTLE;t.S.next=900;t.hero.position.set(0,0,C.GZ+1.4);await t.wait(.3);G.enterRoom();await t.until(()=>t.S.room,6);if(id){let p=G.ROOM[id];if(Array.isArray(p[0]))p=p[0];const h=t.hero.position,x=p[0]+(p[0]>0?-1:1)*(Math.abs(p[0])>3?d*.6:0),z=p[1]+(id==='throne'?d:d*.6);h.set(x,y,z);t.hero.rotation.y=t.S.camYaw=atan2(p[0]-x,p[1]-z)}await t.wait(.4);await t.show()};
+// ===== THE LIST, in the order of the game. A line with one name in it opens a section
+const PLACES=[
+['Пролог'],
+['prologue-hall','Тронный зал','Король на троне, мёртвые на коленях, рассказ слепой Торы',()=>kid(0),0,{film:1}],
+['Акт 1. Последний день Сольвика'],
+['act1-wake','Лив будит Эйрика','Сено, утро, голоса брата и сестры, слова по очереди',()=>morn('wake'),0,{film:1}],
+['act1-chase','Догони Лив','Бег по деревне: Лив ждёт, если отстал, никто не застревает',()=>morn('chase'),dawn('chase')],
+['act1-anvil','Кузница Ульфа','Пять точных ударов по железу, подсказки понятны новичку',()=>morn('forge'),dawn('forge')],
+['act1-sven','Подкова для Свена','Легко ли найти конюха и отдать подкову',()=>morn('round'),dawn('round','sven')],
+['act1-sheep','Три овцы','Овцы идут от Эйрика шагом в загон, от бега разбегаются',()=>morn('round'),dawn('round','sven',/Свен/)],
+['act1-fish','Рыбалка с Ормом','Поплавок тонет, леска тянется, три рыбы',()=>morn('round',1),dawn('round','orm',/Орм/)],
+['act1-tora','Слепая Тора','Веди её от двери к двери, она держится за рукав',()=>morn('round',2),dawn('round','tora',/Тор/)],
+['act1-jarl','Ярл и монета','Гуннар роняет монету: поднять или нет',()=>morn('jarl',3),dawn('jarl','gunnar')],
+['act1-mother','Мать у дома','Асне и Эйрик говорят, лица и голоса на месте',()=>morn('home',3),dawn('home','asne')],
+['act1-log','Полено для дракончика','Видно, где лежит полено, его можно взять',()=>morn('wood',3),dawn('wood')],
+['act1-carve','Резьба дракончика','Три раза стружка летит, игрушка появляется в руках',()=>morn('carve',3),dawn('carve')],
+['act1-liv','Подарок для Лив','Лив берёт дракончика и обнимает брата',()=>morn('toy',3),dawn('toy','liv')],
+['act1-fire','Вечер у костра','Все живы и сидят у огня, Ингрид поёт',()=>morn('fire',3),0,{film:1}],
+['act1-song','Песня у воды','Ингрид и Эйрик на берегу, последний куплет, приходит Лив',()=>morn('shore',3),dawn('shore','ingrid',/Ингрид/)],
+['act1-track','След к кургану','Клочья шерсти и кровь видны в темноте, Лив рядом с огнём',()=>morn('track',3),dawn('track')],
+['act1-mound','Курган','Первый бой в жизни: мертвец, потом ещё двое, Лив за спиной',()=>morn('mound',3),dawn('mound')],
+['act1-bell','Колокол ночью','Бегом домой с Лив, начинается Ночь пепла',()=>morn('back',3),dawn('back')],
+['Акт 1. Ночь пепла'],
+['act1-wave1','Ночь пепла: первая волна','Орда с холмов, мать и Лив рядом, молот бьёт честно',()=>kid(9),wave(0)],
+['act1-wave2','Ночь пепла: вторая волна','Бегуны, громила и пёс, жители держатся',()=>kid(9),wave(1)],
+['act1-wave3','Ночь пепла: третья волна','Самая тяжёлая волна, хватает ли места и сил',()=>kid(9),wave(2)],
+['act1-executioner','Палач Орды','Его железо не пробить, он идёт к матери',()=>kid(9),wave(3)],
+['act1-loss','Мать и Лив','Удар палача, тишина, Ульф тащит Эйрика прочь',()=>kid(9),async t=>{await wave(3)(t);const n=t.G.TALE.night;await t.until(()=>n.N.st==='exec',20);await t.wait(1);n.N.wt=41}],
+['act1-escape','Побег к обрыву','Мёртвые за спиной, Ульф ждёт у ямы',()=>kid(9),async t=>{await wave(3)(t);const n=t.G.TALE.night;await t.until(()=>n.N.st==='exec',20);n.N.wt=41;await t.until(()=>t.film(),10);await t.until(()=>{t.G.TALE.skip();return n.N.st==='flee'},20);await t.skip()}],
+['act1-pit','Ульф у ямы','Разговор у обрыва и огни внизу',()=>kid(9),async t=>{await wave(3)(t);const n=t.G.TALE.night;await t.until(()=>n.N.st==='exec',20);n.N.wt=41;await t.until(()=>t.film(),10);await t.until(()=>{t.G.TALE.skip();return n.N.st==='flee'},20);await t.skip();await t.act(/Ульф/);await t.show()}],
+['Акт 2. День первый'],
+['act2-day1','День первый: рассвет','Пустой Сольвик, Ульф у остывшего горна',()=>day(1,'dawn'),async t=>{await t.show()},{film:1}],
+['act2-day1-wood','День первый: лес','Дерево рубится, Ульф помогает носить',()=>day(1,'wood'),step(12)],
+['act2-day1-wall','День первый: частокол','Торстейн показывает место, колья встают по разметке',()=>day(1,'build'),step(12)],
+['act2-day1-evening','Вечер первый у костра','Тора, Хакон и Астрид: разговоры и обещания',()=>day(1,'folk'),step(12)],
+['act2-day1-sleep','День первый: сон у горна','Можно лечь, ночь начинается',()=>day(1,'sleep'),step(12)],
+['act2-night1','Ночь первая у частокола','Гуннар видит огни, мертвецы ломают колья',()=>day(1,'night'),step(12)],
+['Акт 2. День второй'],
+['act2-day2','День второй: Кари','Подмастерье признаётся, что злился',()=>day(2,'kari'),async t=>{await t.show()},{film:1}],
+['act2-day2-forge','День второй: наконечники','Удары по железу для копий',()=>day(2,'forge'),step(12)],
+['act2-day2-spears','День второй: раздать копья','Бранд, Хакон и Кари берут копья',()=>day(2,'arm'),step(12)],
+['act2-day2-wood','День второй: ещё дерево','Леса не хватает, рубка идёт быстрее',()=>day(2,'wood'),step(12)],
+['act2-day2-cry','Крик из леса: Фрида и Халли','Успеть на крик, проводить их в Сольвик',()=>day(2,'wood',{},6),step(12)],
+['act2-day2-wall','День второй: частокол','Новые колья, старые целы',()=>day(2,'build'),step(12)],
+['act2-day2-gate','День второй: ворота','Четыре бревна, ворота на месте',()=>day(2,'gate'),step(12)],
+['act2-day2-evening','Вечер второй у костра','Бранд, Арне, Фрида и Халли с хутора',()=>day(2,'folk'),step(12)],
+['act2-day2-watch','Стража с Гуннаром','Огни в темноте, успеть ударить в колокол',()=>day(2,'watch'),step(12)],
+['act2-night2','Ночь вторая: обход частокола','Мертвецы заходят от дома рыбака',()=>day(2,'night'),step(12)],
+['Акт 2. День третий'],
+['act2-day3','День третий: рассвет','Все живы, до ночи нужно достроить',()=>day(3,'dawn'),step(12)],
+['act2-day3-wall','День третий: последние колья','Кольцо частокола замыкается',()=>day(3,'build'),step(12)],
+['act2-day3-evening','Вечер третий у костра','Эйвинд, Бьёрн, Халли и Ингрид',()=>day(3,'folk'),step(12)],
+['act2-oath','Клятва Сольвика','Гуннар и люди клянутся у ворот',()=>day(3,'oath'),async t=>{await t.show()},{film:1}],
+['act2-night3','Ночь третья: большой приступ','Мертвецы со всех сторон, люди с копьями держат стену',()=>day(3,'night'),step(12)],
+['act2-rest','Затишье перед предательством','Гуннар отправляет Эйрика спать',()=>day(3,'rest'),async t=>{await t.show()},{film:1}],
+['act2-betrayal','Предательство: верёвка','Гуннар один у ворот',()=>day(3,'rope'),async t=>{await t.show()},{film:1}],
+['act2-open-gate','Ворота открыты','Орда внутри, люди бегут в погреб, Фрида к брату',()=>day(3,'break'),step(12)],
+['act2-stab','Удар в спину','Кто и как ударил Эйрика',()=>day(3,'back'),async t=>{await t.show()},{film:1}],
+['Акт 3. Чёрные доспехи'],
+['act3-crawl','Ползком через двор','Шум, укрытия, мертвецы у костра',()=>kid(13),step(13)],
+['act3-hound','Гончая берёт след','Кровь на земле, вода её смывает',()=>kid(13),async t=>{await step(13)(t);const c=t.G.TALE.CRAWL.c;for(let i=0;i<46;i++){const p=c.pt(-i*.3,.1*sin(i));c.blood.push(c.trail.add(p[0],p[1]))}await t.show(2.5);c.houndT=29;c.seenHound=1}],
+['act3-pit','Псы над ямой','Гончие находят его, он срывается вниз',()=>kid(13),async t=>{await step(13)(t);await t.show();t.G.TALE.__fall()}],
+['act3-cave','Старая пещера: начало','Темно, но видно, куда ползти',()=>kid(14,{cave:'S'}),step(14)],
+['act3-cave-graves','Пещера: каменные гробы','Рассказчик говорит про сдвинутую крышку',()=>kid(14,{cave:'E'}),step(14)],
+['act3-cave-window','Пещера: щель с видом на Сольвик','Видно, как горит деревня',()=>kid(14,{cave:'H'}),step(14)],
+['act3-cave-bones','Пещера: кости','Все ползли в одну сторону',()=>kid(14,{cave:'I'}),step(14)],
+['act3-cave-voice','Пещера: голос из темноты','Последний ход перед доспехами',()=>kid(14,{cave:'K'}),step(14)],
+['act3-armour','Доспехи','Он надевает чёрные доспехи и даёт клятву',()=>kid(14,{cave:'K'}),async t=>{await step(14)(t);t.G.TALE.__oath();await t.show()},{film:1}],
+['Акт 4. Возвращение в Сольвик'],
+['act4-yard','Двор: голые руки','Схватить за горло, бросить на колья, девять мертвецов',()=>prince(15),step(15)],
+['act4-executioner','Двор: Палач','Сначала ослабить кулаками, потом схватить',()=>prince(15,{yard:{n:9,x:0}}),step(15)],
+['act4-ingrid','Ингрид с ножом','Она не сразу узнаёт его',()=>prince(16),step(16)],
+['act4-gunnar','Гуннар на стене','Поднять предателя за горло, дальше выбор',()=>prince(16),async t=>{await step(16)(t);await t.act(/Ингрид/);await t.until(()=>t.G.TALE.step===17&&t.G.TALE.A4.gun,8);const p=t.G.TALE.A4.gun.g.position;t.to([p.x,p.z],9)}],
+['act4-gunnar-absorb','Гуннар: поглотить','Что говорят люди и доспехи после этого',()=>prince(16),async t=>{await gunnar(t,1)}],
+['act4-gunnar-drop','Гуннар: сбросить со стены','Падение и слова жителей',()=>prince(16),async t=>{await gunnar(t,2)}],
+['act4-velgar','Вельгар у ворот','Незнакомец говорит о прежнем хозяине доспехов',()=>prince(16),async t=>{await gunnar(t,2);await t.until(()=>t.G.TALE.step===18,30);const p=t.G.TALE.at();t.to(p,7)}],
+['Акт 5. Вторая смерть'],
+['act5-wall','Стена ночью','Ингрид, Торстейн, тишина после боя',()=>prince(20),step(20)],
+['act5-star','Огонь за холмами','Падает огненный шар, князь уходит один',()=>prince(20),async t=>{await step(20)(t);await t.show(1);const q=t.G.TALE.on.Q;q.phase=1;q.w=3}],
+['act5-scout','Разведка: чужой след','Три находки, которых здесь не бывает',()=>prince(21),step(21)],
+['act5-ambush','Засада','Семь стрелков, их почти не видно',()=>prince(21),async t=>{await scout(t);await t.show()}],
+['act5-death','Смерть у обрыва','Выстрелы, граната, падение с обрыва',()=>prince(21),async t=>{await scout(t);const q=t.G.TALE.on.Q;await t.until(()=>q.phase===3||(t.G.TALE.skip(),0),20);await t.show();q.t=13}],
+['act5-cave','Пробуждение в пещере','Он встаёт без меча, красные жилы в стенах',()=>prince(22),async t=>{await t.until(()=>t.G.TALE.film,20);await t.show()},{film:1}],
+['act5-sword','Меч Ульфа','Матка слышит шаги, увести её звоном и вытянуть меч',()=>prince(23),step(23)],
+['act5-mother','Матка Глубин','Уворот, она врезается в стену, тогда бить',()=>prince(24),step(24)],
+['act5-hearths','Холодные очаги','Сольвик без Бранда и Эйвинда',()=>prince(25),step(25)],
+['act5-blame','Хакон спрашивает: где ты был?','Упрёк, три ответа и слова Ингрид',()=>prince(25),async t=>{await step(25)(t);const q=t.G.TALE.on.Q;q.heard[0]=q.heard[1]=1;t.G.tellOff();t.S.talkOn=0;q.w=1;await t.show()}],
+['Акт 6. Лига Теней'],
+['act6-hunt','Охота в лесу','Шесть теней с огоньками, подходить со спины',()=>prince(41),step(41)],
+['act6-camp','Лагерь у корабля','Выйти на свет к чужим',()=>prince(42),step(42)],
+['act6-khaez','Кхаэз','Тень без следов, бить того, кто их оставляет',()=>prince(43),step(43)],
+['act6-khaez-dark','Кхаэз: темнота','Свет гаснет, остаются следы и слух',()=>prince(43),khaez(510)],
+['act6-khaez-last','Кхаэз: последний рывок','Самая быстрая часть поединка',()=>prince(43),khaez(225)],
+['act6-oath','Клятва Лиги','Кхаэз на коленях, решение князя',()=>prince(44),async t=>{await t.until(()=>t.G.TALE.step===44,20);await t.show()},{film:1}],
+['act6-return','Возвращение и дары','Три ящика: оружие, броня, гранаты',()=>prince(45),step(45)],
+['act6-guest','Гость у ворот','Вельгар называет имя',()=>prince(46),step(46)],
+['Следы семи королей. Начало'],
+['kings-sword','Меч великана','Семь рун на огромном клинке, путь лучом',()=>king(0),task(24)],
+['kings-wood','Дерево и камень','Деревья валятся, валуны колются, счёт идёт',()=>king(1),task(38,t=>t.G.ISL.placeOf('castle')&&at_(t,'castle'))],
+['kings-forge','Закалить меч','Горн у ворот замка, понятны ли цены',()=>king(2),task(12)],
+['kings-bell','Колокол деревни','Три волны на сожжённую деревню',()=>king(3),task(8)],
+['kings-camp','Лагерь мертвецов','Двенадцать врагов и вожак в еловой чаще',()=>king(4),task(34)],
+['Глава первая. Сыновья Тролля'],
+['kings-giants','Три великана у Сольвика','Валуны летят, братья воют друг о друге',()=>king(5),task(30)],
+['kings-giants-forge','После великанов: вторая ступень меча','Дорога к горну и цена ступени',()=>king(5,{giants:1,sword:1,wood:14,stone:10,souls:120}),task(12)],
+['kings-gates','Каменные врата','Дорога к пещере Короля-Тролля',()=>king(6),task(60)],
+['kings-troll-crown','Каменная корона','Поднять корону, новая сила земли',()=>king(8),task(9)],
+['kings-rune1','Первая руна гаснет','Осколок вкладывают в Меч великана',()=>king(9),task(14)],
+['Глава вторая. Королева Топи'],
+['kings-witch','Хижина ведьмы','Записка в котле, вид на болота',()=>king(10),task(30)],
+['kings-cocoons','Три кокона','Рубить коконы, твари рядом',()=>king(11),task(20)],
+['kings-mirror','Золотое зеркальце','Взять осколок второй короны',()=>king(13),task(9)],
+['kings-rune2','Вторая руна гаснет','Удары мечом теперь лечат',()=>king(14),task(14)],
+['Глава третья. Вороний король'],
+['kings-crow-tree','Воронье дерево','Стая над деревом, дорога к нему',()=>king(15),task(85,t=>t.G.RAVEN.place().at(0,0))],
+['kings-fires','Три костра','Стоять у огня, пока не разгорится',()=>king(16),task(12)],
+['kings-mask','Железная маска','Взять осколок третьей короны',()=>king(18),task(9)],
+['kings-rune3','Третья руна гаснет','Плащ ворона: парить с высоты',()=>king(19),task(14)],
+['Глава четвёртая. Король Песка'],
+['kings-grave','Могила без имени','Пустыня, игла и корона в песке',()=>king(20),task(50)],
+['kings-mirrors','Три зеркала','Луч проходит по зеркалам до короны',()=>king(21),task(12)],
+['kings-sceptre','Скипетр солнечных часов','Взять осколок четвёртой короны',()=>king(23),task(9)],
+['kings-rune4','Четвёртая руна гаснет','Рывок уносит вдвое дальше',()=>king(24),task(14)],
+['Глава пятая. Утонувшая королева'],
+['kings-shoal','Поющая отмель','Песня из-под воды, восточный берег',()=>king(25),task(50)],
+['kings-bells','Песня под водой','Запомнить порядок и повторить на колоколах',()=>king(26),task(12)],
+['kings-ring','Обручальное кольцо','Взять осколок пятой короны',()=>king(28),task(9)],
+['kings-rune5','Пятая руна гаснет','Теперь можно идти по воде',()=>king(29),task(14)],
+['Глава шестая. Король-Корень'],
+['kings-arne','Похищенная девочка: Арне','Вести Арне через лес и беречь от пней',()=>king(30),task(16)],
+['kings-druids','Круг друидов','Пять друидов, у каждого своя сила',()=>king(30),async t=>{const D=t.G.DRUIDS;t.to(D.at(),5);await t.skip(.4);const a=await t.until(()=>D.arne,15);t.put(a.g.position.x+2,a.g.position.z+2);await t.until(()=>D.st==='lead',12);const s=D.spot(),x=s.x+s.dx*24.6,z=s.q+s.dz*24.6;t.put(x+s.dx*3,z+s.dz*3);t.face([s.x,s.q]);a.g.position.set(x,t.H(x,z),z);await t.until(()=>D.st!=='lead',15);await t.skip(.4)}],
+['kings-roots','Корни в Сольвике','Три узла, вырвать людей из корней',()=>king(31),task(16)],
+['kings-glade','Красная поляна','Лес закрывается за спиной',()=>king(31,{undroot:1}),task(55)],
+['kings-heart','Сердце-семя','Взять осколок шестой короны',()=>king(33),task(9)],
+['kings-rune6','Шестая руна гаснет','Тяжёлый удар поднимает корни',()=>king(34),task(14)],
+['Глава седьмая. Дракон'],
+['kings-march','Поход к Дракону','Люди берут вилы и факелы и идут следом',()=>king(35),task(9)],
+['kings-ballista','Сбить дракона','Три баллисты, золотое кольцо на прицеле',()=>king(36),task(8)],
+['kings-horn','Рог с короной','Взять осколок последней короны',()=>king(38),task(9)],
+['kings-rune7','Седьмая руна гаснет','Огонь дракона в мече',()=>king(39),task(14)],
+['Глава восьмая. Дверь под вулканом'],
+['kings-fang','Клык змея','Взять клык-ключ у мёртвого змея',()=>king(40,{serpDead:1}),async t=>{await t.until(()=>t.G.SERP.near(),15);const n=t.G.SERP.near();t.to([n.x,n.z],6);await t.skip(.4)}],
+['kings-door','Последняя дверь','Клык открывает дверь, за ней письмо',()=>king(40,{serpDead:1,fang:1}),async t=>{await t.until(()=>t.G.SERP.near(),15);const n=t.G.SERP.near();t.to([n.x,n.z],12);await t.skip(.4)}],
+['kings-father','Спуск к отцу','Ступени за дверью, король Харальд ждёт',()=>king(41),task(12)],
+['Боссы'],
+['boss-troll','Король-Тролль','Подрубить ноги, взобраться к короне',()=>king(7),boss('TROLL','troll')],
+['boss-troll-2','Король-Тролль: вторая фаза','Одна трещина на короне, он злее',()=>king(7,{tph:1}),boss('TROLL','troll')],
+['boss-troll-3','Король-Тролль: третья фаза','Две трещины, последний подъём',()=>king(7,{tph:2}),boss('TROLL','troll')],
+['boss-queen','Королева Топи','Корни, песня, омут под ногами',()=>king(12),boss('QUEEN','queen')],
+['boss-queen-2','Королева Топи: вторая фаза','Она прячется за коконами',()=>king(12,{qph:1}),boss('QUEEN','queen')],
+['boss-queen-3','Королева Топи: третья фаза','Двойники, найти настоящую',()=>king(12,{qph:2}),boss('QUEEN','queen')],
+['boss-raven','Вороний король','Бить, когда он пикирует',()=>king(17),boss('RAVEN','crows')],
+['boss-raven-2','Вороний король: вторая фаза','Одна рана, стая гуще',()=>king(17,{rph:1}),boss('RAVEN','crows')],
+['boss-raven-3','Вороний король: третья фаза','Две раны, затмение',()=>king(17,{rph:2}),boss('RAVEN','crows')],
+['boss-sand','Король Песка','Заманить его в колонну',()=>king(22),boss('SAND','sand')],
+['boss-sand-2','Король Песка: вторая фаза','Ветер, прятаться за колоннами',()=>king(22,{sph:1}),boss('SAND','sand')],
+['boss-sand-3','Король Песка: третья фаза','Две раны, колонн всё меньше',()=>king(22,{sph:2}),boss('SAND','sand')],
+['boss-siren','Утонувшая королева','Звон колокола для неё хуже меча',()=>king(27),boss('SIREN','siren')],
+['boss-siren-2','Утонувшая королева: вторая фаза','Прилив, успеть на камень',()=>king(27,{wph:1}),boss('SIREN','siren')],
+['boss-siren-3','Утонувшая королева: третья фаза','Две раны, песня и волны вместе',()=>king(27,{wph:2}),boss('SIREN','siren')],
+['boss-root','Король-Корень','Терновник сжимается, рубить ветви',()=>king(32),boss('ROOT','root')],
+['boss-root-2','Король-Корень: вторая фаза','Узлы под землёй',()=>king(32,{oph:1}),boss('ROOT','root')],
+['boss-root-3','Король-Корень: третья фаза','Две раны, клетка из корней',()=>king(32,{oph:2}),boss('ROOT','root')],
+['boss-dragon','Дракон на вершине','Огонь, крылья, баллисты на пике',()=>king(37),dragon],
+['boss-dragon-2','Дракон: вторая фаза','Одна рана, он уходит в небо',()=>king(37,{dph:1}),dragon],
+['boss-dragon-3','Дракон: третья фаза','Две раны, огонь по кругу',()=>king(37,{dph:2}),dragon],
+['boss-serpent','Огненный змей: погоня с кратера','Бежать вниз, он за спиной',()=>king(40),serpent('rim')],
+['boss-serpent-pillars','Огненный змей: бой у столбов','Заманить его головой в столб три раза',()=>king(40),serpent('grove')],
+['boss-ash','Король пепла: дар тролля','Начало боя с отцом, камни',()=>king(41),ash(0)],
+['boss-ash-2','Король пепла: дар Королевы','Зеркала и двойники',()=>king(41),ash(1)],
+['boss-ash-3','Король пепла: дар ворона','Стая и налёты сверху',()=>king(41),ash(2)],
+['boss-ash-memory','Король пепла: воспоминание','Сольвик до Ночи пепла посреди боя',()=>king(41),ash(3)],
+['boss-ash-4','Король пепла: дар песка','Песок и ветер',()=>king(41),ash(3,1)],
+['boss-ash-5','Король пепла: дар воды','Волны в кратере',()=>king(41),ash(4)],
+['boss-ash-6','Король пепла: дар корней','Корни из-под пепла',()=>king(41),ash(5)],
+['boss-ash-7','Король пепла: дар дракона','Последний дар, огонь',()=>king(41),ash(6)],
+['Финалы'],
+['final-choice','Выбор финала','Отец на коленях, три решения',()=>king(41),kneel],
+['final-1','Финал первый','Второй глаз загорается, трон отца',()=>king(41),final(1),{film:1}],
+['final-2','Финал второй','Доспехи сняты, Сольвик отстраивается',()=>king(41),final(2),{film:1}],
+['final-3','Финал третий','Сад Сигрид на склоне вулкана',()=>king(41),final(3),{film:1}],
+['epilogue-1','Эпилог первого финала','Последние картины и слова',()=>two(king(42,{ending:1})),epilogue(1),{film:1}],
+['epilogue-2','Эпилог второго финала','Последние картины и слова',()=>king(42,{ending:2}),epilogue(2),{film:1}],
+['epilogue-3','Эпилог третьего финала','Последние картины и слова',()=>king(42,{ending:3}),epilogue(3),{film:1}],
+['credits','Титры','Имена, музыка, выход в конце',()=>king(42),async t=>{await t.skip(.4);await t.show();t.G.credits(()=>{})},{still:1}],
+['after-1','Остров после: король с двумя глазами','Орда ждёт приказов, оба глаза горят',()=>two(king(42,{ending:1})),task(10,t=>at_(t,'village')),{still:1}],
+['after-2','Остров после: кузнец','Мирный Сольвик, мертвецов меньше',()=>king(42,{ending:2}),task(10,t=>at_(t,'village')),{still:1}],
+];
+export{PLACES};export const ROWS=PLACES.filter(r=>r.length>1);
