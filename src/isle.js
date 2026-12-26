@@ -51,10 +51,10 @@ export function level(at,gr){const V=new Map(),g=U.tG.value.image.data,box=[];fo
 // ---- the ground: pictures
 const tex=(a,n,f,t,lin=true)=>{const q=new THREE.DataTexture(a,n,n,f,t);q.magFilter=q.minFilter=lin?THREE.LinearFilter:THREE.NearestFilter;q.needsUpdate=true;return q};
 const pic=s=>new Promise((r,x)=>{const i=new Image();i.onload=()=>r(i);i.onerror=x;i.src=s});
-function layers(imgs,n){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true}),d=new Uint8Array(n*n*4*imgs.length);imgs.forEach((m,k)=>{x.drawImage(m,0,0,n,n);d.set(x.getImageData(0,0,n,n).data,k*n*n*4)});const t=new THREE.DataArrayTexture(d,n,n,imgs.length);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=phone?2:sl_;t.needsUpdate=true;SLANT.push(t);return t}
-// how many times a picture is read where the ground runs away from the eye: the finest levels keep all eight
-let sl_=8;const SLANT=[],slant=q=>{if(phone)return;const n=sl_=[1,2,6,8][q],g=R.getContext(),e=g.getExtension('EXT_texture_filter_anisotropic');if(e)for(const t of SLANT){t.anisotropy=n;const w=R.properties.get(t).__webglTexture;if(!w)continue;g.bindTexture(g.TEXTURE_2D_ARRAY,w);g.texParameterf(g.TEXTURE_2D_ARRAY,e.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(n,R.capabilities.getMaxAnisotropy()));g.bindTexture(g.TEXTURE_2D_ARRAY,null)}R.resetState()};onQuality(slant);
+function layers(imgs,n){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true}),d=new Uint8Array(n*n*4*imgs.length);imgs.forEach((m,k)=>{x.drawImage(m,0,0,n,n);d.set(x.getImageData(0,0,n,n).data,k*n*n*4)});const t=new THREE.DataArrayTexture(d,n,n,imgs.length);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=phone?2:4;t.needsUpdate=true;return t}
 let LQ=phone;export const low=v=>{LQ=v||phone};
+// an island that was opened on the fastest level used to keep its plain ground on the high ones too
+onQuality(q=>low(q<1));
 export const ROCKG=`uniform highp sampler2DArray tA,tN;vec3 lin(vec3 c){return c*c*(c*.305306+.682171)+c*.012523;}
 vec4 rockTri(vec3 p,vec3 n,float k,float lay,out vec3 nn){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;vec4 c=vec4(0.);vec3 m=vec3(0.);
  if(w.x>.05){vec2 u=vec2(p.z,p.y)*k;vec3 q=texture(tN,vec3(u,lay)).xyz;c+=w.x*vec4(lin(texture(tA,vec3(u,lay)).rgb),q.z);q.xy=q.xy*2.-1.;m+=w.x*vec3(0.,q.y,q.x);}
@@ -69,8 +69,8 @@ function groundMat(){const m=new THREE.MeshStandardMaterial({roughness:.95,metal
   s.fragmentShader=`varying vec3 vW;uniform sampler2D tO1,tO2,tG,tW;
 `+AIR+ROCKG+`vec3 gN,gC;float gR;
 // GQ: the level of the picture. The two lighter ones look at fewer pictures of the ground: the far one takes over sooner, the grain ends nearer to the eye
-#define NEAR_ ${phone?'26.':'(GQ<2?15.:26.)'}
-#define FAR_ ${LQ?'40.':'(GQ<2?52.:95.)'}
+#define NEAR_ ${phone?'26.':'(GQ<2?17.:GQ<3?30.:42.)'}
+#define FAR_ ${LQ?'40.':'(GQ<2?56.:GQ<3?105.:150.)'}
 #define BAND_ ${phone?'.405':'(GQ<1?.2:GQ<2?.28:.405)'}
 uniform vec4 uKG[9];
 void kind(vec2 p,vec2 dx,vec2 dy,float L,float near,float far,bool grain,out vec3 col,out vec4 nh){vec4 G=uKG[int(L)];float k=G.w;vec2 u=p*k,gx=dx*k,gy=dy*k;vec3 q=vec3(.5);col=vec3(0.);
@@ -194,5 +194,5 @@ export async function decode(say){const A=window.ISLE;const [h,o,d,p]=await Prom
   U.tG.value=tex(g,N,THREE.RGBAFormat,THREE.UnsignedByteType);U.tG.value.generateMipmaps=true;U.tG.value.minFilter=THREE.LinearMipmapLinearFilter;say(.22);await nap();
   const a1=new Uint8Array(1048576),a2=new Uint8Array(1048576);for(let k=0;k<262144;k++){for(let i=0;i<4;i++)a1[k*4+i]=O[i][k]*17;for(let i=0;i<3;i++)a2[k*4+i]=O[4+i][k]*17;a2[k*4+3]=Math.min(255,(D[0][k]+D[1][k]+D[2][k]+D[3][k])*17)}U.tO1.value=tex(a1,512,THREE.RGBAFormat,THREE.UnsignedByteType);U.tO2.value=tex(a2,512,THREE.RGBAFormat,THREE.UnsignedByteType);
   const hf=new Uint16Array(N*N);for(let k=0;k<N*N;k++)hf[k]=THREE.DataUtils.toHalfFloat(hg[k]);U.tH.value=tex(hf,N,THREE.RedFormat,THREE.HalfFloatType);say(.3);await nap();
-  const X=A.tx,I=await Promise.all(Object.keys(X).map(async k=>[k,await pic(X[k])])),M=Object.fromEntries(I);say(.5);await nap();U.tA.value=layers([...Array(9)].map((_,i)=>M['t'+i]),LQ?512:1024);say(.62);await nap();U.tN.value=layers([...Array(9)].map((_,i)=>M['t'+i+'_n']),LQ?256:512);say(.7);await nap();
+  const X=A.tx,I=await Promise.all(Object.keys(X).map(async k=>[k,await pic(X[k])])),M=Object.fromEntries(I);say(.5);await nap();U.tA.value=layers([...Array(9)].map((_,i)=>M['t'+i]),phone?512:1024);say(.62);await nap();U.tN.value=layers([...Array(9)].map((_,i)=>M['t'+i+'_n']),phone?256:512);say(.7);await nap();
   const tt=(m,srgb,an=8)=>{const q=new THREE.Texture(m);q.wrapS=q.wrapT=THREE.RepeatWrapping;q.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;q.anisotropy=phone?2:an;q.needsUpdate=true;return q};U.tW.value=tt(M.water,false);U.tB.value=tt(M.bark,true);U.tBn={value:tt(M.bark_n,false)};U.tL.value=tt(M.leaves,true);U.tL.value.wrapS=U.tL.value.wrapT=THREE.ClampToEdgeWrapping;window.ISLE.tx=window.ISLE.h=window.ISLE.o=window.ISLE.d=window.ISLE.p=null;say(.75)}

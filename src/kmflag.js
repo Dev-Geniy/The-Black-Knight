@@ -59,7 +59,7 @@ export function makeFlag(cloth,ban){
   return()=>{if(run||dead)return;if(!gl&&!init()){drop();return}last=0;run=requestAnimationFrame(frame)}}
 // A piece of dark burgundy velvet for the plate that marks the choice: crushed pile with soft sheen and fine nap. Painted once, no work per frame.
 export function velvet(w=420,h=64){
-  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),I=x.createImageData(w,h),d=I.data;let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true}),I=x.createImageData(w,h),d=I.data;let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
   const G=Array.from({length:4096},rnd),v=(X,Y)=>{const i=Math.floor(X),j=Math.floor(Y);let f=X-i,g=Y-j;f=f*f*(3-2*f);g=g*g*(3-2*g);const a=(m,n)=>G[(m&63)+(n&63)*64];return(a(i,j)*(1-f)+a(i+1,j)*f)*(1-g)+(a(i,j+1)*(1-f)+a(i+1,j+1)*f)*g};
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
     const b=v(i*.009+3,j*.012)*1.7,p=v(i*.02+b,j*.016+b*.7+5),q=v(i*.047+b,j*.03+20),e=Math.abs(j/h-.5)*2;
