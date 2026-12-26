@@ -2,6 +2,7 @@
 // stands Harald, the king's father, in the same black armour. He fights with the seven gifts his son took from the
 // seven kings: stones, mirrors, ravens, sand, water, roots, fire. In the middle of the fight comes a memory of
 // Solvik before the Night of Ash. Beaten, he kneels among the trophies, and the son chooses how it ends.
+import {cry} from './foley.js';
 import {fatherEye} from './eye.js';
 import {boulder,rockMat} from './rock.js';
 import {makeEpilogue} from './epilogue.js';import {fetchGlb} from './glb.js';
@@ -74,7 +75,7 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
  function memory(){st='memory';t=0;mem=1;X.fade();X.banner('Воспоминание');S.hp=Math.max(S.hp,X.maxHp?X.maxHp():S.hp);X.talk('Утро в Сольвике. Ещё нет никакого пепла, только дым из кузницы.','Лив смеётся у колодца и зовёт его по имени. По его настоящему имени.','Ульф протягивает ему молот: «Подкова должна звенеть, Эйрик, а не стучать».','Вечером у костра Ингрид поёт. Он не помнит слов, только мелодию.','Пепел. Кратер. Отец ждёт.')}
  // ---- the hits he takes: none while he shows a gift, while the memory lasts, or once he is down
  function hurt(n,by,q){if(st!=='fight')return 0;if(z.hp-n<=1){z.hp=1;kneel();return 0}return n}
- function kneel(){st='kneel';t=0;f.slash=0;f.down=1;X.sfx('roar',.6,.4,.1);X.banner('Король пепла повержен');S.shake=.8;for(const a of act)a.gone&&a.gone();act=[];for(const c of copies)scene.remove(c);copies=[];
+ function kneel(){st='kneel';t=0;f.slash=0;f.down=1;cry('ember_d',.8)||X.sfx('roar',.6,.4,.1);X.banner('Король пепла повержен');S.shake=.8;for(const a of act)a.gone&&a.gone();act=[];for(const c of copies)scene.remove(c);copies=[];
   const p=P();troph=GIFTS.map((id,i)=>{const o=trophyModel(id),a=g.rotation.y+PI/7+i/7*2*PI;o.position.set(p.x+sin(a)*6,Y+.6,p.z+cos(a)*6);o.scale.setScalar(1.4);scene.add(o);FX.sparks(o.position.clone(),20,[2.4,1.4,.6],5,.12,.7);return o});
   X.talk('Он стоит на коленях, и семь трофеев лежат вокруг него на чёрном камне.','«Решай, сын. Я решал за тебя слишком долго»')}
  const CH=[{i:'👑',n:'Поглотить отца',d:'Забрать его силу. Корона из семи трофеев срастётся на твоей голове',k:1},{i:'⚔',n:'Уничтожить отца',d:'Убить его и вернуть трофеи туда, откуда ты их взял',k:2},{i:'🔥',n:'Уничтожить доспехи вместе с собой',d:'Шагнуть в лаву в доспехах. Тьма уйдёт с острова',k:3}];

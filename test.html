@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Код</title>
+<script>/* the code leaves the address bar before anything else happens */window.CODE='';if(location.hash.length>1){try{CODE=decodeURIComponent(location.hash.slice(1))}catch(e){}history.replaceState(null,'',location.pathname)}</script>
+<style>
+@font-face{font-family:Forum;src:url(fonts/forum-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
+@font-face{font-family:Forum;src:url(fonts/forum-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
+:root{--bg:#120d0c;--line:#3a2b22;--ink:#eadfca;--dim:#a99a82;--gold:#e9bf6a;--red:#8c2318;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:76px}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+button,select,textarea,input{font:inherit;color:inherit}button,.btn,select{min-height:44px;padding:8px 16px;border:1px solid #5b4430;border-radius:4px;background:#221814;cursor:pointer;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+button:hover,.btn:hover{border-color:var(--gold)}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.btn.go{background:var(--red);border-color:#b8452f;color:#fff3e0}.btn.go:hover{background:#a72c1e}
+#gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px}#gate label{display:grid;gap:8px;width:min(340px,86vw)}#gate input{height:50px;padding:0 14px;background:#1d1512;border:1px solid #5b4430;border-radius:4px;font-size:18px}#gate small{min-height:1.4em;color:var(--dim)}
+#app{max-width:980px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left)) 90px}h1{font:400 clamp(30px,6vw,44px)/1.1 Forum,Georgia,serif;margin:0 0 6px;color:#ffe3a8}#sum{margin:0;color:var(--dim)}
+.set{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin:18px 0 4px}.set label{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:#c8472f;flex:none}
+#bar{position:sticky;top:0;z-index:2;display:flex;gap:10px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line)}#bar select{flex:1;min-width:0;justify-content:flex-start}
+h2{font:400 27px/1.2 Forum,Georgia,serif;color:var(--gold);margin:38px 0 6px}ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 10px;padding:14px 0;border-top:1px solid var(--line);align-items:start}li>i{font-style:normal;color:var(--dim);font-variant-numeric:tabular-nums;padding-top:1px}li b{font-weight:600;overflow-wrap:anywhere}li p{margin:2px 0 0;color:var(--dim)}li em{display:block;margin-top:4px;font-style:normal;color:#ff9a7c}
+.act{display:flex;gap:8px}.memo{grid-column:2/-1;display:flex;gap:14px;align-items:flex-start;margin-top:6px}.memo label{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--dim);cursor:pointer}.memo textarea{flex:1;min-width:0;min-height:44px;height:44px;padding:9px 12px;background:#191210;border:1px solid var(--line);border-radius:4px;resize:none;overflow:hidden}.memo textarea::placeholder{color:#8a7c68}li.ok b{color:#9fc08a}li.last{background:linear-gradient(90deg,#2a1a12,transparent)}
+#say{width:max-content;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:12px 20px;background:#2c1d15;border:1px solid var(--gold);border-radius:4px;max-width:calc(100vw - 32px);opacity:0;pointer-events:none;transition:opacity .2s}#say.on{opacity:1}
+@media(max-width:640px){#bar{flex-wrap:wrap}#bar select{flex:1 0 100%}#bar button{flex:1}li{grid-template-columns:34px minmax(0,1fr)}.act{grid-column:2;margin-top:8px}.act>*{flex:1;padding:8px 10px}.memo{grid-column:1/-1;flex-direction:column;gap:4px;align-items:stretch}.memo textarea{flex:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<form id="gate"><label>Код<input id="code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus><small id="msg" role="status"></small></label></form>
+<div id="app" hidden></div><div id="say" role="status"></div>
+<script type="module">
+const $=i=>document.getElementById(i),T=await import('./src/test.js?v='+Math.floor(Date.now()/3e5)),get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));let secret=null,set=get('bk-test-set',{g:0,q:-1}),memo=get('bk-test-notes',{});
+const say=t=>{$('say').textContent=t;$('say').classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>$('say').classList.remove('on'),2200)};
+const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}say(ok)};
+async function enter(code){$('msg').textContent='';const s=await T.unlock(code);if(!s){$('code').value='';$('msg').textContent='Код не подошёл';return}secret=s;list()}
+$('gate').onsubmit=e=>{e.preventDefault();if($('code').value.trim())enter($('code').value)};
+const opt=k=>({k,g:set.g?1:0,q:+set.q});
+function list(){document.title='Места игры';$('gate').remove();const A=$('app');let n=0,sec=0;const nav=[];const body=T.PLACES.map(r=>{if(r.length===1){sec++;nav.push(`<option value="s${sec}">${esc(r[0])}</option>`);return`</ol><h2 id="s${sec}">${esc(r[0])}</h2><ol>`}n++;const [k,name,what,,,o={}]=r;
+  return`<li id="p-${k}" data-k="${k}"><i>${n}</i><div><b>${esc(name)}</b><p>${esc(what)}</p>${o.bad?`<em>Пока не работает: ${esc(o.bad)}</em>`:''}</div><div class="act">${o.bad?'':'<a class="btn go">Играть</a><button data-a="copy">Скопировать ссылку</button>'}</div><div class="memo"><label><input type="checkbox">проверено</label><textarea rows="1" placeholder="Заметка" aria-label="Заметка: ${esc(name)}"></textarea></div></li>`}).join('');
+ A.innerHTML=`<h1>Места игры</h1><p id="sum"></p><div class="set"><label><input type="checkbox" id="god">Герой не умирает</label><label>Графика <select id="q"><option value="-1">как в моей игре</option><option value="0">быстрая</option><option value="1">средняя</option><option value="2">высокая</option><option value="3">ультра</option></select></label></div><div id="bar"><select id="nav" aria-label="Перейти к разделу">${nav.join('')}</select><button id="all">Скопировать все заметки</button></div><ol>${body}</ol><p style="margin-top:40px"><button id="forget">Забыть код</button></p>`;
+ A.hidden=false;const L=[...A.querySelectorAll('li')],sum=()=>{$('sum').textContent=`Проверено ${L.filter(l=>(memo[l.dataset.k]||{}).ok).length} из ${L.length}`},fit=t=>{t.style.height='44px';if(t.value)t.style.height=Math.max(44,t.scrollHeight+2)+'px'};
+ const links=()=>Promise.all(L.map(async l=>{const a=l.querySelector('.go');if(a)a.href=await T.link(secret,opt(l.dataset.k))}));
+ for(const l of L){const k=l.dataset.k,c=l.querySelector('input'),t=l.querySelector('textarea'),m=()=>memo[k]=memo[k]||{};c.checked=!!(memo[k]||{}).ok;t.value=(memo[k]||{}).note||'';l.classList.toggle('ok',c.checked);fit(t);
+  c.onchange=()=>{m().ok=c.checked?1:0;put('bk-test-notes',memo);l.classList.toggle('ok',c.checked);sum()};t.oninput=()=>{m().note=t.value;put('bk-test-notes',memo);fit(t)}}
+ A.addEventListener('click',e=>{const l=e.target.closest('li');if(!l)return;if(e.target.dataset.a==='copy')copy(l.querySelector('.go').href,'Ссылка скопирована');if(e.target.classList.contains('go'))sessionStorage.setItem('bk-test-last',l.dataset.k)});
+ $('god').checked=!!set.g;$('q').value=String(set.q);$('god').onchange=$('q').onchange=()=>{set={g:$('god').checked?1:0,q:+$('q').value};put('bk-test-set',set);links()};
+ $('nav').onchange=()=>$($('nav').value).scrollIntoView();$('forget').onclick=()=>{T.forget();location.reload()};
+ $('all').onclick=()=>{const R=L.map((l,i)=>[i+1,l.querySelector('b').textContent,l.dataset.k,((memo[l.dataset.k]||{}).note||'').trim(),(memo[l.dataset.k]||{}).ok]).filter(r=>r[3]);if(!R.length){say('Заметок пока нет');return}copy(R.map(r=>`${r[0]}. ${r[1]} (${r[2]})${r[4]?', проверено':''}\n${r[3]}`).join('\n\n'),'Заметки скопированы: '+R.length)};
+ const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)$('nav').value=e.target.id},{rootMargin:'0px 0px -70% 0px'});A.querySelectorAll('h2').forEach(h=>io.observe(h));
+ sum();links();const last=sessionStorage.getItem('bk-test-last');if(last&&$('p-'+last)){$('p-'+last).classList.add('last');$('p-'+last).scrollIntoView({block:'center'})}}
+addEventListener('hashchange',()=>{const c=decodeURIComponent(location.hash.slice(1));history.replaceState(null,'',location.pathname);if(c&&!secret)enter(c)});
+const c=CODE;CODE='';if(c)await enter(c);else if(T.saved()){secret=T.saved();list()}
+</script></body></html>
