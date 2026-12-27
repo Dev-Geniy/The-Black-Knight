@@ -27,12 +27,20 @@ def man(f,**q):
         if g>.3:
             for i in range(5):f.cap((s*.045*w,1.31-i*.036,.105*w-i*.004),(s*.15*w,1.33-i*.043,.03),.0085*g+.003,.0085*g+.003,S,T,'chest',k=.018,b1='spine',ya=1.2,yb=1.1)
         f.ell((s*.075*w,.92,-.065),(.082*w,.085,.075),S,T,'pelvis',k=.05)# seat
+        # finer build: the obliques over the hip, the blade of the shoulder, the ridge of the spine on a lean back
+        f.ell((s*.11*w,1.08,.035*w),(.035*w,.07,.03),S,T,'spine',R=rot(0,0,s*-.25),k=.02,b1='pelvis',ya=1.02,yb=1.1)
+        f.ell((s*.085*w,1.37,-.085),(.055*w,.07,.018*b),S,T,'chest',R=rot(0,0,s*.35),k=.016)
+        if g>.25:
+            for i in range(6):f.ell((0,1.42-i*.06,-.1*w+.004*i),(.012,.014,.012),S,T,'chest' if i<3 else 'spine',k=.008)
         # arm
         D=f.D['ua'+n];U,E,H=J['ua'+n],J['fa'+n],J['ha'+n];a=o.arm;fr=A(0,0,1);out=A(s*math.cos(o.spread),math.sin(o.spread),0)
         f.ell(U+D*.02+out*.012,(.062*a,.075*a,.066*a),S,T,'ua'+n,R=axis(D),k=.045)
         f.cap(U,E,.047*a,.037*a,S,T,'ua'+n,k=.035);f.ell(U+D*.16*o.al+fr*.018*a,(.036*a,.08*o.al,.042*a),S,T,'ua'+n,R=axis(D),k=.012);f.ell(U+D*.15*o.al-fr*.02*a,(.036*a,.09*o.al,.03*a),S,T,'ua'+n,R=axis(D),k=.02)
         f.ell(E-fr*.018*a,(.03*a**.6,.034,.028*a**.6),S,T,'fa'+n,k=.02)
         f.cap(E,H,.038*a,.024*a**.7,S,T,'fa'+n,k=.03);f.ell(E+D*.075*o.al+out*.013*a,(.03*a,.085*o.al,.036*a),S,T,'fa'+n,R=axis(D),k=.025);f.cap(E+D*.1-fr*.0,H,.02*a,.017,S,T,'fa'+n,k=.012,sz=1.5)
+        # veins that stand out on the forearm and the back of the upper arm
+        f.path([E+D*.03+fr*.03*a,E+D*.12*o.al+fr*.034*a+out*.012,E+D*.22*o.al+fr*.026*a],[.0055*a,.005*a,.0045*a],S,o.dark,'fa'+n,k=.004)
+        f.path([U+D*.08-fr*.04*a,U+D*.2*o.al-fr*.042*a-out*.01],[.005*a,.0045*a],S,o.dark,'ua'+n,k=.004)
         if o.hands:hand(f,o,n,s)
         # leg
         h=J['th'+n];k_=J['sh'+n];an=J['ft'+n];l=o.leg
