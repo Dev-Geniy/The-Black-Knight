@@ -17,7 +17,7 @@ const SHOT=[[0,6.5,[0,6.6,15.8],[0,3.1,8.6],[0,2.2,-9],[0,2.5,-13]],[6.5,12,[-2.
 const END=41;
 export function makePrologue(X){const {scene,cam,room}=X,O=V(-2100,620,-2100),rg=room.g,p0=rg.position.clone(),g=new THREE.Group(),v=V(),w=V();
  g.position.copy(O);scene.add(g);const night=new THREE.Mesh(new THREE.SphereGeometry(90,18,12),new THREE.MeshBasicMaterial({color:0x020101,side:THREE.BackSide,fog:false}));g.add(night);
- rg.position.copy(O);rg.visible=true;X.roomLight(true);/* the island is not seen from here, so it is not drawn */X.land&&X.land(false);
+ rg.position.copy(O);rg.visible=true;const lady=room.lady;if(lady)lady.off=true;/* she has no part in this story yet */X.roomLight(true);/* the island is not seen from here, so it is not drawn */X.land&&X.land(false);
  const K=X.buildKing(),rig=X.makeKing(K);K.carry(0);const kg=new THREE.Group();kg.add(K.g);kg.position.set(0,.98,-13);kg.scale.setScalar(1.18);g.add(kg);
  const f={amp:0,walk:0,slash:0,dash:0,dashAll:.4,swing:null,vk:0,down:0,sit:true,sitPose:0,nuke:null,room:true,cheer:0,slamT:0,throwT:0,rune:[0,0,0],sword:0};
  // the light that belongs to the king: a red eye, a cold edge from behind
@@ -39,4 +39,4 @@ export function makePrologue(X){const {scene,cam,room}=X,O=V(-2100,620,-2100),rg
    if(t>36){const q=1-sm((t-36)/2.4),e=t>39.6?0:1;key.intensity*=q;rim.intensity=34*q*q;spot.intensity*=q;for(const o of room.lamps)o.l.intensity*=q+(e?.3*(1-q):0);eye.intensity=(3.4+5*(1-q))*e*(.8+.2*sin(t*13));X.hemi.intensity*=q;X.sun.intensity*=q;scene.fog.color.multiplyScalar(q);scene.fog.near=.05+13*q;scene.fog.far=2.6+44*q;if(!lit&&K.eyes){lit=1;K.eyes.flare(3)}if(t>39.6&&K.eyes&&!off){off=1;K.eyes.set(0,0);X.sfx&&X.sfx('hiss',.35,.6,.05)}}for(const m of men){m.g.visible=true;foeAnim(m,dt,{})}
    if(t>17&&t<26.5&&t-beat>1.35){beat=t;X.beep(44,.32,'sine',.3,.6);X.beep(40,.3,'sine',.18,.55)}
    if(t<21&&random()<dt*9)fx.push({o:X.puff(V(O.x+(random()-.5)*1.4,O.y+1.4+random()*1.4,O.z-13+(random()-.5)*.8),0x120e10,.5+random()*.8,.45),t:1.4+random(),s:.5,mat:1,v:V((random()-.5)*.3,.3+random()*.4,.15)});return t<END},
-  end(){if(hang)hang.set(h0);scene.remove(g);rg.position.copy(p0);rg.visible=false;X.roomLight(false);X.land&&X.land(true);g.traverse(o=>{if(o.isMesh&&o.parent===g)o.geometry.dispose()})}}}
+  end(){if(hang)hang.set(h0);scene.remove(g);rg.position.copy(p0);rg.visible=false;if(lady)lady.off=false;X.roomLight(false);X.land&&X.land(true);g.traverse(o=>{if(o.isMesh&&o.parent===g)o.geometry.dispose()})}}}

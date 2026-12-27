@@ -1,7 +1,7 @@
 import './icons.js';
 import {credits} from './credits.js';import {makeRow,drive,arrows} from './reel.js';import {makeStall} from './stall.js';import {makeTitle} from './title.js';import {makeFly} from './fly.js';
 import * as THREE from 'three';
-import {buildArmy,dressArmy} from './ninja.js';import {buildKing,fillKing} from './khero.js';import {fillProps} from './props.js';
+import {buildArmy,dressArmy} from './ninja.js';import {buildKing,fillKing} from './khero.js';import {dressLady} from './lady.js';import {fillProps} from './props.js';
 import {MENV,V,rand,R,scene,cam,M,basic,glow,mesh,box,MAPS,buildWorld,splat,clearSplats,puff,ambience,flashAt,shield,holoMat,holoColor,beamMat,setQuality,draw,roadDist,allDist,toW,toL,ROT,openRoute,buildPart,buildTrap,buildGun,YD,YO,PROPS,MOUNT,shadowAt,holoBase} from './world.js';import {buildKeep,castleD,castleClear,castlePush,castleFloor,castleSolid,castleTop as HQTOP,CASTLE,inGate} from './keep.js';W3.setKeeper(buildKeep);
 import * as W3 from './world.js';import {makeMind,WIT} from './mind.js';import {footing,concrete,OCT,RECT} from './footing.js';
 import {portals,portalPulse,buildKeg,buildCrystal} from './world.js';
@@ -1763,7 +1763,7 @@ async function warmUp(say){if(window.__pause)return;window.__pause=true;const t0
   gun.visible=false;nuke.clear();FX.clear();for(const o of junk)scene.remove(o);clearAll();S.sides=1;
   if(performance.now()-t0<top)try{room.g.visible=true;roomLight(true);cam.position.set(0,3,15);cam.lookAt(0,2,-10);draw();await nap();cam.position.set(6,4,-19);cam.lookAt(7,1,-27);draw()}catch(e){console.warn(e)}finally{room.g.visible=false;roomLight(false)}say(1);
   cam.position.copy(cp);cam.quaternion.copy(cq);cam.updateMatrixWorld();menuPos.set(0,0,0);last=performance.now();window.__pause=false;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}
-window.WARM=warmUp;window.DRESS=async(nap,say)=>{await fillKing(phone||settings.gfx<2);await fillProps();await dressArmy(phone||settings.gfx<1?1024:2048);await dressAll(phone||settings.gfx<1,nap,say)};
+window.WARM=warmUp;window.DRESS=async(nap,say)=>{await fillKing(phone||settings.gfx<2);await fillProps();await dressArmy(phone||settings.gfx<1?1024:2048);await dressLady(phone||settings.gfx<1?1024:2048);await dressAll(phone||settings.gfx<1,nap,say)};
 // ===== talk: Enter opens a line, ready phrases are one tap away
 const PHRASES=['Ко мне!','Враги прорвались!','Копим монеты','Я у портала','Готов к бою','Отлично!'],FEED=[];
 function feed(t,c){FEED.push([t,c,performance.now()]);if(FEED.length>6)FEED.shift();feedDraw()}
