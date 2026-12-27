@@ -450,6 +450,8 @@ const gm=(map,o)=>M(0xffffff,{map,vertexColors:true,envMapIntensity:1,...o});
 const GM={steel:gm(metalTex,{normalMap:metalN,roughnessMap:metalR,metalness:.88,roughness:.75}),camo:gm(camoTex,{normalMap:gritN,metalness:.25,roughness:.6}),carbon:gm(carbonTex,{metalness:.5,roughness:.35}),wood:gm(woodTex,{normalMap:woodB,metalness:.05,roughness:.5}),olive:gm(hazardTex,{normalMap:metalN,metalness:.3,roughness:.6}),glove:gm(weaveTex,{normalMap:weaveN,roughness:.9,metalness:.1})};
 // an open muzzle: a ring with a black hole
 const hole=(k,[x,y,z],R0,r,l,c)=>{const L=(a,b,q)=>k.a(new THREE.LatheGeometry([new THREE.Vector2(...a),new THREE.Vector2(...b)],14),q,[x,y,z],[-H,0,0]);L([R0,-l],[R0,l],c);L([R0,l],[r,l],0xa8b0bc);L([r,l],[r,-l],0x0a0a0c);L([r,-l*.9],[0,-l*.9],0x020202)};
+// the warrior woman holds the gun in brown leather, the king in black
+export const gloveOf=she=>GM.glove.color.setRGB(...(she?[5.6,2.7,1.25]:[1,1,1]));
 export function buildGun(i,bare){const k={steel:new Kit(),camo:new Kit(),carbon:new Kit(),wood:new Kit(),olive:new Kit(),glove:new Kit()},g=new THREE.Group(),lum=new Kit(),D0=0x4a5058,D1=0x8a929e,D2=0x2c3036,W=0xffffff;
   const rail=(z0,n,y)=>{for(let q=0;q<n;q++)k.steel.a(B(.045,.014,.018),D0,[0,y,z0-q*.032])};
   if(i===0){k.camo.a(B(.075,.1,.36),W,[0,.01,-.02]).a(B(.07,.07,.26),W,[0,.015,-.33]).a(B(.06,.12,.24),W,[0,-.02,.3]).a(B(.055,.05,.12),W,[0,.035,.3]);k.steel.a(C(.016,.016,.34,10),D0,[0,.022,-.6],[H,0,0]).a(B(.05,.02,.62),D0,[0,.07,-.13]).a(C(.018,.018,.14,8),D1,[0,.02,.2],[H,0,0]).a(B(.045,.19,.085),D2,[0,-.13,-.1],[.18,0,0]).a(B(.045,.12,.055),D2,[0,-.1,.12],[-.35,0,0]).a(B(.012,.03,.05),D1,[.043,.03,.04]);rail(.12,17,.084);hole(k.steel,[0,.022,-.79],.028,.013,.05,D2);
