@@ -26,9 +26,10 @@ export const MOVES={
  leap:{T:1.34,hit:.76,dmg:18,reach:2.7,arc:.9,step:3,guard:48,stun:.55,cost:20,push:1.8,big:1},
  answer:{T:.72,hit:.24,dmg:8,reach:3,arc:.6,step:1.4,guard:18,stun:.42,cost:4,push:1.3},
  kick:{T:.88,hit:.38,dmg:3,reach:2.1,arc:.6,step:.7,guard:0,stun:.3,cost:13,push:2.4},
- twin:{T:1.14,hit:.42,hit2:.72,dmg:7,reach:2.75,arc:.85,step:1.3,guard:16,stun:.36,cost:17,push:.7},
- sweep:{T:1.12,hit:.54,dmg:11,reach:3,arc:1.5,step:.9,guard:26,stun:.42,cost:18,push:1},
- ram:{T:1.06,hit:.54,dmg:11,reach:2.15,arc:.75,step:2.4,guard:50,stun:.55,cost:18,push:2.8,big:1}};
+ twin:{T:1.2,hit:.48,hit2:.78,dmg:6.5,reach:2.75,arc:.85,step:1.3,guard:16,stun:.36,cost:17,push:.7},
+ sweep:{T:1.18,hit:.6,dmg:11,reach:3,arc:1.5,step:.9,guard:26,stun:.42,cost:18,push:1},
+ ram:{T:1.14,hit:.62,dmg:11,reach:2.15,arc:.75,step:2.4,guard:50,stun:.55,cost:18,push:2.8,big:1}};
+const FRESH={dcut:1,leap:1,kick:1,twin:1,sweep:1,ram:1};
 export const ENDS={blade:'twin',fire:'sweep',stone:'ram'};/* the heavy blow after two quick ones */
 const LIGHT=/^[lf]\d/;
 const FCH=['f1','f2','f3'],PW={blade:'lunge',fire:'ring',stone:'skin'},DASH={T:.3,len:4.3,from:.02,to:.25,cost:24};
@@ -54,7 +55,7 @@ export function makeFight(wa,wb,rnd=Math.random){const F={t:0,state:'fight',left
   if(m.block&&!back){if(m.sword&&m.bt<.17){m.st=min(100,m.st+18);m.pow=min(100,m.pow+14);if(m.way==='blade')m.sharp=2.5;else m.edge=1.5;if(k!=='shoot')m.ans=1;say('parry',{who:m.i,move:k,a});if(k!=='shoot'){if(daze(by,.8,1)&&M.big&&k!=='lunge')lose(by)}return 'parry'}
    if(k!=='shoot'&&k!=='ring')by.held=true;/* a blade that was met comes back slower: he who blocks gets his turn */m.st-=M.guard*m.W.guard*(m.sword?1:1.5);m.sd=.8;hurt(m,null,n*(m.sword?.14:.55),k,a,{blocked:1});if(m.st<=0){m.st=12;daze(m,.9,1);lose(m);say('break',{who:m.i,a})}return}
   hurt(m,by,n,k,a,{rip});if(by.way==='fire'&&(k==='heavy'||k==='shoot'||k==='sweep'||k==='leap'))m.burn=max(m.burn,k==='heavy'?2.5:2);if(daze(m,M.stun||.25)&&M.push){m.vx+=sin(a)*M.push*5;m.vz+=cos(a)*M.push*5}}
- function land(m,k){const M=MOVES[k],o=foe(m),a=dir(m,o),d=far(m,o);
+ function land(m,k){const M=MOVES[k],o=foe(m),a=dir(m,o),d=far(m,o);if(k in FRESH)say('blow',{who:m.i,move:k,two:m.done2});
   if(k==='skin'){m.skin=6;m.hp=min(m.max,m.hp+9);say('skin',{who:m.i});return}
   if(k==='ring'){F.fires.push({ring:1,by:m.i,x:m.x,z:m.z,t:0,r:.8});say('ring',{who:m.i,x:m.x,z:m.z});return}
   if(k==='shoot'){F.arrows.push({by:m.i,x:m.x+sin(m.yaw)*.9,z:m.z+cos(m.yaw)*.9,a:m.yaw,t:0});say('arrow',{who:m.i});return}
