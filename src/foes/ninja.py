@@ -111,7 +111,7 @@ def build():
     # ---- cowl: thick folds of cloth round the neck
     f=piece('cowl',1.5,.004)
     for i,(y,rx,rz,r,ti,dz) in enumerate(((1.527,.132,.118,.03,.1,.0),(1.553,.118,.106,.03,.2,.004),(1.58,.106,.096,.028,.08,.002),(1.603,.094,.09,.024,.24,.0),(1.512,.11,.118,.027,.42,.016))):
-        f.path([A(math.sin(a)*rx*(1+.03*math.sin(3*a+i*2)),y+.011*math.sin(2*a+i*1.7)-math.cos(a)*ti*.09,-.014+dz+math.cos(a)*rz*(1+.035*math.sin(2*a+i))) for a in np.linspace(0,6.2832,25)],[r*.78*(1+.12*math.sin(3*a+i*1.3)) for a in np.linspace(0,6.2832,25)],CLOTH,SC,'neck' if i==3 else 'chest',k=.007,sz=.8)
+        f.path([A(math.sin(a)*rx*(1+.03*math.sin(3*a+i*2)),y+.011*math.sin(2*a+i*1.7)-math.cos(a)*ti*.09,-.014+dz+math.cos(a)*rz*(1+.035*math.sin(2*a+i))) for a in np.linspace(0,6.2832,25)],[r*.85*(1+.06*math.sin(3*a+i*1.3)) for a in np.linspace(0,6.2832,25)],CLOTH,SC,'neck' if i==3 else 'chest',k=.022,sz=.8)
     # two tails of the scarf fly behind him
     for nm,b,x0,dx,L,w0 in(('tailA','sc',.05,.035,.5,.052),('tailB','sd',-.015,-.03,.34,.043)):
         f=piece(nm,.85,.004);p0=J[b+'1'];pts=[];n=12
