@@ -1,0 +1,2 @@
+// node shot.js outdir: takes the emblems out of emblems.html as black and white pictures
+const {chromium}=require('playwright'),out=process.argv[2];(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:640,height:2560}});await p.goto('file://'+__dirname+'/emblems.html');for(const id of['duel','two','siege','realms'])await p.locator('#'+id).screenshot({path:`${out}/${id}.png`});await b.close()})()
