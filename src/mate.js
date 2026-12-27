@@ -8,7 +8,7 @@ const {sin,cos,abs,min,max,hypot,PI,exp,atan2,random}=Math,cl=(x,a=0,b=1)=>x<a?a
 const HOLD=3,TAP=.45,NEAR=4.2,WALK=1.9,LEASH=15,DOWN=18,BL=n=>SWING.find(s=>s.n===n)||MORE[n];
 const LIGHT=['right','left','cross','rise','thrust'].map(BL).filter(Boolean),HEAVY=['chop','spin','twin','sweep'].map(BL).filter(Boolean);
 export function makeMate(X){const {S,hero,room,scene,zombies}=X;
-  let mode='off',g=null,k=null,rig=null,sh=null,T=0,hp=1,hold=0,lock=false,tap=false,place='',doorT=0,kv=0,kd=0,lx=0,lz=0,still=0,calm=9,danger=0,flee=0,sp=0,want=0,stuck=0,far=0,spot=null,spotT=0,lat=2,fwd=0,sideT=0,foe=null,foeT=0,cd=0,hitN=0,hurtT=0,down=0,chatT=20,homeT=0,back=false,vis=false,wx=0,wz=0,bias=0,biasT=0,duck=0,face=null;
+  let mode='off',g=null,k=null,rig=null,sh=null,T=0,hp=1,hold=0,lock=false,tap=false,place='',doorT=0,kv=0,kd=0,lx=0,lz=0,still=0,calm=9,danger=0,flee=0,sp=0,want=0,stuck=0,far=0,spot=null,spotT=0,lat=2,fwd=0,sideT=0,foe=null,foeT=0,cd=0,hitN=0,hurtT=0,down=0,chatT=20,homeT=0,back=false,vis=false,wx=0,wz=0,bias=0,biasT=0,duck=0,face=null,dodT=0,dodA=null,backT=0,combo=0,weak=false,press=0;
   const p=new THREE.Vector3(),kp=hero.position,crumbs=[],f={amp:0,walk:0,slash:0,dash:0,dashAll:.32,swing:null,vk:0,down:0,sit:false,sitPose:1,nuke:null,room:false,cheer:0,slamT:0,throwT:0,rune:[0,0,0],sword:0,dk:0};
   // what the foes see of her: they strike her as they strike a soldier
   const M={unit:true,mate:1,side:0,get hp(){return mode==='with'&&vis&&down<=0?hp*top():0},get max(){return top()},get x(){return p.x},get z(){return p.z},hit:0,g:{position:p},struck:z=>hurt(X.bite(z),z)};
@@ -33,8 +33,13 @@ export function makeMate(X){const {S,hero,room,scene,zombies}=X;
   function holdStep(dt){const on=(X.keys.KeyR||A.finger)&&!lock&&!S.aim&&!S.cine&&!S.film&&!(S.build>=0)&&!S.shop&&!S.map&&!S.mapI&&S.down<=0&&(hold>0||ready())&&(mode==='off'?can():A.finger||dk()<NEAR+1);if(!X.keys.KeyR&&!A.finger)lock=false;
     hold=on?hold+dt:0;ringOn(hold>.35?min(1,hold/HOLD):0);if(hold>=HOLD){fire();ringOn(0)}}
   // ---- her health
-  function hurt(n,z){if(mode!=='with'||down>0||!vis)return;z=z||foe;if(f.slash>0&&z&&z.type!=='boss'&&z.type!=='brute'&&random()<.5){X.clang(p,z);return}
-    const was=hp;hp-=n*.7/top();hurtT=.3;calm=0;X.wound(p);if(random()<.4)X.cry(cl(.55-dk()/40,.08,.5));if(hp<=0){hp=0;down=DOWN;f.down=1;f.slash=f.dash=0;foe=null;say('mdown',2,20);X.banner('Воительница ранена. Аптечка поднимет её сразу');X.shake(.2)}else if(was>.35&&hp<=.35)say('mlow',2,25)}
+  function hurt(n,z){if(mode!=='with'||down>0||!vis||f.dash>0)return;z=z||foe;
+    // she sees most blows coming: one light step and they cut the air
+    if(dodT<=0&&random()<(hp<.5?.75:.55)&&dodge(z))return;if(f.slash>0&&z&&z.type!=='boss'&&z.type!=='brute'&&random()<.5){X.clang(p,z);return}
+    const was=hp;hp-=min(.28,n*.7/top());hurtT=.3;calm=0;X.wound(p);if(random()<.4)X.cry(cl(.55-dk()/40,.08,.5));if(hp<=0){hp=0;down=DOWN;f.down=1;f.slash=f.dash=0;foe=null;say('mdown',2,20);X.banner('Воительница ранена. Аптечка поднимет её сразу');X.shake(.2)}else if(was>.35&&hp<=.35)say('mlow',2,25)}
+  // a leap out of the blow: to the side of the king if the way is free, never into another foe
+  function dodge(z){const q=z&&z.g?z.g.position:p,a0=z?atan2(p.x-q.x,p.z-q.z):g.rotation.y+PI;let b=null,bs=1e9;for(const o of[0,.8,-.8,1.5,-1.5]){const a=a0+o,x=p.x+sin(a)*3,z_=p.z+cos(a)*3;if(!free(p.x+sin(a)*.6,p.z+cos(a)*.6)||!free(x,z_))continue;const s=crowd(x,z_,2.4)*3+hypot(x-kp.x,z_-kp.z)*.5+abs(o)*.3;if(s<bs){bs=s;b=a}}if(b===null)return false;dodA=b;f.dash=f.dashAll=.26;f.slash=0;f.swing=null;dodT=hp<.5?.8:1.15;backT=rnd(.05,.25);X.sfx('sword',.1*cl(1.2-dk()/22),.55,.06);return true}
+  const crowd=(x,z,r)=>{let n=0;for(const o of zombies)if(good(o)&&hypot(o.g.position.x-x,o.g.position.z-z)<r)n++;return n};
   function rise(v){down=0;f.down=0;hp=max(hp,v);say('mup',2,10)}
   function heal(){if(mode!=='with')return;const d=down>0,low=hp<.98;hp=1;if(d)rise(1);else if(low)say('mup',2,10);if(vis&&(d||low))X.glow(p)}
   // ---- the step itself: where she may stand
@@ -49,12 +54,21 @@ export function makeMate(X){const {S,hero,room,scene,zombies}=X;
   function behind(){const a=S.camYaw;let c=null;for(let i=crumbs.length-1;i>=0;i--){const q=crumbs[i],dx=q[0]-kp.x,dz=q[1]-kp.z,d=hypot(dx,dz);if(d>6&&d<16&&dx*sin(a)+dz*cos(a)<-3){c=q;break}}if(!c)for(const r of[9,7,5,3])for(const o of[0,.5,-.5,1])if(!c){const x=kp.x-sin(a+o)*r,z=kp.z-cos(a+o)*r;if(S.room?room.free(x,z):X.stand(x,z))c=[x,z]}if(!c)return false;put(c[0],c[1],a);return true}
   // ---- a fight
   const good=z=>!z.dead&&!z.hide&&!(z.alt>0)&&!z.cine&&!(z.born<1)&&!X.boss(z)&&z.g.visible&&(!S.isle||!!z.prey||z.hp<z.max);
-  function seek(){let b=null,bs=1e9,n=0;for(const z of zombies){if(!good(z))continue;const q=z.g.position,a=hypot(q.x-kp.x,q.z-kp.z);if(a>13||abs(q.y-p.y)>6)continue;n++;const d=D(q.x,q.z);if(!X.same(p,q))continue;/* the one who has come to the king from behind goes first; the one he is striking she leaves to him */const s=d+a*.45-(z.prey&&z.prey.king&&a<4?1.5:0)+(z===X.his()&&n>1?3:0)-(z===foe?1.8:0);if(s<bs){bs=s;b=z}}danger=n;return b}
-  function strike(z){const heavy=random()<.28,sw=pickOf(heavy?HEAVY:LIGHT);f.swing=sw;f.slash=sw.T;hitN=0;cd=rnd(.12,.45)+(heavy?.25:0);X.sfx('sword',.16*cl(1.2-dk()/22),rnd(1.25,1.6),.06)}
+  // whom to take: the dangerous one, the wounded one, the one at the back of the king; never the middle of a crowd where nobody covers her
+  const DANGER={spit:3,skel:2.2,shaman:3.5,hound:1.6,run:1,bomber:-1.5,brute:-1.2,boss:-2.5,shield:-1};
+  function seek(){let b=null,bs=1e9,n=0;press=crowd(p.x,p.z,3);for(const z of zombies){if(!good(z))continue;const q=z.g.position,a=hypot(q.x-kp.x,q.z-kp.z);if(a>13||abs(q.y-p.y)>6)continue;n++;if(a>(hp<.55?6:9.5)||!X.same(p,q))continue;const d=D(q.x,q.z),c=crowd(q.x,q.z,3.2)-1,lone=a>5;
+      const s=d+a*.6-(DANGER[z.type]||0)-(1-z.hp/z.max)*2.5+c*(lone?1.8:.6)-(z.prey&&z.prey.king&&a<4?2:0)+(z===X.his()&&n>1?2.5:0)-(z===foe?1.8:0);if(lone&&c>3)continue;if(s<bs){bs=s;b=z}}danger=n;return b}
+  function strike(z){const heavy=random()<(press>1?.5:.2),sw=pickOf(heavy?HEAVY:LIGHT);f.swing=sw;f.slash=sw.T;hitN=0;combo++;cd=rnd(.12,.45)+(heavy?.25:0);X.sfx('sword',.16*cl(1.2-dk()/22),rnd(1.25,1.6),.06)}
   function blows(){const w=f.swing,u=1-f.slash/w.T,n=(hitN===0&&u>w.hit)||(hitN===1&&w.h2&&u>w.h2);if(!n)return;hitN++;const r=1.55+(w.reach||0)*.8;let first=true;const L=w.all?zombies.filter(good):foe&&good(foe)?[foe]:[];for(const z of L){const q=z.g.position,d=D(q.x,q.z);if(d>r+.55*z.g.scale.x||!w.all&&abs(wr(atan2(q.x-p.x,q.z-p.z)-g.rotation.y))>1.2)continue;X.hit(z,(w.power||1)*(w.all?.75:1),first);first=false;if(z.dead&&random()<.3)X.tease(z,say)}}
-  function fight(dt){const q=foe.g.position,d=D(q.x,q.z),r=1.35+.5*foe.g.scale.x;if(f.slash>0){const a=atan2(q.x-p.x,q.z-p.z);turn(dt,a,9);want=0;if(d>r*.8&&free(p.x+sin(a)*.3,p.z+cos(a)*.3)){p.x+=sin(a)*2.4*dt;p.z+=cos(a)*2.4*dt}return}
+  function fight(dt){const q=foe.g.position,d=D(q.x,q.z),r=1.35+.5*foe.g.scale.x;
+    // two or three blows, then out of reach before they answer
+    if(backT>0&&f.slash<=0&&f.dash<=0){backT-=dt;const a=atan2(p.x-q.x,p.z-q.z),x=p.x+sin(a)*2+(kp.x-p.x)*.35,z=p.z+cos(a)*2+(kp.z-p.z)*.35;go(dt,x,z,5.5,.3);return}
+    if(f.slash<=0&&dodT<=0&&combo>=(press>2?2:press>1?3:4)){combo=0;if(press>1&&dodge(foe))return;backT=rnd(.15,.3)}
+    // the great ones raise their arms for long: she does not wait under them
+    if(d<r+1.4&&dodT<=0&&(foe.type==='boss'||foe.type==='brute')&&foe.act&&random()<dt*6&&dodge(foe))return;
+    if(f.slash>0){const a=atan2(q.x-p.x,q.z-p.z);turn(dt,a,9);want=0;if(d>r*.8&&free(p.x+sin(a)*.3,p.z+cos(a)*.3)){p.x+=sin(a)*2.4*dt;p.z+=cos(a)*2.4*dt}return}
     if(d<r){turn(dt,atan2(q.x-p.x,q.z-p.z),14);want=0;if(cd<=0)strike(foe);else if(random()<.7)face=1}
-    else{if(d>3.4&&d<7.5&&f.dash<=0&&cd<=0&&random()<dt*2.2){f.dash=f.dashAll=.32}go(dt,q.x,q.z,f.dash>0?14:max(6.2,kv+1.5),r*.85)}}
+    else{if(d>3.4&&d<7.5&&f.dash<=0&&cd<=0&&dodT<=0&&crowd(q.x,q.z,2.6)<3&&random()<dt*2.2){f.dash=f.dashAll=.32}go(dt,q.x,q.z,f.dash>0?14:max(6.2,kv+1.5),r*.85)}}
   // ---- peace: a place around him that she keeps for a while, then she wants another one
   function newSpot(){const r=random(),K=S.room?.75:1;const t=r<.34?'close':r<.72?'near':'away',R=t==='close'?rnd(1.6,2.3):t==='near'?rnd(3,4.8):rnd(6,10.5)*K,a0=t==='close'?hero.rotation.y+pickOf([-1,1])*rnd(.5,1.7):rnd(-PI,PI);spot=null;for(let i=0;i<7&&!spot;i++){const a=a0+i*.9,x=kp.x+sin(a)*R,z=kp.z+cos(a)*R;if(S.room?room.free(x,z):X.stand(x,z))spot={x,z,t,look:rnd(-PI,PI)}}spotT=t==='close'?rnd(11,24):t==='near'?rnd(8,16):rnd(9,18);if(!spot)spotT=1.5;return t}
   function idle(dt){if(!spot||(spotT-=dt)<=0){const t=newSpot();if(spot&&t==='away'&&random()<.5)spot.bored=1}
@@ -64,7 +78,7 @@ export function makeMate(X){const {S,hero,room,scene,zombies}=X;
     if(spot.t==='away'){if(random()<dt*.16)spot.look=rnd(-PI,PI);turn(dt,spot.look,2.4);if(!spot.done&&spot.bored){spot.done=1;sh.stand&&sh.stand.do&&sh.stand.do(pickOf(['cross','shoulder']),9)}}else{turn(dt,atan2(kp.x-p.x,kp.z-p.z),3.2);if(!spot.done&&spot.t==='close'){spot.done=1;if(chatT<6)chatT=min(chatT,rnd(.6,2))}}}
   function along(dt){spot=null;if((sideT-=dt)<=0){sideT=rnd(3.5,8);const c=S.room?.6:1;lat=(random()<.75?Math.sign(lat):-Math.sign(lat))*rnd(1.7,5)*c;fwd=rnd(-3,2.2)*c}
     const a=kd,x=kp.x+sin(a)*fwd+cos(a)*lat,z=kp.z+cos(a)*fwd-sin(a)*lat,d=D(x,z),K=dk();const ok=S.room?room.free(x,z):X.stand(x,z);go(dt,ok?x:kp.x,ok?z:kp.z,K>9?max(7.5,kv*1.45):d>2.5?max(3,kv*1.25+.4):max(1.4,kv),ok?.4:1.8)}
-  function talk(dt){if((chatT-=dt)>0)return;chatT=rnd(26,55);if(dk()>8||danger||S.cine||S.sit)return;say(still>8&&random()<.4?'rest':'mchat',1,20)}
+  function talk(dt){if((chatT-=dt)>0)return;chatT=rnd(32,65);if(dk()>8||danger||S.cine||S.sit)return;say(X.kin()&&random()<.45?'mkin':'mchat',1,20)}
   // ---- home, by an ordinary walk
   function home(dt){homeT+=dt;f.slash=max(0,f.slash-dt);if(S.room){const P=X.POST,d=D(P[0],P[2]);if(p.z<-17||abs(p.x)>9||homeT>40){if(dk()>7||homeT>40){arrive();return}}
       if(d<2.6){/* the last steps, between the throne and the edge */if(d>.06){const s=min(d,1.5*dt),a=atan2(P[0]-p.x,P[2]-p.z);p.x+=sin(a)*s;p.z+=cos(a)*s;want=1.5;turn(dt,a,8);homeT=min(homeT,30)}else{want=0;const e=wr(P[3]-g.rotation.y);turn(dt,P[3],6);if(abs(e)<.05)arrive()}}else go(dt,P[0],P[2],2.1,.1);if(stuck>4)arrive();return}
@@ -84,8 +98,8 @@ export function makeMate(X){const {S,hero,room,scene,zombies}=X;
     reset(){if(mode!=='off')off();hold=0;ringOn(0);hp=1},
     // an enemy of the island chooses between the two
     lure(z){if(mode!=='with'||!vis||down>0||!z.prey||z.type==='spit'||z.type==='skel'||X.boss(z)||z.night||z.act){if(z.lure>0){z.lure=0;z.prey=X.KING}return null}
-      if(z.lure>0){z.lure-=X.dt();const d=D(z.g.position.x,z.g.position.z);if(d>11||z.lure<=0){z.lure=0;z.prey=X.KING;z.luT=rnd(1.5,3);return null}return M}
-      if((z.luT=(z.luT??rnd(.2,1))-X.dt())>0)return null;z.luT=rnd(.6,1.2);const q=z.g.position,d=D(q.x,q.z),e=hypot(q.x-kp.x,q.z-kp.z);if(d<7&&(d<e-.6||z===foe)&&random()<.7&&zombies.filter(o=>o.lure>0&&!o.dead).length<3){z.lure=rnd(3.5,7);return M}return null},
+      if(z.lure>0){z.lure-=X.dt();const d=D(z.g.position.x,z.g.position.z);if(d>(weak?4:11)||z.lure<=0){z.lure=0;z.prey=X.KING;z.luT=rnd(1.5,3);return null}return M}
+      if((z.luT=(z.luT??rnd(.2,1))-X.dt())>0)return null;z.luT=rnd(.6,1.2);const q=z.g.position,d=D(q.x,q.z),e=hypot(q.x-kp.x,q.z-kp.z);if(d<7&&(d<e-.6||z===foe)&&random()<.7&&zombies.filter(o=>o.lure>0&&!o.dead).length<(weak?1:3)){z.lure=rnd(3.5,7);return M}return null},
     step(dt){T+=dt;if(mode==='off'){if(S.started)holdStep(dt);hud();return}
       if(!S.started||S.inMenu){if(vis){show(false);back=true;doorT=.6}hud();return}holdStep(dt);if(mode==='off'){hud();return}
       if(mode==='gone'){if((homeT+=dt)>2.5&&(!S.room||dk()>0)){mode='off';if(S.room){room.lady.off=false}}hud();return}
@@ -96,16 +110,17 @@ export function makeMate(X){const {S,hero,room,scene,zombies}=X;
       if(back||!vis){if(S.swim){hud();return}if((doorT-=dt)<=0)enter();if(!vis){hud();return}}
       calm+=dt;cd-=dt;hurtT-=dt;M.hit-=dt;face=null;if(mode==='with')alive(dt);else home(dt);if(mode==='off'||!vis){hud();return}
       pose(dt);hud()}};
-  function alive(dt){if(f.slash>0){blows();f.slash=max(0,f.slash-dt)}if(f.dash>0)f.dash-=dt;
+  function alive(dt){if(f.slash>0){blows();f.slash=max(0,f.slash-dt)}dodT-=dt;if(f.dash>0){f.dash-=dt;if(dodA!==null){const s=13*dt,x=p.x+sin(dodA)*s,z=p.z+cos(dodA)*s;if(free(x,z)){p.x=x;p.z=z}X.push(p);want=0;if(f.dash<=0)dodA=null;return}}
     if(down>0){want=0;if(!S.poss&&(down-=dt)<=0)rise(.4);f.down=down>0?1:0;return}
-    if(calm>7&&!danger&&hp<1)hp=min(1,hp+dt*(S.isle?.03:S.active?.006:.015));
+    /* behind his back she gets her breath again */if(weak&&hurtT<-2&&hp<.6)hp+=dt*.035;
+    if(calm>7&&!danger&&hp<1)hp=min(1,hp+dt*(S.isle?.03:S.active?.01:.02));
     const d=dk();if(d>45||stuck>3.5&&d>7&&!seen()||far>5){if(!S.swim&&behind())far=0}far=d>24&&!foe?far+dt:0;
     if((foeT-=dt)<=0){foeT=.25;const z=S.room||d>LEASH?null:seek();if(z&&!foe&&calm>4)say('mfight',2,14);foe=z}if(foe&&!good(foe))foe=null;if(danger&&d<20)calm=min(calm,1);
     // he runs from them: she does not stay alone with the crowd
     let run=false;if(danger&&foe&&kv>3){let ax=0,az=0,n=0;for(const z of zombies)if(good(z)&&hypot(z.g.position.x-kp.x,z.g.position.z-kp.z)<13){ax+=z.g.position.x;az+=z.g.position.z;n++}if(n){run=cos(wr(atan2(ax/n-kp.x,az/n-kp.z)-kd))<-.25}}
-    flee=run?min(1.6,flee+dt):max(0,flee-dt*.7);const retreat=flee>.7||hp<.22&&S.down<=0;if(retreat&&flee>.7&&foe)say('mback',2,18);
-    if(foe&&(!retreat||f.slash>0)){fight(dt);return}
-    if(retreat&&foe){/* the king is between her and them, or she runs beside him */const z=foe.g.position,a=atan2(kp.x-z.x,kp.z-z.z)+.5*Math.sign(lat);go(dt,kp.x+sin(a)*2.6,kp.z+cos(a)*2.6,max(7,kv*1.2),.5);return}
+    flee=run?min(1.6,flee+dt):max(0,flee-dt*.7);weak=hp<(weak?.55:.35);const retreat=flee>.7||weak&&S.down<=0;if(retreat&&flee>.7&&foe)say('mback',2,18);
+    if(foe&&(!retreat||f.slash>0||weak&&flee<=.7&&cd<=0&&press<3&&D(foe.g.position.x,foe.g.position.z)<2.6)){fight(dt);return}
+    if(retreat&&foe){/* the king is between her and them, or she runs beside him */let ax=0,az=0,n=0;for(const o of zombies)if(good(o)&&hypot(o.g.position.x-kp.x,o.g.position.z-kp.z)<13){ax+=o.g.position.x;az+=o.g.position.z;n++}const z=n?{x:ax/n,z:az/n}:foe.g.position,a=atan2(kp.x-z.x,kp.z-z.z)+.5*Math.sign(lat);go(dt,kp.x+sin(a)*3.2,kp.z+cos(a)*3.2,max(7,kv*1.2),.5);return}
     if(kv>1&&!S.sit||d>12)along(dt);else if(still>.9||S.sit)idle(dt);else{want=0;if(d>3)turn(dt,atan2(kp.x-p.x,kp.z-p.z),3)}
     talk(dt)}
   const seen=()=>{const dx=p.x-X.cam.position.x,dz=p.z-X.cam.position.z;return dx*sin(S.camYaw)+dz*cos(S.camYaw)>0&&hypot(dx,dz)<40};
