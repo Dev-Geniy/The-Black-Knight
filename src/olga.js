@@ -54,7 +54,7 @@ export function makeOlga(X){const {S,hero,zombies}=X;let rows=0,me=null,two=null
   function shoot(G,z,pow,mine,hd,at){const a=G.tip(V()),c=z?X.chest(z):at,d=c.clone().sub(a),L=d.length()||1;d.multiplyScalar(1/L);const l=[];
     if(z){const T=[...Q.THRU,...Array(X.thru()).fill(.5)];l.push([z,1]);if(T.length>1){const more=[];for(const q of zombies){if(q===z||!good(q))continue;v.copy(X.chest(q)).sub(a);const t=v.dot(d);if(t<.5||t>L+14||v.lengthSq()-t*t>(.62*max(1,q.g.scale.x))**2)continue;more.push([t,q])}more.sort((p,q)=>abs(p[0]-L)-abs(q[0]-L));for(let i=1;i<T.length&&more[i-1];i++)l.push([more[i-1][1],T[i]])}}
     G.kick=1;G.gun.dr.rotation.y+=PI/3;X.shot(a,a.clone().addScaledVector(d,l.length>1?max(...l.map(q=>w.copy(X.chest(q[0])).sub(a).dot(d))):L));
-    for(const [q,k]of l){X.hit(q,pow*k*(hd&&q===z?Q.HEAD:1),mine,hd&&q===z,d);if(q.dead&&mine&&++kills%5===1)X.say('kill',24)}}
+    for(const [q,k]of l){X.hit(q,pow*k*(hd&&q===z?Q.HEAD:1),mine,hd&&q===z,d);if(mine&&hd&&q===z&&q.dead&&X.finale)X.finale(q,a,d);if(q.dead&&mine&&++kills%5===1)X.say('kill',24)}}
   const loadUp=G=>{if(G.load>0||G.shots>=Q.MAG)return false;G.load=Q.LOAD/X.swift();X.sfx('clang',.10,1.9,.05);return true};
   function drum(G,dt){G.cd-=dt;G.aim-=dt;if(G.burst&&(G.burst.t-=dt)<=0){const b=G.burst;b.t=Q.BGAP;G.aim=1.1;shoot(G,b.z&&good(b.z)?b.z:null,Q.BURST,true,b.hd,b.far);if(--b.left<=0){G.burst=null;if(G.shots<=0&&G===me)loadUp(G)}}if(G.load>0&&(G.load-=dt)<=0){G.shots=Q.MAG;X.sfx('clang',.14,1.5,.05)}}
   // ---- whom the player means: the one under the sight, else the one nearest to it, else whoever has come too close
@@ -83,7 +83,7 @@ export function makeOlga(X){const {S,hero,zombies}=X;let rows=0,me=null,two=null
     get aiming(){return!!me&&S.she===2&&me.aim>0},
     trigger(){press=true},reload(){return!!me&&loadUp(me)},
     // the player in her body, called in place of the sword. held: the button is down
-    play(dt,held){if(!me)build();user='me';const G=me;drum(G,dt);ser.t-=dt;if(ser.ready>0&&(ser.ready-=dt)<=0){ser.ready=0;ser.z=null;ser.n=0}if(S.room||S.down>0||S.cine){press=false;tgt=null;sight=false;mark(null);return}
+    play(dt,held){if(!me)build();user='me';const G=me;if(S.hshot){press=false;return}drum(G,dt);ser.t-=dt;if(ser.ready>0&&(ser.ready-=dt)<=0){ser.ready=0;ser.z=null;ser.n=0}if(S.room||S.down>0||S.cine){press=false;tgt=null;sight=false;mark(null);return}
       if((tgtT-=dt)<=0||tgt&&!good(tgt)){tgtT=.06;tgt=choose()}const h=hero.position,near=tgt?hypot(tgt.g.position.x-h.x,tgt.g.position.z-h.z):99;
       // with the mouse a pull of the trigger goes where the cross is; the one beside her is shot only when she is not aimed anywhere else
       const pull=press||held,z=!X.touch&&pull&&!sight&&near>Q.POINT?null:tgt;mark(z);G.foe=z;
