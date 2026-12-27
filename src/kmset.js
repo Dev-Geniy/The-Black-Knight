@@ -42,7 +42,7 @@ export function makePages(X){
       {t:'Скорость камеры',min:.3,max:2.5,step:.1,get:get('sens'),set:put('sens'),fmt:v=>v.toFixed(1)},
       {t:'Скорость прицела',note:'Относительно скорости камеры.',min:.3,max:2,step:.1,get:get('sensAim'),set:put('sensAim'),fmt:v=>v.toFixed(1)},
       {t:'Вверх и вниз наоборот',sw:1,get:get('invY'),set:put('invY')},
-      ...touch?[{t:'Кнопки на экране',note:'Подвинуть и изменить размер.',label:'Расставить',tight:1,go:X.edit,when:()=>S.started}]:[{t:'Клавиши',note:'Каждому действию можно дать свою.',label:'Настроить',tight:1,go:'bind'}],
+      ...touch?[{t:'Кнопки на экране',note:'Подвинуть и изменить размер.',label:'Расставить',tight:1,go:X.edit,when:()=>S.started}]:[{t:'Клавиши',note:'Каждому действию можно дать свою.',label:'Настроить',tight:1,go:'bind'},...document.fullscreenEnabled?[{t:'На весь экран',note:'Так Ctrl и W вместе не закроют игру.',sw:1,get:()=>!!document.fullscreenElement,set:v=>{const K=navigator.keyboard;if(v)document.documentElement.requestFullscreen().then(()=>K&&K.lock&&K.lock(['KeyW','KeyT','KeyN','AltLeft','Tab'])).catch(()=>{}).then(()=>X.KM().redraw());else document.exitFullscreen().catch(()=>{}).then(()=>X.KM().redraw())}}]:[]],
       {t:touch?'Кнопки и жесты':'Памятка по управлению',label:'Показать',tight:1,go:'keys'}],reset:back('sens','sensAim','invY')},
     bind:{t:'Клавиши',sub:()=>said||'Нажми на клавишу справа и выбери новую. Esc отменяет.',rows:binds,reset:()=>{X.keyset().reset();said='';X.soft()}},
     keys:{t:()=>touch?'Кнопки и жесты':'Все клавиши',rows:()=>[{node:()=>X.keys(touch?'tel':'pc')},{head:'Другое устройство'},{t:touch?'Клавиши компьютера':'Кнопки телефона',label:'Показать',tight:1,go:'keys2'}]},

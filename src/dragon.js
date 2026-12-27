@@ -7,7 +7,7 @@ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm
 const now=()=>performance.now()/1000;
 export const PEAK={x:669,z:528,a:-2.5},YARD={x:496,z:185};
 const TX=PEAK.x,TZ=PEAK.z,HOTC=0xff6a20;
-export function makeDragon(X){let slow=1;const SEEN=new Set();let rideS=null,chopN=0,chopL=0;if(typeof window!=='undefined'){const c=()=>{if(rideS)chopN++};window.addEventListener('pointerdown',c);window.addEventListener('keydown',e=>{if(!e.repeat&&/^(KeyJ|KeyF|KeyE|Space|KeyK)$/.test(e.code))c()})}const {S,hero,FX,fx,scene,ISL}=X,KW=X.CINE.SC.wake.K;let R=null,C=null,z=null,st='off',t=0,an='',cd=2,far=0,last='',tired=false,caught=false,stag=0,upT=0,airT=9,rainT=12,side=1,w=0,v=0,circ=0,spitT=2,hits=0,hintT=0,fell=0,snowK=0,hideT=0;const F_={};
+export function makeDragon(X){let slow=1;const SEEN=new Set();let rideS=null,chopN=0,chopL=0;if(typeof window!=='undefined'){const c=()=>{if(rideS)chopN++};window.addEventListener('pointerdown',c);window.addEventListener('keydown',e=>{if(!e.repeat&&/^(KeyJ|KeyF|KeyE|Space|KeyQ|KeyK)$/.test(e.code))c()})}const {S,hero,FX,fx,scene,ISL}=X,KW=X.CINE.SC.wake.K;let R=null,C=null,z=null,st='off',t=0,an='',cd=2,far=0,last='',tired=false,caught=false,stag=0,upT=0,airT=9,rainT=12,side=1,w=0,v=0,circ=0,spitT=2,hits=0,hintT=0,fell=0,snowK=0,hideT=0;const F_={};
  const v0=V(),v1=V(),v2=V(),v3=V(),m0=V(),md=V(),H=(x,y)=>ISL.H(x,y),F=H,stage=()=>S.dph||0,awake=()=>!!z&&!z.dead&&!['off','sky','yard','sleep'].includes(st);
  const home={x:TX,z:TZ,a:PEAK.a,at:(u,n)=>[TX+sin(PEAK.a)*n+cos(PEAK.a)*u,TZ+cos(PEAK.a)*n-sin(PEAK.a)*u]},place=()=>home;
  const vol=(p,k)=>k*cl(1.25-hypot(p.x-hero.position.x,p.z-hero.position.z)/90),lum=()=>1-.72*ISL.U.uNight.value;
