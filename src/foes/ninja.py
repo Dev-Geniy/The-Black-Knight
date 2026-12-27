@@ -204,10 +204,10 @@ def build():
     for t in(-.18,.02,.16):f.cap(Q(t),Q(t+.016),.0218,.0218,STEEL,S0,b,sz=.64,layer='rg',k=.002)
     for t in np.linspace(-.05,.0,4):f.cap(Q(t),Q(t+.007),.0222,.0222,CLOTH,SC,b,sz=.68,layer='sg',k=.004)
     f.cone(Q(.206),Q(.2115),.033,.033,STEEL,ED,b,rd=.0015,layer='ts',k=.002);f.cap(Q(.213),Q(.228),.0185,.0175,STEEL,S0,b,sz=.75,layer='hb')
-    f.path([Q(t) for t in np.linspace(.225,.455,6)],[.0158]*6,LEATHER,0x6a675f,b,sz=.78,layer='tk',k=.002)
+    f.path([Q(t) for t in np.linspace(.225,.455,6)],[.0158]*6,LEATHER,0x3a3936,b,sz=.78,layer='tk',k=.002)
     for i in range(10):
         t=.236+i*.0215
-        for z in(-1,1):f.cap(Q(t,-.0135,z*.0085),Q(t+.018,.0135,z*.0085),.0046,.0046,LEATHER,LD,b,layer='wr',k=.002);f.cap(Q(t,.0135,z*.0085),Q(t+.018,-.0135,z*.0085),.0046,.0046,LEATHER,LD,b,layer='wr',k=.002)
+        for z in(-1,1):f.cap(Q(t,-.0135,z*.0085),Q(t+.018,.0135,z*.0085),.0046,.0046,CLOTH,0x18181b,b,layer='wr',k=.002);f.cap(Q(t,.0135,z*.0085),Q(t+.018,-.0135,z*.0085),.0046,.0046,CLOTH,0x18181b,b,layer='wr',k=.002)
     f.cap(Q(.452),Q(.47),.0175,.0165,STEEL,ED,b,sz=.8,layer='kj',k=.004)
     # ---- the gun: a short carbine. Its joint is the place of the right hand, the barrel looks along +z
     f=piece('gun',2.3,.003);G=lambda x,y,z:J['gun']+A(x,y,z);b='gun';X=rot()
