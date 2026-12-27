@@ -11,7 +11,7 @@ import {makeMask} from './ladymask.js';
 const floor_=Math.floor;const {sin,cos,abs,min,max,hypot,PI,exp,sqrt,atan2,random}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=x=>{x=cl(x);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,wr=a=>atan2(sin(a),cos(a));
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),QT=()=>new THREE.Quaternion(),E_=new THREE.Euler(),qe=(o,x,y,z)=>o.setFromEuler(E_.set(x,y,z,'YXZ'));
 const N=DATA.names,NB=N.length,B={};N.forEach((n,i)=>B[n]=i);const PAR=DATA.par,J=DATA.J.map(p=>V(...p)),OFF=J.map((q,i)=>PAR[i]<0?q.clone():q.clone().sub(J[PAR[i]]));
-const SIDE=['L','R'].map((n,i)=>{const o={s:i?-1:1};for(const k of['cla','ua','fa','ha','pau','pa2','sw','th','sh','ft','toe','ey','lid','fi','fj','tb'])o[k]=B[k+n];return o});
+const SIDE=['L','R'].map((n,i)=>{const o={s:i?-1:1};for(const k of['cla','ua','fa','ha','pau','pa2','sw','th','gl','sh','ft','toe','ey','lid','fi','fj','tb'])o[k]=B[k+n];return o});
 // a turn whose z looks along d and whose y leans to p
 const M_=new THREE.Matrix4(),X_=V(),Y_=V(),Z_=V();const look=(o,d,p)=>{Z_.copy(d).normalize();X_.crossVectors(p,Z_).normalize();Y_.crossVectors(Z_,X_);return o.setFromRotationMatrix(M_.makeBasis(X_,Y_,Z_))};
 const rest=(a,b,p)=>look(QT(),J[b].clone().sub(J[a]),p).invert(),BACK=V(0,0,-1),FORE=V(0,0,1);
@@ -60,7 +60,7 @@ export function makeBody(parent,{scale=1,far=()=>[4.5,11],hung=()=>{}}={}){
     pads(i){const e=SIDE[i];Q[e.pau].copy(Q[e.cla]).slerp(Q[e.ua],.36);place(e.pau);Q[e.pa2].copy(Q[e.cla]).slerp(Q[e.ua],.72);place(e.pa2)},
     // how far the fingers of each hand are open: 0 a closed grip, 1 a flat palm
     fin:[0,0],gale:V(),
-    write(br=0){SIDE.forEach((e,i)=>{const s=e.s,k=O.fin[i];Q[e.fi].copy(Q[e.ha]).multiply(q0.setFromAxisAngle(FORE,s*k*.62));place(e.fi);Q[e.fj].copy(Q[e.fi]).multiply(q0.setFromAxisAngle(FORE,s*k*1.05));place(e.fj);Q[e.tb].copy(Q[e.ha]).multiply(q0.setFromAxisAngle(FORE,s*k*.45));place(e.tb)});for(let i=0;i<NB;i++){bones[i].position.copy(P[i]);bones[i].quaternion.copy(Q[i])}bones[B.chest].scale.set(1+.004*br,1,1+.010*br)},
+    write(br=0){SIDE.forEach((e,i)=>{/* the muscle behind goes half the way with the thigh, else the hip goes flat when she runs */Q[e.gl].copy(Q[B.hips]).slerp(Q[e.th],.5);place(e.gl);const s=e.s,k=O.fin[i];Q[e.fi].copy(Q[e.ha]).multiply(q0.setFromAxisAngle(FORE,s*k*.62));place(e.fi);Q[e.fj].copy(Q[e.fi]).multiply(q0.setFromAxisAngle(FORE,s*k*1.05));place(e.fj);Q[e.tb].copy(Q[e.ha]).multiply(q0.setFromAxisAngle(FORE,s*k*.45));place(e.tb)});for(let i=0;i<NB;i++){bones[i].position.copy(P[i]);bones[i].quaternion.copy(Q[i])}bones[B.chest].scale.set(1+.004*br,1,1+.010*br)},
     lod(){const D=cam.position.distanceTo(g.getWorldPosition(kp))/scale*(cam.fov/60),f=far(),q=D<f[0]?0:D<f[1]?1:2;L.forEach((m,i)=>m.visible=i===q);if(HM){const n=HM.geometry.cards,k=q===0?THRIFT?.55:1:q===1?THRIFT?.36:.62:THRIFT?.14:.24;HM.visible=k>0;HM.count_=floor_(n*k)*CARD}return D},
     get ready(){return!!L.length&&!!tA.value},get meshes(){return L},set off(v){off=v;g.visible=!v},get off(){return off}};
   const hang=()=>{if(L.length||!GEO)return;const inv=J.map(p=>new THREE.Matrix4().makeTranslation(-p.x,-p.y,-p.z)),sk=new THREE.Skeleton(bones,inv);L=GEO.ix.map((ix,i)=>{const q=new THREE.BufferGeometry();Object.assign(q.attributes,GEO.at);q.setIndex(ix);q.boundingSphere=new THREE.Sphere(V(0,.95,0),2.2);const m=new THREE.SkinnedMesh(q,mat);m.boundingSphere=q.boundingSphere;m.castShadow=m.receiveShadow=true;m.visible=i===0;m.bind(sk,new THREE.Matrix4());g.add(m);return m});

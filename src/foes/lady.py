@@ -4,17 +4,17 @@ import clay;from clay import *;lib.soft(ctypes.c_float(1));lib.king(2,ctypes.c_f
 SKN,HR=28,29;CLOTH=27;STEEL=clay.BLACK
 TONE=0xcb9168;LIPC=0xa9615c;HC=0x26130f;LE=0x46301f;LD=0x2b1d14;LX=0x5a3f29;ED=0x8d8a86;SIL=0x9a9c9e;GO=0xb58a3c;BLD=0xb4bcc8
 SIDE='cla ua fa ha pau pa2 sw th sh ft toe ey lid'.split()
-BN='hips spine chest neck head jaw'.split()+[s+n for n in'LR' for s in SIDE]+'hb1 hb2 hb3 hfL hgL hfR hgR lf1 lf2 lf3 lb1 lb2 lb3 fiL fjL tbL fiR fjR tbR'.split();BI=clay.BI;BI.clear();BI.update({n:i for i,n in enumerate(BN)})
+BN='hips spine chest neck head jaw'.split()+[s+n for n in'LR' for s in SIDE]+'hb1 hb2 hb3 hfL hgL hfR hgR glL glR fiL fjL tbL fiR fjR tbR'.split();BI=clay.BI;BI.clear();BI.update({n:i for i,n in enumerate(BN)})
 HD=A(0,1.628,.004)
 J={'hips':A(0,.945,0),'spine':A(0,1.07,-.004),'chest':A(0,1.215,-.012),'neck':A(0,1.452,-.026),'head':A(0,1.545,-.008),'jaw':HD+A(0,-.012,.012)}
-PAR=dict(hips=None,spine='hips',chest='spine',neck='chest',head='neck',jaw='head',hb1='head',hb2='hb1',hb3='hb2',hfL='head',hgL='hfL',hfR='head',hgR='hfR',lf1='hips',lf2='lf1',lf3='lf2',lb1='hips',lb2='lb1',lb3='lb2')
-J.update(hb1=A(0,1.60,-.085),hb2=A(0,1.42,-.125),hb3=A(0,1.26,-.135),hfL=A(.078,1.60,.01),hgL=A(.092,1.45,.035),hfR=A(-.078,1.60,.01),hgR=A(-.092,1.45,.035),lf1=A(0,.93,.112),lf2=A(0,.79,.122),lf3=A(0,.65,.126),lb1=A(0,.94,-.118),lb2=A(0,.80,-.135),lb3=A(0,.66,-.135))
+PAR=dict(hips=None,spine='hips',chest='spine',neck='chest',head='neck',jaw='head',hb1='head',hb2='hb1',hb3='hb2',hfL='head',hgL='hfL',hfR='head',hgR='hfR')
+J.update(hb1=A(0,1.60,-.085),hb2=A(0,1.42,-.125),hb3=A(0,1.26,-.135),hfL=A(.078,1.60,.01),hgL=A(.092,1.45,.035),hfR=A(-.078,1.60,.01),hgR=A(-.092,1.45,.035))
 EY=lambda s:HD+A(s*.0312,.0035,.0735)
 nz=lambda v:np.asarray(v,float)/np.linalg.norm(v)
 for n,s in(('L',1),('R',-1)):
     d=A(s*.42,-.907,0);d/=np.linalg.norm(d);U=A(s*.158,1.405,-.022);E=U+d*.268;H=E+(d+A(0,0,.05))/np.linalg.norm(d+A(0,0,.05))*.238
-    J.update({'cla'+n:A(s*.03,1.4,-.01),'ua'+n:U,'fa'+n:E,'ha'+n:H,'pau'+n:U+A(-s*.012,.02,0),'pa2'+n:U.copy(),'sw'+n:H+d*.068+A(-s*.907,-.42,0)*.026,'th'+n:A(s*.086,.905,0),'sh'+n:A(s*.101,.495,.012),'ft'+n:A(s*.107,.092,-.018),'toe'+n:A(s*.118,.03,.088),'ey'+n:EY(s),'lid'+n:EY(s),'fi'+n:H+d*.079+A(-s*.907,-.42,0)*-.003,'fj'+n:H+d*.079+nz(d*.62+A(-s*.907,-.42,0)*.78)*.035,'tb'+n:H+d*.03+A(0,0,.031)+A(-s*.907,-.42,0)*.006})
-    PAR.update({'cla'+n:'chest','ua'+n:'cla'+n,'fa'+n:'ua'+n,'ha'+n:'fa'+n,'pau'+n:'cla'+n,'pa2'+n:'cla'+n,'sw'+n:'ha'+n,'th'+n:'hips','sh'+n:'th'+n,'ft'+n:'sh'+n,'toe'+n:'ft'+n,'ey'+n:'head','lid'+n:'head','fi'+n:'ha'+n,'fj'+n:'fi'+n,'tb'+n:'ha'+n})
+    J.update({'cla'+n:A(s*.03,1.4,-.01),'ua'+n:U,'fa'+n:E,'ha'+n:H,'pau'+n:U+A(-s*.012,.02,0),'pa2'+n:U.copy(),'sw'+n:H+d*.068+A(-s*.907,-.42,0)*.026,'th'+n:A(s*.086,.905,0),'gl'+n:A(s*.086,.905,0),'sh'+n:A(s*.101,.495,.012),'ft'+n:A(s*.107,.092,-.018),'toe'+n:A(s*.118,.03,.088),'ey'+n:EY(s),'lid'+n:EY(s),'fi'+n:H+d*.079+A(-s*.907,-.42,0)*-.003,'fj'+n:H+d*.079+nz(d*.62+A(-s*.907,-.42,0)*.78)*.035,'tb'+n:H+d*.03+A(0,0,.031)+A(-s*.907,-.42,0)*.006})
+    PAR.update({'cla'+n:'chest','ua'+n:'cla'+n,'fa'+n:'ua'+n,'ha'+n:'fa'+n,'pau'+n:'cla'+n,'pa2'+n:'cla'+n,'sw'+n:'ha'+n,'th'+n:'hips','gl'+n:'hips','sh'+n:'th'+n,'ft'+n:'sh'+n,'toe'+n:'ft'+n,'ey'+n:'head','lid'+n:'head','fi'+n:'ha'+n,'fj'+n:'fi'+n,'tb'+n:'ha'+n})
 P={}
 def piece(name,k=1.0,h=.004):
     f=Fig(len(P)+1);f.J=J;P[name]=(f,k,h);return f
@@ -46,18 +46,18 @@ def studs(f,pts,b,r=.0042,col=ED,layer='stud'):
 def body():
     f=piece('body',1.0,.004);S=dict(layer='b');T=TONE
     e=lambda c,r,b,R=None,k=.05,**o:f.ell(c,r,SKN,T,b,R=R,k=k,**S,**o);c_=lambda a,b,r1,r2,bn,k=.04,**o:f.cap(a,b,r1,r2,SKN,T,bn,k=k,**S,**o)
-    e((0,1.265,-.018),(.116,.15,.088),'chest',b1='spine',ya=1.2,yb=1.1);c_((0,1.18,-.012),(0,1.03,-.004),.094,.1,'spine',sx=1.08,sz=.82,b1='hips',ya=1.09,yb=.99,k=.06)
-    e((0,.935,-.008),(.153,.105,.097),'hips',k=.07);c_((-.108,1.392,-.026),(.108,1.392,-.026),.045,.045,'chest',k=.05)
+    e((0,1.265,-.018),(.116,.15,.088),'chest',b1='spine',ya=1.2,yb=1.1);c_((0,1.18,-.010),(0,1.055,.005),.091,.090,'spine',sx=1.06,sz=.80,b1='hips',ya=1.09,yb=.99,k=.06)
+    e((0,.930,-.010),(.155,.098,.094),'hips',k=.07);c_((-.108,1.392,-.026),(.108,1.392,-.026),.045,.045,'chest',k=.05)
     c_((0,1.4,-.032),(0,1.56,-.006),.052,.047,'chest',b1='neck',ya=1.43,yb=1.5,k=.045)
     for s,n in((1,'L'),(-1,'R')):
         c_((s*.025,1.475,-.034),(s*.128,1.415,-.03),.029,.027,'chest',k=.05)
-        e((s*.066,.888,-.054),(.08,.082,.07),'hips',k=.05,b1='th'+n,ya=.9,yb=.8);e((s*.066,1.282,.052),(.058,.062,.056),'chest',k=.045,R=rot(.1,s*.25,0))
+        e((s*.064,.892,-.070),(.078,.084,.078),'gl'+n,k=.034,b1='th'+n,ya=.84,yb=.76);e((s*.108,.925,-.022),(.050,.072,.062),'hips',k=.05,b1='gl'+n,ya=.95,yb=.88);e((s*.066,1.282,.052),(.058,.062,.056),'chest',k=.045,R=rot(.1,s*.25,0))
         c_((s*.018,1.417,.028),(s*.128,1.426,.0),.0065,.007,'chest',k=.018)# collarbones
         e((s*.062,1.33,-.085),(.06,.075,.026),'chest',R=rot(-.1,s*-.35,s*.2),k=.05)# shoulder blades
-        c_((s*.02,1.3,-.098),(s*.022,1.02,-.085),.016,.018,'chest',b1='spine',ya=1.2,yb=1.1,k=.05);c_((s*.022,1.18,.07),(s*.024,1.0,.08),.014,.012,'spine',b1='hips',ya=1.06,yb=.98,k=.06)# along the spine; the belly
+        c_((s*.02,1.3,-.098),(s*.024,1.03,-.071),.016,.018,'chest',b1='spine',ya=1.2,yb=1.1,k=.05);c_((s*.022,1.18,.07),(s*.024,1.0,.08),.014,.012,'spine',b1='hips',ya=1.06,yb=.98,k=.06)# along the spine; the belly
         T_,K,F=J['th'+n],J['sh'+n],J['ft'+n]
-        c_(T_+A(s*.008,-.02,0),K+A(0,.03,-.004),.085,.05,'hips',b1='th'+n,ya=.93,yb=.85,k=.06);e(T_+A(s*.012,-.16,.02),(.066,.16,.062),'th'+n,k=.05);e(T_+A(0,-.17,-.028),(.056,.15,.05),'th'+n,k=.05);e(K+A(s*-.018,.075,.018),(.024,.045,.024),'th'+n,k=.035)
-        e(K+A(0,.004,.022),(.036,.04,.03),'th'+n,b1='sh'+n,ya=.52,yb=.47,k=.035);c_(K+A(0,.02,-.002),F+A(0,.0,.0),.046,.032,'th'+n,b1='sh'+n,ya=.53,yb=.46,k=.04);e(K+A(s*.004,-.125,-.026),(.044,.1,.042),'sh'+n,k=.045)
+        c_(T_+A(s*.008,-.03,.004),K+A(0,.03,-.002),.082,.046,'gl'+n,b1='th'+n,ya=.90,yb=.80,k=.05);e(T_+A(s*.013,-.14,.018),(.066,.165,.060),'th'+n,k=.05);e(T_+A(0,-.17,-.028),(.056,.15,.05),'th'+n,k=.05);e(K+A(s*-.018,.075,.018),(.024,.045,.024),'th'+n,k=.035)
+        e(K+A(0,.004,.021),(.033,.040,.029),'th'+n,b1='sh'+n,ya=.52,yb=.47,k=.035);c_(K+A(0,.02,-.002),F+A(0,.0,.0),.046,.032,'th'+n,b1='sh'+n,ya=.53,yb=.46,k=.04);e(K+A(s*.004,-.125,-.026),(.044,.1,.042),'sh'+n,k=.045)
         U,E,H=J['ua'+n],J['fa'+n],J['ha'+n];d=nz(E-U);d2=nz(H-E)
         e(U+d*.03+A(s*.004,.004,0),(.043,.066,.046),'ua'+n,R=axis(d),k=.04,b1='cla'+n,ya=1.4,yb=1.47);c_(U,E,.038,.0315,'ua'+n,k=.035);e(U+d*.135+A(0,0,.013),(.029,.07,.029),'ua'+n,R=axis(d),k=.035);e(U+d*.12+A(0,0,-.015),(.028,.08,.027),'ua'+n,R=axis(d),k=.035)
         c_(E,H,.0325,.0215,'ua'+n,b1='fa'+n,ya=E[1]+.025,yb=E[1]-.025,k=.03);e(E+d2*.07+A(s*.006,0,.002),(.031,.075,.033),'fa'+n,R=axis(d2),k=.03);e(E+A(0,0,-.022),(.014,.018,.012),'ua'+n,b1='fa'+n,ya=E[1]+.02,yb=E[1]-.02,k=.025)
@@ -241,8 +241,20 @@ def waist():
     TB=['body']
     f=piece('briefs',.8,.0036);K=dict(layer='m')
     f.ell((0,.918,-.008),(.1555,.10,.0995),LEATHER,LD,'hips',k=.035,**K)
-    for s,n in((1,'L'),(-1,'R')):f.ell((s*.066,.888,-.054),(.0885,.0905,.0785),LEATHER,LD,'hips',k=.05,b1='th'+n,ya=.88,yb=.8,**K);f.cap(J['th'+n]+A(s*.008,-.0,0),J['th'+n]+A(s*.01,-.12,0),.0945,.0905,LEATHER,LD,'hips',b1='th'+n,ya=.93,yb=.85,k=.05,**K);f.cut('box',J['th'+n]+A(s*.10,-.166,0),(.2,.1,.2),R=rot(0,0,s*.42),k=.004,**K)
+    for s,n in((1,'L'),(-1,'R')):f.ell((s*.064,.892,-.070),(.0855,.0915,.0855),LEATHER,LD,'gl'+n,k=.045,b1='th'+n,ya=.84,yb=.76,**K);f.ell((s*.108,.925,-.022),(.0575,.0795,.0695),LEATHER,LD,'hips',k=.05,b1='gl'+n,ya=.95,yb=.88,**K);f.cap(J['th'+n]+A(s*.009,-.01,.010),J['th'+n]+A(s*.012,-.12,.012),.0930,.0900,LEATHER,LD,'gl'+n,b1='th'+n,ya=.90,yb=.80,k=.05,**K);f.cut('box',J['th'+n]+A(s*.10,-.166,0),(.2,.1,.2),R=rot(0,0,s*.42),k=.004,**K)
     f.cut('box',(0,1.064,0),(.3,.085,.3),R=rot(.2,0,0),k=.004,**K)
+    # sewn of pieces: a yoke behind, a seam down the middle, a sewn strip on each side with cords drawn crosswise through it
+    out=lambda pts:np.array([nz((x,.05,z)) for x,y,z in pts],float)
+    for sg,pts in((0,[(0,.975,-.2),(0,.93,-.2),(0,.885,-.2)]),(1,[(.14,.955,-.13),(.08,.925,-.19),(0,.905,-.2)]),(-1,[(0,.905,-.2),(-.08,.925,-.19),(-.14,.955,-.13)])):
+        w=dict(b1='gl'+('L' if sg>0 else 'R'),ya=.95,yb=.88) if sg else {}
+        q,u=lie(['briefs'],pts,out(pts),18);f.path(q+u*.0006,[.0016]*len(q),LEATHER,LX,'hips',layer='sm',k=.0012,**w);stitch(f,q+np.array([A(0,-.0062,0) if sg else A(.0062,0,0)])+u*.0008,u,'hips',**w)
+    for s,n in((1,'L'),(-1,'R')):
+        w=dict(b1='gl'+n,ya=.95,yb=.88)
+        for z0 in(-.021,.013):
+            pts=[(s*.2,y,z0) for y in(.955,.93,.90,.872)];q,u=lie(['briefs'],pts,(s,0,0),12);f.path(q+u*.001,[.0032]*len(q),LEATHER,LX,'hips',layer='sm',k=.0015,**w)
+        for i in range(4):
+            y=.945-.020*i
+            for a_,b_ in((-.021,.013),(.013,-.021)):q,u=lie(['briefs'],[(s*.2,y,a_),(s*.2,y-.017,b_)],(s,0,0),6);f.path(q+u*.0030,[.0017]*len(q),CLOTH,TH,'hips',layer='lc%d'%(a_>0),k=.0008,**w)
     # ---- the belt sits low on the hips; a silver shield before it
     f=piece('belt',1.4,.003);Y=lambda a:.966-.026*math.cos(a);C=A(0,0,-.008);pts=[(math.sin(a)*.2,Y(a),math.cos(a)*.2-.008) for a in np.linspace(0,6.2832,41)];dd=np.array([(math.sin(a)*.8,.28,math.cos(a)) for a in np.linspace(0,6.2832,41)]);q,u=belt(f,['body','briefs'],pts,dd,.0175,'hips',LE,t=.0045,gap=.004,n=48,far=0,layer='m')
     studs(f,[q[i]+u[i]*.005 for i in range(4,len(q)-3,3)],'hips',.0048)
@@ -251,6 +263,9 @@ def waist():
     for r in(.0195,.0105):f.path([o+A(math.sin(a)*r,math.cos(a)*r-.004,.0055) for a in np.linspace(0,6.2832,25)],[.0021]*25,STEEL,ED,'hips',layer='bk',k=.0015)
     for s in(-1,1):f.path([o+A(s*(.022+.0*t+.026*t),-.004+.011*math.sin(t*5),.0052-.0115*t*t) for t in np.linspace(0,1,11)],[.0022-.0009*t for t in np.linspace(0,1,11)],STEEL,ED,'hips',layer='bk',k=.0015);studs(f,[o+A(s*.05,-.004,-.006)],'hips',.0045,layer='bk')
     f.ell(o+A(0,-.004,.0055),(.0065,.0065,.0045),STEEL,GO,'hips',layer='gem',k=0)
+    # a second, narrower belt hangs askew over the first one and carries a purse on her right side behind
+    pts=[(math.sin(a)*.22,.938-.030*math.cos(a)-.014*math.sin(a),math.cos(a)*.22-.008) for a in np.linspace(.20,6.08,41)];dd=np.array([(math.sin(a),.1,math.cos(a)) for a in np.linspace(.20,6.08,41)]);q,u=belt(f,['body','briefs','belt'],pts,dd,.0098,'hips',LX,t=.0032,gap=.0030,n=46,far=0,layer='m2');studs(f,[q[i]+u[i]*.0035 for i in range(3,len(q)-2,5)],'hips',.0034)
+    a=-1.95;p=A(math.sin(a)*.3,.925,math.cos(a)*.3);n_=nz((math.sin(a),0,math.cos(a)));o,ok=ray(['briefs','belt'],[p],-n_);o=o[0]+n_*.013;R=face(n_);f.box(o+A(0,-.012,0),(.030,.030,.0135),LEATHER,LE,'hips',R=R,r=.011,layer='pu',k=.003);f.box(o+A(0,.004,0)+n_*.0025,(.0315,.0180,.0145),LEATHER,LD,'hips',R=R,r=.009,layer='pf',k=.002);f.box(o+A(0,-.012,0)+n_*.0165,(.0055,.017,.0022),LEATHER,LX,'hips',R=R,r=.0015,layer='pf',k=.001);studs(f,[o+A(0,-.022,0)+n_*.018],'hips',.0045);stitch(f,[o+R@A(x,-.036,.0125) for x in np.linspace(-.022,.022,8)],n_,'hips')
     # ---- a strap on each thigh, boots to the knee with a turned cuff, wound with bands
     for n,s in(('L',1),('R',-1)):
         T_,K_,F=J['th'+n],J['sh'+n],J['ft'+n];f=piece('thigh'+n,.9,.0034);y=.705;pts=[(T_[0]+math.sin(a)*.1,y+s*.012*math.sin(a),math.cos(a)*.12+.004) for a in np.linspace(0,6.2832,29)];dd=np.array([(math.sin(a),0,math.cos(a)) for a in np.linspace(0,6.2832,29)])
@@ -263,12 +278,24 @@ def waist():
         for i in range(8):
             t_=.135+.034*i;p=K_+d3*t_;r=.0535-.0125*(t_-.085)/.27+.0045*math.exp(-((t_-.14)/.07)**2);f.tor(p+A(0,0,-.006*math.exp(-((t_-.14)/.09)**2)),r,.0036,LEATHER,(LE,LX)[i%2],b,R=axis(d3+A(.16*(-1)**i*s,0,.10)),sy=3.1,layer='w%d'%(i%2),k=.003)
         f.tor(F+A(0,.012,.0),.0425,.0036,LEATHER,LX,'ft'+n,R=rot(.3,0,0),sy=2.4,layer='an',k=.003);f.box(F+A(s*.044,.014,.006),(.011,.011,.003),STEEL,SIL,'ft'+n,R=face((s,0,.15)),r=.003,layer='bk')
+        # a buckled strap under the cuff and one over the instep, a sewn cap on the toe, a heel, folds where the foot bends
+        for y0,rr,b_ in((.020,.0600,b),):
+            c0=top-d3*(-y0);f.tor(c0,rr-.0012,.0030,LEATHER,LD,b_,R=axis(d3),sy=3.0,layer='sb',k=.002);w=nz((s*1,0,.45));f.box(c0+w*(rr+.0025),(.0105,.0115,.0026),STEEL,SIL,b_,R=face(w),r=.002,layer='bk');f.cut('box',c0+w*(rr+.0045),(.0058,.0068,.0024),R=face(w),layer='bk',k=.0005);f.box(c0+w*(rr+.0045),(.0009,.0100,.0009),STEEL,ED,b_,R=face(w),r=.0004,layer='bk',k=0)
+        for i,(a0,h0) in enumerate(((.030,.030),(.046,.014),(.060,.002))):f.path([F+t*a0+A(math.sin(q)*.036,h0+.010*(math.cos(q)-1)-.004,.0) for q in np.linspace(-1.1,1.1,9)],[.0019]*9,LEATHER,LX,'ft'+n,layer='b',k=.007)
+        f.box(F+t*-.014+A(0,-.0905,0),(.0275,.0075,.0250),LEATHER,0x120d09,'ft'+n,R=Rf,r=.004,layer='sole',k=.002)
         f.box(F+t*.026+A(0,-.0835,0),(.0300,.0085,.064),LEATHER,0x17110c,'ft'+n,R=Rf,r=.006,layer='sole')
         f=piece('toe'+n,.9,.0034);b='toe'+n;p=J['toe'+n];f.ell(p+t*.018+A(0,.001,0),(.0365,.0265,.052),LEATHER,LE,b,R=Rf,layer='b',k=.01);f.box(p+t*.018+A(0,-.0215,0),(.0320,.0095,.046),LEATHER,0x17110c,b,R=Rf,r=.006,layer='sole',k=.004)
 def build():
     body();armour();head();hair()
+def wear():
+    R=np.random.RandomState(5)
+    for n,k in(('pauldL',26),('pauldR',22),('braceL',16),('braceR',16),('bootL',34),('bootR',34),('toeL',12),('toeR',12),('belt',20),('briefs',26),('top',22),('collar',12)):
+        f=P[n][0];C=np.array([-(e['M'].reshape(3,4)[:,:3].T@e['M'].reshape(3,4)[:,3]) for e in f.P if e['M'].any()]);lo,hi=C.min(0)-.03,C.max(0)+.03;m=(lo+hi)/2
+        for i in range(k):
+            p=lo+(hi-lo)*R.rand(3);d=nz(R.randn(3)*(1,.4,1));q,ok=ray([n],[A(m[0],p[1],m[2])+d*.35],-d)
+            if ok[0]:l=R.rand()<.55;f.spot(q[0],(.010+.020*R.rand()),0x7a583c if l else 0x17100b,.16+.20*R.rand(),.55 if l else .8,.6)
 def allprims():
     L=[]
     for f,_,_ in P.values():L+=f.P
     return np.array(L,PT)
-build()
+build();wear()
