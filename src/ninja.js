@@ -20,7 +20,7 @@ const look=(o,dx,dy,dz,px,py,pz)=>{let l=1/(hypot(dx,dy,dz)||1);dx*=l;dy*=l;dz*=
 const inv=q=>[-q[0],-q[1],-q[2],q[3]],unit=(a,b)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=hypot(...d);return d.map(x=>x/l)},span=(a,b)=>hypot(J[a][0]-J[b][0],J[a][1]-J[b][1],J[a][2]-J[b][2]);
 for(const s of SIDE){// how the limbs lie in the clay: elbows look back, knees look ahead, the palm is turned to the body
   const D=unit(J[s.ua],J[s.fa]),F=unit(J[s.fa],J[s.ha]);s.ua0=inv(look([0,0,0,1],...D,0,0,-1));s.fa0=inv(look([0,0,0,1],...F,0,0,-1));s.ha0=inv(look([0,0,0,1],...D,0,0,1));s.th0=inv(look([0,0,0,1],...unit(J[s.th],J[s.sh]),0,0,1));s.sh0=inv(look([0,0,0,1],...unit(J[s.sh],J[s.ft]),0,0,1));s.a1=span(s.ua,s.fa);s.a2=span(s.fa,s.ha);s.l1=span(s.th,s.sh);s.l2=span(s.sh,s.ft);s.D=D;s.I=[-s.q*-D[1],-abs(D[0]),0]}
-const Q=Array.from({length:NB},()=>[0,0,0,1]),P=Array.from({length:NB},()=>[0,0,0]),t0=[0,0,0,1],t1=[0,0,0,1],t2=[0,0,0,1],v0=[0,0,0],v1=[0,0,0],gq=[0,0,0,1],gp=[0,0,0],hq=[0,0,0,1];
+const cw=[0,0],Q=Array.from({length:NB},()=>[0,0,0,1]),P=Array.from({length:NB},()=>[0,0,0]),t0=[0,0,0,1],t1=[0,0,0,1],t2=[0,0,0,1],v0=[0,0,0],v1=[0,0,0],gq=[0,0,0,1],gp=[0,0,0],hq=[0,0,0,1];
 const place=i=>{const p=PAR[i],f=OFF[i];rv(P[i],Q[p],f[0],f[1],f[2]);P[i][0]+=P[p][0];P[i][1]+=P[p][1];P[i][2]+=P[p][2]};
 // a bone turned against the one that holds it
 const bend=(i,x,y,z)=>{qm(Q[i],Q[PAR[i]],qe(t0,x,y,z));place(i)};
@@ -92,7 +92,7 @@ function pose(s,dt,x,y,z,ry,run,aim,fall,scale,kneel,kick,o){const t=performance
   let dead=0,k1=0,k2=0;if(F>0){dead=1;if(s.side){k1=sm(F/.34);k2=sm((F-.3)/.42);hy=mix(mix(hy,-.5,k1),-.862,k2*k2);hz=mix(hz,.12,k1)+.2*k2;px=mix(mix(px,.12,k1),1.47,k2*k2);py=mix(py,s.gx*.5,k2);pz=mix(pz,s.gx*.25*k1*(1-k2),1);hx*=1-k1}else{k1=sm(F/.26);k2=cl(F/.62);k2*=k2;hy=mix(hy,-.885,k2)-.09*sin(k1*PI)*(1-k2);hz=mix(hz,-.42,sm(F/.6));px=mix(px,-1.5,k2);py=mix(py,s.gx*.6,k2);pz=mix(pz,s.gx*.3*k1*(1-k2),1);hx*=1-k2}const b=F-.62;if(b>0&&b<.3){hy+=.035*sin(b/.3*PI)}}
   P[HIP][0]=J[HIP][0]+hx;P[HIP][1]=J[HIP][1]+hy;P[HIP][2]=J[HIP][2]+hz;qe(Q[HIP],px,py,pz);
   // ---- trunk: the waist answers the hips, the breast turns against them
-  const live=1-dead,lean=px,tx=.05*go*rk+.02*br*id+.07*ai+s.ln*.4,yaw=-py+.13*SW*go*(1-ai)*(1-kn)+s.tw*.5;
+  const live=1-dead,lean=px,tx=.05*go*rk+.02*br*id+.07*ai+s.ln*.4,yaw=-py+.13*SW*go*(1-ai)*(1-kn)+s.tw*.5+(o.twist||0);
   bend(SPI,mix(tx+.07*id*.5,s.side?.16*(1-k2):-.12*(1-k2)+.05,dead),live*(yaw*.45+(stand*.6)*.55),live*(-pz*.6+.02*wt*id));bend(CHE,mix(tx+.02+.02*br*(1-go)-kick*.045+.12*kn*(1-ai),s.side?.1:.06-.22*sin(cl(F/.4)*PI),dead),live*(yaw*.55+stand*.45),live*(-pz*.5+.025*RL*go));
   const cq=Q[CHE],down=lean+tx*2,cy_=py+yaw+stand*.78;// what the breast has turned to
   const bow=.52*kn*(1-ai);bend(NEC,mix(-down*.42+bow*.5+.10*ai,s.side?-.2*k2+.25*(1-k2):-.3+.35*sm((F-.5)/.2),dead),mix(-cy_*.45+gl*.35*id+cast*.4,s.gx*1.1*k2,dead),live*(.06*ai));bend(HEA,mix(-down*.4+bow*.5+.07*ai+.05*id+.02*sin(t*.9)*id,s.side?-.15:-.05,dead),mix(-cy_*.5+gl*.45*id+cast*.6-.03*ai,s.gx*1.0*k2,dead),mix(.15*ai+.03*wt*id,s.gx*.5,dead));
@@ -122,9 +122,10 @@ function pose(s,dt,x,y,z,ry,run,aim,fall,scale,kneel,kick,o){const t=performance
     else{rv(v0,gq,.012,.0,.155);gx=gp[0]+v0[0];gy=gp[1]+v0[1];gz=gp[2]+v0[2]}
     if(dead){const a=sm(F/.45),A_=P[e.ua],l=s.side?[A_[0]+q*(.2+.1*i),mix(A_[1]-.3,.05,k2),A_[2]+(i?.42:.16)*k2+.1]:[A_[0]+q*(.36+.08*i),mix(A_[1]+.12*(1-k2),.05,k2),A_[2]+(i?.24:-.12)];gx=mix(gx,l[0],a);gy=mix(gy,max(l[1],.05),a);gz=mix(gz,l[2],a)}
     // a blade in each hand: they wait low, or are ready before him
-    const bl=o.blades&&hold?o.blades:0;if(bl){const w=sm(bl);rv(v0,cq,q*mix(.36,.27,w),mix(-.33,-.16,w)+.012*br,mix(.1,.34,w)+(i?.05:-.03)*w+q*.2*SW*go);gx=P[CHE][0]+v0[0];gy=P[CHE][1]+v0[1];gz=P[CHE][2]+v0[2]}
+    const bl=o.blades&&hold?o.blades:0;if(bl){const w=sm(bl);rv(v0,cq,q*mix(.36,.27,w),mix(-.33,-.16,w)+.012*br,mix(.1,.34,w)+(i?.05:-.03)*w+q*.2*SW*go);gx=P[CHE][0]+v0[0];gy=P[CHE][1]+v0[1];gz=P[CHE][2]+v0[2];
+      /* a cut (o.cut 0..1, o.cs: 0 the left hand, 1 the right, 2 both): the hand goes from high at its own side across the body, low and far ahead */const c=o.cut&&(o.cs===2||o.cs===i)?o.cut:0;if(c>0){const k=sm(min(1,c*5))*sm(min(1,(1-c)*4)),u=sm(c);cw[i]=k;rv(v0,cq,q*mix(.52,-.32,u),mix(.2,-.24,u)+.06*sin(PI*u),.18+.46*sin(PI*u));gx=mix(gx,P[CHE][0]+v0[0],k);gy=mix(gy,P[CHE][1]+v0[1],k);gz=mix(gz,P[CHE][2]+v0[2],k)}else cw[i]=0}
     const low=i?1:.75;reach(e.ua,e.fa,e.ha,e.ua0,e.fa0,e.a1,e.a2,gx,gy,gz,q*(.75+.15*ai*i),dead?(s.side?.5:.15):-low-.15*ai+.75*free*i,-.55+.35*ai*i);
-    if(bl){rv(v0,cq,q*-.15,mix(-.75,-.1,sm(bl)),mix(.6,1,sm(bl)));rv(v1,cq,q*-.25,mix(.35,.9,sm(bl)),mix(.9,.35,sm(bl)));qm(Q[e.ha],look(t0,v0[0],v0[1],v0[2],v1[0],v1[1],v1[2]),e.ha0)}else if(hold){cp(hq,gq);if(i){palm(e,hq,.05,-.2,1,0,1,.2);if(free>0){rv(v0,cq,.95,.3,.1);rv(v1,cq,-.3,.95,0);qm(t1,look(t0,v0[0],v0[1],v0[2],v1[0],v1[1],v1[2]),e.ha0);nl(Q[e.ha],Q[e.ha],t1,free)}}else palm(e,hq,-.42,.12,.9,.9,.1,.35)}else{qm(t1,Q[e.fa],qe(t0,-.2,0,0));cp(Q[e.ha],t1)}
+    if(bl){rv(v0,cq,q*-.15,mix(-.75,-.1,sm(bl)),mix(.6,1,sm(bl)));rv(v1,cq,q*-.25,mix(.35,.9,sm(bl)),mix(.9,.35,sm(bl)));qm(Q[e.ha],look(t0,v0[0],v0[1],v0[2],v1[0],v1[1],v1[2]),e.ha0);/* in a cut the blade lies along its way, the edge first */if(cw[i]>0){const u=sm(o.cut);rv(v0,cq,q*mix(.9,-.4,u),-.15,.75);rv(v1,cq,-q*.6,-.55*u+.25,.3);qm(t1,look(t0,v0[0],v0[1],v0[2],v1[0],v1[1],v1[2]),e.ha0);nl(Q[e.ha],Q[e.ha],t1,cw[i])}}else if(hold){cp(hq,gq);if(i){palm(e,hq,.05,-.2,1,0,1,.2);if(free>0){rv(v0,cq,.95,.3,.1);rv(v1,cq,-.3,.95,0);qm(t1,look(t0,v0[0],v0[1],v0[2],v1[0],v1[1],v1[2]),e.ha0);nl(Q[e.ha],Q[e.ha],t1,free)}}else palm(e,hq,-.42,.12,.9,.9,.1,.35)}else{qm(t1,Q[e.fa],qe(t0,-.2,0,0));cp(Q[e.ha],t1)}
     place(e.fg);qm(Q[e.fg],Q[e.ha],qe(t0,0,0,q*(dead?-.35*k2:i?(free>0?.35*free:.08):.1)));
     // the plates of the shoulder ride on the arm, each by its own share
     nl(Q[e.pau],Q[e.cla],Q[e.ua],.42);place(e.pau);nl(Q[e.pa2],Q[e.cla],Q[e.ua],.72);place(e.pa2)}

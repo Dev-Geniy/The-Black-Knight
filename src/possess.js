@@ -278,9 +278,9 @@ export function makePossess(X){const {S,hero,king,rig,room}=X;let SHE=null,husk=
     get held(){return!!(S.poss&&S.poss.d<0&&!S.poss.go&&S.poss.out&&!S.poss.eye)},
     get speed(){return S.poss&&S.poss.go?S.poss.sp||0:0},
     // before and after the king's own skeleton
-    sync(){const on=S.she===1&&!X.off(),q=S.she===2;if(on!==(SHE?SHE.on:false)){if(on||SHE){she().set(on)}}/* Olga has a body and movements of her own: under her the armour is not drawn */king.g.visible=!q;X.olga.hero(q);return on||q},
+    sync(){const on=S.she===1&&!X.off(),q=S.she===2;if(on!==(SHE?SHE.on:false)){if(on||SHE){she().set(on)}}/* Olga has a body and movements of her own: under her the armour is not drawn */king.g.visible=!q&&S.she!==3;X.olga.hero(q);return on||q||S.she===3},
     pre(){if(SHE&&SHE.on)SHE.pre()},
-    after(dt,speed,look){if(S.she===2){X.olga.after(dt,look);return true}if(SHE&&SHE.on){SHE.step(dt,S,{speed,look,wake});return true}return false},
+    after(dt,speed,look){if(S.she===3)return true;if(S.she===2){X.olga.after(dt,look);return true}if(SHE&&SHE.on){SHE.step(dt,S,{speed,look,wake});return true}return false},
     // the hall: who stands by the throne and who sits on it
     hall(dt,taken,walks){/* walks: the armour is not empty, it goes about beside her */const v=S.she===1||!!taken;if(!S.poss){room.lady.off=v;if(v&&!walks){const h=mkHusk();if(!h.g.visible){huskAt(...SEAT,0,true);h.g.visible=true}}else if(husk&&husk.g.visible)husk.g.visible=false}huskStep(dt)},
     // the picture of the possession: he, the smoke, she
