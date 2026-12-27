@@ -3,7 +3,7 @@
 import os;os.environ['CONSORT']='1'
 import lady;from lady import *
 lady.TONE=TONE=0xdca585;lady.LIPC=0xb45a5a
-FACE.update(chin=(-.0885,.0665,.0150,.0118,.0120),jaw=1.0,cheek=1.05,full=1.16,nose=.90,tip=.0018,lip=.94,lips=0x7a2c30,iris=0x4f7a5c,brow=0x6e4a28,arch=.0016,soft=.0048,smile=.0026,notch=False,bold=.85,lid=0xa8705c,paint=False)
+FACE.update(chin=(-.0880,.0660,.0118,.0108,.0112),jaw=.80,cheek=1.0,full=.92,nose=.88,tip=.0022,lip=.96,lips=0x7a2c30,iris=0x4f7a5c,brow=0x6e4a28,arch=.0030,soft=.0052,smile=.0044,notch=False,bold=.70,lid=0xb88068,paint=False,open=1.16,lift=.0022)
 GRN=0x14553f;GRD=0x0d3a2c;IVO=0xcdbb94;GLD=0xd0a040;FAIR=0xa87a40;RUBY=0x8a1020
 
 def trunk():# only what the gown leaves bare: the neck, the collarbones; the rest is cut away under the cloth

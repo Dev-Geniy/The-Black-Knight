@@ -77,7 +77,7 @@ def body():
     for s in(-1,1):f.cut('cap',(s*.062,1.15,.070),(s*.075,1.0,.062),.0012,.001,layer='b',k=.05)
 
 # what makes a face her own; another woman of the same clay (consort.py) has other numbers
-FACE=dict(chin=(-.0915,.0685,.0132,.0108,.0118),jaw=1,cheek=1,full=1,nose=1,tip=0,lip=1,lips=0x5c2228,iris=0x3c4c54,brow=0x2e1c13,arch=0,soft=0,smile=0,notch=True,bold=1,lid=0x5b3a33,paint=True)
+FACE=dict(chin=(-.0915,.0685,.0132,.0108,.0118),jaw=1,cheek=1,full=1,nose=1,tip=0,lip=1,lips=0x5c2228,iris=0x3c4c54,brow=0x2e1c13,arch=0,soft=0,smile=0,notch=True,bold=1,lid=0x5b3a33,paint=True,open=1,lift=0)
 def head():
     f=piece('head',4.6,.0019);Z=FACE;c=HD;Q=lambda x,y,z:c+A(x,y,z);S=dict(layer='b')
     e=lambda p,r,b='head',R=None,k=.02,**o:f.ell(p,r,SKN,TONE,b,R=R,k=k,**S,**o);cp=lambda a,b,r1,r2,k=.012,bn='head',col=TONE,**o:f.cap(a,b,r1,r2,SKN,col,bn,k=k,**S,**o)
@@ -106,7 +106,7 @@ def head():
     # eyes: the ball, the iris and the pupil turn on their own; the lids close over them
     R_=.0137
     for n,s in(('L',1),('R',-1)):
-        o=EY(s);Rl=rot(0,s*.12,s*.16);e(o,(R_+.0017,)*3,k=.007);f.cut('ell',o+Rl@A(s*.0005,.0022,R_*1.02),(.0166,.0073,.0125),R=Rl,k=.0008,layer='b')
+        o=EY(s);Rl=rot(0,s*.12,s*.16);e(o,(R_+.0017,)*3,k=.007);f.cut('ell',o+Rl@A(s*.0005,.0022,R_*1.02),(.0166,.0073*Z['open'],.0125),R=Rl,k=.0008,layer='b')
         f.spot(o+A(-s*.0148,-.002,.0085),.0032,0x9a4a40,.7,.4,.1)
         for t in np.linspace(-1,1,13):f.spot(o+Rl@A(t*.0156,.0042*(1-t*t)**.5,R_+.0014-.0055*t*t),.0022,0x120807,.8 if Z['paint'] else .55,.7,.05)
     for s in(-1,1) if Z['paint'] else ():
@@ -114,7 +114,7 @@ def head():
         for t in np.linspace(-1,1,11):
             f.spot(o+Rl@A(t*.0175,.0068*(1-t*t)**.5+.0012,R_-.0045*t*t),.0062,0x2a1512,.62,.6,.6);f.spot(o+Rl@A(t*.0165,-.0062*(1-t*t)**.5-.0006,R_-.0050*t*t),.0046,0x2a1512,.50,.6,.6)
         for t in np.linspace(0,1,7):f.spot(o+Rl@A(s*(.0165+.0125*t),.0022+.0046*t,R_*(.70-.62*t)),.0036*(1-.65*t),0x140909,.62*(1-.5*t),.6,.3)# a wing at the outer corner
-    P_=[(x,y+Z['arch']*math.sin(i*.785)+Z['soft']*(1-i/2)) for i,(x,y) in enumerate([(.0095,.0098),(.020,.0138),(.032,.0184),(.043,.0208),(.0535,.0180)])]
+    P_=[(x,y+Z['lift']+Z['arch']*math.sin(i*.785)+Z['soft']*(1-i/2)) for i,(x,y) in enumerate([(.0095,.0098),(.020,.0138),(.032,.0184),(.043,.0208),(.0535,.0180)])]
     for s in(-1,1):
         q=on([(s*np.interp(t,range(5),[a for a,_ in P_]),np.interp(t,range(5),[b for _,b in P_])) for t in np.linspace(0,4,34)],0.0);f.path(q,[.0006+.0012*Z['bold']*math.sin(min(1,(1-i/34)*1.25)*1.57)*(.6+.4*min(1,i/7)) for i in range(34)],HR,Z['brow'],'head',layer='brow',k=.002)
     g=piece('eyes',2.2,.0014)
