@@ -101,6 +101,11 @@ def head():
         o=EY(s);Rl=rot(0,s*.12,s*.16);e(o,(R_+.0017,)*3,k=.007);f.cut('ell',o+Rl@A(s*.0005,.0022,R_*1.02),(.0166,.0073,.0125),R=Rl,k=.0008,layer='b')
         f.spot(o+A(-s*.0148,-.002,.0085),.0032,0x9a4a40,.7,.4,.1)
         for t in np.linspace(-1,1,13):f.spot(o+Rl@A(t*.0156,.0042*(1-t*t)**.5,R_+.0014-.0055*t*t),.0022,0x120807,.8,.7,.05)
+    for s in(-1,1):
+        o=EY(s);Rl=rot(0,s*.12,s*.16)
+        for t in np.linspace(-1,1,11):
+            f.spot(o+Rl@A(t*.0175,.0068*(1-t*t)**.5+.0012,R_-.0045*t*t),.0062,0x2a1512,.62,.6,.6);f.spot(o+Rl@A(t*.0165,-.0062*(1-t*t)**.5-.0006,R_-.0050*t*t),.0046,0x2a1512,.50,.6,.6)
+        for t in np.linspace(0,1,7):f.spot(o+Rl@A(s*(.0165+.0125*t),.0022+.0046*t,R_*(.70-.62*t)),.0036*(1-.65*t),0x140909,.62*(1-.5*t),.6,.3)# a wing at the outer corner
     P_=[(.0095,.0098),(.020,.0138),(.032,.0184),(.043,.0208),(.0535,.0180)]
     for s in(-1,1):
         q=on([(s*np.interp(t,range(5),[a for a,_ in P_]),np.interp(t,range(5),[b for _,b in P_])) for t in np.linspace(0,4,34)],0.0);f.path(q,[.0006+.0012*math.sin(min(1,(1-i/34)*1.25)*1.57)*(.6+.4*min(1,i/7)) for i in range(34)],HR,0x2e1c13,'head',layer='brow',k=.002)
@@ -109,7 +114,7 @@ def head():
         o=EY(s);b='ey'+n;g.ell(o,(R_,R_,R_),HORN,0xb5aca3,b,layer='w'+n,k=0);g.ell(o+A(0,0,R_*.80),(.0066,.0066,.0038),HORN,0x3c4c54,b,layer='i'+n,k=0);g.ell(o+A(0,0,R_*.93),(.0031,.0031,.0022),HORN,0x040303,b,layer='p'+n,k=0)
     g=piece('lids',2.0,.0012)
     for n,s in(('L',1),('R',-1)):
-        o=EY(s);b='lid'+n;R=rot(-.03,0,s*.16);r=R_+.0021;g.dome(o,(r,r,r),.0031,SKN,0xa5705a,b,R=R,t=.0011,layer='l'+n,k=0)
+        o=EY(s);b='lid'+n;R=rot(-.03,0,s*.16);r=R_+.0021;g.dome(o,(r,r,r),.0031,SKN,0x5b3a33,b,R=R,t=.0011,layer='l'+n,k=0)
         l=[o+R@A(math.sin(a)*(r+.0006),.0031,math.cos(a)*(r+.0006)) for a in np.linspace(-1.12,1.12,25)];g.path(l,[.0005+.0004*math.sin((i+1)/26*math.pi) for i in range(25)],HR,0x0c0706,b,layer='e'+n,k=.0006)
         for i in range(13):a=-.95+i*.158;p=o+R@A(math.sin(a)*(r+.0008),.0031,math.cos(a)*(r+.0008));q=p+R@A(math.sin(a)*.0030+s*.0012,.0014,math.cos(a)*.0040);g.cap(p,q,.0006,.00035,HR,0x0c0706,b,layer='e'+n,k=.0008)
 
@@ -198,7 +203,7 @@ def armour():
         d2=nz(H-E);o=nz(A(s*.8,.35,.45));o=nz(o-d2*(o@d2));R2=along(E,H,o);f=piece('brace'+n,1.3,.003)
         f.cone(E+d2*.085,E+d2*.232,.0408,.0288,LEATHER,LE,'fa'+n,layer='m',k=.004,rd=.002)
         for t,r in((.088,.0418),(.228,.0302)):f.tor(E+d2*t,r,.0038,LEATHER,LX,'fa'+n,R=axis(d2),sy=1.4,layer='m',k=.003)
-        for i in range(5):t=.108+.026*i;f.tor(E+d2*t,.0402-.0122*(t-.085)/.147+.0012,.0024,LEATHER,LD,'fa'+n,R=axis(d2+A(.16*(-1)**i,0,.12)),sy=2.8,layer='w%d'%(i%2),k=.002)
+        for i in range(5):t=.108+.026*i;f.tor(E+d2*t,.0402-.0122*(t-.085)/.147+.0012,.0024,LEATHER,(LD,RED)[i%2],'fa'+n,R=axis(d2+A(.16*(-1)**i,0,.12)),sy=2.8,layer='w%d'%(i%2),k=.002)
         studs(f,[E+d2*t+o*(.0415-.012*(t-.085)/.147) for t in(.1,.13,.16,.19,.215)],'fa'+n,.0042)
         for a0 in(-.32,.32):qs=[E+d2*t+R2@A(math.sin(a0)*(.0412-.012*(t-.085)/.147),0,math.cos(a0)*(.0412-.012*(t-.085)/.147)) for t in np.linspace(.094,.226,22)];stitch(f,qs,[q-E-d2*((q-E)@d2) for q in qs],'fa'+n,step=.0085)
         # ---- the hand closed on the grip
@@ -212,15 +217,25 @@ def armour():
         sword(n,s,D,inn)
     waist()
 
+RUNES=[[(0,.2,1,.2),(1,.2,.6,.9),(.7,.2,.3,.9)],[(0,.5,1,.5),(.7,.05,.45,.95)],[(0,.15,1,.15),(0,.85,1,.85),(.65,.15,.35,.85)],[(0,.5,1,.5),(1,.5,.7,.05),(1,.5,.7,.95)],[(0,.2,1,.2),(1,.2,.72,.85),(.72,.85,.48,.2),(.48,.2,.0,.9)],[(0,.5,1,.5),(.5,.5,.85,.95),(.5,.5,.15,.05)]]
+RED=0x4f1512# the red of the cloth over her mouth
 def sword(n,s,D,inn):# the blade looks along the thumb
     f=piece('sword'+n,2.0,.003);O=J['sw'+n];x=A(0,0,1);b='sw'+n;q=nz(np.cross(x,inn));Q=lambda t,u=0,v=0:O+x*t+q*u+inn*v
     f.cap(Q(-.052),Q(.044),.0112,.0118,LEATHER,LD,b,sz=1,layer='gr',k=.002)
-    for i in range(9):f.tor(Q(-.046+.011*i),.0118,.0019,LEATHER,LE,b,R=axis(x+q*.12),layer='gr',k=.0015)
+    for i in range(9):f.tor(Q(-.046+.011*i),.0118,.0019,LEATHER,(LE,RED)[i%3==1],b,R=axis(x+q*.12),layer='gr',k=.0015)
     f.ell(Q(-.066),(.0165,.0165,.0145),STEEL,GO,b,layer='pm',k=.003,);f.tor(Q(-.066),.0158,.0026,STEEL,0x8a6428,b,R=axis(x),layer='pm',k=.002);f.cap(Q(-.08),Q(-.088),.0055,.0035,STEEL,GO,b,layer='pm',k=.003)
     f.path([Q(.049,-.055),Q(.052,-.034),Q(.05,0),Q(.052,.034),Q(.049,.055)],[.0072,.0062,.0092,.0062,.0072],STEEL,GO,b,layer='gd',k=.004);[f.ell(Q(.0485,z),(.0098,.0098,.0098),STEEL,GO,b,layer='gd',k=.003) for z in(-.058,.058)]
     Rb=np.stack([q,x,inn],1);W=[(.052,.0205),(.425,.0250),(.548,.0012)]# a leaf of steel, broad before the point
     for (a,wa),(e,we) in zip(W,W[1:]):f.spike(Q(a-(.012 if a>.1 else 0)),Q(e),wa*1.0,we*1.0,clay.BLADE,BLD,b,inn,sx=1,sz=.2,layer='bl',k=.0012)
-    for v in(-1,1):f.cut('cap',Q(.06,0,v*.0062),Q(.36,0,v*.0062),.0034,.0026,layer='bl',k=.001)
+    for v in(-1,1):
+        f.cut('cap',Q(.215,0,v*.0062),Q(.40,0,v*.0062),.0036,.0024,layer='bl',k=.001)
+        # signs cut into the steel above the guard, blackened with age
+        for i,g in enumerate(RUNES):
+            t0=.076+.0225*i
+            for (a0,b0,a1,b1) in g:
+                p,q_=Q(t0+a0*.0150,(b0-.5)*.0150,v*.0044),Q(t0+a1*.0150,(b1-.5)*.0150,v*.0044);f.cut('cap',p,q_,.0013,.0013,layer='bl',k=.0004)
+                for z in np.linspace(0,1,6):f.spot(p+(q_-p)*z,.0019,0x15110f,.92,.85,.12)
+    f.box(Q(.0605),(.0165,.0052,.0062),STEEL,GO,b,R=np.stack([q,inn,x],1),r=.002,layer='gd',k=.002)# the collar of the blade
 
 def waist():
     TB=['body']
