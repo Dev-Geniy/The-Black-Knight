@@ -13,6 +13,11 @@ def walk():
     for n,t in(('L',.2),('R',.27)):wear(f,['ua'+n,'fa'+n],.017,CLOTH,0x655c4a,'sl'+n);d=f.D['ua'+n];hem(f,'sl'+n,J['ua'+n]+d*t,-d,.05,14)
     wear(f,['pelvis','thL','thR','shL','shR'],.013,CLOTH,0x3b3a42,'pants',k=.035);hem(f,'pants',(0,.36,0),(.35,1,0),.09,11);f.cut('box',(0,1.2,0),(.4,.175,.3),layer='pants',k=.004);f.cut('ell',(-.1,.55,.09),(.045,.05,.05),layer='pants',k=.004)
     ring(f,(0,1.0,0),.165,.128,.013,LEATHER,0x4a3220,'pelvis');f.cap((.05,1.0,.13),(.07,.86,.13),.011,.009,LEATHER,0x4a3220,'pelvis',layer='belt',k=.01)
+    # the clothes up close: horn buttons down the shirt with the seam beside them, a patch sewn on the knee of the trousers with coarse stitches
+    f.cap((-.03,1.36,.15),(-.03,1.06,.142),.0045,.0045,CLOTH,0x4e4636,'spine',b1='chest',ya=1.16,yb=1.3,layer='seam',k=.004)
+    for y in(1.34,1.27,1.2,1.13):f.ell((-.016,y,.152-(1.34-y)*.03),(.009,.009,.005),HORN,0x8a7a5a,'spine' if y<1.2 else 'chest',layer='seam',k=0)
+    kL=J['thR']+A(.012,-.24,.088);f.ell(kL,(.05,.06,.008),CLOTH,0x5a4a38,'thR',layer='patch',k=.006)
+    for i in range(12):a=i/12*6.283;q=kL+A(math.cos(a)*.052,math.sin(a)*.062,.006);f.cap(q-A(math.sin(a)*.008,-math.cos(a)*.008,0),q+A(math.sin(a)*.008,-math.cos(a)*.008,0),.0025,.0025,CLOTH,0x2a2218,'thR',layer='patch',k=0)
     r=R0(3)
     for i in range(34):
         a=r.uniform(-2.6,2.6)+3.14;p=J['head']+A(math.sin(a)*.07,.125+r.uniform(-.03,.045),-.005+math.cos(a)*.085);e=p+A(math.sin(a)*.03,-r.uniform(.09,.24),math.cos(a)*.03-.01);f.path([p,(p+e)/2+A(math.sin(a)*.018,.01,math.cos(a)*.018),e],[.012,.009,.002],HAIR,0x2a241e,'head',layer='hair',k=.012)
