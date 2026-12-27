@@ -319,6 +319,9 @@ function doorLeaf(a,sp,r,pt,lv,s){const key=[a,pt,lv,s].join();if(leafC[key])ret
  return leafC[key]=planar(k.geo(),.45)}
 // what the doors of the castle look like: half width, height of the walls, rise of the arch, height of the floor, place
 const DOORS=[[1.5,3,1.68,.02,Q.GZ-.87,0],[.75,2.1,.8,Q.Y+.02,Q.KZ-.47,1]];
+// the castle of other levels is let go of once the castle has grown: each level is a large body, and a phone has little room. Keeps the level
+// that stands and the next one (its picture while building). A body still on the scene is sent to the video card again if it is drawn
+export function dropKeep(L){for(const k in cache){const n=+k;if(n===L||n===L+1)continue;const q=cache[k];for(const m in q.geo)q.geo[m].dispose();for(const g of q.lamps||[])g&&g.dispose&&g.dispose();delete cache[k]}}
 export function buildKeep(lv,mat){const L=Math.min(7,lv),q=cache[L]||make(L),g=new THREE.Group(),dark=L>4,leaves=[];for(const m in q.geo){const o=mesh(q.geo[m],mat||MATS[m],0,0,0,g);if(FLAT.has(m)||m==='trim'||m==='gold'||m==='iron'||m==='glass')o.castShadow=false}if(mat)return{g,door:null,leaves:null,mat:null,mat2:null};
   for(const [x,y,z,s] of q.flags){const f=mesh(flagG,FM,x,y,z,g);f.scale.setScalar(s);f.rotation.y=.35;f.castShadow=false}for(const [x,y,z,r,s] of q.drops){const f=mesh(dropG,DM,x,y,z,g);f.scale.setScalar(s);f.rotation.y=r;f.castShadow=false}
   {const f=mesh(q.lamps[0],FIRE,0,0,0,g),h=mesh(q.lamps[1],HALOS[dark?1:0],0,0,0,g);f.renderOrder=h.renderOrder=2;f.castShadow=f.receiveShadow=h.castShadow=h.receiveShadow=false}
