@@ -8,6 +8,14 @@ export function makePages(X){
     sw=(t,k,note)=>({t,note,sw:1,get:get(k),set:put(k)}),
     vol=(t,k,o={})=>({t,note:o.note,min:0,max:1,step:.05,try:o.try,get:()=>s[k],set:v=>{s[k]=v;if(o.on){if(v>0&&o.off())o.on(true);else if(v===0&&!o.off())o.on(false)}X.soft()},mute:{get:()=>o.off?o.off():s[k]===0,set:m=>{if(o.on){o.on(!m);if(!m&&!s[k])s[k]=DEF[k]}else{if(m){s['_'+k]=s[k];s[k]=0}else s[k]=s['_'+k]||DEF[k]}X.soft()}}}),
     back=(...K)=>()=>{for(const k of K)s[k]=DEF[k];X.soft()};
+  // «Своя»: each part of the picture on its own step. The hero and the foes take their clothes at the start, so the size of those comes after a restart
+  const own=()=>{if(!s.own||!s.own.on)return[];const top=X.GFX.length-1,L=l=>l.filter(q=>q[0]<=top),R=(k,t,note,l)=>({t,note,opts:L(l),get:()=>s.own[k],set:v=>{s.own[k]=v;if(k==='light')s.gfx=Math.max(0,v);X.hard()}});
+    return[R('nature','Природа','Листва, трава и деревья вдали. Больше всего нагружает видеокарту.',[[-1,'Выкл'],[0,'Низко'],[1,'Средне'],[2,'Высоко'],[3,'Ультра']]),
+      R('light','Свет','Сияние огня и металла, мягкие края, зерно камня.',[[0,'Простой'],[1,'Обычный'],[2,'Сияние'],[3,'Кино']]),
+      R('shadow','Тени','Тени от солнца и их чёткость.',[[0,'Выкл'],[1,'Низкие'],[2,'Средние'],[3,'Высокие']]),
+      R('hero','Герой','Чёткость того, кем ты играешь: король, Лив, Ольга. Ткани лица и брони станут чётче после перезапуска.',[[0,'Низко'],[1,'Средне'],[2,'Высоко'],[3,'Ультра']]),
+      R('foes','Враги','Как далеко видны враги и воины и как подробно они нарисованы.',[[0,'Близко'],[1,'Средне'],[2,'Далеко'],[3,'Очень далеко']]),
+      R('fin','Бой и добивания','Дым, пыль и искры ударов, подробность сцен добивания.',[[0,'Мало'],[1,'Средне'],[2,'Много'],[3,'Всё']])]};
   let fresh='';
   const saves=()=>{const L=X.campSaves(),R=!S.started?[]:[{acts:[{t:'Сохранить сейчас',main:1,go:()=>{fresh=X.saveNow();X.KM().redraw()}}]}];
     R.push({head:L.length?`Сохранённые игры: ${L.length} из 8`:'Сохранённых игр пока нет'});
@@ -30,9 +38,10 @@ export function makePages(X){
     clan:{t:'Мой род',rows:()=>[{node:X.clan}]},
     settings:{t:'Настройки',first:'gfx',list:()=>[{t:'Графика',go:'gfx'},{t:'Звук',go:'sound'},{t:'Управление',go:'control'},{t:'Игра',go:'play'},{t:'Интерфейс',go:'ui'},{t:'Назад',back:1}]},
     gfx:{t:'Графика',rows:()=>[
-      {t:'Качество',one:X.GFX.length>3,note:()=>(s.gfxPick?'':`Игра сама подбирает под твоё устройство. Сейчас: ${X.GFX[s.gfx].toLowerCase()}. `)+`Точек в кадре: ${X.pix()}.`+(X.noCard?' Браузер рисует без видеокарты, поэтому игра идёт медленно. Включи в настройках браузера аппаратное ускорение и перезапусти его.':''),opts:[['auto','Авто'],...X.GFX.map((n,i)=>[i,n])],get:()=>s.gfxPick?s.gfx:'auto',set:v=>{if(v==='auto'){s.gfxPick=0;s.gfx=X.autoGfx}else{s.gfxPick=1;s.gfx=v}X.hard()}},
+      {t:'Качество',one:X.GFX.length>3,note:()=>(s.gfxPick?'':`Игра сама подбирает под твоё устройство. Сейчас: ${X.GFX[s.gfx].toLowerCase()}. `)+`Точек в кадре: ${X.pix()}.`+(X.noCard?' Браузер рисует без видеокарты, поэтому игра идёт медленно. Включи в настройках браузера аппаратное ускорение и перезапусти его.':''),opts:[['auto','Авто'],...X.GFX.map((n,i)=>[i,n]),['own','Своя']],get:()=>s.own&&s.own.on?'own':s.gfxPick?s.gfx:'auto',set:v=>{if(v==='own'){const g=s.gfx;s.own={nature:g,light:g,shadow:g,hero:g,foes:g,fin:g,...s.own,on:true};s.gfxPick=1;s.gfx=s.own.light}else{if(s.own)s.own.on=false;if(v==='auto'){s.gfxPick=0;s.gfx=X.autoGfx}else{s.gfxPick=1;s.gfx=v}}X.hard()}},
+      ...own(),
       {t:'Яркость',min:.6,max:1.6,step:.05,get:get('bright'),set:put('bright')},
-      sw('Счётчик кадров','fps','Показывает внизу, насколько плавно идёт игра.')],reset:()=>{s.gfxPick=0;s.gfx=X.autoGfx;s.bright=1;s.fps=false;X.hard()}},
+      sw('Счётчик кадров','fps','Показывает внизу, насколько плавно идёт игра.')],reset:()=>{s.gfxPick=0;s.gfx=X.autoGfx;if(s.own)s.own.on=false;s.bright=1;s.fps=false;X.hard()}},
     sound:{t:'Звук',rows:()=>[
       vol('Общая громкость','vol',{off:()=>s.mute,on:v=>s.mute=!v,try:'ding'}),
       vol('Музыка','vMus',{off:()=>!s.music,on:v=>s.music=v}),vol('Голоса','vVoc',{off:()=>!s.voice,on:v=>s.voice=v}),

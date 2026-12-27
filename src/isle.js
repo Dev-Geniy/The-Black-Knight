@@ -1,7 +1,7 @@
 // ===== the island of the campaign: a world of its own, 3 by 3 kilometres. x runs west, z runs north, 1 is one metre
 import * as THREE from 'three';
 import {fine,fineKey,PLAIN} from './detail.js';
-import {R,scene,cam,sun,hemi,NOISE,phone,V,basic,onQuality,quality} from './world.js';
+import {R,scene,cam,sun,hemi,NOISE,phone,V,basic,onQuality,quality,part} from './world.js';
 import {PAST,SEEN} from './reflect.js';
 export const N=1024,CELL=3,SIZE=N*CELL;const cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const nap=()=>new Promise(r=>setTimeout(r,0));
@@ -54,7 +54,7 @@ const pic=s=>new Promise((r,x)=>{const i=new Image();i.onload=()=>r(i);i.onerror
 function layers(imgs,n){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true}),d=new Uint8Array(n*n*4*imgs.length);imgs.forEach((m,k)=>{x.drawImage(m,0,0,n,n);d.set(x.getImageData(0,0,n,n).data,k*n*n*4)});const t=new THREE.DataArrayTexture(d,n,n,imgs.length);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=phone?2:4;t.needsUpdate=true;return t}
 let LQ=phone;export const low=v=>{LQ=v||phone};
 // an island that was opened on the fastest level used to keep its plain ground on the high ones too
-onQuality(q=>low(q<1));
+onQuality(()=>low(part('nature')<1));
 export const ROCKG=`uniform highp sampler2DArray tA,tN;vec3 lin(vec3 c){return c*c*(c*.305306+.682171)+c*.012523;}
 vec4 rockTri(vec3 p,vec3 n,float k,float lay,out vec3 nn){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;vec4 c=vec4(0.);vec3 m=vec3(0.);
  if(w.x>.05){vec2 u=vec2(p.z,p.y)*k;vec3 q=texture(tN,vec3(u,lay)).xyz;c+=w.x*vec4(lin(texture(tA,vec3(u,lay)).rgb),q.z);q.xy=q.xy*2.-1.;m+=w.x*vec3(0.,q.y,q.x);}

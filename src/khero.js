@@ -4,7 +4,7 @@ import {MeshoptDecoder} from 'meshoptimizer/decoder';
 import {makeCloth} from './cloth.js';
 import {makeChains} from './chains.js';
 import {makeEyes} from './eye.js';
-import {scene,cam,puff,M,buildGun,R,MENV,onQuality} from './world.js';
+import {scene,cam,puff,M,buildGun,R,MENV,onQuality,part} from './world.js';
 import {HDV} from './khdver.js';
 import {kingHands} from './kinghand.js';
 const D=window.KHERO,IX={},{yoke:YOKE,bar:BAR}=D.line;D.names.forEach((n,i)=>IX[n]=i);export const J=n=>D.J[IX[n]];const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Vj=n=>V(...J(n)),sub=(a,b)=>Vj(a).sub(Vj(b));
@@ -45,13 +45,13 @@ const remake=()=>{for(const k of KINGS){const m=k.mesh.material;if(HD.on)m.defin
 function weld(S,srgb,frag,src){const rt=new THREE.WebGLRenderTarget(S,S,{depthBuffer:false,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,anisotropy:16,colorSpace:srgb?THREE.SRGBColorSpace:THREE.NoColorSpace}),u={};for(const k in src)u[k]={value:src[k]};
   const m=new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,uniforms:u,depthTest:false,depthWrite:false,vertexShader:'in vec3 position;out vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'precision highp float;in vec2 u;out vec4 o;'+Object.keys(src).map(k=>`uniform sampler2D ${k};`).join('')+'void main(){'+frag+'}'}),g=new THREE.PlaneGeometry(2,2),q=new THREE.Mesh(g,m),sc=new THREE.Scene(),old=R.getRenderTarget();q.frustumCulled=false;sc.add(q);R.setRenderTarget(rt);R.render(sc,new THREE.Camera());R.setRenderTarget(old);g.dispose();m.dispose();rt.texture.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;return rt}
 export const isSharp=()=>HD.on;export async function sharpKing(on){HD.want=on;if(!filled||!base||!base.N||HD.busy)return;if(!on){if(HD.on){HD.on=false;tA.value=base.A;tN.value=base.N;wear(base.q,base.at);remake();for(const k of['A','N','D'])if(HD[k]){HD[k].dispose();HD[k]=null}HD.S=0}return}
-  const S=on>1?4096:3072;near.value=on>1?22:on<1?5:12;if(HD.on&&HD.S===S||R.capabilities.maxTextureSize<8192)return;HD.busy=true;try{const r=await fetch('king_hd.bin?v='+HDV);if(!r.ok)throw new Error(r.status);const buf=await r.arrayBuffer(),hl=new DataView(buf).getUint32(0,true),q=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),part=k=>new Uint8Array(buf,4+hl+q.at[k][0],q.at[k][1]);
+  const S=on>1?4096:3072;near.value=on>2?30:on>1?22:on<1?5:12;if(HD.on&&HD.S===S||R.capabilities.maxTextureSize<8192)return;HD.busy=true;try{const r=await fetch('king_hd.bin?v='+HDV);if(!r.ok)throw new Error(r.status);const buf=await r.arrayBuffer(),hl=new DataView(buf).getUint32(0,true),q=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),part=k=>new Uint8Array(buf,4+hl+q.at[k][0],q.at[k][1]);
     const at=HD.at||body(q,part('g').slice()),pic=async(k,srgb,red)=>{const b=await createImageBitmap(new Blob([part(k)],{type:'image/webp'}),{premultiplyAlpha:'none',colorSpaceConversion:'none'}),t=new THREE.Texture(b);t.flipY=false;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;if(red)t.format=THREE.RedFormat;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.needsUpdate=true;return t};
     const a=await pic('a',true),m=await pic('m',false,true),o=await pic('r',false,true),d=await pic('d',false,true);if(!HD.want){for(const t of[a,m,o,d])t.dispose();HD.busy=false;return}
     // a panel is never read past its own edge
     const P=(k,i,n)=>`texture(${k},vec2((clamp(u.x,.0004,.9996)+${i}.)/${n}.,u.y)).r`,A=weld(S,true,`o=vec4(texture(a,u).rgb,${P('r',2,3)});`,{a,r:o}),N=weld(S,false,`o=vec4(${P('m',0,2)},${P('m',1,2)},${P('r',0,3)},${P('r',1,3)});`,{m,r:o}),T=weld(512,false,`o=vec4(${P('d',0,2)},${P('d',1,2)},0.,1.);`,{d});T.texture.wrapS=T.texture.wrapT=THREE.RepeatWrapping;
     for(const t of[a,m,o,d]){t.image.close&&t.image.close();t.dispose()}for(const k of['A','N','D'])if(HD[k])HD[k].dispose();Object.assign(HD,{A,N,D:T,S,at,on:true});tA.value=A.texture;tN.value=N.texture;tD.value=T.texture;wear(q,at);remake()}catch(e){console.info('the close king did not come',e&&e.message)}HD.busy=false;if(HD.want!==on)sharpKing(HD.want)}
-onQuality(q=>sharpKing(!lite&&q>0&&!(navigator.connection&&navigator.connection.saveData)?q>1?q-1:.5:0));
+onQuality(()=>{const q=part('hero');sharpKing(!lite&&q>0&&!(navigator.connection&&navigator.connection.saveData)?q:0)});
 // a lost video card forgets what was drawn on it: back to the plain king, then again
 R.domElement.addEventListener('webglcontextrestored',()=>{if(HD.on){const w=HD.want;sharpKing(0);setTimeout(()=>sharpKing(w),1500)}});
 // ===== the control skeleton: groups that the moves turn, and bones that the armour hangs on

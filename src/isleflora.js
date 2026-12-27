@@ -113,7 +113,7 @@ const CS=48,PS=20,GEO=[];
 // nothing grows on the grave of the king of sand
 const bare=T=>{const p=T.length&&INFO.places.find(p=>(p.id==='sand'||p.id==='siren')&&Math.hypot(T[0]+p.e,T[2]-p.n)<120);const y_=T.length&&Math.hypot(T[0]-496,T[2]-185)<120;if(y_)T=((o,q)=>{for(let i=0;i<q.length;i+=8)if(Math.hypot(q[i]-496,q[i+2]-185)>30)o.push(...q.slice(i,i+8));return o})([],T);const e_=T.length&&Math.hypot(T[0]-(-348),T[2]-(-270))<230;if(!p&&!e_)return T;const o=[];for(let i=0;i<T.length;i+=8)if(!(p&&Math.hypot(T[i]+p.e,T[i+2]-p.n)<=38)&&!(e_&&(Math.hypot(T[i]+335,T[i+2]+205)<=36||[[-308,-292],[-402,-340],[-333,-354]].some(q=>Math.hypot(T[i]-q[0],T[i+2]-q[1])<8))))o.push(...T.slice(i,i+8));return o};
 // how far things grow by the level of the picture: trees, their pictures (near and far rows), bushes, grass, stones
-const REACH=q=>phone?[48,230*(q>1?1:q?.8:.55),430*(q>1?1:q?.8:.55),34,20,170]:[[44,220,520,38,20,190],[80,350,840,82,44,336],[118,460,1100,104,64,440],[150,560,1300,135,88,540]][q];
+const REACH=q=>phone?[48,230*(q>1?1:q?.8:.55),430*(q>1?1:q?.8:.55),34,20,170]:[[40,200,470,34,18,170],[72,315,760,72,38,300],[118,460,1100,104,64,440],[150,560,1300,135,88,540]][q];
 // tufts of grass tried on a square of 9 metres
 const TUFTS=q=>phone?64:[100,122,150,190][q];
 // leaves by the level of the picture: what part of them a tree has near by; up to how many metres it keeps them all; up to how many metres each is bent and folded
