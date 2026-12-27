@@ -34,7 +34,7 @@ export function makeShinobi(X){const {S,hero}=X;let broke=0,seen=0,kin=null,blad
  const near=()=>{if(!X.can())return false;const p=X.post(),h=hero.position;return hypot(p[0]-h.x,p[1]-h.z)<2.4};
  function into(){if(on||!near())return false;build();const h=mkHusk(),p=hero.position,q=X.post();h.g.position.copy(p);h.g.rotation.y=hero.rotation.y;h.g.visible=true;h.k.resetCloth&&h.k.resetCloth();
    X.puff(p,0x140c10,1.1,.6);X.flash(V(p.x,p.y+1.3,p.z),12,0xff6a30);hero.position.set(q[0],X.ground(q[0],q[1]),q[1]);hero.rotation.y=q[2];on=true;S.she=3;row=0;cut=0;busy=0;veil=0;dance=null;S.ct=null;
-   X.sfx('rune',.3,1.25,.08);X.shake(.15);if(!tip++)X.banner(X.touch?'Ты в теле ниндзя. Удар: клинки, рывок: шаг тени, бросок: звёзды':'Ты в теле ниндзя. [ЛКМ] клинки, [Shift] шаг тени, [1–3] звёзды, [F] дым, [E] танец клинков, [R] обратно в доспехи');return true}
+   X.sfx('rune',.3,1.25,.08);X.shake(.15);if(!tip++)X.banner(X.touch?'Ты в теле ниндзя. Удар: клинки, рывок: шаг тени, бросок: звёзды, ☁ дым, ⚔ танец клинков, ⇄ обратно в доспехи':'Ты в теле ниндзя. [ЛКМ] клинки, [Shift] шаг тени, [1–3] звёзды, [F] дым, [E] танец клинков, [R] обратно в доспехи');return true}
  function out(quiet){if(!on)return false;const h=husk,p=hero.position;on=false;S.she=0;dance=null;veil=0;X.puff(p,0x140c10,1,.55);if(h){hero.position.copy(h.g.position);hero.rotation.y=h.g.rotation.y;h.g.visible=false}S.ct=null;if(!quiet){X.sfx('rune',.26,.7,.08);X.flash(V(hero.position.x,hero.position.y+1.3,hero.position.z),10,0xff6a30)}return true}
  // ---- whom a blow reaches: everyone in front within reach, or all round
  function reach(R,arc,mul,by){const h=hero.position,yaw=hero.rotation.y;let n=0;for(const z of X.zombies){if(!good(z))continue;const q=z.g.position,dx=q.x-h.x,dz=q.z-h.z,d=hypot(dx,dz);if(d>R*max(1,z.g.scale.x*.8)||abs(q.y-h.y)>2.2)continue;if(arc<PI&&abs(wr(atan2(dx,dz)-yaw))>arc)continue;land(z,mul,v.set(dx,0,dz).normalize(),by);n++}return n}
@@ -67,7 +67,7 @@ export function makeShinobi(X){const {S,hero}=X;let broke=0,seen=0,kin=null,blad
    // the picture: him at the hero (or at his post when nobody is in him), the empty armour, the blades
    frame(dt){try{draw(dt)}catch(e){if(!broke){broke=1;console.warn('ninja',e)}}},
    play(dt,held){try{act(dt,held)}catch(e){if(!broke){broke=1;console.warn('ninja',e)}}},
-   _f(dt){const p=X.post(),show=on||!!p;if(!on&&!seen&&near()){seen=1;X.banner(X.touch?'Ниндзя ждёт у казармы: в него можно вселиться с компьютера':'Вселиться в ниндзя: [R]')}if(!show&&!husk)return;if(!kin){if(!p)return;build()}
+   _f(dt){const p=X.post(),show=on||!!p;if(!on&&!seen&&near()){seen=1;X.banner(X.touch?'Вселиться в ниндзя: кнопка ⇄':'Вселиться в ниндзя: [R]')}if(!show&&!husk)return;if(!kin){if(!p)return;build()}
      if(husk&&husk.g.visible){const h=husk;h.r.update({look:null,dt,speed:0,yaw:h.g.rotation.y,S:h.f,time:performance.now()/1000});h.k.head.rotation.x+=.22;h.g.updateMatrixWorld();h.k.wave(performance.now()/1000,0,dt,h.g.position.y);if(random()<dt*2){h.k.head.getWorldPosition(v);v.y+=.1;X.puff(v,0x2a2224,.16,.3)}}
      kin.begin();let k=0;const put=(x,y,z,ry,run,o,id)=>{const r=kin.put(x,y,z,ry,0,run,false,0,1.12,0,0,id,o);if(r<0)return;blades.forEach((b,i)=>b.setMatrixAt(k,L.multiplyMatrices(kin.at(r,i?'haR':'haL',M),hold[i])));k++};
      if(on){const h=hero.position;put(h.x,h.y,h.z,hero.rotation.y+spin,cl((S.pace||0)/4.5),{blades:1,cut,cs,twist:cut>0&&cs<2?(cs?-1:1)*.35*sin(PI*cut):0,no:['gun','kat']},me)}
