@@ -353,6 +353,13 @@ def boss():
         for i in range(3):p=U+A(s*(.02+.055*i),.14-.035*i,0);f.cap(p,p+A(s*(.05+.05*i),.2-.03*i,-.01),.034,.003,IRON,0x6a666c,'ua'+n,layer='spk'+n,k=.01)
         f.cap(E+D*.05,H-D*.03,.09,.064,IRON,c0,'fa'+n,layer='vam'+n)
         for i in range(3):p=E+(H-E)*(.25+.25*i)+A(s*.055,.04,-.02);f.cap(p,p+A(s*.06,.05,-.05),.02,.002,IRON,0x6a666c,'fa'+n,layer='vam'+n,k=.008)
+        # rows of rivets round the ends of the iron on the forearms and the shins
+        Df=f.D['fa'+n];Rf=axis(Df)
+        for t_,rr in((.12,.088),(.86,.068)):
+            for j in range(8):a_=j/8*6.283;f.ell(E+D*.05+(H-D*.03-E-D*.05)*t_+Rf@A(math.cos(a_)*(rr+.004),0,math.sin(a_)*(rr+.004)),(.0075,.0075,.0075),IRON,0x9a9690,'fa'+n,layer='rvt'+n,k=0)
+        Ks,As=J['sh'+n]+A(0,-.02,.006),J['ft'+n]+A(0,.05,0);Rs=axis(As-Ks)
+        for t_,rr in((.1,.087),(.88,.066)):
+            for j in range(8):a_=j/8*6.283;f.ell(Ks+(As-Ks)*t_+Rs@A(math.cos(a_)*(rr+.004),0,math.sin(a_)*(rr+.004)),(.0075,.0075,.0075),IRON,0x9a9690,'sh'+n,layer='rvt'+n,k=0)
         K,An=J['sh'+n],J['ft'+n];f.cap(K+A(0,-.02,.006),An+A(0,.05,0),.088,.062,IRON,c0,'sh'+n,layer='gre'+n);f.ell(K+A(0,.01,.035),(.085,.08,.07),IRON,c0,'sh'+n,layer='gre'+n,k=.012);f.cap(K+A(0,.02,.09),K+A(0,.05,.17),.028,.003,IRON,0x6a666c,'sh'+n,layer='gre'+n,k=.01)
     for i in range(3):ring(f,(0,1.05-i*.055,.01),.222+i*.016,.172+i*.016,.031,IRON,c0,'pelvis' if i else 'spine',layer='belly',k=.004,n=18)
     f.box((0,1.0,.2),(.055,.06,.02),GOLD,0xb88a3a,'pelvis',r=.012,layer='buck');skull(f,(0,1.005,.225),.62,'pelvis',layer='buck2',jaw=False,col=0xd8ccaa,eye=0xff5020)
