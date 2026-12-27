@@ -122,12 +122,12 @@ def build():
         for q in(-1,1):f.cap(pts[-2]+A(q*w0*.8,.005,0),pts[-1]+A(q*w0*.95,-.018,-.002),.0045,.001,CLOTH,SC,b+'2',layer='m',k=.008)
     # ---- hood: deep, with a beak over the brow and a seam along the crown
     c=J['head']+A(0,.108,.0);f=piece('hood',1.8,.0036);H_=dict(layer='m')
-    f.ell(c+A(0,.012,-.012),(.121,.138,.138),CLOTH,HO,'head',k=.04,**H_);f.ell(c+A(0,-.075,-.028),(.118,.105,.118),CLOTH,HO,'head',b1='neck',ya=1.66,yb=1.58,k=.05,**H_);f.cap(c+A(0,.115,.02),c+A(0,.082,.118),.05,.02,CLOTH,HO,'head',k=.06,sx=1.3,**H_);f.ell(c+A(0,.02,-.125),(.06,.085,.03),CLOTH,HO,'head',k=.12,**H_)
+    f.ell(c+A(0,.012,-.012),(.121,.138,.138),CLOTH,HO,'head',k=.04,**H_);f.ell(c+A(0,-.075,-.028),(.118,.105,.118),CLOTH,HO,'head',b1='neck',ya=1.66,yb=1.58,k=.05,**H_);f.cap(c+A(0,.115,.02),c+A(0,.082,.118),.05,.02,CLOTH,HO,'head',k=.06,sx=1.3,**H_);f.cap(c+A(0,.1,-.04),c+A(0,.07,-.15),.06,.026,CLOTH,HO,'head',k=.06,**H_)# the hood falls to a soft point at the back
     f.cut('ell',c+A(0,-.012,.03),(.099,.119,.118),k=.006,**H_);f.cut('ell',c+A(0,-.045,.12),(.088,.115,.12),k=.01,**H_);f.cut('box',c+A(0,-.2,.03),(.2,.05,.2),k=.006,**H_)
     f.path([c+A(0,.146,.05),c+A(0,.156,.0),c+A(0,.142,-.07),c+A(0,.09,-.133),c+A(0,.0,-.158)],[.0045]*5,CLOTH,HO,'head',k=.012,**H_)
     f.path([c+A(math.sin(a)*(.094),-.045+math.cos(a)*.135-.0*a,.108-.052*abs(math.sin(a))**2-.035*(1-math.cos(a))*.6) for a in np.linspace(-2.2,2.2,23)],[.0085]*23,CLOTH,HO,'head',k=.003,**H_)# the hem
     for s in(-1,1):
-        for i in range(3):f.path([c+A(s*.05,.12-.03*i,.05-.03*i),c+A(s*(.105),.05-.04*i,.02-.03*i),c+A(s*.115,-.05-.03*i,.0-.02*i)],[.004,.0065,.004],CLOTH,HO,'head',k=.022,**H_)
+        for i in range(3):f.path([c+A(s*.05,.12-.03*i,.05-.03*i),c+A(s*(.105),.05-.04*i,.02-.03*i),c+A(s*.115,-.05-.03*i,.0-.02*i)],[.003,.0045,.003],CLOTH,HO,'head',k=.016,**H_)
     # ---- the face: dark cloth, a brow plate, a mask with a ridge and breathing slits, two burning slits
     f=piece('mask',2.4,.0028);f.ell(c+A(0,-.012,.006),(.083,.105,.096),CLOTH,0x101216,'head',k=.02,layer='in')
     f.ell(c+A(0,-.066,.034),(.073,.066,.078),STEEL,S0,'head',k=.02,**H_);f.cap(c+A(0,-.02,.107),c+A(0,-.118,.1),.013,.024,STEEL,S0,'head',k=.035,**H_);f.cut('box',c+A(0,.012,.1),(.2,.026,.2),R=rot(.0,0,0),k=.004,**H_);f.cut('box',c+A(0,-.07,-.07),(.2,.2,.07),k=.004,**H_)
