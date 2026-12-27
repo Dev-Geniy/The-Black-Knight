@@ -163,6 +163,10 @@ def shaman():
     f.dome(c+A(0,.0,-.045),(.125,.17,.135),-.14,CLOTH,0x2a1c3a,hd,layer='hood',t=.012);f.cut('ell',c+A(0,-.02,.1),(.1,.15,.12),layer='hood',k=.01);f.cap((0,1.6,-.05),(0,1.47,-.07),.09,.13,CLOTH,0x2a1c3a,'neck',layer='hood',k=.05)
     f.ell(c,(.07,.1,.07),SKIN,0x15100f,hd,layer='dark',k=0)
     for i in range(9):a=(i-4)*.27;p=A(math.sin(a)*.17,1.38-.08*math.cos(a),.05+math.cos(a)*.135);skull(f,p,.3,'chest',layer='neckl',jaw=False,k=.004,R=rot(0,a,0)) if i%2==0 else f.cap(p,p-A(0,.05,0),.008,.004,BONE,0xc8b890,'chest',layer='neckl2')
+    # a bone disc on a cord with a glowing rune, and strings of beads under the necklace
+    f.path([A(-.05,1.33,.128),A(0,1.24,.15),A(.05,1.33,.128)],[.003]*3,LEATHER,0x2a1a10,'chest',layer='pend',k=0);f.ell((0,1.22,.152),(.032,.034,.007),BONE,0xd8ccaa,'chest',layer='pend',k=0)
+    for q in(((-.012,1.235),(.012,1.205)),((.012,1.235),(-.012,1.205)),((0,1.24),(0,1.2))):f.cap(A(q[0][0],q[0][1],.159),A(q[1][0],q[1][1],.159),.003,.003,GLOW,0xb060ff,'chest',layer='eye',k=0)
+    for i in range(13):a=(i-6)*.2;f.ell(A(math.sin(a)*.15,1.29-.07*math.cos(a)**2,.06+math.cos(a)*.11),(.008,.008,.008),SCALE,(0x6a2a8a,0xc8b890,0x2a1a3a)[i%3],'chest',layer='bead',k=0)
     # the staff, held in the right hand
     f.par[18]=11;H=J['haR']+f.D['haR']*.075;J['e0']=H;up=A(0,1,0);T=.66
     f.path([H+A(0,-.92,0),H+A(.01,-.4,.0),H+A(-.008,.1,.005),H+A(.0,.75,.0)],[.016,.019,.018,.022],WOOD,0x4a3420,'e0',layer='staff',k=.01)
@@ -375,6 +379,11 @@ def chief():
     ring(f,(0,.99,.01),.242,.2,.027,LEATHER,0x33200f,'pelvis',n=20)
     for i in range(5):a=(i-2)*.55;skull(f,(math.sin(a)*.27,.9,.0+math.cos(a)*.235),.78,'pelvis',layer='tr%d'%(i%2),R=rot(.1,a,r.uniform(-.2,.2)),jaw=i%2==0)
     wear(f,['pelvis','thL','thR'],.015,LEATHER,0x3a2a1c,'pants');hem(f,'pants',(0,.5,0),(0,1,0),.07,10);f.cut('box',(0,1.16,0),(.6,.17,.5),layer='pants',k=.004)
+    # an iron buckle on the trophy belt, coarse seams down the outside of the leather trousers
+    f.box((0,.99,.236),(.062,.052,.012),IRON,0x4a4038,'pelvis',r=.006,layer='buck');f.box((0,.99,.246),(.036,.03,.006),IRON,0x1a1614,'pelvis',r=.004,layer='buck');f.cap((-.02,.99,.25),(.02,.99,.25),.006,.006,IRON,0x6a5a48,'pelvis',layer='buck',k=0)
+    for n,s_ in(('L',-1),('R',1)):
+        P=[A(s_*.292,.88,0),A(s_*.278,.74,.004),A(s_*.262,.6,.008)];f.path(P,[.005]*3,LEATHER,0x1e140c,'th'+n,layer='seam',k=.003)
+        for i in range(8):y=.86-i*.035;x=s_*(.292-(.86-y)*.1+.004);f.cap(A(x,y,-.014),A(x,y-.006,.014),.0028,.0028,LEATHER,0x6a5236,'th'+n,layer='seam',k=0)
     for n,s in(('L',-1),('R',1)):
         E,H=J['fa'+n],J['ha'+n];D=f.D['fa'+n]
         for i in range(5):an=(i-2)*.7;q=axis(D)@A(math.sin(an)*s,0,math.cos(an));f.cap(E+D*.05+q*.075,H-D*.03+q*.06,.016,.013,BONE,0xc8bc98,'fa'+n,layer='bon',k=.004)
