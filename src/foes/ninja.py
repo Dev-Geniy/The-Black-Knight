@@ -1,7 +1,7 @@
 # the warriors who serve the king: a hood, a steel mask with burning slits, black plates over cloth, leather harness, a sword on the back.
 # every plate is a body of its own on its own joint, like the armour of the king.  L is his left hand (+x), he looks along +z
 import clay;from clay import *;lib.king(1,ctypes.c_float(.0008),ctypes.c_float(.0038))
-S0=0x44484f;S1=0x2f3238;S2=0x202226;ED=0x686d74;HO=0x2c2f34;SC=0x33363c;SU=0x1b1c20;PA=0x25272b;LE=0x3b3324;LD=0x1f1b19;GL=0x34c8ff;BL=0x8f98a8
+S0=0x44484f;S1=0x2f3238;S2=0x202226;ED=0x686d74;HO=0x2c2f34;SC=0x33363c;SU=0x1b1c20;PA=0x25272b;LE=0x3b3324;SK=0x8a6a58;LD=0x2b2724;GL=0x34c8ff;BL=0x8f98a8
 SIDE='cla ua fa ha fg pau pa2 th sh ft toe kc tas'.split()
 BN='hips spine chest neck head'.split()+[s+n for n in'LR' for s in SIDE]+'kat sc1 sc2 sd1 sd2 gun'.split();BI=clay.BI;BI.clear();BI.update({n:i for i,n in enumerate(BN)})
 J={'hips':A(0,.985,0),'spine':A(0,1.12,-.005),'chest':A(0,1.3,-.012),'neck':A(0,1.572,-.022),'head':A(0,1.64,-.005),'kat':A(-.02,1.36,-.15),'sc1':A(.05,1.555,-.115),'sc2':A(.075,1.36,-.185),'sd1':A(-.015,1.55,-.12),'sd2':A(-.03,1.41,-.185)}
@@ -158,15 +158,15 @@ def build():
         for y in(.045,-.045):f.tor(cc+R2@A(0,y,0),.047+.09*(y+.045)*.8*.12,.0062,LEATHER,LD,'fa'+n,R=axis(d2),sy=1.8,layer='st',k=.003)
         # ---- glove: a leather palm with steel on the back of the hand; the fingers bend on their own
         f=piece('glove'+n,1.5,.003);D=d;fr=A(0,0,1);inn=nz(A(-s*.907,-.42,0));b='ha'+n
-        f.cap(H-D*.045,H+D*.012,.037,.031,LEATHER,LD,b,k=.012,layer='g',b1=None);f.tor(H-D*.035,.0365,.006,LEATHER,LE,b,R=axis(D),layer='g',k=.004)
-        f.ell(H+D*.048,(.022,.052,.042),LEATHER,LD,b,R=axis(D),k=.02,layer='g');f.ell(H+D*.028+fr*.024+inn*.006,(.017,.034,.022),LEATHER,LD,b,R=axis(D),k=.016,layer='g')
+        f.cap(H-D*.045,H+D*.012,.037,.031,CLOTH,LD,b,k=.012,layer='g',b1=None);f.tor(H-D*.035,.0365,.006,LEATHER,LE,b,R=axis(D),layer='g',k=.004)
+        f.ell(H+D*.048,(.022,.052,.042),CLOTH,LD,b,R=axis(D),k=.02,layer='g');f.ell(H+D*.028+fr*.024+inn*.006,(.017,.034,.022),CLOTH,LD,b,R=axis(D),k=.016,layer='g')
         Rh=along(H,H+D,-inn);f.box(H+D*.05-inn*.0225,(.034,.03,.0042),STEEL,S0,b,R=Rh,r=.004,taper=1.5,bend=4,layer='pl',k=.003);f.box(H+D*.012-inn*.027,(.026,.014,.004),STEEL,S1,b,R=Rh,r=.004,bend=5,layer='pl2',k=.003)
         for i in range(4):f.ell(H+D*.087+fr*(.031-.0205*i)-inn*.0135,(.0095,.012,.0085),STEEL,S0,b,R=along(H,H+D,-inn),layer='kn',k=.003)
         f2=piece('fing'+n,1.2,.0028);b='fg'+n
         for i in range(4):
             p0=H+D*.084+fr*(.031-.0205*i);L=(.040,.045,.043,.034)[i];d1=nz(D*.86+inn*.5+fr*(.05-.035*i));p1=p0+d1*L;d2_=nz(D*.12+inn*1.0);p2=p1+d2_*L*.72;d3=nz(-D*.62+inn*.75);p3=p2+d3*L*.5
-            f2.cap(p0,p1,.0118,.0108,LEATHER,LD,b,k=.004,layer='f%d'%i);f2.cap(p1,p2,.0106,.0098,LEATHER,LD,b,k=.003,layer='f%d'%i);f2.cap(p2,p3,.0096,.0082,LEATHER,LD,b,k=.003,layer='f%d'%i);f2.box((p0+p1)/2-inn*.0098,(.0075,L*.36,.003),STEEL,S1,b,R=along(p0,p1,-inn),r=.002,layer='fp%d'%i,k=.002)
-        t0=H+D*.03+fr*.04+inn*.006;t1=t0+nz(D*.7+fr*.5+inn*.55)*.045;t2=t1+nz(D*.55-fr*.1+inn*.8)*.034;f.cap(t0,t1,.0148,.0122,LEATHER,LD,'ha'+n,k=.01,layer='g');f.cap(t1,t2,.0122,.0098,LEATHER,LD,'ha'+n,k=.004,layer='g')
+            f2.cap(p0,p1,.0118,.0108,CLOTH,LD,b,k=.004,layer='f%d'%i);f2.cap(p1,p2,.0106,.0098,CLOTH,LD,b,k=.003,layer='f%d'%i);f2.cap(p2,p3,.0092,.0078,SKIN,SK,b,k=.003,layer='f%d'%i);f2.box((p0+p1)/2-inn*.0098,(.0075,L*.36,.003),STEEL,S1,b,R=along(p0,p1,-inn),r=.002,layer='fp%d'%i,k=.002)
+        t0=H+D*.03+fr*.04+inn*.006;t1=t0+nz(D*.7+fr*.5+inn*.55)*.045;t2=t1+nz(D*.55-fr*.1+inn*.8)*.034;f.cap(t0,t1,.0148,.0122,CLOTH,LD,'ha'+n,k=.01,layer='g');f.cap(t1,t2,.0116,.0094,SKIN,SK,'ha'+n,k=.004,layer='g')
     # ---- belt, buckle, pouches
     f=piece('belt',1.4,.0036);f.tube((0,1.035,.0),(0,1.078,.0),.172,.166,LEATHER,LE,'hips',t=.0085,sz=.86,layer='m')
     f.ell((0,1.055,0),(.166,.017,.142),LEATHER,LD,'hips',layer='m',k=.004)# the lining: no hole is seen when the waist turns
