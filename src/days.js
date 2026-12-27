@@ -11,7 +11,7 @@ import {flameG,flameM} from './world.js';
 import {goal,noGoal} from './goal.js';
 import {foley} from './foley.js';
 import {makeCast,NAME,SIT} from './cast.js';
-import {TALKS,WORK,NIGHT,GIVE,PLACE} from './daytalk.js';
+import {TALKS,WORK,NIGHT,GIVE,PLACE} from './daytalk.js';import {N as NARR} from './narr.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),{sin,cos,atan2,hypot,PI,min,max,abs,floor,round,random}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 // ---- the ring: a gate towards the hills and fifteen lengths of stakes
 export const R=25,A0=2.885,N=15,GW=.11,W=(2*PI-2*GW)/N;
@@ -145,14 +145,14 @@ export function makeDays(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
   watch(){toBeds();const a=A0+PI,[x,z]=at(a+.1,R-4.6);X.fade();h.set(x,H(x,z),z);S.camYaw=a;const o=who('gunnar');put(o,...at(a+.2,R-3.6),a);talk('watch',()=>{prog.on=1;t=0;X.banner('Смотри в темноту. Увидишь огни, бей в колокол')})},
   night(){S.hp=X.maxHp();if(D.d===1){home();guard(()=>{X.banner('Их немного. Не дай им войти в деревню');X.talk(...NIGHT.start[1])})}else if(D.d===2){for(const o of men)if(fighter(o)&&o.id!=='gunnar')o.g.visible=true;if(!foes().length){home();wave()}X.banner('Они обходят частокол! К дому рыбака!');X.talk(...NIGHT.start[2])}else{over=1;home();wave();X.sfx('horn',.6,.55,.1);bell();goal('Удержи Сольвик',{now:1,then:()=>{if(st==='night')X.talk(...NIGHT.start[3])}})}},
   oath(){X.fade();film(8,17,next)},
-  rest(){for(const o of men)o.g.visible=o.id==='gunnar'||o.id==='halli';const o=who('gunnar'),q=who('halli'),[x,z]=at(A0+.12,R-4);put(o,x,z,A0+PI);q&&put(q,...at(A0-.08,R-2.6),A0);h.set(...at(A0+.1,R-6)[0]?[at(A0+.1,R-6)[0],0,at(A0+.1,R-6)[1]]:[0,0,0]);h.y=H(h.x,h.z);talk('rest',()=>{noGoal();dim(NIGHT.bed,next)})},
+  rest(){for(const o of men)o.g.visible=o.id==='gunnar'||o.id==='halli';const o=who('gunnar'),q=who('halli'),[x,z]=at(A0+.12,R-4);put(o,x,z,A0+PI);q&&put(q,...at(A0-.08,R-2.6),A0);h.set(...at(A0+.1,R-6)[0]?[at(A0+.1,R-6)[0],0,at(A0+.1,R-6)[1]]:[0,0,0]);h.y=H(h.x,h.z);talk('rest',()=>{noGoal();dim(NARR.sleep3,next)})},
   rope(){film(17,99,next)},
   break(){over=0;S.hp=X.maxHp();hang();const u=gt.userData;u.cut=1;u.a=1.75;u.y=-2.8;unbox(0);const dq=door(4,1.2);for(const o of men){o.safe=0;o.gone=0;o.g.visible=true;o.dead_=0;const [x,z]=door(HOME[o.id]??1,1.6,rnd(-2,2));if(fighter(o)&&o.id!=='ulf')put(o,...at(STAND[o.id][0]*.4+A0*.6,R-7));else put(o,x,z)}for(const k of['ulf','halli']){const o=who(k);if(o){put(o,...at(A0+(k==='ulf'?-.05:.09),R-(k==='ulf'?1.2:3.4)),1);o.dead_=1;o.dt_=2;o.lain=1;o.cp={prone:{u:0}}}}const q=who('gunnar');if(q)q.g.visible=false;const f=who('frida');if(f)f.mortal=1;home();goal('Задержи их, пока дети бегут к погребу',{now:1});X.talk(...NIGHT.start[4]);X.sfx('horde',.8,1,.05);for(let i=0;i<6;i++)spawn(i===3?'brute':'walk',A0+rnd(-.08,.08),R+3+i*1.5,{torch:i%2===0})},
   back(){for(const z of foes())X.gone(z);film(27.4,38.6,()=>close())}};
  // ---- a pause in the dark: he sleeps
  function dim(text,then){const b=A.black();let q=0,said=0;b.style.transition='opacity .8s';const cn=A.play({men:[A.me],T:4.6,run(dt){q+=dt;b.style.opacity=q<3.9?1:0;if(!said&&q>.9){said=1;text&&X.talk(...text)}if(q>4.6)cn.end()},off(){b.remove()},end(){if(q<0)return;q=-9;A.stop(cn);cine_=0;b.style.opacity=0;setTimeout(()=>b.remove(),900);then()}});cine_=1}
  // ---- the guard sees them first
- function guard(then){const o=who('gunnar'),a=A0+.05,[x,z]=at(a,R-2.6);put(o,x,z,a);wave();let q=0,b=0;const cn=A.play({men:[A.me,o],T:9,run(dt){q+=dt;A.noHammer();A.me.g.visible=false;const p=o.g.position,k=sm(q/6);o.cp=q<5.6?HM.hold(o.hd,dt,{ready:q>3.6?1:0,sp:0,ph:0}):{w:1,ax:[-2.6,-2.5+.3*sin(q*14)],az:[-.3,.3],el:[-.4,-.4],tilt:-.1,hx:-.2,jaw:.9};o.g.rotation.y=a+(q<3?.5*sin(q*.9):q>5.6?PI*sm((q-5.6)/.4):0);foeAnim(o,dt,{});tools(o,dt);light();if(q>5.8&&!b){b=1;bell();X.talk(NIGHT.wake)}
+ function guard(then){const o=who('gunnar'),a=A0+.05,[x,z]=at(a,R-2.6);put(o,x,z,a);wave();let q=0,b=0;const cn=A.play({men:[A.me,o],T:9,run(dt){q+=dt;A.noHammer();A.me.g.visible=false;const p=o.g.position,k=sm(q/6);o.cp=q<5.6?HM.hold(o.hd,dt,{ready:q>3.6?1:0,sp:0,ph:0}):{w:1,ax:[-2.6,-2.5+.3*sin(q*14)],az:[-.3,.3],el:[-.4,-.4],tilt:-.1,hx:-.2,jaw:.9};o.g.rotation.y=a+(q<3?.5*sin(q*.9):q>5.6?PI*sm((q-5.6)/.4):0);foeAnim(o,dt,{});tools(o,dt);light();if(q>4.7&&!b){b=1;X.talk(NARR.guard[0])}if(q>5.8&&b<2){b=2;bell()}
     if(q<5.6){const [cx,cz]=at(a+.09-.03*k,R-5.4+.7*k);cam.position.set(cx,H(cx,cz)+1.95,cz);cam.lookAt(v.set(...(e=>[e[0],H(...e)+1.3,e[1]])(at(a-.02,R+9))))}else{const [cx,cz]=at(a-.05,R-5.1);cam.position.set(cx,H(cx,cz)+1.5,cz);cam.lookAt(v.set(p.x,p.y+1.45,p.z))}cam.updateMatrixWorld();if(q>8.4)cn.end()},off(){},end(){if(q<0)return;if(!b){bell()}q=-99;A.stop(cn);cine_=0;o.cp=null;X.fade();then()}});cine_=1}
  function bell(){for(let i=0;i<4;i++)X.after(i*.65,()=>X.sfx('clang',.9-i*.1,.32,.1))}
  // ---- the pictures of betray.js, with this wall and this gate
