@@ -13,6 +13,10 @@ import {ShaderPass} from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
 export const V=(x,y,z)=>new THREE.Vector3(x,y,z),rand=(a,b)=>a+Math.random()*(b-a);
 const canvas=document.getElementById('c');
+// a device with little memory (iPhone, iPad, or one that says 4 GB or less; game.html finds it): big pictures made in the page are let go of
+// by the page once the video card has them. They are never read again, only drawn; a lost video card would draw them blank
+export const TIGHT=!!window.BK_TIGHT;
+if(TIGHT){const d=Object.getOwnPropertyDescriptor(THREE.Texture.prototype,'needsUpdate');Object.defineProperty(THREE.DataTexture.prototype,'needsUpdate',{set(v){d.set.call(this,v);const i=this.image;if(v&&!this.keep&&i&&i.data&&i.data.BYTES_PER_ELEMENT===1&&i.width*i.height>=512*512)this.onUpdate=()=>{const j=this.image;if(j&&j.data)this.image={width:j.width,height:j.height,data:null};this.onUpdate=null}},get(){return d.get?d.get.call(this):undefined},configurable:true})}
 export const R=new THREE.WebGLRenderer({antialias:matchMedia('(pointer:coarse)').matches,canvas,powerPreference:'high-performance'});
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.shadowMap.enabled=true;R.shadowMap.type=matchMedia('(pointer:coarse)').matches?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 if(!matchMedia('(pointer:coarse)').matches){

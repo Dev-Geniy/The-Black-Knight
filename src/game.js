@@ -1897,7 +1897,7 @@ async function warmUp(say){if(window.__pause)return;window.__pause=true;const t0
   gun.visible=false;nuke.clear();FX.clear();for(const o of junk)scene.remove(o);clearAll();S.sides=1;
   if(performance.now()-t0<top)try{room.g.visible=true;roomLight(true);cam.position.set(0,3,15);cam.lookAt(0,2,-10);draw();await nap();cam.position.set(6,4,-19);cam.lookAt(7,1,-27);draw()}catch(e){console.warn(e)}finally{room.g.visible=false;roomLight(false)}say(1);
   cam.position.copy(cp);cam.quaternion.copy(cq);cam.updateMatrixWorld();menuPos.set(0,0,0);last=performance.now();window.__pause=false;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}
-window.WARM=warmUp;window.DRESS=async(nap,say)=>{await fillKing(phone||gp('hero')<2);await fillProps();await dressArmy(phone||gp('foes')<1?1024:2048);await dressLady(phone?1024:2048);await dressConsort(phone?1024:2048);await dressAll(phone||gp('foes')<1,nap,say)};
+window.WARM=warmUp;window.DRESS=async(nap,say)=>{await fillKing(phone||gp('hero')<2);await fillProps();await dressArmy(window.BK_TIGHT?512:phone||gp('foes')<1?1024:2048);await dressLady(phone?1024:2048);await dressConsort(phone?1024:2048);await dressAll(phone||gp('foes')<1,nap,say)};
 // ===== talk: Enter opens a line, ready phrases are one tap away
 const PHRASES=['Ко мне!','Враги прорвались!','Копим монеты','Я у портала','Готов к бою','Отлично!'],FEED=[];
 function feed(t,c){FEED.push([t,c,performance.now()]);if(FEED.length>6)FEED.shift();feedDraw()}
