@@ -49,7 +49,8 @@ export function level(at,gr){const V=new Map(),g=U.tG.value.image.data,box=[];fo
  for(const [i0,i1,j0,j1] of box)for(let j=j0-1;j<=j1+1;j++)for(let i=i0-1;i<=i1+1;i++){const k=j*N+i,gx=(hg[k+1]-hg[k-1])/6,gz=(hg[k+N]-hg[k-N])/6,l=1/Math.sqrt(1+gx*gx+gz*gz),e=v=>Math.sign(v)*Math.sqrt(Math.abs(v))*.5+.5;if(!V.has(k))V.set(k,[k,hg[k],P[k],SL[k],g[k*4],g[k*4+1],g[k*4+2],g[k*4+3]]);SL[k]=Math.min(255,Math.hypot(gx,gz)*64);g[k*4]=e(-gx*l)*255;g[k*4+1]=e(-gz*l)*255;g[k*4+3]=P[k]*17}
  U.tG.value.needsUpdate=true;was={v:[...(was?was.v:[]),...V.values()],at:[...(was?was.at:[]),...at.map(a=>[a[0],a[1],a[3]+8])]};if(gr)for(const a of at)gr.redo(a[0],a[1],a[3]+8)}
 // ---- the ground: pictures
-const tex=(a,n,f,t,lin=true)=>{const q=new THREE.DataTexture(a,n,n,f,t);q.magFilter=q.minFilter=lin?THREE.LinearFilter:THREE.NearestFilter;q.needsUpdate=true;return q};
+// keep: the island changes these maps while it stands (a castle site levels the ground), so on a small phone they keep their bytes after upload
+const tex=(a,n,f,t,lin=true)=>{const q=new THREE.DataTexture(a,n,n,f,t);q.keep=true;q.magFilter=q.minFilter=lin?THREE.LinearFilter:THREE.NearestFilter;q.needsUpdate=true;return q};
 const pic=s=>new Promise((r,x)=>{const i=new Image();i.onload=()=>r(i);i.onerror=x;i.src=s});
 function layers(imgs,n){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true}),d=new Uint8Array(n*n*4*imgs.length);imgs.forEach((m,k)=>{x.drawImage(m,0,0,n,n);d.set(x.getImageData(0,0,n,n).data,k*n*n*4)});const t=new THREE.DataArrayTexture(d,n,n,imgs.length);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=phone?2:4;t.needsUpdate=true;return t}
 let LQ=phone;export const low=v=>{LQ=v||phone};
