@@ -150,6 +150,14 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n;let G=GAIT[n];const p=z.
     if(n==='bomber')for(const i of[0,1])az[i]+=(i?1:-1)*.22;
     if(n==='gold'){const cw=1-cl(go*1.6);cr+=.1*cw;tilt+=.25*cw;for(const i of[0,1]){ax[i]-=.35*cw;el[i]-=.6*cw}}
     if(n==='shaman'){tilt+=.12;hx+=.1}
+    // standing still each kind waits in its own way: the dead one lolls its head and twitches, the runner bounces low on its toes and flexes its claws,
+    // the brute's chest heaves, the shaman mutters with its free hand raised, the armoured man stands square
+    {const id=hit?0:max(0,1-go*3);if(id>.01){
+     if(n==='walk'){hx+=(.2*sin(t*.4)+.25*max(0,sin(t*2.7+b.sd))**12)*id;tz+=.08*sin(t*.33)*id}
+     if(n==='run'){cr+=(.08+.03*sin(t*5.2))*id;tilt+=.2*id;for(const i of[0,1]){ax[i]-=.4*id;el[i]-=(.7+.25*sin(t*3.1+i*1.7))*id}}
+     if(n==='brute'||n==='chief'){const hv=.5+.5*sin(t*1.9);tilt-=.05*hv*id;for(const i of[0,1])az[i]+=(i?1:-1)*.06*hv*id}
+     if(n==='shaman'){ax[0]-=(.9+.12*sin(t*2.3))*id;el[0]-=.8*id;jaw=max(jaw,.15*abs(sin(t*6.1))*id)}
+     if(n==='armor'){hx*=1-.6*id}}}
     if(n==='brute'||n==='troll'||n==='giant')for(const i of[0,1])az[i]+=(i?1:-1)*.1
     if(stun){tilt+=.25+.08*sin(t*5);tx+=.1*sin(t*3.1);tz+=.16*sin(t*2.3);ax=[-.1,-.2];hx+=.45;jaw=.5;cr+=.06;RT.y-=.06}
     // blows
