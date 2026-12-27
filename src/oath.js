@@ -4,7 +4,7 @@ import * as THREE from 'three';import {Lamp} from './lamps.js';
 import {zombieModel,foeAnim,boneAt,BONE} from './foes.js';
 import {Kit,B,C,T,planar,stoneTex,stoneN,rockTex,rockN,woodTex,woodB,metalTex,metalN,flameG,flameM} from './world.js';
 import {makeTrail} from './blood.js';
-import {boulder} from './rock.js';
+import {boulder} from './rock.js';import {told} from './narr.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=x=>x<0?0:x>1?1:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},{sin,cos,PI,max,min,random,hypot}=Math,rnd=(a,b)=>a+random()*(b-a);
 const SEAT=-5.2;
 // [from, to, camera from, camera to, look from, look to]
@@ -51,7 +51,7 @@ export function makeOath(X,o_={}){const {scene,cam,fx}=X,O=V(-2100,620,-2060),g=
  const LEG=/^(hips|spine|thg|shn|ft|toe|kc|ts|fa1|fa2|fa3|cul|chain|dag|pouch|rod)/,HEAD=/^(head|neck|gor)/;let on=3;const show=n=>{on=n;K.off=n>2?null:b=>n===1?!LEG.test(b):HEAD.test(b);K.head.visible=n>=3;for(const c of[K.cape,K.tab])if(c)c.visible=n>=2};
  const clank=(p,n)=>{X.sfx('clang',.8,p,.04);X.beep(58,.3,'sine',.3,.6);shake=.2;const y=[.6,1.4,2][n-1];X.FX.sparks(V(O.x,O.y+y,O.z-2.6),20,[2.2,.5,.3],4,.12,.4);X.flashAt(V(O.x+.8,O.y+y,O.z-1.8),18,0xff5a30)};
  const smoke=(n,y0,y1,c=0x0c0808)=>{for(let i=0;i<n;i++){const a=rnd(0,6.28),r=rnd(.1,.6);fx.push({o:X.puff(V(O.x+sin(a)*r,O.y+rnd(y0,y1),O.z-3+cos(a)*r),c,rnd(.22,.5),.42),t:rnd(.4,.9),s:.5,mat:1,v:V(-sin(a)*.4,rnd(.3,1),-cos(a)*.4)})}};
- const cues=[[1,()=>X.sfx('door',.35,.5,.1)],[6.6,()=>X.beep(46,.5,'sine',.3,.7)],[8.8,()=>X.sfx('chain',.4,.6,.05)],...[11.9,12.35,12.8,13.15,13.45,13.7,13.9,14.05].map((q,i)=>[q,()=>snap(CH[[4,5,2,3,0,1,6,7][i]])]),[15.2,()=>{X.sfx('roar',.35,.4,.05);X.banner('Он надевает доспехи по частям')}],[16.6,()=>{me.g.visible=false;f.sit=false;kg.position.set(0,.05,-3);K.resetCloth&&K.resetCloth();show(1);smoke(26,.2,2.2);clank(.55,1)}],[18.4,()=>{show(2);smoke(20,.9,2.2);clank(.65,2)}],[20.1,()=>{show(3);smoke(16,1.6,2.3);clank(.8,3)}],[21.6,()=>{blk.style.opacity=1;black=1}],[24.2,()=>{black=0;blk.style.transition='opacity .12s';blk.style.opacity=0;K.eyes.tint(1.7,.15,.08);K.eyes.flare(5);X.sfx('roar',.6,.5,.1);shake=.25;X.beep(50,.8,'sine',.35,.5);X.talk('Из-под шлема идёт дым. Вспыхивает красный глаз.','«Я не чувствую ничего. Кроме клятвы».')}]];
+ const cues=[[1,()=>X.sfx('door',.35,.5,.1)],[6.6,()=>X.beep(46,.5,'sine',.3,.7)],[8.8,()=>X.sfx('chain',.4,.6,.05)],...[11.9,12.35,12.8,13.15,13.45,13.7,13.9,14.05].map((q,i)=>[q,()=>snap(CH[[4,5,2,3,0,1,6,7][i]])]),[15.2,()=>{X.sfx('roar',.35,.4,.05);X.banner('Он надевает доспехи по частям')}],[16.6,()=>{me.g.visible=false;f.sit=false;kg.position.set(0,.05,-3);K.resetCloth&&K.resetCloth();show(1);smoke(26,.2,2.2);clank(.55,1)}],[18.4,()=>{show(2);smoke(20,.9,2.2);clank(.65,2)}],[20.1,()=>{show(3);smoke(16,1.6,2.3);clank(.8,3)}],[21.6,()=>{blk.style.opacity=1;black=1}],[24.2,()=>{black=0;blk.style.transition='opacity .12s';blk.style.opacity=0;K.eyes.tint(1.7,.15,.08);K.eyes.flare(5);X.sfx('roar',.6,.5,.1);shake=.25;X.beep(50,.8,'sine',.35,.5)}],...told(l=>X.talk(l),'oath',1,7.4,20.9)];
  chains(.016);const lamps_=[shaft,cold,warm,eye],lit_=v=>{for(const l of lamps_)l.visible=v};if(o_.wait){lit_(false);me.g.visible=false;trail.clear()}
  return{
   // the hall while he only crawls through it: the chains hang, the armour sits and does not breathe

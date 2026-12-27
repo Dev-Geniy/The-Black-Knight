@@ -9,7 +9,7 @@ import {makeEpilogue} from './epilogue.js';import {fetchGlb} from './glb.js';
 import {credits} from './credits.js';import {after8} from './act8talk.js';
 import * as THREE from 'three';import {Lamp} from './lamps.js';
 import {PEOPLE} from './folk.js';
-import {trophyModel,trophyLive,TROPHY} from './trophy.js';
+import {trophyModel,trophyLive,TROPHY} from './trophy.js';import {N as NARR} from './narr.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},rnd=(a,b)=>a+Math.random()*(b-a),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),{sin,cos,hypot,PI,min,max,abs}=Math;
 const C=[-300,770],Y=182.5,R=58,GIFTS=['troll','queen','raven','sand','siren','root','dragon'];
 const SAY=['Ты носишь мои доспехи, сын. Я узнал их шаг ещё наверху.','Я сделал это, чтобы никто больше не умер.','Каждый из семи служил мне, любил меня или был мною проклят.','Посмотри, сколько умерло. И всё равно ты пришёл.','Твоя мать звала меня по имени. Я его забыл.','Земля держит меня крепче корней. Отпусти, сын.','Огонь. Это последнее, что у меня осталось.'];
@@ -97,10 +97,9 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
   if(S.druids)L.push('Сольвейг вернулась домой. Арне больше не отходит от сестры ни на шаг.');if(S.memory)L.push('Имена на камне памяти никто больше не стирает.');if(S.walked)L.push('Рыбаки спят спокойно: море больше никого не зовёт.');
   if(k>1&&alive.find(p=>p.id==='ingrid'))L.push(k===3?'Ингрид напевает ту самую песню. Слова она вспомнила.':'Ингрид поёт у костра. Её слушают молча.');
   L.push(...after8(S,k));if(k>1)L.push(k===2?'Жители отстроили Сольвик, и князь работает в кузнице вместе с ними.':'В Сольвике рассказывают о князе, который ушёл в огонь, чтобы тьма ушла с ним.');return L}
- function epilogue(k){const A={1:['Эйрик забрал силу отца. Семь трофеев срослись в корону у него на голове.','Он стал девятым чудовищем острова. Орда склонилась перед ним.','В тронном зале, на подлокотнике, лежит деревянная игрушка дракона.'],
-   2:['Эйрик убил отца и плакал над ним.','Кольцо вернулось в море, зеркальце в болото, семечко в землю. Каждый трофей вернулся туда, откуда его взяли.','Он стал князем крестьян и Лиги Теней. Дракончик спит у кузницы.'],
-   3:['Эйрик шагнул в лаву вместе с доспехами. Тьма ушла с острова, и земля зацвела.','Из всех трофеев осталось только сердце-семя. Из него вырос сад Сигрид.']}[k],Z={1:'Тора, много лет спустя: «Когда-то он ковал подковы».',2:'Конец. Князь Сольвика жив.',3:'У кузницы в Сольвике стоят Ульф, Асне и Лив. То ли это мир без проклятия, то ли то, что Эйрик видел, уходя.'}[k];
-  const lines=[...A,...people(k),Z],E=makeEpilogue(k,{...X,...X.film,lost:id=>((S.folk||{}).gone||[]).includes(id)||((S.folk||{}).dead||[]).includes(id)},lines),L0=[X.film.sun.intensity,X.film.hemi.intensity];S.ashOn=0;S.bossOn=0;X.fade();
+ // the narrator begins and closes the tale, between his words the people are told of in writing
+ function epilogue(k){const A=NARR['end'+k];
+  const lines=[...A.slice(0,-1),...people(k),A[A.length-1]],E=makeEpilogue(k,{...X,...X.film,lost:id=>((S.folk||{}).gone||[]).includes(id)||((S.folk||{}).dead||[]).includes(id)},lines),L0=[X.film.sun.intensity,X.film.hemi.intensity];S.ashOn=0;S.bossOn=0;X.fade();
   const c={e:E,men:E.men,t:0,T:E.T,run(dt){if(!E.step(dt))c.end()},off(){E.end();[X.film.sun.intensity,X.film.hemi.intensity]=L0},end(){if(X.film.now()!==c)return;X.film.play(null);c.off();X.fade();finish();credits(()=>{})}};X.film.play(c)}
  function finish(){st='done';ended=true;for(const o of troph)scene.remove(o);troph=[];hero.visible=true;if(g)g.visible=false;f.down=0;if(z){const i=X.zombies.indexOf(z);if(i>=0)X.zombies.splice(i,1);scene.remove(z.g);z=null}S.ashOn=0;S.bossOn=0;ground(false);crust.visible=false;S.crust=0;lamp.intensity=0;
   const u=crustM.userData.u;if(u)u.uHeat.value=0;X.home();X.save();X.quest&&X.quest()}
