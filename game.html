@@ -412,6 +412,9 @@ body.isle.touch #jump{display:block;right:calc(20px + env(safe-area-inset-right)
 body.isle.touch #map{display:inline-flex!important;align-items:center}#islefound{white-space:nowrap}#islehud::before{content:'';position:fixed;inset:0 0 auto 0;height:150px;background:linear-gradient(#0a0608a6,#0a060859 45%,#0000);pointer-events:none;z-index:-1}body.smith #isleres,body.day1 #dash{display:none!important}@media (max-width:620px){#islemap .ihead{gap:4px 10px;flex-wrap:wrap;height:auto;position:relative;padding-right:56px;box-sizing:border-box;min-height:50px;align-content:center}#islemap .ihead button{position:absolute;right:0;top:0}#islefound{font-size:13px}#islemap h2{font-size:17px}}
 @media (orientation:landscape) and (max-height:560px){.touch #isletip{top:auto;bottom:14px;max-width:calc(100vw - 300px);font-size:14px}#islebig{top:26%;font-size:34px}}
 body:not(.isle) :is(#islebig,#isletip){display:none}
+body.olga:not(.inroom):not(.mapopen) :is(#cross,#ammo){display:block!important}
+body.olga.touch #cross,body.olga :is(#gren,#dash,#swap,#jump,#duck){display:none!important}
+body.olga #air{font-weight:700}
 body.isle.unarmed :is(#right,#swap,#reload,#zoomb,#cross,#ammo){display:none!important}body.isle.bound :is(#dash,#jump){display:none!important}#hitb,#fistb,#fistb .g2,body.fists #fistb .g1{display:none}body.fists #fistb .g2{display:block}body.touch.mayfist:not(.building):not(.mapopen):not(.nuking):not(.aiming):not(.film) #fistb{display:grid!important;place-items:center;width:calc(48px*var(--ts,1))!important;height:calc(48px*var(--ts,1))!important;right:calc(56px + 116px*var(--ts,1) + env(safe-area-inset-right))!important;bottom:calc(190px*var(--ts,1) + env(safe-area-inset-bottom))!important}body.bare :is(#right,#swap,#reload,#zoomb){display:none!important}body.touch.bare:not(.building):not(.mapopen):not(.nuking) #hitb{display:grid!important;place-items:center;width:calc(92px*var(--ts,1))!important;height:calc(92px*var(--ts,1))!important;right:calc(24px + env(safe-area-inset-right))!important;bottom:calc(62px*var(--ts,1) + env(safe-area-inset-bottom))!important}body.touch.bare #hitb svg{width:52%;height:52%}#hitb.hold{filter:brightness(1.5)}#grabb,#grabb .g2,body.holds #grabb .g1{display:none}body.holds #grabb .g2{display:block}body.touch.bare:not(.building):not(.mapopen):not(.nuking) #grabb{display:grid!important;place-items:center;width:calc(66px*var(--ts,1))!important;height:calc(66px*var(--ts,1))!important;right:calc(34px + 92px*var(--ts,1) + env(safe-area-inset-right))!important;bottom:calc(48px*var(--ts,1) + env(safe-area-inset-bottom))!important}body.holds #jump svg{transform:rotate(180deg)}
 /* the battle for the castle: the fist lies where the stick of the aim was, the hand beside the dash */
 body.touch.bare:not(.isle):not(.building):not(.mapopen):not(.nuking) #hitb{right:calc(var(--e) + var(--sr))!important;bottom:calc(var(--e) + var(--sb))!important}
@@ -660,7 +663,7 @@ BOOT(.03);
 <script>
 // the game itself is one big file: it is fetched here, so that the progress is real
 window.ISLEV='f8f20530c2';window.ISLEN=6411064;
-(async()=>{const V='a921150a3f',ALL=64299152,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const V='84e0ac9fea',ALL=64323217,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const cfg=add('config.js?v='+Math.floor(Date.now()/3e5)).catch(()=>{});
 const names=[[.08,'Меч входит в горн'],[.3,'Огонь лижет сталь'],[.52,'Руны пробуждаются']];
 // a silent line for 20 seconds counts as a break

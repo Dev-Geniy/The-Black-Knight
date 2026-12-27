@@ -10,7 +10,7 @@ import {STAGE,makeSwirl,makePanel} from './fitting.js';
 import {makeClothes,paintOf,uniforms,LOOKS,tidy} from './wardrobe.js';
 import DATA from './foes/consort.json';
 const {sin,cos,abs,min,max,hypot,PI,exp,sqrt,atan2,random,floor}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=x=>{x=cl(x);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,wr=a=>atan2(sin(a),cos(a)),rnd=(a,b)=>a+random()*(b-a),pick=l=>l[random()*l.length|0];
-const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),SC=1.12;
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);export const SC=1.12;
 
 // ===== her look
 const PU=uniforms(),LOOK=LOOKS();
@@ -57,11 +57,16 @@ const ST={clasp:{h:.62,y:-.05,t:.05,l:0,k:.03,f:[[.050,-.010,.12,0],[.056,.095,.
  aim:{h:-.35,y:.34,t:-.10,l:0,k:.02,f:[[.11,-.12,.40,0],[.07,.13,.05,0]]},low:{h:.3,y:.12,t:-.05,l:0,k:.03,f:[[.10,-.08,.30,0],[.07,.10,.05,0]]}};
 
 // ===== the revolver: blued steel, a grip of bone, gold on the frame
-function revolver(){const g=new THREE.Group(),st=new THREE.MeshStandardMaterial({color:0x2c323c,metalness:.92,roughness:.30,envMapIntensity:1.4}),au=new THREE.MeshStandardMaterial({color:0xd0a040,metalness:.95,roughness:.32,envMapIntensity:1.3}),bn=new THREE.MeshStandardMaterial({color:0xe6d8bc,roughness:.5});
+export function revolver(){const g=new THREE.Group(),st=new THREE.MeshStandardMaterial({color:0x2c323c,metalness:.92,roughness:.30,envMapIntensity:1.4}),au=new THREE.MeshStandardMaterial({color:0xd0a040,metalness:.95,roughness:.32,envMapIntensity:1.3}),bn=new THREE.MeshStandardMaterial({color:0xe6d8bc,roughness:.5});
   const add=(G,m,x,y,z,rx=0)=>{const o=new THREE.Mesh(G,m);o.position.set(x,y,z);o.rotation.x=rx;o.castShadow=true;g.add(o);return o},Cy=(a,b,l,n=14)=>new THREE.CylinderGeometry(a,b,l,n);/* +z the barrel, +y up */
   add(Cy(.0085,.0095,.17,10),st,0,.050,.135,PI/2);add(Cy(.0105,.0105,.010,10),au,0,.050,.216,PI/2);add(new THREE.BoxGeometry(.005,.010,.16),st,0,.060,.13);add(new THREE.BoxGeometry(.004,.010,.012),au,0,.067,.205);const dr=add(Cy(.0205,.0205,.044,12),st,0,.045,.030,PI/2);for(let i=0;i<6;i++){const a=i*PI/3,o=new THREE.Mesh(Cy(.0045,.0045,.045,6),au);o.position.set(sin(a)*.0195,0,cos(a)*.0195);dr.add(o)}
   add(new THREE.BoxGeometry(.016,.012,.085),st,0,.070,.015);add(new THREE.BoxGeometry(.018,.022,.075),au,0,.020,.022);add(new THREE.BoxGeometry(.018,.050,.018),st,0,.042,-.012);add(new THREE.BoxGeometry(.007,.024,.010),st,0,.078,-.022,-.5);add(new THREE.TorusGeometry(.0135,.0025,6,14),st,0,.002,.030).rotation.y=PI/2;
   add(new THREE.CapsuleGeometry(.0135,.062,4,10),bn,0,-.018,-.016,.22);add(new THREE.SphereGeometry(.0145,10,8),au,0,-.060,-.026);g.traverse(o=>{if(o.isMesh)o.frustumCulled=false});return{g,dr,tip:V(0,.050,.225)}}
+
+// the grip lies across the closed hand, the barrel looks where the fingers of the arm point
+export function gripOf(g){const D=LADY.SIDE[1].D,up=V(0,0,1);g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(up,D).normalize(),up,D.clone().normalize()))}
+// what olga.js takes for her body in the field
+export {KIT as QKIT,POSE as QPOSE,ST as QST};export const QSHUT=DATA.shut,QFACE=a=>PU.uF.value.set(...a);
 
 // a small book in a red binding, open in her hands
 function book(){const g=new THREE.Group(),pg=new THREE.MeshStandardMaterial({color:0xe8dcc0,roughness:.95}),cv=new THREE.MeshStandardMaterial({color:0x5a1018,roughness:.7});for(const s of[-1,1]){const a=new THREE.Mesh(new THREE.BoxGeometry(.098,.016,.145),pg),c=new THREE.Mesh(new THREE.BoxGeometry(.106,.005,.158),cv);a.position.set(s*.049,.012,0);c.position.set(s*.052,0,0);const h=new THREE.Group();h.rotation.z=s*.20;h.add(a,c);g.add(h)}g.visible=false;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});return g}
@@ -104,6 +109,13 @@ const SAY={
  hurt:['Не смей умирать. Я только привыкла быть королевой.','Ты ранен! Назад, ко мне. Это приказ.','Эй, эти шрамы я не заказывала!','Держись. Чёрное мне идёт, но вдовой не хочу.','Береги себя. Второго такого мне не найти.'],
  bye:['Уже уходишь? Я запомню и отомщу. Нежно.','Иди, мой герой. И оглянись, я смотрю.','Не задерживайся. Ждать я умею, но не люблю.','Беги, беги. Со спины ты тоже хорош.'],
  won:['Ты победил. Я и не сомневалась. Почти.','Целый? Дай посмотрю. Нет, ближе.','Мой победитель. Умойся и сразу ко мне.','За такую победу положена награда. Угадай какая.'],
+ // she goes with the king (olga.js, mate.js): called, let go, back on her feet, he looks out of her eyes, her copies come, a foe is too close
+ mcome:['Иду. Только не беги, я на каблуках.','Веди, мой король. Револьвер со мной.','Наконец-то позвал. Я уже хотела обидеться.'],
+ mbye:['Возвращаюсь к себе. Не скучай долго.','Я в замок. Постучишь.'],
+ mup:['Я снова рядом. На чём мы остановились?','Пустяки. Платье жаль больше.'],
+ swap:['Так вот как ты на меня смотришь.','Стреляем вместе, мой король.','Осторожно с причёской.'],
+ copies:['Одной меня им мало? Держите трёх.','Нас трое. Кому теперь повезёт?','Любуйтесь. Недолго.'],
+ close:['Слишком близко. Мы не представлены.','Руки прочь от платья!'],
  // he is in the body of his sister: no word of love
  her:['Береги себя в чужом теле, мой король. Доспехи я постерегу.','Возвращайся в доспехи. Мне непривычно говорить с тобой так.']};
 export const QSAY=SAY;
@@ -136,8 +148,7 @@ const GO=1.05,STEP=1.02,POSTX=5,DOOR=[0,6.5],SEE=34,SHY=5.5;
 // X: S, hero, room, scene, cam, zombies, FX, sfx, chest(z), hit(z,n), power(), clear(a,b), on(): may she be here at all, war(): does she go out to shoot
 export function makeConsort(X){const {S,hero,room,scene,cam,zombies}=X,L=LADY,{B}=L,O=makeBody(room.g,{scale:SC,kit:KIT,far:()=>[7,15],hung:()=>{O.write(M.pose(0,o));O.gown.step(0,0,null)}}),M=makeStand(O,{pose:POSE,st:ST,long:{lock:7,heart:7,hip:8},hail:'curtsey',bag:['clasp','rest','hip','heart','lock'],first:'clasp',shut:DATA.shut,lid:.13,drop:.009}),g=O.g,ways=makeWays(room),mouth=lips();
   const o={far:99,sit:false,look:null,own:false,walk:0,swing:[0,0],sway:0,dy:0,dz:0,step:i=>gait[i]},lk=[0,0],gait=[[0,0,0,0],[0,0,0,0]],gun=revolver(),v=V(),w=V();gun.g.visible=false;O.bones[B.swR].add(gun.g);
-  // the grip lies across the closed hand, the barrel looks where the fingers of the arm point
-  {const e=L.SIDE[1],D=e.D,up=V(0,0,1);gun.g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(up,D).normalize(),up,D.clone().normalize()))}
+  gripOf(gun.g);
   O.fin[0]=O.fin[1]=.68;O.hang();
   let mode='home',place=null,path=null,ry=0,T=0,sp=0,ph=0,seat=0,want=0,seen=false,was=false,met=0,chat=8,bore=20,gave=0,left=0,shots=6,cd=1,load=0,foe=null,pit=0,kick=0,back=0,hidden=0,kills=0,wonT=0,bySit=false,lay=0,doze=0,side=1,idle=0,stroll=false,upT=0,downT=0,words=20,readT=0,act=8;const qA=new THREE.Quaternion(),qB=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0,0,-1),V(-1,0,0),V(0,1,0))),UP=V(0,1,0),bk=book();O.g.add(bk);
   const p=V();p.set(-2.2,1.3,-12.35);place=PLACES[0];T=20;ry=place.ry;g.rotation.y=ry;
@@ -146,7 +157,7 @@ export function makeConsort(X){const {S,hero,room,scene,cam,zombies}=X,L=LADY,{B
   const swirl=makeSwirl(O.g),WKEY='bk-olga';let worn='day',fit=false,spin=0,near_=false;try{const q=JSON.parse(localStorage.getItem(WKEY)||'null');if(q){LOOK.day=tidy(q.day,LOOKS().day);LOOK.night=tidy(q.night,LOOKS().night)}}catch(e){}
   const dress=(k,quick)=>{worn=k;const f=()=>{if(O.gown)O.gown.wear(LOOK[worn])};if(quick||O.off||!O.gown)f();else{swirl.start(f);X.rustle&&X.rustle()}};
   const panel=makePanel({get:()=>LOOK,show:k=>dress(k),set(k,l){LOOK[k]=tidy(l,LOOKS()[k]);try{localStorage.setItem(WKEY,JSON.stringify(LOOK))}catch(e){}dress(k)},spin:a=>{spin+=a},zoom:()=>{near_=!near_},close:()=>fitting(false)});
-  const FIT=PLACES.find(q=>q.id==='fit'),canFit=()=>mode==='home'&&O.ready&&X.on()&&!S.she&&!S.active&&!X.net();
+  const FIT=PLACES.find(q=>q.id==='fit'),canFit=()=>!gone&&mode==='home'&&O.ready&&X.on()&&!S.she&&!S.active&&!X.net();
   function fitting(on){if(on===fit)return true;if(on){if(!canFit())return false;if(O.off||hypot(p.x-FIT.x,p.z-FIT.z)>9){p.set(-30.6,4.8,-34.1);seat=lay=doze=0;path=null;O.gown.reset()}fit=S.wardV=true;spin=0;near_=false;goto(FIT);panel.open()}else{fit=S.wardV=false;panel.close();place=FIT;T=rnd(8,14);if(worn!=='day')dress('day')}return true}
   function choose(){const h=hero.position,here=S.room&&hypot(h.x-p.x,h.z-p.z)<14;if(here&&seen&&!S.she&&random()<.4){come();if(path)return}
     let sum=0;const l=PLACES.filter(q=>q!==place).map(q=>{let k=q.w/(1+hypot(q.x-p.x,q.z-p.z)/24);if(q.id==='throne'&&S.room&&S.sit)k*=8;return[q,sum+=k]}),r=random()*sum,q=l.find(e=>r<e[1])[0];goto(q)}
@@ -171,16 +182,17 @@ export function makeConsort(X){const {S,hero,room,scene,cam,zombies}=X,L=LADY,{B
     const dx=w.x-p.x,dz=w.z-p.z,l=hypot(dx,dz);if(w.y>-50&&(foe||l<9)&&l>.3&&la<.2&&!(M.name==='read'||M.name==='readsit'&&l>3)){const a=wr(atan2(dx,dz)-ry);if(abs(a)<1.7){lk[0]=cl(a,-1.25,1.25);lk[1]=cl(atan2(p.y+1.62*SC-w.y,l),-.4,.6);o.look=lk}}o.far=99;
     O.lod();M.mind(dt,o);const arm=POSE.aim[1];{const a=pit-kick*.45,c=cos(a),s=sin(a);arm[1]=.185-.455*s;arm[2]=.455*c;arm[4]=c;arm[5]=s;arm[7]=-s;arm[8]=c}kick=max(0,kick-dt*5);
     let b=0;for(let r=min(dt,.1);r>1e-5;r-=1/60)b=M.pose(min(r,1/60),o);const G=gun.g.visible;const rd=(M.name==='read'||M.name==='readsit')&&la<.01;O.fin[0]+=((rd?.45:.68)-O.fin[0])*min(1,dt*9);O.fin[1]+=((G?0:rd?.45:M.name==='warm'||M.name==='give'||M.name==='point'||M.name==='take'?1:.68)-O.fin[1])*min(1,dt*9);O.write(b);readT+=((rd&&!path?1:0)-readT)*min(1,dt*3);bk.visible=readT>.5;if(bk.visible){bk.position.copy(O.P[B.haL]).add(O.P[B.haR]).multiplyScalar(.5);bk.position.add(v.set(0,.045,.085));bk.rotation.set(.62,0,0)}const c=cos(ry),s=sin(ry),fy=floor;O.gown.step(dt,se,abs(fy(p.x+.7,p.z)-p.y)+abs(fy(p.x-.7,p.z)-p.y)+abs(fy(p.x,p.z+.7)-p.y)+abs(fy(p.x,p.z-.7)-p.y)<99?null:(x,z)=>(fy(p.x+(x*c+z*s)*SC,p.z+(z*c-x*s)*SC)-p.y)/SC)}
+  let stayT=0;
   // ---- in the castle
   const nearKing=()=>{const h=hero.position;return S.room&&abs(h.y-p.y)<1.4?hypot(h.x-p.x,h.z-p.z):99};
   // the words of a meeting are those of the hall they meet in; between the waves she thinks of the next one
   const where=()=>{const z=room.zone(p.x,p.z);return z==='bed'?'bed':S.wave>0&&!S.active&&random()<.3?'lull':z==='hall'&&random()<.55?'hall':'meet'};
-  const speak=(k,gap)=>mouth.say(S.she?'her':k,S.she?90:gap);
+  const speak=(k,gap)=>mouth.say(S.she===1?'her':k,S.she===1?90:gap);
   function home(dt){want=0;const d=nearKing();if(!path&&seat<.01)p.y+=(room.floorY(p.x,p.z)-p.y)*min(1,dt*9);if(fit){T=max(T,5);met=max(met,20);if(!path&&place===FIT)ry+=wr(spin-ry)*(1-exp(-dt*6))}
     // she goes to bed in what is meant for it, and gets up as a queen
     if(!fit){const n=place&&place.id==='bed'&&!path&&seat>.3?'night':seat<.3||place&&place.id!=='bed'?'day':worn;if(n!==worn)dress(n)}
 
-    if(path)along(dt,room.floorY);else{T-=dt;const q=place;const a=q&&q.ry!==null?q.ry:d<9?atan2(hero.position.x-p.x,hero.position.z-p.z):ry;if(lay<=0&&!fit)turn(dt,seat>.02||d>3||q&&q.seat?a:a+cl(wr(atan2(hero.position.x-p.x,hero.position.z-p.z)-a),-.9,.9),2.6);if(T<=0&&seat<=.01&&lay<=0)choose()}
+    if(stayT>0){/* he is calling her: she stops and turns to him */stayT-=dt;if(seat<.02)turn(dt,atan2(hero.position.x-p.x,hero.position.z-p.z),5)}else if(path)along(dt,room.floorY);else{T-=dt;const q=place;const a=q&&q.ry!==null?q.ry:d<9?atan2(hero.position.x-p.x,hero.position.z-p.z):ry;if(lay<=0&&!fit)turn(dt,seat>.02||d>3||q&&q.seat?a:a+cl(wr(atan2(hero.position.x-p.x,hero.position.z-p.z)-a),-.9,.9),2.6);if(T<=0&&seat<=.01&&lay<=0)choose()}
     if(path){if(M.name!=='walk'&&M.name!=='curtsey')hold('walk',99)}else if(gave>0){const g0=gave;gave-=dt;if(g0>1.1&&gave<=1.1)hold('give',1.3)}else if(M.name==='walk')hold(pick(place?place.do:['clasp']),rnd(7,12));else if(place&&place.seat){if(lay>0||place.lie&&seat>.98)hold('lie',99);else if(!place.do.includes(M.name)||M.name==='lie')hold(place.lie?'seat':pick(place.do),rnd(9,16));else if((act-=dt)<0){act=rnd(9,16);const n=pick(place.do);if(n!=='lie')hold(n,99)}}else if(place&&(act-=dt)<0){act=rnd(6,11);hold(pick(place.do),act+1)}
     if(!seen){met=max(0,met-dt);return}
     // ---- the king is here
@@ -213,15 +225,18 @@ export function makeConsort(X){const {S,hero,room,scene,cam,zombies}=X,L=LADY,{B
     idle=0;gave=0;X.chest(b).sub(v.set(p.x,p.y+1.40*SC,p.z));const c=X.chest(b),dx=c.x-p.x,dz=c.z-p.z,e=turn(dt,atan2(dx,dz)-.02,6);pit+=(cl(atan2(p.y+1.40*SC-c.y,hypot(dx,dz)),-.6,1.1)-pit)*min(1,dt*9);
     if(load>0){hold('low',99);return}hold('aim',99);
     if(cd<=0&&e<.12){cd=rnd(1.0,1.45);kick=1;gun.dr.rotation.y+=PI/3;const n=X.power()*(random()<.18?2:1);if(!S.room){g.updateWorldMatrix(true,true);const m=gun.g.localToWorld(gun.tip.clone()),t=c.clone();X.shot(m,t)}X.hit(b,n);if(b.dead&&!S.room&&++kills%4===1)speak('kill',26);if(--shots<=0){load=2.6;if(!S.room&&random()<.5)speak('load',50)}}}
-  let live=false;
-  return{g,O,M,places:PLACES,get mode(){return mode},get place(){return place&&place.id},get path(){return path},get foe(){return foe},get seat(){return seat},get lay(){return lay},get at(){return p},mouth,say:speak,ways,
+  let live=false,gone=null;
+  // she has left with the king: here she is nobody until she comes back
+  function leave(at){gone=at||(()=>null);if(fit)fitting(false);foe=null;path=null;seat=lay=doze=0;gun.g.visible=false;O.off=true;seen=false;room.stay=null;mode='home'}
+  function back_(q){if(!gone)return;gone=null;met=40;if(q){p.set(q.x,q.y,q.z);ry=q.ry;mode='home';place={id:'stop',x:p.x,z:p.z,ry:null,do:['clasp','lock','rest'],T:[5,9]};T=rnd(5,9);path=null;M.do('clasp',5);if(O.gown)O.gown.reset()}else toHome()}
+  return{leave,stay(){stayT=.3},back:back_,get gone(){return!!gone},get ry(){return ry},get seen(){return seen&&!O.off},g,O,M,places:PLACES,get mode(){return mode},get place(){return place&&place.id},get path(){return path},get foe(){return foe},get seat(){return seat},get lay(){return lay},get at(){return p},mouth,say:speak,ways,
     get ready(){return O.ready},goto:id=>{const q=PLACES.find(q=>q.id===id);if(q){goto(q)}},put(x,z,a=0,y){p.set(x,y??room.floorY(x,z),z);ry=a;path=null;O.gown.reset()},come,
     get fit(){return fit},fitting,canFit,swirl,panel,LOOK,dress,
     // where the eye of the camera is while the king chooses
     eye(at,look,wide){const u=near_?1:0,s=wide?0:.55;at.set(STAGE[0]+.15,4.8+(near_?1.65:1.45),STAGE[1]+(near_?1.75:wide?4.0:3.9));look.set(STAGE[0]+(wide?0:near_?.32:.72),4.8+(near_?1.58:wide?.55:1.02),STAGE[1])},
-    reset(){if(fit)fitting(false);mode='home';foe=null;path=null;live=false;hidden=seat=sp=pit=lay=doze=0;stroll=false;upT=0;gun.g.visible=false;place=PLACES[0];p.set(place.x,1.3,place.z);ry=place.ry;T=rnd(14,24);met=0;wonT=0;room.stay=null;if(g.parent!==room.g)room.g.add(g);O.off=true;mouth.off()},
+    reset(){gone=null;if(fit)fitting(false);mode='home';foe=null;path=null;live=false;hidden=seat=sp=pit=lay=doze=0;stroll=false;upT=0;gun.g.visible=false;place=PLACES[0];p.set(place.x,1.3,place.z);ry=place.ry;T=rnd(14,24);met=0;wonT=0;room.stay=null;if(g.parent!==room.g)room.g.add(g);O.off=true;mouth.off()},
     // every frame, in the castle and outside
-    step(dt){const on=X.on();if(!on||!O.meshes.length){if(live){this.reset()}O.off=true;room.stay=null;return}live=true;dt=min(dt,.1);
+    step(dt){if(gone){O.off=true;seen=false;room.stay=null;return}const on=X.on();if(!on||!O.meshes.length){if(live){this.reset()}O.off=true;room.stay=null;return}live=true;dt=min(dt,.1);
       if(mode==='home'&&X.war()&&(!seen||!S.room)&&zombies.length){toWall()}
       // the king has gone up on the roof in a quiet hour: a little later she comes to him
       if(mode==='home'&&!S.active&&!zombies.length&&!S.room&&!X.net()){upT=X.up()?upT+dt:min(upT,0);if(upT>6){upT=0;toWall(true)}}const out=mode==='wall',par=out?scene:room.g;if(g.parent!==par)par.add(g);const act=S.active;if(was&&!act)wonT=60;was=act;wonT=max(0,wonT-dt);
@@ -232,4 +247,4 @@ export function makeConsort(X){const {S,hero,room,scene,cam,zombies}=X,L=LADY,{B
       // the king does not walk through her; one who already stands too close may step away
       const h=hero.position;room.stay=vis&&!wl&&lay<=0&&hypot(h.x-p.x,h.z-p.z)>.62?[p.x,p.z]:null},
     // the words over her head, after the camera has moved
-    draw(){mouth.put(v.set(p.x,p.y+2.12*SC-.42*sm(seat),p.z),cam,seen&&!O.off)}}}
+    draw(){if(gone){const q=gone();mouth.put(q?v.set(q.x,q.y+2.12*SC,q.z):v.set(0,-99,0),cam,!!q);return}mouth.put(v.set(p.x,p.y+2.12*SC-.42*sm(seat),p.z),cam,seen&&!O.off)}}}
