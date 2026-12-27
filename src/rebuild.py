@@ -4,12 +4,12 @@
 # the versions and the sizes of both go into game.html, and the prefetch of index.html follows them
 import subprocess,hashlib,re,os,base64,json
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));S=R+'/src/';rd=lambda p:open(p,encoding='utf-8').read()
-CUT=';(async()=>{';TX='const T=window.TXD,X=window.TX={}'
+CUT=';(async()=>{';TX='const T=window.TXD;window.TXD=null;const X=window.TX={}';TX0='const T=window.TXD,X=window.TX={}'# the pictures are let go of once read; TX0 the older form
 # the whole game as one text, as it was before the split: data, then the code
 def whole():
     if not os.path.exists(R+'/data.js'):return rd(R+'/game.js')
     d=rd(R+'/data.js');head,tj=d.rsplit(';window.TXD=',1);tj=tj.rstrip(';\n');c=rd(R+'/game.js')
-    assert c.count(TX)==1;return head+';'+c.replace(TX,'const T='+tj+',X=window.TX={}')
+    t=TX if TX in c else TX0;assert c.count(t)==1;return head+';'+c.replace(t,'const T='+tj+',X=window.TX={}')
 b=subprocess.check_output(['npx','esbuild','game.js','--bundle','--minify','--format=iife','--log-level=error'],cwd=S,text=True);s=whole()
 def put(a,z,new):
     global s
