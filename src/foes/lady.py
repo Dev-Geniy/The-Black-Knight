@@ -2,7 +2,7 @@
 # L is her left hand (+x), she looks along +z; metres, 1.74 tall without the soles
 import clay;from clay import *;lib.soft(ctypes.c_float(1));lib.king(2,ctypes.c_float(.0007),ctypes.c_float(.0034))
 SKN,HR=28,29;CLOTH=27;STEEL=clay.BLACK
-TONE=0xc99672;LIPC=0xa9615c;HC=0x26130f;LE=0x46301f;LD=0x2b1d14;LX=0x5a3f29;ED=0x8d8a86;SIL=0x9a9c9e;GO=0xb58a3c;BLD=0xb4bcc8
+TONE=0xcb9168;LIPC=0xa9615c;HC=0x26130f;LE=0x46301f;LD=0x2b1d14;LX=0x5a3f29;ED=0x8d8a86;SIL=0x9a9c9e;GO=0xb58a3c;BLD=0xb4bcc8
 SIDE='cla ua fa ha pau pa2 sw th sh ft toe ey lid'.split()
 BN='hips spine chest neck head jaw'.split()+[s+n for n in'LR' for s in SIDE]+'hb1 hb2 hb3 hfL hgL hfR hgR lf1 lf2 lf3 lb1 lb2 lb3 fiL fjL tbL fiR fjR tbR'.split();BI=clay.BI;BI.clear();BI.update({n:i for i,n in enumerate(BN)})
 HD=A(0,1.628,.004)
@@ -62,6 +62,10 @@ def body():
         e(U+d*.03+A(s*.004,.004,0),(.043,.066,.046),'ua'+n,R=axis(d),k=.04,b1='cla'+n,ya=1.4,yb=1.47);c_(U,E,.038,.0315,'ua'+n,k=.035);e(U+d*.135+A(0,0,.013),(.029,.07,.029),'ua'+n,R=axis(d),k=.035);e(U+d*.12+A(0,0,-.015),(.028,.08,.027),'ua'+n,R=axis(d),k=.035)
         c_(E,H,.0325,.0215,'ua'+n,b1='fa'+n,ya=E[1]+.025,yb=E[1]-.025,k=.03);e(E+d2*.07+A(s*.006,0,.002),(.031,.075,.033),'fa'+n,R=axis(d2),k=.03);e(E+A(0,0,-.022),(.014,.018,.012),'ua'+n,b1='fa'+n,ya=E[1]+.02,yb=E[1]-.02,k=.025)
         f.cut('cap',(s*.012,1.44,.03),(0,1.415,.04),.008,.006,layer='b',k=.02)
+        # the legs of one who runs and rides: the long muscles of the thigh stand apart, the drops over the knee, two cords behind
+        e(T_+A(s*.045,-.20,.018),(.030,.135,.040),'th'+n,k=.022);e(K+A(s*.024,.105,.020),(.021,.060,.022),'th'+n,k=.018);e(K+A(s*-.026,.092,.018),(.020,.046,.022),'th'+n,k=.016);e(T_+A(s*.026,-.21,-.050),(.026,.120,.026),'th'+n,k=.024);e(T_+A(s*-.020,-.22,-.046),(.024,.115,.026),'th'+n,k=.024)
+        # where the blood is near the skin it is redder
+        for q,r_ in((K+A(0,.006,.048),.030),(E+A(0,0,-.036),.024),(U+A(s*.02,.02,.02),.045),(T_+A(s*.05,-.25,.05),.060)):f.spot(q,r_,0xb4603f,.16,.5,.5)
     f.cut('cap',(0,1.2,.1),(0,1.05,.106),.0035,.003,layer='b',k=.03);f.cut('cap',(0,1.38,-.13),(0,1.02,-.112),.009,.012,layer='b',k=.035);f.cut('ell',(0,1.028,.092),(.0055,.0085,.012),layer='b',k=.008);f.spot((0,1.028,.085),.012,0x6a3a28,.5,.6,.2)
     f.cut('box',(0,.2,0),(.4,.215,.3),layer='b',k=.002)# nothing of her is under the boots
     for s in(-1,1):f.cut('cap',(s*.062,1.15,.085),(s*.075,1.0,.075),.0012,.001,layer='b',k=.05)
@@ -113,14 +117,14 @@ GUIDES=[]# the line of every lock: the ribbons of single hairs are laid along th
 def hair():# locks from the parting: over the skull, then down; a cap under them so that no skin is seen
     f=piece('hair',3.6,.0028);c=HD;R=np.random.RandomState(11);L=dict(layer='h');px=.012
     f.ell(c+A(0,.040,-.022),(.0775,.0865,.0955),HR,HC,'head',k=.006,**L);f.cut('ell',c+A(0,-.028,.085),(.0655,.106,.068),layer='h',k=.008);f.cut('box',c+A(0,-.235,0),(.3,.2,.3),layer='h',k=.01)
-    f.path([c+A(0,.0,-.085),c+A(0,-.1,-.105),c+A(0,-.24,-.122),c+A(0,-.38,-.126),c+A(0,-.45,-.124)],[.055,.06,.062,.048,.02],HR,HC,'hb1',b1='hb2',ya=1.5,yb=1.4,sx=1.25,sz=.5,k=.02,**L)
+    f.path([c+A(0,.0,-.085),c+A(0,-.1,-.105),c+A(0,-.17,-.115),c+A(0,-.23,-.118)],[.055,.058,.045,.018],HR,HC,'hb1',b1='hb2',ya=1.5,yb=1.4,sx=1.25,sz=.5,k=.02,**L)
     for s,n in((1,'L'),(-1,'R')):f.path([c+A(s*.052,.01,-.05),c+A(s*.066,-.08,-.055),(s*.082,1.47,-.052),(s*.088,1.38,-.05),(s*.086,1.30,-.045)],[.026,.024,.022,.018,.008],HR,HC,'hb1',b1='hb2',ya=1.52,yb=1.40,k=.012,**L)
     def strand(pts,r0,b1,b2,ya,yb,wave=.006,col=HC,tip=.62,k=.0012,start=.55):
         q=np.array([np.asarray(x,float) for x in pts]);d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))];n=max(12,int(d[-1]/.026));t=np.linspace(0,d[-1],n);q=np.stack([np.interp(t,d,q[:,i]) for i in range(3)],1)
         for _ in range(3):q[1:-1]=(q[:-2]+q[1:-1]*2+q[2:])/4
         ph=R.rand()*6.3;u=np.clip((t/d[-1]-.35)/.65,0,1);q[:,0]+=wave*u*np.sin(u*8+ph);q[:,2]+=wave*.7*u*np.cos(u*7+ph)
         rs=[r0*(start+(1.15-start)*math.sin(min(1,i/6)*1.57))*(1 if i<n*tip else max(.1,1-((i/n-tip)/(1-tip))**1.6)) for i in range(n)]
-        GUIDES.append((q.copy(),r0,b1,b2,ya,yb));f.path(q,[x*.80 for x in rs],HR,col,b1,b1=b2,ya=ya,yb=yb,sz=.55,k=k,**L)
+        GUIDES.append((q.copy(),r0,b1,b2,ya,yb));m_=max(5,int((q[:,1]>1.475).sum()));f.path(q[:m_],[x*.80*min(1,.25+(m_-1-i)*.25) for i,x in enumerate(rs[:m_])],HR,col,b1,b1=b2,ya=ya,yb=yb,sz=.55,k=k,**L)
     def crown(a,z0=0,m=7,e=1.62):# down the skull from the parting; a: 0 ahead, pi back
         o=[]
         for t in np.linspace(0,1,m):th=t*e+.05;o.append(c+A(px*(1-t),.040,-.022+z0*(1-t)**1.5)+A(math.sin(a)*math.sin(th),math.cos(th),math.cos(a)*math.sin(th))*A(.0855,.0935,.1025)*(1+.02*math.sin(t*3.1)))
@@ -232,16 +236,6 @@ def waist():
     for r in(.0195,.0105):f.path([o+A(math.sin(a)*r,math.cos(a)*r-.004,.0055) for a in np.linspace(0,6.2832,25)],[.0021]*25,STEEL,ED,'hips',layer='bk',k=.0015)
     for s in(-1,1):f.path([o+A(s*(.022+.0*t+.026*t),-.004+.011*math.sin(t*5),.0052-.0115*t*t) for t in np.linspace(0,1,11)],[.0022-.0009*t for t in np.linspace(0,1,11)],STEEL,ED,'hips',layer='bk',k=.0015);studs(f,[o+A(s*.05,-.004,-.006)],'hips',.0045,layer='bk')
     f.ell(o+A(0,-.004,.0055),(.0065,.0065,.0045),STEEL,GO,'hips',layer='gem',k=0)
-    # ---- a long cloth of thin hide before and behind, in folds, torn below
-    for nm,p,z,w0,w1,L0 in(('cloth1','lf',1,.074,.090,.44),('cloth2','lb',-1,.112,.128,.46)):
-        f=piece(nm,1.3,.0030);n=14;zz=J[p+'1'][2]
-        for i in range(n):
-            t0,t1=i/n,(i+1)/n;y=lambda t:(.914 if z>0 else .945)-L0*t;zf=lambda t:zz+z*(.012+.022*math.sin(min(1,t*2.2)*1.57)*(1 if z>0 else 1.5)-.01*t);w=w0+(w1-w0)*(t0+t1)/2;m=7
-            for j in range(m):# folds run down: narrow boxes on a wave
-                x=(j+.5)/m*2-1;wv=lambda x,t:.0075*(.35+.65*t)*math.sin(x*6.6+1.1*z+.5*math.sin(t*3));a=A(x*w,y(t0),zf(t0)+z*(wv(x,t0)-abs(x)**2.2*.022*(1.4 if z<0 else 1)));c=A(x*w,y(t1),zf(t1)+z*(wv(x,t1)-abs(x)**2.2*.022*(1.4 if z<0 else 1)))
-                dx=1.0/m;nn=A(-(wv(x+dx,t0)-wv(x-dx,t0))/(2*dx*w),0,1)*z;yb=J[p+'2'][1];lowr=t0>.55;b=p+('2' if lowr else '1');b1=p+('3' if lowr else '2');ym=J[p+('3' if lowr else '2')][1]
-                f.box((a+c)/2,(w/m*1.55,np.linalg.norm(a-c)/2+.0050,.0064),CLOTH,0x3a281d,b,R=along(a,c,nn),r=.0028,b1=b1,ya=ym+.05,yb=ym-.05,layer='m',k=.0016)
-        f.rag(.945-L0+.028,'m',amp=.017,f=26)
     # ---- a strap on each thigh, boots to the knee with a turned cuff, wound with bands
     for n,s in(('L',1),('R',-1)):
         T_,K_,F=J['th'+n],J['sh'+n],J['ft'+n];f=piece('thigh'+n,.9,.0034);y=.705;pts=[(T_[0]+math.sin(a)*.1,y+s*.012*math.sin(a),math.cos(a)*.12+.004) for a in np.linspace(0,6.2832,29)];dd=np.array([(math.sin(a),0,math.cos(a)) for a in np.linspace(0,6.2832,29)])
