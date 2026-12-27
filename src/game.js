@@ -1,8 +1,8 @@
 import './icons.js';
 import {credits} from './credits.js';import {makeRow,drive,arrows} from './reel.js';import {makeStall} from './stall.js';import {makeTitle} from './title.js';import {makeFly} from './fly.js';
 import * as THREE from 'three';
-import {buildArmy} from './figure.js';import {buildKing,fillKing} from './khero.js';import {fillProps} from './props.js';
-import {MENV,V,rand,R,scene,cam,M,basic,glow,mesh,box,MAPS,buildWorld,splat,clearSplats,puff,ambience,flashAt,shield,holoMat,holoColor,beamMat,setQuality,draw,roadDist,allDist,toW,toL,ROT,openRoute,buildPart,buildTrap,buildGun,armyGun,armyGunMat,YD,YO,PROPS,MOUNT,shadowAt,holoBase} from './world.js';import {buildKeep,castleD,castleClear,castlePush,castleFloor,castleSolid,castleTop as HQTOP,CASTLE,inGate} from './keep.js';W3.setKeeper(buildKeep);
+import {buildArmy,dressArmy} from './ninja.js';import {buildKing,fillKing} from './khero.js';import {fillProps} from './props.js';
+import {MENV,V,rand,R,scene,cam,M,basic,glow,mesh,box,MAPS,buildWorld,splat,clearSplats,puff,ambience,flashAt,shield,holoMat,holoColor,beamMat,setQuality,draw,roadDist,allDist,toW,toL,ROT,openRoute,buildPart,buildTrap,buildGun,YD,YO,PROPS,MOUNT,shadowAt,holoBase} from './world.js';import {buildKeep,castleD,castleClear,castlePush,castleFloor,castleSolid,castleTop as HQTOP,CASTLE,inGate} from './keep.js';W3.setKeeper(buildKeep);
 import * as W3 from './world.js';import {makeMind,WIT} from './mind.js';import {footing,concrete,OCT,RECT} from './footing.js';
 import {portals,portalPulse,buildKeg,buildCrystal} from './world.js';
 import {makeNuke} from './bow.js';
@@ -38,7 +38,7 @@ const king=buildKing(),{body,armL,armR,legL,legR}=king;hero.add(king.g);
 const rn0=scene.children.length,rig=makeKing(king),rigObj=scene.children.slice(rn0);
 // torn air around the point of the sword while it pulls him forward
 const spear=mesh(new THREE.ConeGeometry(.3,1.5,18,1,true),basic(0xff4a26,{transparent:true,opacity:0,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}),0,.86,0,king.sword);spear.visible=false;spear.castShadow=false;
-const army=buildArmy(armyGun(),armyGunMat),room=buildRoom();
+const army=buildArmy(scene,64,()=>phone?4:[3.5,8.5,14,24][settings.gfx]),room=buildRoom();
 
 // ===== first-person rifle
 const strap=M(0x4a4136),armor=M(0x66707f,{metalness:.45,roughness:.45});
@@ -596,13 +596,13 @@ function squadStep(dt){squad.forEach((m,i)=>{m.kick=Math.max(0,m.kick-dt*7);if(m
     if(go)m.t+=dt*8;
     m.run+=((go?1:0)-m.run)*Math.min(1,dt*9);p.y+=(deckY(p)-p.y)*Math.min(1,dt*12);m.aim-=dt;if(!go&&m.post){m.post=0;if(!S.active)say('post',1,25)}
     if((m.cd-=dt)<=0){const b=nearestFoe(p.x,p.z,15+Math.min(7,hq.lv));
-      if(b){m.cd=.45;m.aim=1.2;const to=chest(b);m.ry=Math.atan2(to.x-p.x,to.z-p.z);{const e=to.clone();FX.shoot('tracer',{a:p.clone().add(V(Math.sin(m.ry)*.95,1.45,Math.cos(m.ry)*.95)),to:()=>e,c:[.5,1.7,2.4],len:1.4,w:.045,hit:q=>FX.sparks(q,2,[.5,1.5,2],3,.06,.15)})}m.kick=1;fx.push({o:puff(p.clone().add(V(Math.sin(m.ry)*.95,1.45,Math.cos(m.ry)*.95)),0xffd080,.5,.9,true),t:.05,mat:1});damage(b,(9+hq.lv*4)*(1.3+RK()*.17)*armyMul()*aura(p.x,p.z),'tower')}else if(!go&&m.aim<0)m.ry+=wrap(ROT[s]+Math.sin(performance.now()/2300+i*2)*.5-m.ry)*Math.min(1,dt*3)}})}
+      if(b){m.cd=.45;m.aim=1.2;const to=chest(b);m.ry=Math.atan2(to.x-p.x,to.z-p.z);{const e=to.clone();FX.shoot('tracer',{a:p.clone().add(muz(m.ry)),to:()=>e,c:[.5,1.7,2.4],len:1.4,w:.045,hit:q=>FX.sparks(q,2,[.5,1.5,2],3,.06,.15)})}m.kick=1;fx.push({o:puff(p.clone().add(muz(m.ry)),0xffd080,.5,.9,true),t:.05,mat:1});damage(b,(9+hq.lv*4)*(1.3+RK()*.17)*armyMul()*aura(p.x,p.z),'tower')}else if(!go&&m.aim<0)m.ry+=wrap(ROT[s]+Math.sin(performance.now()/2300+i*2)*.5-m.ry)*Math.min(1,dt*3)}})}
 
 // ===== squads sent down the road: they march towards the portal, shoot and hold the enemy
 const troops=[],TMAX=24,troopCost=()=>S.freeSquad>0?0:Math.round((60+S.wave*11)/5)*5;
 const drill=()=>.28+.5*Math.min(1,S.wave/16),troopHp=n=>n*(1+RK()*.22)*armyMul()*drill();
 const orders=()=>S.room&&S.zone==='war'&&canRoom();
-function sendSquad(){if(GUEST())return (canAct()||orders())&&S.sendCd<=0&&rpc('sendSquad');if(!canAct()&&!orders())return;if(S.sendCd>0||troops.length+4>TMAX){beep(120,.12,'square',.05);if(troops.length+4>TMAX)banner('Войско в поле: больше не поместится');return}
+function sendSquad(){if(GUEST())return (canAct()||orders())&&S.sendCd<=0&&rpc('sendSquad');if(!canAct()&&!orders())return;const full=troops.filter(m=>m.hp>0).length+4>TMAX;if(S.sendCd>0||full){beep(120,.12,'square',.05);if(full)banner('Войско в поле: больше не поместится');return}
   const c=troopCost();if(S.gold<c){beep(120,.15,'square',.05);banner(`Отряд стоит ${c} 🪙`);return}
   // the road with most enemies, otherwise the one the king is closest to
   const open=ORDER.slice(0,S.sides),cnt=s=>zombies.filter(z=>!z.dead&&z.side===s).length,look=s=>toL(s,hero.position.x,hero.position.z)[1];const s=[...open].sort((a,b)=>cnt(b)-cnt(a)||look(b)-look(a))[0];
@@ -610,17 +610,19 @@ function sendSquad(){if(GUEST())return (canAct()||orders())&&S.sendCd<=0&&rpc('s
   for(let i=0;i<4;i++){const [x,z]=toW(s,(i%2?1:-1)*.8,16.6-Math.floor(i/2)*1.3);troops.push({unit:true,x,z,off:(i%2?1:-1)*(.7+.25*Math.floor(i/2)),lag:Math.floor(i/2)*1.5,side:s,way,i:way.length-1,hp,max:hp,cd:rand(0,.4),t:rand(0,6),run:0,aim:0,ry:ROT[s],fall:0})}
   bannerAll(`Отряд ниндзя выступил на ${['СЕВЕР','ВОСТОК','ЮГ','ЗАПАД'][s]}!`);sfx('horn',.3,1.25,2)||(beep(220,.3,'square',.07,1.5),beep(330,.3,'square',.07,1.5,.15));say('go',2,6);S.sent=true}
 function callThralls(){const o=ORDER.slice(0,S.sides);for(let i=0;i<S.thr;i++){const s=o[i%o.length],n=Math.floor(i/o.length),[x,z]=toW(s,(n%2?1:-1)*.8,17.4-(n>>1)*.9),hp=troopHp(170);troops.push({unit:true,thr:1,x,z,off:(n%2?1:-1)*(.8+.2*n),lag:n*1.4,side:s,way:routes()[s],i:routes()[s].length-1,hp,max:hp,cd:rand(0,.4),t:rand(0,6),run:0,aim:0,ry:ROT[s],fall:0})}}
+// where the barrel of a warrior who aims ends: he holds it at the right shoulder
+const muz=a=>V(Math.sin(a)*.97-Math.cos(a)*.18,1.6,Math.cos(a)*.97+Math.sin(a)*.18);
 function troopStep(dt){if(GUEST()){troopNet(dt);return}S.sendCd-=dt;for(let i=troops.length-1;i>=0;i--){const m=troops[i];
-    if(m.hp<=0){m.fall+=dt*2.4;if(m.fall>3)troops.splice(i,1);continue}
+    if(m.hp<=0){m.fall+=dt*2.4;if(m.fall>8)troops.splice(i,1);continue}
     m.kick=Math.max(0,(m.kick||0)-dt*7);m.aim-=dt;if(!S.active)m.hp=Math.min(m.max,m.hp+m.max*.05*dt);
     const b=nearestFoe(m.x,m.z,8);let go=!b;
-    if(b){const to=chest(b),d=Math.hypot(to.x-m.x,to.z-m.z);m.ry=Math.atan2(to.x-m.x,to.z-m.z);m.aim=.8;if((m.cd-=dt)<=0){m.cd=.5;{const e=to.clone();FX.shoot('tracer',{a:G_(m.x+Math.sin(m.ry)*.95,1.4,m.z+Math.cos(m.ry)*.95),to:()=>e,c:[.5,2.2,1.3],len:1.4,w:.045,hit:q=>FX.sparks(q,2,[.5,2,1.2],3,.06,.15)})}m.kick=1;fx.push({o:puff(G_(m.x+Math.sin(m.ry)*.95,1.4,m.z+Math.cos(m.ry)*.95),0xffd080,.5,.9,true),t:.05,mat:1});damage(b,(16+RK()*3.6)*(.1+drill())*armyMul()*aura(m.x,m.z),'tower')}}
+    if(b){const to=chest(b),d=Math.hypot(to.x-m.x,to.z-m.z);m.ry=Math.atan2(to.x-m.x,to.z-m.z);m.aim=.8;if((m.cd-=dt)<=0){m.cd=.5;{const e=to.clone();FX.shoot('tracer',{a:G_(m.x,0,m.z).add(muz(m.ry)),to:()=>e,c:[.5,2.2,1.3],len:1.4,w:.045,hit:q=>FX.sparks(q,2,[.5,2,1.2],3,.06,.15)})}m.kick=1;fx.push({o:puff(G_(m.x,0,m.z).add(muz(m.ry)),0xffd080,.5,.9,true),t:.05,mat:1});damage(b,(16+RK()*3.6)*(.1+drill())*armyMul()*aura(m.x,m.z),'tower')}}
     if(go){let tx,tz;if(m.i===m.way.length-1){[tx,tz]=toW(m.side,m.off*.8,12.5+YO);if(Math.hypot(tx-m.x,tz-m.z)<.5)m.i--}
       else if(m.i>0){const [ax,az]=m.way[m.i],[bx,bz]=m.way[m.i-1],hor=az===bz;tx=ax+(hor?0:m.off);tz=az+(hor?m.off:0);if(m.i===m.way.length-2||true){if(Math.hypot(tx-m.x,tz-m.z)<.5){m.i--}}}
       else{const [ax,az]=m.way[0],[bx,bz]=m.way[1],l=Math.hypot(bx-ax,bz-az),k=(5.5+m.lag)/l;tx=ax+(bx-ax)*k+(az===bz?0:m.off);tz=az+(bz-az)*k+(az===bz?m.off:0);if(Math.hypot(tx-m.x,tz-m.z)<.4)go=false}
       if(go){const dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz)||1,v=Math.min(d,3.6*dt);m.x+=dx/d*v;m.z+=dz/d*v;m.ry+=wrap(Math.atan2(dx,dz)-m.ry)*Math.min(1,dt*9);m.t+=dt*7}}
     m.run+=((go?1:0)-m.run)*Math.min(1,dt*9)}}
-function armyDraw(){{const h=hero.position,near=!S.active&&S.down<=0&&!S.up&&h.z>12&&Math.hypot(h.x,h.z-14)<5;S.bow=(S.bow||0)+((near?1:0)-(S.bow||0))*.07}const c=cam.position,hid=(x,z)=>S.aim&&Math.hypot(x-c.x,z-c.z)<1.5;army.begin();for(const m of squad)if(!hid(m.p.x,m.p.z))army.put(m.p.x,m.p.y,m.p.z,m.ry,m.t,m.run,m.aim>0,0,1.12,m.oath>0?clamp(Math.min((4.4-m.oath)*3,m.oath*2),0,1):0,m.kick);for(const m of troops)if(!hid(m.x,m.z))army.put(m.x,GY(m.x,m.z)+(m.hp>0?0:.12-Math.max(0,m.fall-1.6)*.4),m.z,m.ry,m.t,m.run,m.aim>0,Math.min(1,m.fall),1.12,0,m.kick||0);for(const x of[-2.9,2.9])if(!hid(x,14.2))army.put(x,0,14.2,0,0,0,false,0,1.12,S.bow);if(hq.lv>1)for(const [x,z] of[[-2.3,10.6],[2.3,10.6],[-8.2,-3],[-8.2,3],[-4,-7.9],[4,-7.9]])if(!hid(x,z))army.put(x,CASTLE.Y,z,x<-8?-Math.PI/2:z<0?Math.PI:0,0,0,false,0,1.12);army.end()}
+function armyDraw(){{const h=hero.position,near=!S.active&&S.down<=0&&!S.up&&h.z>12&&Math.hypot(h.x,h.z-14)<5;S.bow=(S.bow||0)+((near?1:0)-(S.bow||0))*.07}const c=cam.position,hid=(x,z)=>S.aim&&Math.hypot(x-c.x,z-c.z)<1.5;army.begin();for(const m of squad)if(!hid(m.p.x,m.p.z))army.put(m.p.x,m.p.y,m.p.z,m.ry,m.t,m.run,m.aim>0,0,1.12,m.oath>0?clamp(Math.min((4.4-m.oath)*3,m.oath*2),0,1):0,m.kick,m);for(const m of troops)if(!hid(m.x,m.z))army.put(m.x,GY(m.x,m.z)+(m.hp>0?0:-Math.max(0,m.fall-6)*.25),m.z,m.ry,m.t,m.run,m.aim>0,Math.min(1,m.fall),1.12,0,m.kick||0,m);for(const x of[-2.9,2.9])if(!hid(x,14.2))army.put(x,0,14.2,0,0,0,false,0,1.12,S.bow);if(hq.lv>1)for(const [x,z] of[[-2.3,10.6],[2.3,10.6],[-8.2,-3],[-8.2,3],[-4,-7.9],[4,-7.9]])if(!hid(x,z))army.put(x,CASTLE.Y,z,x<-8?-Math.PI/2:z<0?Math.PI:0,0,0,false,0,1.12);army.end()}
 
 // ===== the throne room
 const DECREES=[{i:'🪙',n:'Королевский налог',d:'Подданные несут монеты',f:()=>`+${90+S.wave*22} монет`,go(){const g=90+S.wave*22;S.gold+=g;S.earned+=g}},{i:'🥷',n:'Мобилизация',d:'Два отряда выступят бесплатно',f:()=>'2 отряда',go(){S.freeSquad+=2}},{i:'🔥',n:'Огонь изо всех орудий',d:'Все пушки сильнее всю волну',f:()=>'урон +35%',go(){S.decree='tower'}},{i:'🧱',n:'Приказ каменщикам',d:'Стены и ворота как новые',f:()=>'ремонт, база +3',go(){slots.forEach(q=>{if(q.lv)q.hp=q.max});S.lives+=3}},{i:'👁️',n:'Гнев короля',d:'Твой урон удвоен',f:()=>'60 секунд боя',go(){S.boost=Math.max(0,S.boost)+60}},{i:'🎁',n:'Дар тьмы',d:'Случайный бонус навсегда',f:()=>'1 бонус',go(){const t=gift();setTimeout(()=>banner(t),300)}}];
@@ -1504,7 +1506,7 @@ function snapIn(buf){const d=new DataView(buf),o={i:3},seq=d.getUint16(1);if(((s
     for(const z of[...zombies])if(!z.dead&&((seen-z.seen)&65535)>3){scene.remove(z.g);z.own.forEach(m=>m.dispose());zombies.splice(zombies.indexOf(z),1);ZM.delete(z.id)}};S.room?inWorld(go):go()}
 function guestMove(z,p,dt){const e=1-Math.exp(-dt*12);if(Math.hypot(z.nx-p.x,z.nz-p.z)>6){p.x=z.nx;p.z=z.nz}p.x+=(z.nx-p.x)*e;p.z+=(z.nz-p.z)*e}
 function troopNet(dt){for(const m of troops){if(m.hp<=0){m.fall=(m.fall||0)+dt*2.4;continue}const e=1-Math.exp(-dt*10);m.x+=(m.nx-m.x)*e;m.z+=(m.nz-m.z)*e;m.ry+=wrap(m.nry-m.ry)*e;m.t+=m.go?dt*7:0;m.run+=((m.go?1:0)-m.run)*Math.min(1,dt*9);m.kick=Math.max(0,(m.kick||0)-dt*7);m.aim=m.shoot?.5:0;
-    if(m.shoot&&(m.cd-=dt)<=0){m.cd=.5;m.kick=1;const b=nearestFoe(m.x,m.z,9);if(b){const q=chest(b);FX.shoot('tracer',{a:G_(m.x+Math.sin(m.ry)*.95,1.4,m.z+Math.cos(m.ry)*.95),to:()=>q,c:[.5,2.2,1.3],len:1.4,w:.045})}}}}
+    if(m.shoot&&(m.cd-=dt)<=0){m.cd=.5;m.kick=1;const b=nearestFoe(m.x,m.z,9);if(b){const q=chest(b);FX.shoot('tracer',{a:G_(m.x,0,m.z).add(muz(m.ry)),to:()=>q,c:[.5,2.2,1.3],len:1.4,w:.045})}}}}
 // an enemy fell somewhere: everyone sees it and gets his share
 function guestKill([,id,by,pid,pay,head]){const z=ZM.get(id);if(!z||z.dead&&!z.rip)return;z.rip=0;ZM.delete(id);const T=z.T,p=z.g.position,mine=pid===NET.me,big=T.size>1.3||z.type==='gold',h=mine?hero.position:REM.get(pid)||{x:0,z:0},far=Math.atan2(p.x-h.x,p.z-h.z),f=by==='blast'||by==='air'?7:mineBy(by)?4:1.6;z.dead=z.dead||.001;z.kv=[Math.sin(far)*f/T.size,Math.cos(far)*f/T.size];if(head)z.die=0;z.bar.visible=false;
   if(mine){S.heroKills++;S.combo=S.comboT>0?S.combo+1:1;S.comboT=4;S.bestCombo=Math.max(S.bestCombo,S.combo);S.multi=S.multiT>0?S.multi+1:1;S.multiT=.9;if(S.swing)S.flk=true;if(S.multi>=2){banner(['ДВОЙНОЕ!','ТРОЙНОЕ!','МЕГА-УБИЙСТВО!','ЯРОСТЬ КОРОЛЯ!'][Math.min(S.multi-2,3)]);beep(300+S.multi*120,.25,'square',.07,2)}if(head)award('head');if(S.combo>=10)award('combo');if(mineBy(by)&&Math.random()<.15*perk('blast'))explode(p,2.8,40+RK()*16,'blast')}
@@ -1761,7 +1763,7 @@ async function warmUp(say){if(window.__pause)return;window.__pause=true;const t0
   gun.visible=false;nuke.clear();FX.clear();for(const o of junk)scene.remove(o);clearAll();S.sides=1;
   if(performance.now()-t0<top)try{room.g.visible=true;roomLight(true);cam.position.set(0,3,15);cam.lookAt(0,2,-10);draw();await nap();cam.position.set(6,4,-19);cam.lookAt(7,1,-27);draw()}catch(e){console.warn(e)}finally{room.g.visible=false;roomLight(false)}say(1);
   cam.position.copy(cp);cam.quaternion.copy(cq);cam.updateMatrixWorld();menuPos.set(0,0,0);last=performance.now();window.__pause=false;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}
-window.WARM=warmUp;window.DRESS=async(nap,say)=>{await fillKing(phone||settings.gfx<2);await fillProps();await dressAll(phone||settings.gfx<1,nap,say)};
+window.WARM=warmUp;window.DRESS=async(nap,say)=>{await fillKing(phone||settings.gfx<2);await fillProps();await dressArmy(phone||settings.gfx<1?1024:2048);await dressAll(phone||settings.gfx<1,nap,say)};
 // ===== talk: Enter opens a line, ready phrases are one tap away
 const PHRASES=['Ко мне!','Враги прорвались!','Копим монеты','Я у портала','Готов к бою','Отлично!'],FEED=[];
 function feed(t,c){FEED.push([t,c,performance.now()]);if(FEED.length>6)FEED.shift();feedDraw()}

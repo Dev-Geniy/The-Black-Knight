@@ -310,3 +310,5 @@ export function shovePart(z,idx,x,y,w){const r=z.b.rag;if(!r||!r.P)return;const 
 export function sever(z,v){const r=z.b.rag,p=new THREE.Vector3();if(!r||!r.P)return null;boneAt(z,HEA,p);return r.sev={p:[p.x,p.y,p.z],q:(r.Wq[HEA]||[0,0,0,1]).slice(),v,w:[(Math.random()-.5)*6,5,(Math.random()-.5)*6],jaw:.8}}
 // where a thing on a bone points, in the world
 export function boneDir(z,i,x,y,w,out){if(z.rg)return z.rg.dir(RGN[i]||'HEA',x,y,w,out);const W=z.b.W;if(!W)return out.set(0,0,1);rotv(v0,W[i],x,y,w);const a=z.g.rotation.y,c=cos(a),n=sin(a);return out.set(v0[0]*c+v0[2]*n,v0[1],-v0[0]*n+v0[2]*c)}
+// the warriors of the king (ninja.js) are packed and stand on the ground in the same way
+export {decode,aside};export const ground=(x,z)=>hOf(x,z),even=()=>hOf===flat;
