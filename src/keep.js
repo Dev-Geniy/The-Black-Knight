@@ -181,7 +181,9 @@ function make(lv){sd=41;const S=SZ(lv),dark=lv>4,wood=lv===1,gold=lv===4||lv===7
     const N=nook(P,a+.02,-.4,w-.46,y,r-.02,wood?{wood:1,wl:0x8a6844,vl:0x6a4e34,fl:0x8a7a68}:{wl:dark?0x7a7684:0xa89c8a,fl:dark?0x6a6674:0x9a8e7c}),q=N.q,bz=-w;
     
     if(i===0){// the small one keeps only a torch
-     q(N.s,B(.16,.5,.05),0x3a3c44,0,1.0,bz+.06);q(N.w,C(.035,.05,.62,6),0x5a4030,0,1.12,bz+.2,0,.3);q(N.s,C(.1,.05,.16,8),0x50545e,0,1.42,bz+.29);N.lamp(0,1.56,bz+.3,1.1,.6)}
+     // it burns on a low iron stand in the middle, so that the fire is seen from every side of the yard
+     const zt=-.95;put(P,'iron',C(.2,.26,.07,10),0x3a3e48,0,.04,zt);put(P,'wood',C(.035,.045,1.0,7),0x5a4030,0,.55,zt);put(P,'iron',T(.06,.014,5,10),0x6a6e78,0,.7,zt,H);put(P,'iron',C(.12,.06,.17,8),0x4a4e58,0,1.1,zt);lamps.push([P[0]+zt*Math.sin(P[3]),1.24,P[2]+zt*Math.cos(P[3]),.5]);
+     N.lamp(0,1.35,zt,1.6,.8)}
     else if(i===1){// the smith and his store: a hearth, an anvil at the threshold, boxes of cartridges
      q(N.s,B(1.1,.8,.6),0x7a7068,-.2,.4,bz+.55);q(N.s,quad([[-.6,0],[.6,0],[.28,1],[-.28,1]],-.25,.25),0x8a8078,-.2,1.5,bz+.45);for(let j=0;j<9;j++)put(P,'warm',D(.09+rnd()*.05),Cl(1.6,.2+rnd()*.3,.04),-.5+rnd()*.62,.84,bz+.4+rnd()*.4);N.lamp(-.2,.9,bz+.6,2.4,.8);
      put(P,'wood',C(.2,.25,.46,10),0x6a4a30,0,.23,-.12);put(P,'iron',B(.24,.16,.5),0x7a808c,0,.56,-.12);put(P,'iron',B(.17,.1,.3),0x5a606c,0,.45,-.12);put(P,'iron',K(.1,.3,6),0x7a808c,0,.56,.22,0,1,H);
