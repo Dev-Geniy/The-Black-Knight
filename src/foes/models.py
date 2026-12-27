@@ -113,6 +113,10 @@ def bomber():
     for i in range(6):
         a=(i-2.5)*.36;p=A(math.sin(a)*.172,1.09,math.cos(a)*.137+.02);f.cone(p-A(0,.075,0),p+A(0,.075,0),.022,.022,CLOTH,0xa82a1c,'spine',layer='tnt',rd=.003);f.tor(p+A(0,.02,0),.023,.005,LEATHER,0x2a1a10,'spine',layer='tntb');f.path([p+A(0,.075,0),p+A(.01,.1,.01),p+A(.0,.115,.02)],[.004]*3,CLOTH,0xb8a070,'spine',layer='tntb')
     ring(f,(0,1.09,.0),.17,.135,.012,LEATHER,0x38200f,'spine',layer='strap')
+    # brass rivets where the straps cross the chest and a buckle on the belt of charges
+    for s_ in(-1,1):
+        for q in((s_*.105,1.4,.118),(s_*.094,1.27,.137),(s_*.08,1.15,.143)):f.ell(q,(.0085,.0085,.005),IRON,0xb08840,'chest',layer='rivet',k=0)
+    f.box((0,1.09,.152),(.032,.026,.006),IRON,0xa07a3a,'spine',r=.003,layer='rivet');f.box((0,1.09,.158),(.02,.014,.004),IRON,0x2a2420,'spine',r=.002,layer='rivet')
     h=J['head']+A(0,.08,.005);f.ell(h+A(0,.045,-.02),(.09,.09,.11),LEATHER,0x4a2c18,'head',layer='cap');f.cut('box',h+A(0,-.03,.09),(.2,.075,.09),layer='cap',R=rot(-.25),k=.006);f.cut('box',h+A(0,-.13,0),(.2,.1,.2),layer='cap',k=.006)
     for s in(-1,1):f.tor(h+A(s*.034,.055,.092),.026,.0095,IRON,0xa07a3a,'head',R=rot(1.35,0,0)@rot(0,0,0),layer='gog');f.ell(h+A(s*.034,.055,.088),(.024,.024,.012),SCALE,0x2a5a50,'head',layer='lens');f.cap(h+A(s*.045,-.0,.07),h+A(s*.075,-.09,.02),.016,.012,LEATHER,0x4a2c18,'head',layer='cap')
     f.tor(h+A(0,.05,-.012),.095,.01,LEATHER,0x2a180c,'head',R=rot(.1),layer='gog')
@@ -124,6 +128,11 @@ def gold():
     for i in range(8):a=i/8*6.283;p=J['head']+A(math.sin(a)*.083,.155,-.005+math.cos(a)*.083);f.cap(p,p+A(math.sin(a)*.012,.07 if i%2 else .045,math.cos(a)*.012),.014,.004,GOLD,0xffc860,'head',layer='crown',k=.01);f.ell(p+A(math.sin(a)*.012,0,math.cos(a)*.012),(.0095,.0095,.0095),GLOW if i%2 else SCALE,0x40ffd0 if i%2 else 0x8a1020,'head',layer='gem',k=0)
     skirt(f,.52,1.0,.24,.145,CLOTH,0x4a1036,'robe',sz=.78);hem(f,'robe',(0,.58,0),(0,1,0),.1,9);f.cut('ell',(0,.6,.2),(.06,.3,.15),layer='robe',k=.004)
     ring(f,(0,1.0,0),.16,.125,.02,GOLD,0xffc860,'pelvis')
+    # coins hang from the belt, gold rings on the wrists and above the elbows
+    for i in range(11):a=(i-5)*.27;f.ell((math.sin(a)*.168,.962,math.cos(a)*.133),(.017,.017,.004),GOLD,0xffd070,'pelvis',R=rot(0,a,0),layer='coins',k=0)
+    for n in'LR':
+        D=f.D['fa'+n];f.tor(J['ha'+n]-D*.035,.032,.008,GOLD,0xffc860,'fa'+n,R=axis(D),layer='crown');f.tor(J['ha'+n]-D*.06,.034,.006,GOLD,0xffc860,'fa'+n,R=axis(D),layer='crown')
+        D=f.D['ua'+n];f.tor(J['fa'+n]-D*.07,.045,.008,GOLD,0xffc860,'ua'+n,R=axis(D),layer='crown')
     r=R0(2)
     for k in range(3):
         for i in range(15):a=(i-7)*.2;p=A(math.sin(a)*(.13+.02*k),1.44-.035*k-(.09+.03*k)*math.cos(a)**2,.03+math.cos(a)*(.095+.012*k));f.ell(p,(.018,.018,.006),GOLD,0xffd070,'chest',R=rot(r.uniform(-.4,.4),a,r.uniform(-.5,.5)),layer='coins',k=0)
