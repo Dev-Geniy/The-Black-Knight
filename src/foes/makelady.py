@@ -3,7 +3,7 @@
 import sys,time,base64,io,json,subprocess,os;from lady import *;from make import bounds,F,fl;from skimage import measure;import fast_simplification as fs,xatlas;from PIL import Image
 from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components;from scipy.ndimage import distance_transform_edt as edt
 S,TOTAL=2048,52000;t0=time.time();E=allprims();lib.env(F(E),0);M=[]
-IMP=dict(head=2.6,eyes=2.4,lids=1.2,hair=.95,body=.85,top=1.4,collar=1.1,belt=1.1,handL=1.3,swordL=1.2,cloth1=.95,cloth2=.8,briefs=.5,bootL=.95,toeL=.8,pauldL=1.2)
+IMP=dict(head=2.6,eyes=2.4,lids=1.2,hair=.95,body=.85,top=1.4,collar=1.1,belt=1.1,handL=1.3,swordL=1.2,briefs=.5,bootL=.95,toeL=.8,pauldL=1.2)
 right=lambda n:n[-1]=='R' and n[:-1]+'L' in P and n not in('pauldR',) and not n.startswith('lame');pair=lambda n:n[-1]=='L' and n[:-1]+'R' in P and right(n[:-1]+'R')
 for n,(f,k,h) in P.items():
     if right(n):continue

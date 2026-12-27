@@ -14,16 +14,19 @@ function picture(){if(TEX)return TEX;const R=dice(7),D=new Uint8Array(TW*TH*4),Z
 
 const SEG=10;let GEO=null;
 export function hairGeo(G,B,fat){if(GEO)return GEO;const R=dice(23),C=[],HB=B.head;
-  for(const [r_,b1,b2,ya,yb,q_]of G){const r0=r_/1e4,q=[];for(let i=0;i<12;i++)q.push(V(q_[i*3]/1e4,q_[i*3+1]/1e4,q_[i*3+2]/1e4));const L=new THREE.CatmullRomCurve3(q,false,'centripetal'),face=b1===HB||b1===B.hfL||b1===B.hfR;L.getLength();
+  // three or four neighbours run together into one lock: below the ears there is air between the locks, and each has a shade of its own
+  const LK=[];for(let i=0;i<G.length;){let e=i;while(e<G.length&&G[e][1]===G[i][1])e++;const n=e-i,k=max(1,floor(n/(n>20?4:3)+.4));for(let j=0;j<k;j++){const a=i+floor(j*n/k),b=i+floor((j+1)*n/k),m=new Float32Array(36);for(let g=a;g<b;g++)for(let q=0;q<36;q++)m[q]+=G[g][5][q]/1e4/(b-a);const dx=(R()-.5)*.022,dz=(R()-.5)*.016,sh=R(),dl=.90+.10*R();for(let g=a;g<b;g++)LK[g]={m,dx,dz,sh,dl}}i=e}
+  let gi=0;
+  for(const [r_,b1,b2,ya,yb,q_]of G){const r0=r_/1e4,q=[],lk=LK[gi++];for(let i=0;i<12;i++){const w=.86*sm((1.60-q_[i*3+1]/1e4)/.20),f=sm((1.55-q_[i*3+1]/1e4)/.30);q.push(V(mix(q_[i*3]/1e4,lk.m[i*3],w)+lk.dx*f,q_[i*3+1]/1e4,mix(q_[i*3+2]/1e4,lk.m[i*3+2],w)+lk.dz*f))}const L=new THREE.CatmullRomCurve3(q,false,'centripetal'),face=b1===HB||b1===B.hfL||b1===B.hfR;L.getLength();
     // how thick each ribbon lies, how far aside it starts, how long it is; the last ones are loose hairs
-    const n=6,under=b1===B.hb2;for(let j=0;j<n;j++){const thin=j>=4;C.push({L,r0,b1,b2,ya,yb,face,thin,side:(R()*2-1)*(thin?1.7:1.15),out:under?.25+.3*R():thin?1.05+.7*R():.68+.55*R(),t0:under?.24+.12*R():j<4?0:.05+.28*R(),t1:(thin?.80:.88)+.17*R(),w:(thin?.0085:.0105+.0055*R())*(fat?1.35:1),roll:(R()*2-1)*(thin?1.0:.42),col:thin?3:floor(R()*3),r:R(),wv:.002+.005*R(),wf:4+5*R(),wp:R()*6.3})}}
+    const n=6,under=b1===B.hb2;for(let j=0;j<n;j++){const thin=j>=4;C.push({L,r0,b1,b2,ya,yb,face,thin,side:(R()*2-1)*(thin?1.7:1.15),out:under?.25+.3*R():thin?1.05+.7*R():.68+.55*R(),t0:under?.24+.12*R():j<4?0:.05+.28*R(),t1:((thin?.80:.88)+.14*R())*lk.dl,w:(thin?.0085:.0105+.0055*R())*(fat?1.35:1),roll:(R()*2-1)*(thin?1.0:.42),col:thin?3:floor(R()*3),r:lk.sh*.7+.3*R(),wv:.002+.005*R(),wf:4+5*R(),wp:R()*6.3})}}
   for(let i=C.length;i-->1;){const j=floor(R()*(i+1));[C[i],C[j]]=[C[j],C[i]]}
   const N=C.length*(SEG+1)*2,p=new Float32Array(N*3),nn=new Float32Array(N*3),tn=new Float32Array(N*3),uv=new Float32Array(N*2),hs=new Float32Array(N*3),si=new Uint8Array(N*4),sw=new Float32Array(N*4),ix=new Uint16Array(C.length*SEG*6);
   const P=V(),T=V(),O=V(),S=V(),X=V(),Y=V();let v=0,k=0;
   for(const c of C){const v0=v;for(let i=0;i<=SEG;i++){const s=i/SEG,t=mix(c.t0,c.t1,s);c.L.getPointAt(min(1,t),P);c.L.getTangentAt(min(1,t),T);
       const sk=sm((P.y-1.575)/.06);O.set(P.x,(P.y-1.655)*sk,P.z+mix(.022,.016,sk)).normalize();O.addScaledVector(T,-O.dot(T)).normalize();S.crossVectors(T,O).normalize();
-      const lay=c.t0>0?min(1,.5+s*3):min(1,.82+t*2),sp=mix(.75,1.15,t)*(c.face&&P.y>1.55&&P.z>.03?.6:1);P.addScaledVector(O,c.r0*c.out*lay+.0006).addScaledVector(S,c.r0*c.side*sp+c.wv*t*t*sin(t*c.wf+c.wp)).addScaledVector(O,c.wv*.8*t*t*cos(t*c.wf*.9+c.wp));
-      const ro=c.roll*mix(.35,1,t);X.copy(S).multiplyScalar(cos(ro)).addScaledVector(O,sin(ro));Y.crossVectors(X,T).normalize();if(Y.dot(O)<0)Y.negate();const w=c.w*(.82+.18*sm(t*4))*(1-.25*s);
+      const lay=c.t0>0?min(1,.5+s*3):min(1,.82+t*2),sp=mix(.80,.50,sm((t-.35)/.5))*(c.face&&P.y>1.55&&P.z>.03?.6:1);P.addScaledVector(O,c.r0*c.out*lay+.0006).addScaledVector(S,c.r0*c.side*sp+c.wv*t*t*sin(t*c.wf+c.wp)).addScaledVector(O,c.wv*.8*t*t*cos(t*c.wf*.9+c.wp));
+      const ro=c.roll*mix(.35,1,t);X.copy(S).multiplyScalar(cos(ro)).addScaledVector(O,sin(ro));Y.crossVectors(X,T).normalize();if(Y.dot(O)<0)Y.negate();const w=c.w*(.82+.18*sm(t*4))*(1-.45*s*s);
       const y=P.y,m=sm((c.ya-y)/(c.ya-c.yb)),lo=c.b2===B.hb2?m*sm((1.33-y)/.15)*.85:0,W=c.b2===B.hb2||c.b1===B.hb1?sm((y-1.60)/.06)*(1-m):0;
       for(let e=0;e<2;e++,v++){const g=e?1:-1;p[v*3]=P.x+X.x*w*g;p[v*3+1]=P.y+X.y*w*g;p[v*3+2]=P.z+X.z*w*g;
         // round like a lock, not flat like paper
@@ -49,7 +52,7 @@ export function hairStuff(low){const U={uT:{value:0},uG:{value:V()}},m=new THREE
       .replace('#include <skinnormal_vertex>','#include <skinnormal_vertex>\n{vec3 q=tn;\n#ifdef USE_SKINNING\nq=(skinMatrix*vec4(q,0.)).xyz;\n#endif\nvT=normalMatrix*q;}');
     s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+HAIR)
       .replace('#include <map_fragment>',`hq=texture2D(map,vMapUv);{vec2 d=fwidth(vMapUv)*512.;float l=max(0.,log2(max(d.x,d.y)));vec3 fn=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));/* a ribbon seen from its edge is only a row of dots: it goes */hq.a*=(1.+l*.75)*smoothstep(.10,.34,abs(dot(fn,normalize(vViewPosition))));}
-        float zo=vH.z;if(zo>3.){zo-=4.;hq.a*=smoothstep(0.,.10,vMapUv.y+(hq.b-.5)*.16-.02);}if(hq.a<.42)discard;hT=normalize(vT);{float t=vH.x;vec3 c=mix(vec3(.016,.0085,.0066),vec3(.050,.0245,.0160),smoothstep(.05,.95,t)*.75+.25*hq.r);c=mix(c,vec3(.078,.037,.021),smoothstep(.72,1.,vH.y)*.55);c*=(.55+.95*hq.r)*mix(.5,1.,hq.g)*mix(.62,1.,clamp(zo*1.1-.2,0.,1.));diffuseColor.rgb=c;diffuseColor.a=clamp((hq.a-.42)*3.,0.,1.);}`)
+        float zo=vH.z;if(zo>3.){zo-=4.;hq.a*=smoothstep(0.,.10,vMapUv.y+(hq.b-.5)*.16-.02);}if(hq.a<.42)discard;hT=normalize(vT);{float t=vH.x;vec3 c=mix(vec3(.016,.0085,.0066),vec3(.050,.0245,.0160),smoothstep(.05,.95,t)*.75+.25*hq.r);c=mix(c,vec3(.078,.037,.021),smoothstep(.45,1.,vH.y)*.6);c*=mix(1.,mix(.62,1.28,vH.y),smoothstep(.12,.5,t));c*=(.55+.95*hq.r)*mix(.5,1.,hq.g)*mix(.62,1.,clamp(zo*1.1-.2,0.,1.));diffuseColor.rgb=c;diffuseColor.a=clamp((hq.a-.42)*3.,0.,1.);}`)
       .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n{float fd=gl_FrontFacing?1.:-1.;normal*=fd;vec3 sd=normalize(cross(hT,normal));normal=normalize(normal+sd*(hq.b-.5)*.55);nonPerturbedNormal=normal;}')
       .replace('#include <emissivemap_fragment>','{float f=1.-abs(dot(normalize(vViewPosition),normal));totalEmissiveRadiance+=diffuseColor.rgb*(.10+.55*f*f*f);}')};
   m.customProgramCacheKey=()=>'ladyhair';return m}
