@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js';
 import {makeTable} from './wartable.js';
-import {makeLady} from './lady.js';import {CHAIR} from './consort.js';import {makeBedroom} from './bedroom.js';
+import {makeLady} from './lady.js';import {CHAIR} from './consort.js';import {makeBedroom} from './bedroom.js';import {STAGE} from './fitting.js';
 import {propMesh} from './props.js';import {aged,tx,roomEnv,V,scene,cam,M,basic,mesh,puff,buildGun,buildLeaf,Kit,B,C,SP,K,T,CP,O,D,H,rnd,sheet,planar,plateTex,noiseTex,woodTex,plateB,plateR,woodB,metalTex,metalN,metalR,gritN,weaveTex,weaveN,stoneTex,stoneN,rockTex,rockN,dotTex,ember,hemi,sun,flameG,flameM} from './world.js';
 const PI=Math.PI,L=(pts,n=12)=>new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x,y)),n);
 // places where the king can do something
@@ -327,7 +327,7 @@ export function buildRoom(){
       if(Math.abs(x)<=8&&z>=-17.4&&z<=16){if(!room.lady.off&&Math.hypot(x-LADY[0],z-LADY[1])<.62||Math.abs(x)<3.05&&z<-13.4&&z>-15.95||Math.abs(x)<1.5&&z<-12.1&&z>-15.95||Math.hypot(Math.abs(x)-6.75,z+15.5)<1.75)return false;for(const c2 of COL)if(Math.hypot(Math.abs(x)-6.6,z-c2)<1.25)return false;for(const b of[-8.5,-1.5,5.5,12.5])if(Math.hypot(Math.abs(x)-3,z-b)<.85)return false;if(Math.hypot(x+6.9,z+4.4)<1.9)return false;return Math.abs(x)<7.2||Math.abs(z-1)<1.55}
       if(x<-7.9&&x>-10.4)return Math.abs(z-1)<1.55;if(x<=-10.4&&x>-26.4&&z>-6.4&&z<7.7){for(const [gx,gz] of ROOM.guns)if(Math.hypot(x-gx,z-gz+1.35)<1.05)return false;if(x>-17.8&&x<-12&&z>3.5&&z<5.6)return false;if(x<-22.6&&z>5.7)return false;if(x<-25.4&&z>-3.6&&z<2.8)return false;return true}
       if(x>=7.9&&x<17.6&&Math.abs(z-1)<1.5)return true;const d=Math.hypot(x-CX,z-CZ),n=Math.hypot(x-NEST[0],z-NEST[2]);return x>=17&&d<7.7&&(n>4.5||(x<NEST[0]&&Math.abs(z-1)<.62&&n>2.45))},
-    floorY:(x,z=0)=>z<-19&&x<.6?(z<=-31.2&&(x<-12||z<=-32)?4.8:x<=-17.2?-4.8:Math.abs(z+27.5)<1.5&&x<-9.2?-4.8*(-9.2-x)/8:Math.abs(x+3.75)<1.6&&z<-24?4.8*(-24-z)/8:0):x<9.9?dais(x,z):-Math.min(4,Math.max(0,(x-9.9)*.625)),
+    floorY:(x,z=0)=>z<-19&&x<.6?(z<=-31.2&&(x<-12||z<=-32)?4.8+(Math.hypot(x-STAGE[0],z-STAGE[1])<1?.075:0):x<=-17.2?-4.8:Math.abs(z+27.5)<1.5&&x<-9.2?-4.8*(-9.2-x)/8:Math.abs(x+3.75)<1.6&&z<-24?4.8*(-24-z)/8:0):x<9.9?dais(x,z):-Math.min(4,Math.max(0,(x-9.9)*.625)),
     zone:(x,z=0)=>z<-18.3?(x>0?'war':z<-31.2&&x<-14.1?'bed':x<-15.5&&z>-36.5&&x<-14.2?'dun':z<-31.5?'tower':'steps'):x<-9.6?'arm':x>10.5?'cave':'hall',
     // d: {k: kind, p: 0..1 grown}
     setEgg(d){egg.visible=eggGlow.visible=!!d;if(!d)return;if(d.k!==lastK){lastK=d.k;const e=EGG[d.k];eggM[d.k]=eggM[d.k]||new THREE.MeshPhysicalMaterial({map:scaleT(d.k,false),bumpMap:scaleT(d.k,true),bumpScale:4,roughness:.32,metalness:.35,clearcoat:.7,clearcoatRoughness:.25,envMapIntensity:.9,emissive:e.g,emissiveMap:crackT,emissiveIntensity:0});shellO.material=eggM[d.k];eggGlow.material.color.set(e.g)}egg.userData=d},
