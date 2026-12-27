@@ -485,6 +485,13 @@ def troll():
     for i in range(9):a=i*2.4;t=.55+.065*i;d=A(math.sin(a),math.cos(a),0);f.ell(q(t)+d*(w(t)+.005),(U_(.03,.05),U_(.03,.05),U_(.03,.05)),BONE,ST[i%4],'e2',layer='clr%d'%(i%2),k=.01)
     for i in range(3):a=1+i*2.1;t=.7+.17*i;d=A(math.sin(a),math.cos(a),.2);f.box(q(t)+d*.15,(.012,.07,.003),STEEL,0x7a7c80,'e2',R=axis(d),r=.0015,layer='clr0',k=.002)
     f.cap(q(-.1),q(.12),.055,.055,LEATHER,0x3a2818,'e2',layer='grp',k=.008)
+    # warts on the great belly, and an old cut across it held shut with thick stitches
+    bc,br=A(0,1.1,.166),A(.323,.196,.198)
+    for i in range(22):th=U_(-1.1,1.1);ph_=U_(-.7,.7);n_=A(math.sin(th)*math.cos(ph_),math.sin(ph_),math.cos(th)*math.cos(ph_));f.ell(bc+n_*br*1.0,(U_(.008,.018),)*3,S,0x5a6050,'spine',k=.008,b1='pelvis',ya=1.02,yb=1.12)
+    for i in range(9):
+        th=-.55+i*.13;ph_=-.15+i*.04;n_=A(math.sin(th)*math.cos(ph_),math.sin(ph_),math.cos(th)*math.cos(ph_));q=bc+n_*br;f.cut('ell',q,(.03,.006,.012),k=.004)
+        if i%2==0:f.cap(q+A(0,.022,.004),q-A(0,.022,-.004),.005,.005,LEATHER,0x1e1810,'spine',layer='grp',k=0)
+    f.spot(bc+A(math.sin(-.05)*.32,-.0,.19),.09,0x3a1810,.6,.6,.5)
     for i in range(5):f.spot(A(U_(-.2,.2),U_(1.1,1.4),.2),.07,0x3a4a22,.6,.9,.8)
     return f
 def queen():
