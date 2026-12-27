@@ -565,13 +565,7 @@ export const PROPS=[],yard=new THREE.Group();
  // training ground: the two dummies themselves live in sacks.js
  {const X=17.6,Z=17.6;for(const [x,z] of[[X-.9,Z+.7],[X+.9,Z-.7]])PROPS.push({x,z,r:.42});
   k.a(B(1.7,.1,.12),wd,[X+.2,1.15,Z+1.5]).a(B(1.7,.1,.12),wd,[X+.2,.4,Z+1.5]);for(const q of[-1,1])k.a(B(.12,1.3,.4),wd,[X+.2+q*.82,.65,Z+1.5]);for(let i=0;i<5;i++)k.a(B(.07,1.25,.025),ir,[X-.45+i*.33,.95,Z+1.42],[.1,0,(i-2)*.03]).a(B(.22,.05,.06),gd,[X-.45+i*.33,.48,Z+1.38]);PROPS.push({x:X+.2,z:Z+1.5,r:.7})}
- // stores
- {const X=-17.6,Z=17.6;for(const [x,y,z,s,r] of[[0,.42,0,.84,.2],[.95,.36,.2,.72,-.3],[.3,1.14,.05,.6,.5],[-.2,.35,.95,.7,.1]]){k.a(B(s,s,s),wl,[X+x,y,Z+z],[0,r,0]);for(const q of[-1,1])k.a(B(s*1.04,s*.12,s*1.04),wd,[X+x,y+q*s*.42,Z+z],[0,r,0])}
-  for(const [x,z] of[[-1,-.1],[-.95,-.85],[-.25,-.95]]){k.a(C(.3,.3,.85,10),wl,[X+x,.43,Z+z]).a(C(.35,.35,.3,10),wl,[X+x,.43,Z+z]);for(const y of[.16,.7])k.a(T(.325,.025,5,16),ir,[X+x,y,Z+z],[H,0,0])}PROPS.push({x:X,z:Z,r:1.25})}
- // open forge
- {const X=17.6,Z=-17.6;k.a(B(1.5,.9,1.1),st,[X,.45,Z]).a(B(1.65,.14,1.25),dk,[X,.93,Z]).a(B(1.1,1.7,.3),st,[X,1.75,Z-.5]).a(C(.2,.42,.9,4),dk,[X,2.9,Z-.5],[0,H/2,0]);e.a(B(1.05,.08,.6),0xffffff,[X,1.02,Z+.12]);flameAt.push([X,1.02,Z+.1,.75]);k.a(C(.26,.32,.5,8),wd,[X-1.4,.25,Z+.5]).a(B(.62,.2,.26),ir,[X-1.4,.68,Z+.5]).a(B(.36,.16,.18),ir,[X-1.4,.54,Z+.5]).a(K(.12,.36,6),ir,[X-1.86,.7,Z+.5],[0,0,H]).a(C(.36,.32,.6,10),wl,[X+1.25,.3,Z+.6]);PROPS.push({x:X,z:Z,r:1},{x:X-1.45,z:Z+.5,r:.45},{x:X+1.25,z:Z+.6,r:.42})}
- // a giant sword in the stone, the mark of the king
- {const X=-17.6,Z=-17.6;for(let i=0;i<7;i++)k.a(D(.55-(i%3)*.1),i%2?st:0x454952,[X+Math.sin(i*.9)*.72,.18,Z+Math.cos(i*.9)*.72],[i,i*2,0],[1,.8,1]);k.a(D(.85),0x4c505a,[X,.35,Z],[.3,.2,0],[1,.8,1]).a(B(.46,3,.13),0x9aa2b4,[X,2.1,Z],[.05,.5,.04]).a(B(.2,2.7,.17),0x3a3d48,[X,2.05,Z],[.05,.5,.04]).a(B(1.5,.2,.24),gd,[X+.02,3.66,Z],[.05,.5,.04]).a(C(.09,.1,.85,8),0x4a1418,[X,4.15,Z],[.05,.5,.04]).a(O(.2),gd,[X,4.7,Z]);e.a(B(.07,2.3,.19),0xffffff,[X,2.1,Z],[.05,.5,.04]);PROPS.push({x:X,z:Z,r:1.15})}
+ // the other three corners, the barracks and the places of the catapults, are in court.js
  mesh(planar(k.geo(),.55),M(0xffffff,{vertexColors:true,map:decoRock.map,normalMap:decoRock.normalMap,roughness:.72,metalness:.25}),0,0,0,Y);const E=mesh(e.geo(),ember,0,0,0,Y);E.castShadow=false;
  const fl=inst(flagG,flagM,poles,Y,false);fl.receiveShadow=true;
  const dg=new THREE.PlaneGeometry(6.4,6.4);dg.rotateX(-H);inst(dg,basic(0xff7a30,{map:dotTex,transparent:true,opacity:.3,depthWrite:false,blending:THREE.AdditiveBlending}),flameAt.map(([x,,z])=>mat4(x,.07,z)),Y,false);
