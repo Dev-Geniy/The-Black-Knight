@@ -143,12 +143,29 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n;let G=GAIT[n];const p=z.
     if(fly){tilt=.75+.2*go;RT.y=sin(t*4.2-1)*.06;cr=0;ax=[-.5,-.5];el=[-.8,-.8]}
     if(gh){RT.y=.24+.09*sin(t*1.5);tilt=.16+.3*go;ax=[-.75+.14*sin(t*1.1),-.75+.14*sin(t*1.1+1.3)];el=[-.55,-.55];az=[-.16,.16]}
     if(n==='gold'&&go>.5)hx-=.15;
+    // how each one carries its arms: the thief sweeps them back when it runs, the armoured one keeps them up before the chest, the brute lets them hang wide
+    if(n==='gold')for(const i of[0,1]){ax[i]+=.35*go;el[i]-=.2*go}
+    if(n==='armor')for(const i of[0,1]){ax[i]-=.15;el[i]-=.25}
+    if(n==='brute'||n==='troll'||n==='giant')for(const i of[0,1])az[i]+=(i?1:-1)*.1
     if(stun){tilt+=.25+.08*sin(t*5);tx+=.1*sin(t*3.1);tz+=.16*sin(t*2.3);ax=[-.1,-.2];hx+=.45;jaw=.5;cr+=.06;RT.y-=.06}
     // blows
     let lung=0,step=0;if(hit&&!o.far&&n!=='spit'&&n!=='skel'){const mv=z.mv||0;jaw=.2+.5*up+.35*dn;
       if(n==='shield'){if(mv===1){ax[0]=-1.1-.5*dn+.5*up;el[0]=-1.2*up-.1;ty=.55*up-.7*dn;lung=.3*dn}else{ax[1]=-.4-2.3*up-.7*dn;el[1]=-.5-1.1*up+.4*dn;ty=-.35*up+.45*dn;tilt+=-.12*up+.3*dn;lung=.14*dn}}
       else if(n==='boss'){if(mv===2){ax[1]=-.7-.3*up-.6*dn;ay[1]=1.1*up-1.4*dn;el[1]=-.7*up;ty=-.75*up+.95*dn;tilt+=.15*dn}else{ax[1]=-.3-2.7*up-.9*dn;el[1]=-.5-1.0*up+.4*dn;az[1]=.1-.25*up;ax[0]=-.3-1.6*up-.2*dn;tilt+=-.28*up+.55*dn;ty=-.3*up+.3*dn}lung=-.1*up+.22*dn}
       else if(n==='ram'){tilt+=-.2*up+.2*dn;lung=-.32*up+.55*dn}
+      // each kind has its own blow
+      // the dead one grabs and bites: both hands reach for the face, the trunk and the head go in after them, the jaw gapes and snaps shut
+      else if(n==='walk'){for(const i of[0,1]){const q=i?1:-1;ax[i]=-1.2-.3*up-.25*dn;el[i]=-.7-.5*up+.6*dn;az[i]=q*(.25*up-.15*dn)}tilt+=-.12*up+.5*dn;hx=-.25*up+.4*dn;lung=-.08*up+.38*dn;jaw=.25+.85*up-.15*dn}
+      // the runner rakes upwards: it drops low, the claw comes from behind the hip across the body and up, the other hand guards
+      else if(n==='run'){const i=mv===2?0:1,q=i?1:-1;ax[i]=-.1+.5*up-2.2*dn;el[i]=-.6-.4*up+.3*dn;az[i]=q*(.35*up-.25*dn);ay[i]=q*(.4*up-.6*dn);ax[1-i]=-.7;el[1-i]=-1.25;ty=q*(-.5*up+.6*dn);cr+=.12*up-.04*dn;tilt+=.35*up+.1*dn;lung=-.05*up+.36*dn;jaw=.3+.5*dn}
+      // the armoured one cuts flat: the arm goes out and back at the height of the shoulder, the whole trunk turns into the cut
+      else if(n==='armor'){const i=mv===2?0:1,q=i?1:-1;ax[i]=-1.2-.2*up-.1*dn;ay[i]=q*(1.1*up-1.4*dn);az[i]=q*(.35*up+.1);el[i]=-.3-.6*up+.25*dn;ax[1-i]=-.6;el[1-i]=-1;ty=q*(-.85*up+1.0*dn);tilt+=-.05*up+.22*dn;lung=-.1*up+.3*dn}
+      // the bomber shoves with both hands: they come back to the chest, then the arms and the whole weight go forward
+      else if(n==='bomber'){for(const i of[0,1]){const q=i?1:-1;ax[i]=-1.25-.15*up-.2*dn;el[i]=-.4-1.5*up+.25*dn;az[i]=q*(.1*up-.05*dn)}tilt+=-.15*up+.42*dn;hx=-.1*up+.2*dn;lung=-.15*up+.5*dn}
+      // the gold thief stabs low and quick: it crouches, pulls the hand back by the hip and drives it forward under the guard
+      else if(n==='gold'){const i=mv===2?0:1;ax[i]=-.2+.4*up-1.3*dn;el[i]=-.4-1.3*up+1.1*dn;ax[1-i]=-.45;el[1-i]=-1.1;cr+=.15*up+.09*dn;tilt+=.25*up+.35*dn;lung=-.12*up+.45*dn;ty=(i?1:-1)*(-.25*up+.3*dn)}
+      // the chief sweeps flat with both hands to one side, the trunk winds up the other way
+      else if(n==='chief'&&mv===1){for(const i of[0,1]){const q=i?1:-1;ax[i]=-1.15-.15*up;ay[i]=1.0*up-1.3*dn;az[i]=q*.15;el[i]=-.5-.3*up+.2*dn}ty=-.9*up+1.1*dn;tilt+=-.08*up+.25*dn;lung=-.12*up+.36*dn}
       else if(big||mv===0){for(const i of[0,1]){ax[i]=-.35-2.45*up-1.05*dn;el[i]=-.3-1.1*up+.15*dn;az[i]=(i?1:-1)*(-.05-.12*up)}tilt+=-.34*up+.62*dn;hx=.2*up-.25*dn;lung=-.14*up+.34*dn;cr+=.1*dn;RT.y-=.09*dn-.03*up}
       else{const i=mv-1,q=i?1:-1;ax[i]=-.75-.65*up-.75*dn;ay[i]=q*(.95*up-1.05*dn);az[i]=q*(.6*up+.05);el[i]=-.4-.8*up+.2*dn;ax[1-i]=-.35+.25*dn;el[1-i]=-.9;ty=q*(-.6*up+.75*dn);tilt+=-.1*up+.3*dn;tz=q*.12*(dn-up);lung=-.1*up+.32*dn}
       cr+=AK[0]*coil;lung-=AK[0]*coil;tilt-=AK[0]*.6*coil;RT.y-=AK[0]*.5*coil;
