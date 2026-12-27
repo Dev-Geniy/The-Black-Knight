@@ -48,7 +48,7 @@ export function makeShinobi(X){const {S,hero}=X;let broke=0,seen=0,kin=null,blad
    strike(){if(!on||dance)return;if(busy>0){next=true;return}if(rowT<=0)row=0;begin()},
    // the step through the shadow: he is gone and is there, and those on the way are cut
    blink(dir){if(!on||dance)return;const h=hero.position;let l=N.STEP;for(;l>.5;l-=.5)if(X.free(h.x+sin(dir)*l,h.z+cos(dir)*l))break;const a=h.clone(),b=V(h.x+sin(dir)*l,0,h.z+cos(dir)*l);b.y=X.ground(b.x,b.z);
-     X.puff(a,0x0c0a12,1,.6);for(const z of X.zombies){if(!good(z))continue;const q=z.g.position;v.set(q.x-a.x,0,q.z-a.z);const t=cl((v.x*sin(dir)+v.z*cos(dir))/l);w.set(a.x+sin(dir)*l*t,0,a.z+cos(dir)*l*t);if(hypot(q.x-w.x,q.z-w.z)<N.WIDE*max(1,z.g.scale.x*.8)&&abs(q.y-a.y)<2.2){land(z,N.SCUT,v.set(sin(dir),0,cos(dir)));z.stun=max(z.stun||0,.35)}}
+     X.puff(a,0x0c0a12,1,.6);let cut3=0;for(const z of X.zombies){if(!good(z))continue;const q=z.g.position;v.set(q.x-a.x,0,q.z-a.z);const t=cl((v.x*sin(dir)+v.z*cos(dir))/l);w.set(a.x+sin(dir)*l*t,0,a.z+cos(dir)*l*t);if(hypot(q.x-w.x,q.z-w.z)<N.WIDE*max(1,z.g.scale.x*.8)&&abs(q.y-a.y)<2.2){land(z,N.SCUT,v.set(sin(dir),0,cos(dir)));z.stun=max(z.stun||0,.35);cut3++}}if(cut3>=3&&X.award)X.award('shadow');
      h.copy(b);hero.rotation.y=dir;X.puff(b,0x0c0a12,.9,.55);X.sfx('sword',.22,.45,.1);X.shake(.08);cut=.01;cs=2;busy=.22},
    // three stars in a fan; each stops in the first one it meets
    stars(){if(!on||dance||starT>0)return;starT=N.SGAP;const h=hero.position,o=V(h.x,h.y+1.35,h.z);X.sfx('sword',.18,1.7,.05);for(let i=0;i<N.STARS;i++){const a=hero.rotation.y+(i-(N.STARS-1)/2)*N.FAN;let b=null,bt=N.FAR;for(const z of X.zombies){if(!good(z))continue;const c=X.chest(z);v.copy(c).sub(o);const t=v.x*sin(a)+v.z*cos(a);if(t<.3||t>bt)continue;if(hypot(v.x-sin(a)*t,v.z-cos(a)*t)<.55*max(1,z.g.scale.x)){bt=t;b=z}}
@@ -58,7 +58,7 @@ export function makeShinobi(X){const {S,hero}=X;let broke=0,seen=0,kin=null,blad
      for(const z of X.zombies){if(!good(z)||z.type==='boss')continue;const q=z.g.position;if(hypot(q.x-h.x,q.z-h.z)<N.SMOKE)z.stun=max(z.stun||0,N.BLIND)}X.sfx('cannon',.18,1.6,.1)},
    // the dance of blades: from one to the next, the world slowed; he ends where the last one stood
    dance(){if(!on||dance)return;if(ki<100){X.beep();X.banner(`Танец клинков: дыхание ${Math.floor(ki)} из 100`);return}const h=hero.position,L=X.zombies.filter(z=>good(z)&&hypot(z.g.position.x-h.x,z.g.position.z-h.z)<N.DFAR).sort((a,b)=>a.g.position.distanceToSquared(h)-b.g.position.distanceToSquared(h)).slice(0,N.DANCE);
-     if(!L.length){X.banner('Рядом некого рубить');return}ki=0;dance={L,i:0,t:0};X.slow(1.6);X.sfx('rune',.34,.8,.08);X.shake(.2)},
+     if(!L.length){X.banner('Рядом некого рубить');return}ki=0;dance={L,i:0,t:0};X.award&&X.award('dance');X.slow(1.6);X.sfx('rune',.34,.8,.08);X.shake(.2)},
    // the hands of the player every frame, in place of the sword. held: the button is down
    _p(dt,held){if(!on)return;if(S.down>0){out(true);return}starT-=dt;smokeT-=dt;veil=max(0,veil-dt);rowT-=dt;
      if(dance){dance.t-=dt;if(dance.t<=0){const z=dance.L[dance.i++];if(!z){dance=null;busy=0;return}if(good(z)){const q=z.g.position,a=atan2(q.x-hero.position.x,q.z-hero.position.z);X.puff(hero.position,0x0c0a12,.8,.5);hero.position.set(q.x-sin(a)*1.1,X.ground(q.x-sin(a)*1.1,q.z-cos(a)*1.1),q.z-cos(a)*1.1);hero.rotation.y=a;cut=.01;cs=dance.i%2;busy=N.DGAP;land(z,z.type==='boss'?N.DCUT*.4:N.DCUT,v.set(sin(a),0,cos(a)));X.flash(X.chest(z),14,0xff3a2a);X.shake(.12)}dance.t=N.DGAP}}

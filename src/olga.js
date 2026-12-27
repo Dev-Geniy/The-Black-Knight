@@ -93,7 +93,7 @@ export function makeOlga(X){const {S,hero,zombies}=X;let rows=0,me=null,two=null
       const far=z?null:ahead(),a=z?atan2(z.g.position.x-h.x,z.g.position.z-h.z):atan2(far.x-h.x,far.z-h.z),e=wr(a-hero.rotation.y);G.aim=max(G.aim,.7);hero.rotation.y+=e*min(1,dt*16);
       if(G.cd<=0&&abs(e)<.3){press=false;G.cd=Q.GAP/X.swift();G.aim=1.1;
         // the row: the third pull after two hits on one foe is three bullets
-        if(ser.ready>0){ser.ready=0;ser.z=null;ser.n=0;G.burst={z,hd:head,far,left:3,t:0};X.sfx('clang',.12,2.4,.04);G.shots--;if(G.shots<=0)G.shots=0;return}
+        if(ser.ready>0){ser.ready=0;ser.z=null;ser.n=0;G.burst={z,hd:head,far,left:3,t:0};X.award&&X.award('row');X.sfx('clang',.12,2.4,.04);G.shots--;if(G.shots<=0)G.shots=0;return}
         shoot(G,z,1,true,head,far);if(z){if(ser.z===z&&ser.t>0)ser.n++;else{ser.z=z;ser.n=1}ser.t=Q.SER;if(ser.n>=2){ser.ready=Q.SER;X.sfx('rune',.2,1.8,.04);if(rows++<3)X.banner('Серия: следующий выстрел даст очередь из трёх пуль')}}else{ser.z=null;ser.n=0}
         if(--G.shots<=0){loadUp(G);if(random()<.3)X.say('load',50)}}},
     // the companion: the same gun with her own mind. foe: whom she has chosen; answers true when she shot
