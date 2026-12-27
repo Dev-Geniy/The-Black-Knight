@@ -6,6 +6,7 @@ import {cam} from './world.js';
 import {MeshoptDecoder} from 'meshoptimizer/decoder';
 import DATA from './foes/lady.json';
 import {hairGeo,hairStuff,CARD} from './ladyhair.js';
+import {makeRags} from './ladycloth.js';
 const floor_=Math.floor;const {sin,cos,abs,min,max,hypot,PI,exp,sqrt,atan2,random}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=x=>{x=cl(x);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,wr=a=>atan2(sin(a),cos(a));
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),QT=()=>new THREE.Quaternion(),E_=new THREE.Euler(),qe=(o,x,y,z)=>o.setFromEuler(E_.set(x,y,z,'YXZ'));
 const N=DATA.names,NB=N.length,B={};N.forEach((n,i)=>B[n]=i);const PAR=DATA.par,J=DATA.J.map(p=>V(...p)),OFF=J.map((q,i)=>PAR[i]<0?q.clone():q.clone().sub(J[PAR[i]]));
@@ -33,7 +34,7 @@ function stuff(){const m=new THREE.MeshStandardMaterial({color:0xffffff,roughnes
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tA,tN,tD});s.vertexShader='attribute float kd;varying vec3 vK,vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvK=vec3(abs(kd-1.)<.5,abs(kd-2.)<.5,kd>2.5);vP=position;');
     s.fragmentShader=`uniform sampler2D tA,tN,tD;varying vec3 vK,vP;vec4 qA,qN,qD;float oc,hs;float h1(float x){float i=floor(x),f=x-i;f=f*f*(3.-2.*f);vec2 q=fract(sin(vec2(i,i+1.)*12.9898)*43758.547);return mix(q.x,q.y,f)-.5;}
 mat3 tfr(vec3 e,vec3 N,vec2 uv){vec3 q0=dFdx(e),q1=dFdy(e);vec2 s0=dFdx(uv),s1=dFdy(uv);vec3 a=cross(q1,N),b=cross(N,q0),T=a*s0.x+b*s1.x,B=a*s0.y+b*s1.y;float d=max(dot(T,T),dot(B,B)),c=d==0.?0.:inversesqrt(d);return mat3(T*c,B*c,N);}
-`+s.fragmentShader.replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n#ifdef FINE\n'+FLESH+'#endif\n').replace('#include <map_fragment>','qD=vec4(.5);\n#ifdef FINE\nqD=texture2D(tD,vUv*30.);\n#endif\nqA=texture2D(tA,vUv);qN=texture2D(tN,vUv);oc=min(1.,qA.a*2.);diffuseColor.rgb*=qA.rgb*mix(mix(.5,1.,oc),1.,vK.z)*mix(vec3(1.),vec3(.44,.32,.25),vK.y);hs=0.;if(vK.y>.5){vec2 c=vP.xz-vec2(.012,-.018);float a=atan(c.x,c.y)+.015*sin(vP.y*21.),w=fwidth(a);if(w<.5)hs=h1(a*70.)*.9*smoothstep(.6,.15,w*70.)+h1(a*190.+7.)*.8*smoothstep(.6,.15,w*190.)+h1(a*430.)*.6*smoothstep(.6,.15,w*430.);diffuseColor.rgb*=1.+.7*hs;}')
+`+s.fragmentShader.replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n#ifdef FINE\n'+FLESH+'#endif\n').replace('#include <map_fragment>','qD=vec4(.5);\n#ifdef FINE\nqD=texture2D(tD,vUv*30.);\n#endif\nqA=texture2D(tA,vUv);qN=texture2D(tN,vUv);oc=min(1.,qA.a*2.);diffuseColor.rgb*=qA.rgb*mix(mix(.5,1.,oc),1.,vK.z)*mix(vec3(1.),vec3(.44,.32,.25),vK.y);if(vK.x>.5)diffuseColor.rgb*=1.-.6*smoothstep(.005,-.04,vP.z)*smoothstep(1.44,1.50,vP.y);/* the nape lies in the shade of the hair */hs=0.;if(vK.y>.5){vec2 c=vP.xz-vec2(.012,-.018);float a=atan(c.x,c.y)+.015*sin(vP.y*21.),w=fwidth(a);if(w<.5)hs=h1(a*70.)*.9*smoothstep(.6,.15,w*70.)+h1(a*190.+7.)*.8*smoothstep(.6,.15,w*190.)+h1(a*430.)*.6*smoothstep(.6,.15,w*430.);diffuseColor.rgb*=1.+.7*hs;}')
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(max(.12,qN.b)+vK.y*(.12+.12*hs),.07,vK.z);').replace('#include <metalnessmap_fragment>','float metalnessFactor=qN.a*.85*(1.-max(vK.x,max(vK.y,vK.z)));')
       .replace('#include <normal_fragment_maps>','{vec3 q=vec3(qN.xy*2.-1.,0.);q.xy+=vK.x>.5?(qD.zw-.5)*.15:vK.y<.5&&vK.z<.5?(qD.xy-.5)*(.9-.7*qN.a):vec2(0.);q.xy*=1.-vK.z;q.z=sqrt(max(.02,1.-dot(q.xy,q.xy)));normal=normalize(tfr(-vViewPosition,normal,vUv)*q);if(vK.y>.5){vec3 X=dFdx(vViewPosition),Y=dFdy(vViewPosition),a=cross(Y,normal),b=cross(normal,X);float D=dot(X,a);normal=normalize(abs(D)*normal+sign(D)*.0009*(dFdx(hs)*a+dFdy(hs)*b));}}')
       // light goes a little way into the skin and comes out red; hair catches it on its edge
@@ -59,10 +60,10 @@ export function makeBody(parent,{scale=1,far=()=>[4.5,11],hung=()=>{}}={}){
     // how far the fingers of each hand are open: 0 a closed grip, 1 a flat palm
     fin:[0,0],gale:V(),
     write(br=0){SIDE.forEach((e,i)=>{const s=e.s,k=O.fin[i];Q[e.fi].copy(Q[e.ha]).multiply(q0.setFromAxisAngle(FORE,s*k*.62));place(e.fi);Q[e.fj].copy(Q[e.fi]).multiply(q0.setFromAxisAngle(FORE,s*k*1.05));place(e.fj);Q[e.tb].copy(Q[e.ha]).multiply(q0.setFromAxisAngle(FORE,s*k*.45));place(e.tb)});for(let i=0;i<NB;i++){bones[i].position.copy(P[i]);bones[i].quaternion.copy(Q[i])}bones[B.chest].scale.set(1+.004*br,1,1+.010*br)},
-    lod(){const D=cam.position.distanceTo(g.getWorldPosition(kp))/scale*(cam.fov/60),f=far(),q=D<f[0]?0:D<f[1]?1:2;L.forEach((m,i)=>m.visible=i===q);if(HM){const n=HM.geometry.cards,k=q===0?THRIFT?.42:1:q===1?THRIFT?.16:.34:0;HM.visible=k>0;HM.count_=floor_(n*k)*CARD}return D},
+    lod(){const D=cam.position.distanceTo(g.getWorldPosition(kp))/scale*(cam.fov/60),f=far(),q=D<f[0]?0:D<f[1]?1:2;L.forEach((m,i)=>m.visible=i===q);if(HM){const n=HM.geometry.cards,k=q===0?THRIFT?.55:1:q===1?THRIFT?.36:.62:THRIFT?.14:.24;HM.visible=k>0;HM.count_=floor_(n*k)*CARD}return D},
     get ready(){return!!L.length&&!!tA.value},get meshes(){return L},set off(v){off=v;g.visible=!v},get off(){return off}};
   const hang=()=>{if(L.length||!GEO)return;const inv=J.map(p=>new THREE.Matrix4().makeTranslation(-p.x,-p.y,-p.z)),sk=new THREE.Skeleton(bones,inv);L=GEO.ix.map((ix,i)=>{const q=new THREE.BufferGeometry();Object.assign(q.attributes,GEO.at);q.setIndex(ix);q.boundingSphere=new THREE.Sphere(V(0,.95,0),2.2);const m=new THREE.SkinnedMesh(q,mat);m.boundingSphere=q.boundingSphere;m.castShadow=m.receiveShadow=true;m.visible=i===0;m.bind(sk,new THREE.Matrix4());g.add(m);return m});
-    const hg=new THREE.BufferGeometry(),G0=hairGeo();Object.assign(hg.attributes,G0.attributes);hg.setIndex(G0.index);hg.boundingSphere=G0.boundingSphere;hg.cards=G0.cards;const hm=hairStuff(THRIFT);HM=new THREE.SkinnedMesh(hg,hm);HM.boundingSphere=hg.boundingSphere;HM.receiveShadow=true;HM.count_=hg.cards*CARD;HM.onBeforeRender=()=>{hg.setDrawRange(0,HM.count_);hm.U.uT.value=performance.now()/1000%1000;hm.U.uG.value.copy(O.gale)};HM.bind(sk,new THREE.Matrix4());g.add(HM);O.hairMesh=HM;hung()};O.hang=()=>{if(GEO)hang();else WAIT.push(hang)};return O}
+    const hg=new THREE.BufferGeometry(),G0=hairGeo();Object.assign(hg.attributes,G0.attributes);hg.setIndex(G0.index);hg.boundingSphere=G0.boundingSphere;hg.cards=G0.cards;const hm=hairStuff(THRIFT);HM=new THREE.SkinnedMesh(hg,hm);HM.boundingSphere=hg.boundingSphere;HM.receiveShadow=true;HM.count_=hg.cards*CARD;HM.onBeforeRender=()=>{hg.setDrawRange(0,HM.count_);hm.U.uT.value=performance.now()/1000%1000;hm.U.uG.value.copy(O.gale)};HM.bind(sk,new THREE.Matrix4());g.add(HM);O.hairMesh=HM;O.rags=makeRags(O,LADY,THRIFT);hung()};O.hang=()=>{if(GEO)hang();else WAIT.push(hang)};return O}
 export const LADY={B,J,OFF,SIDE,PAR,look,qe,ready:()=>!!GEO&&!!tA.value};
 
 // ---- what she does while she stands. For each hand where the wrist is (from the joint of the breast; x to her own side), where the blade and the fingers point, where the elbow looks
@@ -103,7 +104,7 @@ const sp=(s,to,k,c,dt)=>{s.v+=((to-s.x)*k-s.v*c)*dt;s.x+=s.v*dt;return s.x},S_=(
 // she stands: at(): where she is and where she looks, in the measures of whoever carries her
 export function makeStand(O){const {P,Q,place,bend}=O;
   let t=random()*50,name='guard',till=6,bag=[],greet=0,cool=0,sat=false,near=false,twT=9,tw=0,blink=2,bl=0,sac=0,sx=0,sy=0,shift=0;
-  const arm=[0,1].map(i=>POSE.guard[i].map(v=>S_(v))),yaw=S_(),pit=S_(),tor=S_(),hip=S_(-.5),bow=S_(),hy=S_(-.1),st=S_(.1),ln=S_(),kt=S_(),hair=[0,1,2,3,4,5,6].map(()=>[S_(),S_()]),cloth=[0,1,2,3,4,5].map(()=>[S_(),S_()]);let hy0=0,hv=0,px0=0,pv=0;
+  const arm=[0,1].map(i=>POSE.guard[i].map(v=>S_(v))),yaw=S_(),pit=S_(),tor=S_(),hip=S_(-.5),bow=S_(),hy=S_(-.1),st=S_(.1),ln=S_(),kt=S_(),hair=[0,1,2,3,4,5,6].map(()=>[S_(),S_()]);let hy0=0,hv=0,px0=0,pv=0;
   const feet=ST.guard.f.map(f=>({c:[...f],a:[...f],b:[...f],u:1})),q0=QT(),q1=QT(),v0=V(),v2=V(),w=V();
   const go=(k,T)=>{name=k;till=T;shift=1};
   function mind(dt,o){// what she is doing now
@@ -138,13 +139,12 @@ export function makeStand(O){const {P,Q,place,bend}=O;
       v0.set(s*a[6].x,a[7].x,a[8].x).applyQuaternion(cq);v2.set(s*a[3].x,a[4].x+.012*sin(t*.9+i),a[5].x).applyQuaternion(cq).normalize();v0.addScaledVector(v2,-v0.dot(v2)).normalize();look(Q[e.ha],v0,v2).multiply(e.ha0);
       place(e.sw);Q[e.sw].copy(Q[e.ha]);if(i&&tw>0){const u=1-tw/1.15;Q[e.sw].multiply(q0.setFromAxisAngle(e.palm,-2*PI*sm(u)))}O.pads(i)});
     if(o.nohair)return br;
-    // ---- hair and cloth hang by themselves and come after her
+    // ---- the hair hangs by itself and comes after her
     const Yw=yaw.x+hy.x;if(dt>0){hv=(Yw-hy0)/dt;hy0=Yw;pv=(P[B.hips].x-px0)/dt;px0=P[B.hips].x}const air=.5+.5*sin(t*.53),hp=pit.x+nod*1.3,rl=(h*.05+kt.x)*.7;
     const hang1=(b,s,ax,ay,az)=>{sp(s[0],ax,b===B.hb1?80:46,b===B.hb1?10:6.2,dt);sp(s[1],az,b===B.hb1?80:46,b===B.hb1?10:6.2,dt);Q[b].copy(qe(q1,s[0].x,ay,s[1].x));place(b)};
     const cY=sum;hang1(B.hb1,hair[0],hp*.45,mix(cY,Yw,.92),-hv*.03+rl);hang1(B.hb2,hair[1],.02+.012*sin(t*1.1)+max(0,.05*bow.x),mix(cY,Yw,.45),-hv*.07+.012*sin(t*.9)*air);hang1(B.hb3,hair[2],.03+.02*sin(t*1.1-.8),mix(cY,Yw,.2),-hv*.12+.02*sin(t*.9-.7)*air);
     [[B.hfL,B.hgL,3],[B.hfR,B.hgR,5]].forEach(([a,b,i])=>{hang1(a,hair[i],(pit.x+nod*1.45)*.97,Yw*.97,-hv*.02+rl);hang1(b,hair[i+1],-.05-.02*sin(t*1.05+i)-.10*bow.x,mix(cY,Yw,.35),-hv*.08+.014*sin(t*.85+i)*air)});
-    const hq=hy.x+tor.x*.25,lift=i=>{const e=SIDE[i];v0.copy(P[e.sh]).sub(P[e.th]);v0.applyQuaternion(q0.copy(Q[B.hips]).invert());return atan2(v0.z,-v0.y)},f=max(lift(0),lift(1),0),r=max(-lift(0),-lift(1),0);
-    [[B.lf1,0,-f*.9-.01,.4],[B.lf2,1,-f*.45,.9],[B.lf3,2,-f*.2,1.3],[B.lb1,3,r*.7+.01,.4],[B.lb2,4,r*.35,.9],[B.lb3,5,r*.15,1.3]].forEach(([b,i,a,m])=>{const s=cloth[i];sp(s[0],a+m*(.014*sin(t*1.3-i*.7)*air),60,7,dt);sp(s[1],h*.045*(1.4-m)+m*(-pv*.7+.014*sin(t*.8-i*.6)),60,7,dt);qe(q1,s[0].x,hq,s[1].x);Q[b].copy(q1);place(b)});return br}
+    return br}
   return{mind,pose,arm,feet,get name(){return name},do(k,T=8){if(k==='greet'){greet=2.7;go('cross',2.7)}else if(k==='twirl'){tw=1.15}else{greet=0;go(k,T)}}}}
 
 export function makeLady(parent,{x=0,y=0,z=0,ry=0,scale=1,far}={}){
@@ -154,5 +154,5 @@ export function makeLady(parent,{x=0,y=0,z=0,ry=0,scale=1,far}={}){
     from(o2){fq=o2.Q.map(q=>q.clone());fp=o2.P[B.hips].clone();fk=1},
     // king: where the hero stands, in the measures of the hall; sit: he is on the throne
     tick(dt,king,sit){if(O.off||!O.meshes.length)return;dt=min(dt,.1);O.lod();o.far=king?hypot(king.x-x,king.z-z):99;o.sit=sit;o.look=null;if(king){const dx=king.x-x,dz=king.z-z,l=o.far;if(l<11&&l>.3){const a=wr(atan2(dx,dz)-ry);if(abs(a)<1.95){lk[0]=cl(a,-1.35,1.35);lk[1]=cl(atan2(y+1.62*scale-(king.y+(sit?1.35:1.75)),l),-.4,.5);o.look=lk}}}
-      M.mind(dt,o);let b=0;for(let r=dt;r>1e-5;r-=1/60)b=M.pose(min(r,1/60),o);if(fk>0){fk=max(0,fk-dt/.7);const k=sm(fk);for(let i=0;i<Q.length;i++)Q[i].slerp(fq[i],k);P[B.hips].lerp(fp,k);for(let i=1;i<Q.length;i++)O.place(i)}O.write(b)}};
+      M.mind(dt,o);let b=0;for(let r=dt;r>1e-5;r-=1/60)b=M.pose(min(r,1/60),o);if(fk>0){fk=max(0,fk-dt/.7);const k=sm(fk);for(let i=0;i<Q.length;i++)Q[i].slerp(fq[i],k);P[B.hips].lerp(fp,k);for(let i=1;i<Q.length;i++)O.place(i)}O.write(b);O.rags.step(dt)}};
   return A}
