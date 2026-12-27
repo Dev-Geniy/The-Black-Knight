@@ -1,8 +1,8 @@
 # the woman who stands by the throne: skin, long dark hair, studded leather, two short swords.  Own sculpture, made of the same clay as the ninjas.
 # L is her left hand (+x), she looks along +z; metres, 1.74 tall without the soles
-import clay;from clay import *;lib.soft(ctypes.c_float(1));lib.king(1,ctypes.c_float(.0007),ctypes.c_float(.0034))
+import clay;from clay import *;lib.soft(ctypes.c_float(1));lib.king(2,ctypes.c_float(.0007),ctypes.c_float(.0034))
 SKN,HR=28,29;CLOTH=27;STEEL=clay.BLACK
-TONE=0xc99672;LIPC=0xb8636c;HC=0x26130f;LE=0x46301f;LD=0x2b1d14;LX=0x5a3f29;ED=0x8d8a86;SIL=0x9a9c9e;GO=0xb58a3c;BLD=0xb4bcc8
+TONE=0xc99672;LIPC=0xa9615c;HC=0x26130f;LE=0x46301f;LD=0x2b1d14;LX=0x5a3f29;ED=0x8d8a86;SIL=0x9a9c9e;GO=0xb58a3c;BLD=0xb4bcc8
 SIDE='cla ua fa ha pau pa2 sw th sh ft toe ey lid'.split()
 BN='hips spine chest neck head jaw'.split()+[s+n for n in'LR' for s in SIDE]+'hb1 hb2 hb3 hfL hgL hfR hgR lf1 lf2 lf3 lb1 lb2 lb3 fiL fjL tbL fiR fjR tbR'.split();BI=clay.BI;BI.clear();BI.update({n:i for i,n in enumerate(BN)})
 HD=A(0,1.628,.004)
@@ -27,12 +27,18 @@ def ray(names,p,d):# where a ray first meets the pieces already made
     return p+d*o[:,None],o<9
 def lie(names,p,out,n=18,far=.2):# a line that lies on what is under it; out: which way it looks, one for all or one for each point
     p=np.asarray(p,float);d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];t=np.linspace(0,d[-1],n);ip=lambda q:np.stack([np.interp(t,d,q[:,i]) for i in range(3)],1);w=ip(p);o=np.broadcast_to(nz(out),w.shape) if np.ndim(out)==1 else ip(np.asarray(out,float));o=o/np.linalg.norm(o,axis=1,keepdims=True);q,ok=ray(names,w+o*far,-o);return q[ok],o[ok]
+TH=0x86694a# waxed thread
+def stitch(f,q,u,b,layer='st',step=.0078,l=.0046,r=.00085,k=0,col=TH,**o):# a seam: short slanting threads along a line that lies on the leather; u: which way the leather looks
+    q=np.asarray(q,float);u=np.broadcast_to(np.asarray(u,float),q.shape);d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))];n=int(d[-1]/step);ip=lambda a,t:A(*[np.interp(t,d,a[:,i]) for i in range(3)])
+    for i in range(n):t=(i+.5)*step;a=ip(q,t-l/2);c=ip(q,t+l/2);w=nz(ip(u,t));x=nz(np.cross(w,c-a))*.0007;f.cap(a+x-w*r*.35,c-x-w*r*.35,r,r,CLOTH,col,b,layer=layer,k=k,**o)
 def belt(f,names,p,out,w,b,col=LE,t=.0032,gap=.0025,edge=True,layer='strap',n=18,far=.2,**o):# a flat strap with sewn edges
     q,u=lie(names,p,out,n,far);q=q+u*gap
     for i in range(len(q)-1):
         a,c=q[i],q[i+1];R=along(c,a,u[i]+u[i+1]);f.box((a+c)/2,(w,np.linalg.norm(c-a)/2+.004,t),LEATHER,col,b,R=R,r=.002,layer=layer,k=.004,**o)
     if edge:
         for s in(-1,1):f.path([q[i]+along(q[min(i+1,len(q)-1)],q[max(i-1,0)],u[i])@A(s*w*.86,0,t*.75) for i in range(len(q))],[.0016]*len(q),LEATHER,LX,b,layer=layer,k=.0015,**o)
+        if w>.0115:
+            for s in(-1,1):stitch(f,[q[i]+along(q[min(i+1,len(q)-1)],q[max(i-1,0)],u[i])@A(s*w*.60,0,t+.0002) for i in range(len(q))],u,b,**{k_:v_ for k_,v_ in o.items() if k_ in('b1','ya','yb')})
     return q,u
 def studs(f,pts,b,r=.0042,col=ED,layer='stud'):
     for p in pts:f.ell(p,(r,r,r),STEEL,col,b,layer=layer,k=0)
@@ -65,9 +71,9 @@ def head():
     e=lambda p,r,b='head',R=None,k=.02,**o:f.ell(p,r,SKN,TONE,b,R=R,k=k,**S,**o);cp=lambda a,b,r1,r2,k=.012,bn='head',col=TONE,**o:f.cap(a,b,r1,r2,SKN,col,bn,k=k,**S,**o)
     e(Q(0,.034,-.016),(.0705,.084,.092),k=.03);e(Q(0,.010,.018),(.0590,.076,.063),k=.03);e(Q(0,.046,.04),(.049,.036,.036),k=.03)# skull, face, forehead
     f.cap(A(0,1.45,-.03),A(0,1.57,-.006),.0455,.0415,SKN,TONE,'neck',b1='head',ya=1.5,yb=1.565,k=.018,**S)
-    e(Q(0,-.060,.030),(.036,.037,.039),k=.026);e(Q(0,-.0945,.0685),(.0138,.0112,.0120),k=.022)# jaw, chin
+    e(Q(0,-.060,.030),(.036,.037,.039),k=.026);e(Q(0,-.0915,.0685),(.0132,.0108,.0118),k=.022)# jaw, chin
     for s in(-1,1):
-        cp(Q(s*.0440,-.040,.002),Q(s*.0110,-.090,.0555),.0140,.0108,k=.034)# the line of the jaw
+        cp(Q(s*.0440,-.040,.002),Q(s*.0110,-.0875,.0555),.0140,.0104,k=.034)# the line of the jaw
         cp(Q(s*.0365,-.013,.0590),Q(s*.0555,-.002,.022),.0125,.0115,k=.028)# cheekbone
         e(Q(s*.0245,-.044,.050),(.0172,.028,.0172),k=.028);e(Q(s*.0475,-.022,.012),(.0115,.032,.032),k=.025)
         cp(Q(s*.012,.0205,.0805),Q(s*.048,.0245,.059),.0068,.0060,k=.014)# brow
@@ -82,7 +88,7 @@ def head():
     e(Q(0,-.0635,.0675),(.0240,.0185,.0165),k=.016);f.cut('cap',Q(-.009,-.0818,.0925),Q(.009,-.0818,.0925),.004,.004,k=.012,layer='b')
     on=lambda pts,g:[q+A(0,0,g) for q in ray(['head'],[Q(x,y,.2) for x,y in pts],(0,0,-1))[0]]
     lipu,lipl=[],[];xs=np.linspace(-1,1,17);up=on([(x*.0192,-.0624+.0036*math.cos(x*1.57)-.0014*math.exp(-(x/.14)**2)) for x in xs],-.0008);lo=on([(x*.0175,-.0652-.0048*math.cos(x*1.57)) for x in xs],-.0010);seam=on([(x*.0192,-.0640+.0006*math.cos(x*4.7)) for x in xs],.0006)
-    f.path(up,[.0008+.0025*(1-abs(x)**2.2) for x in xs],SKN,LIPC,'head',layer='lip',k=.0014);f.path(lo,[.0008+.0036*(1-abs(x)**2.2) for x in xs],SKN,LIPC,'head',layer='lip',k=.0014)
+    f.path(up,[.0006+.0022*(1-abs(x)**2.0) for x in xs],SKN,LIPC,'head',layer='lip',k=.0024);f.path(lo,[.0006+.0033*(1-abs(x)**2.0) for x in xs],SKN,LIPC,'head',layer='lip',k=.0024)
     f.path([q-A(0,0,.0012) for q in seam],[.0006+.0016*(1-abs(x)**3) for x in xs],SKN,0x5c2228,'head',layer='lip',k=.0008)
     for q in seam[1:-1]:f.spot(q-A(0,0,.0008),.0021,0x30100f,.75,.6,.05)
     # eyes: the ball, the iris and the pupil turn on their own; the lids close over them
@@ -93,16 +99,17 @@ def head():
         for t in np.linspace(-1,1,13):f.spot(o+Rl@A(t*.0156,.0042*(1-t*t)**.5,R_+.0014-.0055*t*t),.0022,0x120807,.8,.7,.05)
     P_=[(.0095,.0098),(.020,.0138),(.032,.0184),(.043,.0208),(.0535,.0180)]
     for s in(-1,1):
-        q=on([(s*np.interp(t,range(5),[a for a,_ in P_]),np.interp(t,range(5),[b for _,b in P_])) for t in np.linspace(0,4,34)],0.0);f.path(q,[.0009+.0018*math.sin(min(1,(1-i/34)*1.25)*1.57)*(.6+.4*min(1,i/7)) for i in range(34)],HR,0x1a0d09,'head',layer='brow',k=.0012)
+        q=on([(s*np.interp(t,range(5),[a for a,_ in P_]),np.interp(t,range(5),[b for _,b in P_])) for t in np.linspace(0,4,34)],0.0);f.path(q,[.0006+.0012*math.sin(min(1,(1-i/34)*1.25)*1.57)*(.6+.4*min(1,i/7)) for i in range(34)],HR,0x2e1c13,'head',layer='brow',k=.002)
     g=piece('eyes',2.2,.0014)
     for n,s in(('L',1),('R',-1)):
         o=EY(s);b='ey'+n;g.ell(o,(R_,R_,R_),HORN,0xb5aca3,b,layer='w'+n,k=0);g.ell(o+A(0,0,R_*.80),(.0066,.0066,.0038),HORN,0x3c4c54,b,layer='i'+n,k=0);g.ell(o+A(0,0,R_*.93),(.0031,.0031,.0022),HORN,0x040303,b,layer='p'+n,k=0)
     g=piece('lids',2.0,.0012)
     for n,s in(('L',1),('R',-1)):
-        o=EY(s);b='lid'+n;R=rot(-.03,0,s*.16);r=R_+.0026;g.dome(o,(r,r,r),.0031,SKN,0x4e3029,b,R=R,t=.0011,layer='l'+n,k=0)
+        o=EY(s);b='lid'+n;R=rot(-.03,0,s*.16);r=R_+.0021;g.dome(o,(r,r,r),.0031,SKN,0xa5705a,b,R=R,t=.0011,layer='l'+n,k=0)
         l=[o+R@A(math.sin(a)*(r+.0006),.0031,math.cos(a)*(r+.0006)) for a in np.linspace(-1.12,1.12,25)];g.path(l,[.0005+.0004*math.sin((i+1)/26*math.pi) for i in range(25)],HR,0x0c0706,b,layer='e'+n,k=.0006)
         for i in range(13):a=-.95+i*.158;p=o+R@A(math.sin(a)*(r+.0008),.0031,math.cos(a)*(r+.0008));q=p+R@A(math.sin(a)*.0030+s*.0012,.0014,math.cos(a)*.0040);g.cap(p,q,.0006,.00035,HR,0x0c0706,b,layer='e'+n,k=.0008)
 
+GUIDES=[]# the line of every lock: the ribbons of single hairs are laid along them in the game (ladyhair.js)
 def hair():# locks from the parting: over the skull, then down; a cap under them so that no skin is seen
     f=piece('hair',3.6,.0028);c=HD;R=np.random.RandomState(11);L=dict(layer='h');px=.012
     f.ell(c+A(0,.040,-.022),(.0775,.0865,.0955),HR,HC,'head',k=.006,**L);f.cut('ell',c+A(0,-.028,.085),(.0655,.106,.068),layer='h',k=.008);f.cut('box',c+A(0,-.235,0),(.3,.2,.3),layer='h',k=.01)
@@ -113,7 +120,7 @@ def hair():# locks from the parting: over the skull, then down; a cap under them
         for _ in range(3):q[1:-1]=(q[:-2]+q[1:-1]*2+q[2:])/4
         ph=R.rand()*6.3;u=np.clip((t/d[-1]-.35)/.65,0,1);q[:,0]+=wave*u*np.sin(u*8+ph);q[:,2]+=wave*.7*u*np.cos(u*7+ph)
         rs=[r0*(start+(1.15-start)*math.sin(min(1,i/6)*1.57))*(1 if i<n*tip else max(.1,1-((i/n-tip)/(1-tip))**1.6)) for i in range(n)]
-        f.path(q,rs,HR,col,b1,b1=b2,ya=ya,yb=yb,sz=.62,k=k,**L)
+        GUIDES.append((q.copy(),r0,b1,b2,ya,yb));f.path(q,[x*.80 for x in rs],HR,col,b1,b1=b2,ya=ya,yb=yb,sz=.55,k=k,**L)
     def crown(a,z0=0,m=7,e=1.62):# down the skull from the parting; a: 0 ahead, pi back
         o=[]
         for t in np.linspace(0,1,m):th=t*e+.05;o.append(c+A(px*(1-t),.040,-.022+z0*(1-t)**1.5)+A(math.sin(a)*math.sin(th),math.cos(th),math.cos(a)*math.sin(th))*A(.0855,.0935,.1025)*(1+.02*math.sin(t*3.1)))
@@ -137,7 +144,7 @@ def hair():# locks from the parting: over the skull, then down; a cap under them
         pt=[c+A(hx+.002,.121+.004*u,.030-.022*u)]+[A(c[0]+x,c[1]+y,b) for (x,y),b in zip(e,z)]
         strand(pt+[c+A(-.0785-.008*u,-.095+.03*u,.030-.036*u),(-(.086+.016*u),1.47,.040-.045*u),(-(.090+.022*u),1.38,.062-.05*u),(-(.088+.022*u),1.27+.03*R.rand(),.075-.05*u)],.0088,'head','hgR',1.52,1.42,wave=.004,col=cl_(),start=.7,k=.0014)
     for i in range(7):# the other side of the parting frames the left cheek
-        u=i/6;strand([c+A(hx,.121+.003*u,.034-.02*u),c+A(hx+.016,.106+.008*u,.060-.012*u),c+A(.052+.003*u,.074+.012*u,.062-.014*u),c+A(.071+.004*u,.028+.01*u,.046-.014*u),c+A(.0765+.006*u,-.03,.036-.014*u),(.081+.010*u,1.52,.036-.02*u),(.088+.014*u,1.40,.066-.03*u),(.088+.012*u,1.27+.03*R.rand(),.088-.03*u)],.0088,'hfL','hgL',1.53,1.41,wave=.004,col=cl_(),start=.7,k=.0014)
+        u=i/6;strand([c+A(hx,.121+.003*u,.034-.02*u),c+A(hx+.004+.010*u,.101+.012*u,.0715-.020*u),c+A(.041+.011*u,.074+.014*u,.0745-.022*u),c+A(.0665+.007*u,.030+.01*u,.054-.020*u),c+A(.0765+.006*u,-.03,.036-.014*u),(.081+.010*u,1.52,.036-.02*u),(.088+.014*u,1.40,.066-.03*u),(.088+.012*u,1.27+.03*R.rand(),.088-.03*u)],.0088,'hfL','hgL',1.53,1.41,wave=.004,col=cl_(),start=.7,k=.0014)
 
 def armour():
     # ---- the top: two studded cups that cover the breast up to the collarbones, a band under them round the back, straps that cross and climb to the collar
@@ -149,7 +156,7 @@ def armour():
     T_=['body','top']
     for s in(-1,1):
         for w0,l in(((.0085),'e%d'%s),):
-            q,u=lie(['top'],[(s*.126,1.30,.03),(s*.112,1.335,.07),(s*.08,1.352,.1),(s*.045,1.34,.1),(s*.014,1.31,.1)],(s*.35,.25,1),22);f.path(q,[.0034]*len(q),LEATHER,LX,'chest',layer='m',k=.002)
+            q,u=lie(['top'],[(s*.126,1.30,.03),(s*.112,1.335,.07),(s*.08,1.352,.1),(s*.045,1.34,.1),(s*.014,1.31,.1)],(s*.35,.25,1),22);f.path(q,[.0034]*len(q),LEATHER,LX,'chest',layer='m',k=.002);q,u=lie(['top'],[(s*.124,1.293,.03),(s*.108,1.326,.07),(s*.079,1.342,.1),(s*.047,1.331,.1),(s*.020,1.304,.1)],(s*.35,.25,1),22);stitch(f,q,u,'chest')
         o_=A(s*.25,0,1);pts=[]
         for r_ in range(5):
             for i in range(6):x=.018+.0205*i+(.01 if r_%2 else 0);y=1.243+.0195*r_;pts.append((s*x,y))
@@ -174,10 +181,14 @@ def armour():
         U,E,H=J['ua'+n],J['fa'+n],J['ha'+n];d=nz(E-U);w=nz(A(s*.907,.42,0));Rn=along(U,E,w);g=1.0 if s>0 else .9
         f=piece('pauld'+n,1.5,.0034);b='pau'+n;R=rot(0,0,-s*.50);c0=U+A(s*.006,.006,-.002);f.dome(c0,(.073*g,.071*g,.08*g),-.006,LEATHER,LE,b,R=R,t=.0042,layer='m',k=.008);f.cut('box',c0+R@A(-s*.108,0,0),(.05,.2,.2),R=R,layer='m',k=.005)
         f.path([c0+R@A(s*math.sin(a)*.0745*g,-.006,math.cos(a)*.0815*g) for a in np.linspace(.35,2.79,17)],[.0034]*17,LEATHER,LX,b,layer='m',k=.001)
+        on=lambda a,h,l=0:c0+R@(A(s*math.sin(a)*math.cos(h)*(.0730+l)*g,math.sin(h)*(.0710+l)*g,math.cos(a)*math.cos(h)*(.0800+l)*g))
+        for j in(0,1):f.path([on(a,.50+.16*math.sin((a-1.57)*7+j*math.pi),.0005+.0006*math.cos((a-1.57)*7*1.0+j*math.pi)) for a in np.linspace(.30,2.84,61)],[.0021]*61,LEATHER,LX,b,layer='m',k=.0012)
+        for h in(.27,.74):f.path([on(a,h) for a in np.linspace(.28,2.86,31)],[.0014]*31,LEATHER,LD,b,layer='m',k=.001)
+        qs=[on(a,.17,.0004) for a in np.linspace(.32,2.82,40)];stitch(f,qs,[q-c0 for q in qs],b)
         for t in(.0,.55,-.55):f.path([c0+R@A(s*math.sin(q)*.0735*g*math.cos(t),math.cos(q)*.0715*g,math.sin(t)*math.sin(q)*.081*g) for q in np.linspace(-.1,1.5,9)],[.0032]*9,LEATHER,LX,b,layer='m',k=.003)
         q=[c0+R@A(s*math.sin(a)*.073*g,.008,math.cos(a)*.0805*g) for a in np.linspace(.5,2.64,9)];studs(f,q,b,.0044)
         for i in range(4 if s>0 else 2):
-            f=piece('lame%d'%i+n,1.0,.0034);b='pa2'+n if i<2 else 'ua'+n;cc=U+d*(.035+.027*i)+w*.001;f.plate(cc,Rn,.0205,(.0735-.0045*i)*g,(.0665-.0045*i)*g,LEATHER,(LE,LX)[i%2],b,ang=1.5,t=.0032,pt=.009,flare=.005,bead=.003,layer='m');studs(f,[cc+Rn@A(math.sin(q)*(.0755-.0045*i)*g,-.012,math.cos(q)*(.0755-.0045*i)*g) for q in(-1.1,-.55,0,.55,1.1)],b,.0036)
+            f=piece('lame%d'%i+n,1.0,.0034);b='pa2'+n if i<2 else 'ua'+n;cc=U+d*(.035+.027*i)+w*.001;f.plate(cc,Rn,.0205,(.0735-.0045*i)*g,(.0665-.0045*i)*g,LEATHER,(LE,LX)[i%2],b,ang=1.5,t=.0032,pt=.009,flare=.005,bead=.003,layer='m');qs=[cc+Rn@A(math.sin(q)*(.0738-.0045*i)*g,.0135,math.cos(q)*(.0738-.0045*i)*g) for q in np.linspace(-1.42,1.42,24)];stitch(f,qs,[q-cc for q in qs],b);studs(f,[cc+Rn@A(math.sin(q)*(.0755-.0045*i)*g,-.012,math.cos(q)*(.0755-.0045*i)*g) for q in(-1.1,-.55,0,.55,1.1)],b,.0036)
         f=piece('armband'+n,.8,.0032);y=.172;f.cone(U+d*(y-.034),U+d*(y+.012),.0475,.0445,LEATHER,LE,'ua'+n,rd=.002,layer='m',k=.003);studs(f,[U+d*(y-.012)+Rn@A(math.sin(q)*.0482,0,math.cos(q)*.0482) for q in(-1.5,-.9,-.3,.3,.9,1.5)],'ua'+n,.0038);[f.tor(U+d*(y+t),.0452,.0018,LEATHER,LX,'ua'+n,R=axis(d),layer='m',k=.001) for t in(.0,.011)]
         # ---- bracers: thick leather, wound with straps, over the back of the hand; the fingers are bare
         d2=nz(H-E);o=nz(A(s*.8,.35,.45));o=nz(o-d2*(o@d2));R2=along(E,H,o);f=piece('brace'+n,1.3,.003)
@@ -185,6 +196,7 @@ def armour():
         for t,r in((.088,.0418),(.228,.0302)):f.tor(E+d2*t,r,.0038,LEATHER,LX,'fa'+n,R=axis(d2),sy=1.4,layer='m',k=.003)
         for i in range(5):t=.108+.026*i;f.tor(E+d2*t,.0402-.0122*(t-.085)/.147+.0012,.0024,LEATHER,LD,'fa'+n,R=axis(d2+A(.16*(-1)**i,0,.12)),sy=2.8,layer='w%d'%(i%2),k=.002)
         studs(f,[E+d2*t+o*(.0415-.012*(t-.085)/.147) for t in(.1,.13,.16,.19,.215)],'fa'+n,.0042)
+        for a0 in(-.32,.32):qs=[E+d2*t+R2@A(math.sin(a0)*(.0412-.012*(t-.085)/.147),0,math.cos(a0)*(.0412-.012*(t-.085)/.147)) for t in np.linspace(.094,.226,22)];stitch(f,qs,[q-E-d2*((q-E)@d2) for q in qs],'fa'+n,step=.0085)
         # ---- the hand closed on the grip
         f=piece('hand'+n,1.8,.0024);D=d;fr=A(0,0,1);inn=nz(A(-s*.907,-.42,0));b='ha'+n;S=dict(layer='b')
         f.cap(H-D*.02,H+D*.02,.0225,.0215,SKN,TONE,b,b1='fa'+n,ya=H[1]-.01,yb=H[1]+.02,k=.012,sx=.9,**S);f.ell(H+D*.045-inn*.003,(.0135,.042,.034),SKN,TONE,b,R=axis(D),k=.016,**S);f.ell(H+D*.026+fr*.02+inn*.006,(.0115,.026,.016),SKN,TONE,b,R=axis(D),k=.012,**S)
@@ -238,7 +250,7 @@ def waist():
         f.cap(top,F+A(0,.05,0),.0535,.0405,LEATHER,LE,b,**S);f.ell(K_+A(s*.004,-.135,-.026),(.0485,.1,.047),LEATHER,LE,b,**S)
         f.cap(F+A(0,.05,0),F+A(0,-.012,-.002),.0405,.0405,LEATHER,LE,'ft'+n,b1=b,ya=.115,yb=.155,**S);t=nz(A(s*.011,0,.106));Rf=face(t);f.ell(F+A(0,-.04,-.016),(.034,.04,.043),LEATHER,LE,'ft'+n,**S);f.cap(F+A(0,-.018,.016),F+t*.112+A(0,-.054,0),.037,.0285,LEATHER,LE,'ft'+n,sx=1.05,**S);f.box(F+t*.010+A(0,-.056,0),(.0285,.0235,.058),LEATHER,LE,'ft'+n,R=Rf,r=.018,**S)
         f.cut('box',top+A(0,.052,0),(.1,.05,.1),k=.003,layer='b')
-        f.tube(top-d3*(-.024),top-d3*.016,.0555,.0635,LEATHER,LX,b,t=.0042,layer='cf',k=.004);f.rag(top[1]-.024,'cf',amp=.010,f=30,c=(0,top[1]-.019,0));f.tor(top-d3*.016,.0632,.0042,LEATHER,LX,b,R=axis(d3),layer='cf',k=.003);f.tor(top-d3*.004,.0585,.0075,LEATHER,LD,b,R=axis(d3),layer='in',k=.003)
+        f.tube(top-d3*(-.024),top-d3*.016,.0555,.0635,LEATHER,LX,b,t=.0042,layer='cf',k=.004);f.rag(top[1]-.024,'cf',amp=.010,f=30,c=(0,top[1]-.019,0));f.tor(top-d3*.016,.0632,.0042,LEATHER,LX,b,R=axis(d3),layer='cf',k=.003);f.tor(top-d3*.004,.0585,.0075,LEATHER,LD,b,R=axis(d3),layer='in',k=.003);qs=[top+A(math.sin(a)*.0612,-.006,math.cos(a)*.0612) for a in np.linspace(0,6.2832,48)];stitch(f,qs,[q-top for q in qs],b)
         for i in range(8):
             t_=.135+.034*i;p=K_+d3*t_;r=.0535-.0125*(t_-.085)/.27+.0045*math.exp(-((t_-.14)/.07)**2);f.tor(p+A(0,0,-.006*math.exp(-((t_-.14)/.09)**2)),r,.0036,LEATHER,(LE,LX)[i%2],b,R=axis(d3+A(.16*(-1)**i*s,0,.10)),sy=3.1,layer='w%d'%(i%2),k=.003)
         f.tor(F+A(0,.012,.0),.0425,.0036,LEATHER,LX,'ft'+n,R=rot(.3,0,0),sy=2.4,layer='an',k=.003);f.box(F+A(s*.044,.014,.006),(.011,.011,.003),STEEL,SIL,'ft'+n,R=face((s,0,.15)),r=.003,layer='bk')
