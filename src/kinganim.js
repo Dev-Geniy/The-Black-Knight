@@ -77,10 +77,10 @@ export function makeKing(king){const STEPS=makeSteps(king);const TN=96,tg=new TH
   // o: dt, speed, yaw, grounded state from the game; returns what happened this frame
   return{st,update(o){const {dt,speed,yaw,S,time}=o,ev={};let dy=yaw-st.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));st.yaw=yaw;st.lean+=(cl(dy/Math.max(dt,.001)*.045,-.2,.2)-st.lean)*Math.min(1,dt*7);
     // the pace: feet stay where they are put, the body glides level above them
-    const v=speed/1.2,walk=speed>.4&&!(S.dash>0),amt=walk?Math.min(1,speed/1.7):0;S.amp+=(amt-S.amp)*Math.min(1,dt*(walk?8:6));const rn=sm((v-3.4)/2.6);st.rn=(st.rn||0)+(rn-(st.rn||0))*Math.min(1,dt*5);const f0=Math.min(2.6,.66+.335*v)*(S.swim?.55:1);if(walk&&!st.wk&&S.amp<.2){/* the first step is taken by the foot that is ready for it */S.walk=(st.first=-(st.first||1))>0?Math.PI*2*.58:Math.PI*2*.08}st.wk=walk;if(walk)st.f=f0;S.walk+=dt*Math.PI*2*(walk?f0:(st.f||1)*S.amp*.6);
+    const v=speed/1.2,walk=speed>.4&&!(S.dash>0),amt=walk?Math.min(1,speed/1.7):0;S.amp+=(amt-S.amp)*Math.min(1,dt*(walk?8:6));const rn=sm((v-4.1)/2.6);st.rn=(st.rn||0)+(rn-(st.rn||0))*Math.min(1,dt*5);const f0=Math.min(2.6,.74+.355*v)*(1+.14*(1-st.rn)*Math.abs(st.mx||0))*(S.swim?.55:1);if(walk&&!st.wk&&S.amp<.2){/* the first step is taken by the foot that is ready for it */S.walk=(st.first=-(st.first||1))>0?Math.PI*2*.58:Math.PI*2*.08}st.wk=walk;if(walk)st.f=f0;S.walk+=dt*Math.PI*2*(walk?f0:(st.f||1)*S.amp*.6);
     // which way the king really goes, seen from himself: he can step back and sideways
     {const p=king.g.parent?king.g.parent.position:king.g.position;if(st.px!==undefined&&dt>.001){const dx=p.x-st.px,dz=p.z-st.pz,l=Math.hypot(dx,dz);if(l>.004&&l<3){const c=Math.cos(yaw),n=Math.sin(yaw),k=Math.min(1,dt*12),mx=(dx*c-dz*n)/l,mz=(dx*n+dz*c)/l;st.mx=(st.mx||0)+(mx-(st.mx||0))*k;st.mz=(st.mz??1)+(mz-(st.mz??1))*k}}st.px=p.x;st.pz=p.z;if(!walk&&S.amp<.05){st.mx=0;st.mz=1}}
-    const duty=Math.min(.62-.30*st.rn,v>.5?.94*f0/v:1);st.duty=duty;
+    const duty=Math.min(lerp(.62-.045*Math.min(2.6,v),.32,st.rn),v>.5?lerp(.85,.94,st.rn)*f0/v:1);st.duty=duty;
     const a=S.amp,w=S.walk,s=Math.sin(w),c=Math.cos(w),half=Math.min(.47,v*duty/f0/2);st.half+=(half-st.half)*Math.min(1,dt*10);
     const cn=S.cine&&S.cine.K||null,hk=!cn&&S.hk||null/* bare hands: the pose comes from hands.js, in places round the king */,swing=!cn&&!hk&&S.slash>0&&S.swing?S.swing:null,t=swing?1-S.slash/swing.T:0;st.alert=swing?1.6:Math.max(0,st.alert-dt);st.gait=walk?(st.gait||0)+dt:0;
     const breath=Math.sin(time*1.35);
@@ -93,7 +93,7 @@ export function makeKing(king){const STEPS=makeSteps(king);const TN=96,tg=new TH
     body.position.set(s*(.036*slow+.014*R_),(bob-.75)*.034*slow-dip*.016*slow+R_*(.040*fly-.03)+breath*.006*(1-a)+pant*.008,0);
     body.rotation.set(.055*slow+.27*R_*Math.max(.2,mz_)+dip*.024*slow+px_+pant*.022+breath*.007*(1-a),(c*.15*slow+c*.27*R_)*mz_+yw_,-st.lean*(.16*a+.3*R_)-s*(.03*slow+.03*R_)+pz_);
     head.rotation.set(.03*a-.21*R_-dip*.02*slow-pant*.03-px_*.55,-(c*.13*slow+c*.24*R_)*mz_+cl(st.yr*.05,-.3,.3),s*(.02*slow+.02*R_)+st.lean*.14*R_-pz_*.5);
-    {const dr=Math.sign(mz_+.3),sw=(c*.40*slow+c*.72*R_)*dr,c1=Math.cos(w-.42)*dr,fw=Math.max(0,-c1),bk=Math.max(0,c1);{// the free arm: the elbow comes after the shoulder, a runner pumps with a fist and brings it before his breast
+    {const dr=Math.sign(mz_+.3),sw=(c*.31*slow+c*.72*R_)*dr,c1=Math.cos(w-.42)*dr,fw=Math.max(0,-c1),bk=Math.max(0,c1);{// the free arm: the elbow comes after the shoulder, a runner pumps with a fist and brings it before his breast
       armL.rotation.set(sw+breath*.01+pant*.05-.06*a+.12*R_,-.22*fw*R_,-armL.spread*.42+.05*slow+pant*.03+.09*R_-.24*fw*R_);armL.joint.rotation.set(-.16-.18*slow-1.16*R_-fw*(.34*slow+.42*R_)+bk*.2*R_,-.12*a-.25*fw*R_,0)}if(hk){const s2=-sw,q=hk.claw||0;armR.rotation.set(s2+breath*.01-.08*a-.1*q,0,armR.spread*.42-.05*a-.05*R_-.16*q);armR.joint.rotation.set(-.16-.2*slow-.95*R_+Math.min(0,s2)*.45-.32*q,.12*a,0);armL.rotation.x-=.1*q;armL.rotation.z+=.16*q;armL.joint.rotation.x-=.32*q}else{armR.rotation.set(0,0,0);armR.joint.rotation.set(0,0,0)}}
     const ph=((w/(Math.PI*2))%1+1)%1,f=ph<.5?1:0;if(a>.5&&f!==st.step){st.step=f;ev.step=true;king.jolt=.35+.65*Math.min(1,v/6)}
     // soles: a stance that slides back exactly as fast as the king moves, then a clear lift forward
