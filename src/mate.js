@@ -1,0 +1,121 @@
+// ===== the warrior woman goes with the king. He holds R beside her for three seconds and she leaves her place by the throne; holds it again, and she walks home.
+// She is not on a string: she has places around him that she likes for a while, words, boredom, a life of her own, and in a fight she picks her own foes.
+// Her body is the one of possess.js: an unseen armour moves under her and she answers it with her own movements
+import * as THREE from 'three';
+import {makeShade} from './possess.js';
+import {SWING,MORE} from './kinganim.js';
+const {sin,cos,abs,min,max,hypot,PI,exp,atan2,random}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,wr=a=>atan2(sin(a),cos(a)),rnd=(a,b)=>a+random()*(b-a),pickOf=l=>l[random()*l.length|0];
+const HOLD=3,TAP=.45,NEAR=4.2,WALK=1.9,LEASH=15,DOWN=18,BL=n=>SWING.find(s=>s.n===n)||MORE[n];
+const LIGHT=['right','left','cross','rise','thrust'].map(BL).filter(Boolean),HEAVY=['chop','spin','twin','sweep'].map(BL).filter(Boolean);
+export function makeMate(X){const {S,hero,room,scene,zombies}=X;
+  let mode='off',g=null,k=null,rig=null,sh=null,T=0,hp=1,hold=0,lock=false,tap=false,place='',doorT=0,kv=0,kd=0,lx=0,lz=0,still=0,calm=9,danger=0,flee=0,sp=0,want=0,stuck=0,far=0,spot=null,spotT=0,lat=2,fwd=0,sideT=0,foe=null,foeT=0,cd=0,hitN=0,hurtT=0,down=0,chatT=20,homeT=0,back=false,vis=false,wx=0,wz=0,bias=0,biasT=0,duck=0,face=null;
+  const p=new THREE.Vector3(),kp=hero.position,crumbs=[],f={amp:0,walk:0,slash:0,dash:0,dashAll:.32,swing:null,vk:0,down:0,sit:false,sitPose:1,nuke:null,room:false,cheer:0,slamT:0,throwT:0,rune:[0,0,0],sword:0,dk:0};
+  // what the foes see of her: they strike her as they strike a soldier
+  const M={unit:true,mate:1,side:0,get hp(){return mode==='with'&&vis&&down<=0?hp*top():0},get max(){return top()},get x(){return p.x},get z(){return p.z},hit:0,g:{position:p},struck:z=>hurt(X.bite(z),z)};
+  const top=()=>X.maxHp(),D=(x,z)=>hypot(x-p.x,z-p.z),dk=()=>D(kp.x,kp.z);
+  const bars=['mate','matei'].map(i=>document.getElementById(i));
+  const say=(ev,pr=1,c=6)=>{if(vis&&!X.busy())return X.say(ev,pr,c);return false};
+  function build(){if(g)return;g=new THREE.Group();g.scale.setScalar(1.2);k=X.buildKing();g.add(k.g);rig=X.makeKing(k);k.carry(0);k.back.visible=false;sh=makeShade({king:k,rig,far:()=>[7,15]});g.position.copy(p)}
+  const ground=(x,z)=>S.room?room.floorY(x,z):X.ground(x,z);
+  const put=(x,z,ry)=>{p.set(x,0,z);p.y=ground(x,z);g.position.copy(p);if(ry!==undefined)g.rotation.y=ry;k.resetCloth&&k.resetCloth();sp=0;stuck=far=0};
+  const show=on=>{if(on===vis&&(!on||g.parent))return;vis=on;if(on){if(g.parent!==scene)scene.add(g);g.visible=true}else if(g)scene.remove(g);if(sh)sh.set(on)};
+  const where=()=>S.room?'room':S.isle?'isle':'yard';
+  function off(){show(false);mode='off';S.mate=0;foe=null;down=f.down=0;f.slash=f.dash=0;crumbs.length=0;if(room.lady)room.lady.off=!!S.she}
+  // ---- called and let go
+  const can=()=>mode==='off'&&X.can();
+  function call(){if(!can())return false;build();const L=room.lady,P=X.POST;mode='with';S.mate=1;hp=1;down=0;place='room';put(P[0],P[2],P[3]);vis=false;show(true);sh.set(true,L.O);L.off=true;spot=null;spotT=0;calm=9;danger=0;chatT=rnd(14,24);still=0;
+    X.wake();X.sfx('sword',.3,1.4,.05);say('mcome',3,0);X.banner(X.touch?'Она с тобой. Отпустить: держи её полоску':'Она с тобой. Отпустить: держи [R] рядом');X.saved();return true}
+  function recall(){mode='with';S.mate=1;spot=null;say('mcome',3,0);X.saved()}
+  function release(){if(mode!=='with')return false;mode='home';S.mate=0;homeT=0;foe=null;f.dash=0;crumbs.length=0;stuck=0;say('mbye',3,0);X.banner('Воительница возвращается в замок');X.saved();if(!vis)off();return true}
+  const ready=()=>mode==='with'?vis&&dk()<NEAR&&down<=0:mode==='home'?vis&&dk()<NEAR:can();
+  function fire(){lock=true;hold=0;tap=false;return mode==='with'?release():mode==='home'?recall():call()}
+  let ring=null;function ringOn(v){if(!ring){if(v<=0)return;ring=document.createElement('div');ring.id='matering';ring.innerHTML='<i></i><span></span>';document.body.appendChild(ring)}ring.classList.toggle('on',v>0);if(v>0){ring.firstChild.style.setProperty('--p',(v*100).toFixed(1)+'%');const t=mode==='with'?'Отпустить':'Позвать с собой';if(ring.lastChild.textContent!==t)ring.lastChild.textContent=t}}
+  function holdStep(dt){const on=(X.keys.KeyR||A.finger)&&!lock&&!S.aim&&!S.cine&&!S.film&&!(S.build>=0)&&!S.shop&&!S.map&&!S.mapI&&S.down<=0&&(hold>0||ready())&&(mode==='off'?can():A.finger||dk()<NEAR+1);if(!X.keys.KeyR&&!A.finger)lock=false;
+    hold=on?hold+dt:0;ringOn(hold>.35?min(1,hold/HOLD):0);if(hold>=HOLD){fire();ringOn(0)}}
+  // ---- her health
+  function hurt(n,z){if(mode!=='with'||down>0||!vis)return;z=z||foe;if(f.slash>0&&z&&z.type!=='boss'&&z.type!=='brute'&&random()<.5){X.clang(p,z);return}
+    const was=hp;hp-=n*.7/top();hurtT=.3;calm=0;X.wound(p);if(random()<.4)X.cry(cl(.55-dk()/40,.08,.5));if(hp<=0){hp=0;down=DOWN;f.down=1;f.slash=f.dash=0;foe=null;say('mdown',2,20);X.banner('Воительница ранена. Аптечка поднимет её сразу');X.shake(.2)}else if(was>.35&&hp<=.35)say('mlow',2,25)}
+  function rise(v){down=0;f.down=0;hp=max(hp,v);say('mup',2,10)}
+  function heal(){if(mode!=='with')return;const d=down>0,low=hp<.98;hp=1;if(d)rise(1);else if(low)say('mup',2,10);if(vis&&(d||low))X.glow(p)}
+  // ---- the step itself: where she may stand
+  function free(x,z){return S.room?room.free(x,z):X.free(p,x,z)}
+  function go(dt,x,z,v,near=.25){const d0=D(x,z);if(d0<near){want=0;return true}
+    let tx=x,tz=z;/* no straight way: the footsteps of the king are a way that surely exists */if(stuck>.6&&crumbs.length&&mode==='with'){let b=-1,bd=1e9;for(let i=0;i<crumbs.length;i++){const q=D(crumbs[i][0],crumbs[i][1]);if(q<bd){bd=q;b=i}}const c=crumbs[min(crumbs.length-1,b+(bd<1?2:0))];if(c){tx=c[0];tz=c[1]}}else if(!S.room){const q=X.way(p.x,p.z,x,z);tx=q[0];tz=q[1]}
+    want=v*cl(d0/1.1,.35,1);const a0=atan2(tx-p.x,tz-p.z),s=sp*dt;if(s>1e-5){const ox=p.x,oz=p.z;let ok=false;if((biasT-=dt)<=0)bias=0;for(const o of bias?[bias,bias*.5,0,bias*1.6,-bias]:[0,.5,-.5,1,-1,1.6,-1.6]){const a=a0+o,nx=p.x+sin(a)*s,nz=p.z+cos(a)*s;if(!free(p.x+sin(a)*max(s,.3),p.z+cos(a)*max(s,.3)))continue;p.x=nx;p.z=nz;ok=true;if(o&&!bias){bias=o;biasT=.7}break}
+      X.push(p);const m=hypot(p.x-ox,p.z-oz);if(!ok||m<s*.35)stuck+=dt;else if(stuck>0)stuck=max(0,stuck-dt*(stuck>.6?.25:1.5));if(m>.002)turn(dt,atan2(p.x-ox,p.z-oz),10)}
+    return false}
+  const turn=(dt,a,q=7)=>{const e=wr(a-g.rotation.y);g.rotation.y+=e*min(1,dt*q)};
+  // she comes from behind his back, never out of the air before his eyes
+  function behind(){const a=S.camYaw;let c=null;for(let i=crumbs.length-1;i>=0;i--){const q=crumbs[i],dx=q[0]-kp.x,dz=q[1]-kp.z,d=hypot(dx,dz);if(d>6&&d<16&&dx*sin(a)+dz*cos(a)<-3){c=q;break}}if(!c)for(const r of[9,7,5,3])for(const o of[0,.5,-.5,1])if(!c){const x=kp.x-sin(a+o)*r,z=kp.z-cos(a+o)*r;if(S.room?room.free(x,z):X.stand(x,z))c=[x,z]}if(!c)return false;put(c[0],c[1],a);return true}
+  // ---- a fight
+  const good=z=>!z.dead&&!z.hide&&!(z.alt>0)&&!z.cine&&!(z.born<1)&&!X.boss(z)&&z.g.visible&&(!S.isle||!!z.prey||z.hp<z.max);
+  function seek(){let b=null,bs=1e9,n=0;for(const z of zombies){if(!good(z))continue;const q=z.g.position,a=hypot(q.x-kp.x,q.z-kp.z);if(a>13||abs(q.y-p.y)>6)continue;n++;const d=D(q.x,q.z);if(!X.same(p,q))continue;/* the one who has come to the king from behind goes first; the one he is striking she leaves to him */const s=d+a*.45-(z.prey&&z.prey.king&&a<4?1.5:0)+(z===X.his()&&n>1?3:0)-(z===foe?1.8:0);if(s<bs){bs=s;b=z}}danger=n;return b}
+  function strike(z){const heavy=random()<.28,sw=pickOf(heavy?HEAVY:LIGHT);f.swing=sw;f.slash=sw.T;hitN=0;cd=rnd(.12,.45)+(heavy?.25:0);X.sfx('sword',.16*cl(1.2-dk()/22),rnd(1.25,1.6),.06)}
+  function blows(){const w=f.swing,u=1-f.slash/w.T,n=(hitN===0&&u>w.hit)||(hitN===1&&w.h2&&u>w.h2);if(!n)return;hitN++;const r=1.55+(w.reach||0)*.8;let first=true;const L=w.all?zombies.filter(good):foe&&good(foe)?[foe]:[];for(const z of L){const q=z.g.position,d=D(q.x,q.z);if(d>r+.55*z.g.scale.x||!w.all&&abs(wr(atan2(q.x-p.x,q.z-p.z)-g.rotation.y))>1.2)continue;X.hit(z,(w.power||1)*(w.all?.75:1),first);first=false;if(z.dead&&random()<.3)X.tease(z,say)}}
+  function fight(dt){const q=foe.g.position,d=D(q.x,q.z),r=1.35+.5*foe.g.scale.x;if(f.slash>0){const a=atan2(q.x-p.x,q.z-p.z);turn(dt,a,9);want=0;if(d>r*.8&&free(p.x+sin(a)*.3,p.z+cos(a)*.3)){p.x+=sin(a)*2.4*dt;p.z+=cos(a)*2.4*dt}return}
+    if(d<r){turn(dt,atan2(q.x-p.x,q.z-p.z),14);want=0;if(cd<=0)strike(foe);else if(random()<.7)face=1}
+    else{if(d>3.4&&d<7.5&&f.dash<=0&&cd<=0&&random()<dt*2.2){f.dash=f.dashAll=.32}go(dt,q.x,q.z,f.dash>0?14:max(6.2,kv+1.5),r*.85)}}
+  // ---- peace: a place around him that she keeps for a while, then she wants another one
+  function newSpot(){const r=random(),K=S.room?.75:1;const t=r<.34?'close':r<.72?'near':'away',R=t==='close'?rnd(1.6,2.3):t==='near'?rnd(3,4.8):rnd(6,10.5)*K,a0=t==='close'?hero.rotation.y+pickOf([-1,1])*rnd(.5,1.7):rnd(-PI,PI);spot=null;for(let i=0;i<7&&!spot;i++){const a=a0+i*.9,x=kp.x+sin(a)*R,z=kp.z+cos(a)*R;if(S.room?room.free(x,z):X.stand(x,z))spot={x,z,t,look:rnd(-PI,PI)}}spotT=t==='close'?rnd(11,24):t==='near'?rnd(8,16):rnd(9,18);if(!spot)spotT=1.5;return t}
+  function idle(dt){if(!spot||(spotT-=dt)<=0){const t=newSpot();if(spot&&t==='away'&&random()<.5)spot.bored=1}
+    if(!spot)return;if(hypot(spot.x-kp.x,spot.z-kp.z)>13){spot=null;return}
+    if(!go(dt,spot.x,spot.z,D(spot.x,spot.z)>7?4.4:WALK,.35)){if(stuck>2.2)spot=null;return}
+    // she has come: close by she looks at him, farther off she looks where she likes
+    if(spot.t==='away'){if(random()<dt*.16)spot.look=rnd(-PI,PI);turn(dt,spot.look,2.4);if(!spot.done&&spot.bored){spot.done=1;sh.stand&&sh.stand.do&&sh.stand.do(pickOf(['cross','shoulder']),9)}}else{turn(dt,atan2(kp.x-p.x,kp.z-p.z),3.2);if(!spot.done&&spot.t==='close'){spot.done=1;if(chatT<6)chatT=min(chatT,rnd(.6,2))}}}
+  function along(dt){spot=null;if((sideT-=dt)<=0){sideT=rnd(3.5,8);const c=S.room?.6:1;lat=(random()<.75?Math.sign(lat):-Math.sign(lat))*rnd(1.7,5)*c;fwd=rnd(-3,2.2)*c}
+    const a=kd,x=kp.x+sin(a)*fwd+cos(a)*lat,z=kp.z+cos(a)*fwd-sin(a)*lat,d=D(x,z),K=dk();const ok=S.room?room.free(x,z):X.stand(x,z);go(dt,ok?x:kp.x,ok?z:kp.z,K>9?max(7.5,kv*1.45):d>2.5?max(3,kv*1.25+.4):max(1.4,kv),ok?.4:1.8)}
+  function talk(dt){if((chatT-=dt)>0)return;chatT=rnd(26,55);if(dk()>8||danger||S.cine||S.sit)return;say(still>8&&random()<.4?'rest':'mchat',1,20)}
+  // ---- home, by an ordinary walk
+  function home(dt){homeT+=dt;f.slash=max(0,f.slash-dt);if(S.room){const P=X.POST,d=D(P[0],P[2]);if(p.z<-17||abs(p.x)>9||homeT>40){if(dk()>7||homeT>40){arrive();return}}
+      if(d<2.6){/* the last steps, between the throne and the edge */if(d>.06){const s=min(d,1.5*dt),a=atan2(P[0]-p.x,P[2]-p.z);p.x+=sin(a)*s;p.z+=cos(a)*s;want=1.5;turn(dt,a,8);homeT=min(homeT,30)}else{want=0;const e=wr(P[3]-g.rotation.y);turn(dt,P[3],6);if(abs(e)<.05)arrive()}}else go(dt,P[0],P[2],2.1,.1);if(stuck>4)arrive();return}
+    const q=X.door();if(go(dt,q[0],q[1],2.1,.7)||dk()>60||stuck>6&&dk()>18){show(false);mode='gone';homeT=0}}
+  function arrive(){const L=room.lady;L.off=false;if(vis)L.from(sh.O);L.do('calm',5);show(false);mode='off';S.mate=0}
+  // ---- through the doors a little after him
+  function move(w){place=w;crumbs.length=0;foe=null;spot=null;stuck=0;f.dash=f.slash=0;show(false);doorT=rnd(.8,1.5);back=true}
+  function enter(){back=false;const q=X.door();if(S.room){if(S.zone==='tower'||kp.y>3||hypot(kp.x,kp.z-13.4)>12){if(!behind())put(kp.x,kp.z+1)}else put(rnd(-.6,.6),14.2,PI)}else if(dk()>30&&hypot(kp.x-q[0],kp.z-q[1])>25){if(!behind())return void(doorT=1,back=true)}else put(q[0],q[1],q[2]||0);show(true);if(down>0)f.down=1}
+  const hidden=()=>S.film||S.human||S.over||!S.started||X.hidden()||!S.room&&S.up;
+  const A={T:M,call,release,heal,hurt,fire,can,get mode(){return mode},get on(){return mode==='with'},get away(){return mode==='with'||mode==='home'||mode==='gone'},get vis(){return vis},get p(){return p},get hp(){return hp},set hp(v){hp=v},get down(){return down},get foe(){return foe},get spot(){return spot},get body(){return sh},get g(){return g},get fs(){return f},finger:false,
+    need:()=>mode==='with'&&(hp<1||down>0),
+    // R goes down in the hall: a short press is still the possession, so it waits for the finger to leave
+    press(){if(!can())return false;tap=true;hold=1e-4;return true},
+    up(){if(tap&&hold<TAP&&hold>0&&!lock)X.soul();tap=false;hold=0;ringOn(0)},
+    // a saved game remembers that she was with him
+    load(){off();if(!S.mate_||S.she||X.net()){S.mate_=0;return}S.mate_=0;build();mode='with';S.mate=1;hp=1;place=where();back=true;doorT=.5;chatT=rnd(14,24)},
+    reset(){if(mode!=='off')off();hold=0;ringOn(0);hp=1},
+    // an enemy of the island chooses between the two
+    lure(z){if(mode!=='with'||!vis||down>0||!z.prey||z.type==='spit'||z.type==='skel'||X.boss(z)||z.night||z.act){if(z.lure>0){z.lure=0;z.prey=X.KING}return null}
+      if(z.lure>0){z.lure-=X.dt();const d=D(z.g.position.x,z.g.position.z);if(d>11||z.lure<=0){z.lure=0;z.prey=X.KING;z.luT=rnd(1.5,3);return null}return M}
+      if((z.luT=(z.luT??rnd(.2,1))-X.dt())>0)return null;z.luT=rnd(.6,1.2);const q=z.g.position,d=D(q.x,q.z),e=hypot(q.x-kp.x,q.z-kp.z);if(d<7&&(d<e-.6||z===foe)&&random()<.7&&zombies.filter(o=>o.lure>0&&!o.dead).length<3){z.lure=rnd(3.5,7);return M}return null},
+    step(dt){T+=dt;if(mode==='off'){if(S.started)holdStep(dt);hud();return}
+      if(!S.started||S.inMenu){if(vis){show(false);back=true;doorT=.6}hud();return}holdStep(dt);if(mode==='off'){hud();return}
+      if(mode==='gone'){if((homeT+=dt)>2.5&&(!S.room||dk()>0)){mode='off';if(S.room){room.lady.off=false}}hud();return}
+      const w=where();if(w!==place){if(mode==='home'){place=w;stuck=0;homeT=0;if(w==='room'){put(0,14,PI);show(true)}else{show(false);mode='off';hud();return}}else move(w)}
+      // how he moves
+      const q=dt>0?hypot(kp.x-lx,kp.z-lz)/dt:0;if(q<40&&dt>0){kv+=(q-kv)*min(1,dt*6);if(q>.6)kd=atan2(kp.x-lx,kp.z-lz)}lx=kp.x;lz=kp.z;still=kv<.7?still+dt:0;const c=crumbs[crumbs.length-1];if(!S.air&&!S.swim&&(!c||hypot(c[0]-kp.x,c[1]-kp.z)>1.1)){crumbs.push([kp.x,kp.z]);if(crumbs.length>70)crumbs.shift()}
+      if(hidden()){if(vis){show(false);back=true;doorT=.6}hud();return}
+      if(back||!vis){if(S.swim){hud();return}if((doorT-=dt)<=0)enter();if(!vis){hud();return}}
+      calm+=dt;cd-=dt;hurtT-=dt;M.hit-=dt;face=null;if(mode==='with')alive(dt);else home(dt);if(mode==='off'||!vis){hud();return}
+      pose(dt);hud()}};
+  function alive(dt){if(f.slash>0){blows();f.slash=max(0,f.slash-dt)}if(f.dash>0)f.dash-=dt;
+    if(down>0){want=0;if(!S.poss&&(down-=dt)<=0)rise(.4);f.down=down>0?1:0;return}
+    if(calm>7&&!danger&&hp<1)hp=min(1,hp+dt*(S.isle?.03:S.active?.006:.015));
+    const d=dk();if(d>45||stuck>3.5&&d>7&&!seen()||far>5){if(!S.swim&&behind())far=0}far=d>24&&!foe?far+dt:0;
+    if((foeT-=dt)<=0){foeT=.25;const z=S.room||d>LEASH?null:seek();if(z&&!foe&&calm>4)say('mfight',2,14);foe=z}if(foe&&!good(foe))foe=null;if(danger&&d<20)calm=min(calm,1);
+    // he runs from them: she does not stay alone with the crowd
+    let run=false;if(danger&&foe&&kv>3){let ax=0,az=0,n=0;for(const z of zombies)if(good(z)&&hypot(z.g.position.x-kp.x,z.g.position.z-kp.z)<13){ax+=z.g.position.x;az+=z.g.position.z;n++}if(n){run=cos(wr(atan2(ax/n-kp.x,az/n-kp.z)-kd))<-.25}}
+    flee=run?min(1.6,flee+dt):max(0,flee-dt*.7);const retreat=flee>.7||hp<.22&&S.down<=0;if(retreat&&flee>.7&&foe)say('mback',2,18);
+    if(foe&&(!retreat||f.slash>0)){fight(dt);return}
+    if(retreat&&foe){/* the king is between her and them, or she runs beside him */const z=foe.g.position,a=atan2(kp.x-z.x,kp.z-z.z)+.5*Math.sign(lat);go(dt,kp.x+sin(a)*2.6,kp.z+cos(a)*2.6,max(7,kv*1.2),.5);return}
+    if(kv>1&&!S.sit||d>12)along(dt);else if(still>.9||S.sit)idle(dt);else{want=0;if(d>3)turn(dt,atan2(kp.x-p.x,kp.z-p.z),3)}
+    talk(dt)}
+  const seen=()=>{const dx=p.x-X.cam.position.x,dz=p.z-X.cam.position.z;return dx*sin(S.camYaw)+dz*cos(S.camYaw)>0&&hypot(dx,dz)<40};
+  function pose(dt){const v=f.dash>0?14:min(want,15);sp+=(v-sp)*min(1,dt*(v>sp?6:9));if(sp<.05)sp=0;
+    // two people do not stand in one place
+    const dx=p.x-kp.x,dz=p.z-kp.z,d=hypot(dx,dz);if(d<.95&&d>1e-3&&mode==='with'&&!S.poss){const s=(.95-d)*min(1,dt*8);const nx=p.x+dx/d*s,nz=p.z+dz/d*s;if(free(nx,nz)){p.x=nx;p.z=nz}}
+    const y=ground(p.x,p.z);p.y+=(y-p.y)*min(1,dt*14);if(abs(y-p.y)>2.5)p.y=y;g.position.copy(p);const real=dt>0?min(16,hypot(p.x-wx,p.z-wz)/dt):0;wx=p.x;wz=p.z;const s=want>0||f.dash>0?min(sp,real*1.15+.2):0;
+    duck+=((S.dk||0)*(foe?0:1)-duck)*min(1,dt*4);f.dk=duck;f.duck=duck>.5;f.room=!!S.room;
+    let look=null;if(foe){const q=foe.g.position;look=wr(atan2(q.x-p.x,q.z-p.z)-g.rotation.y)}else if(d<6&&!(spot&&spot.t==='away'))look=wr(atan2(kp.x-p.x,kp.z-p.z)-g.rotation.y);if(look!==null&&abs(look)>1.7)look=null;
+    g.visible=true;sh.set(true);sh.pre();const ev=rig.update({look,dt,speed:s,yaw:g.rotation.y,S:f,time:T});sh.step(dt,f,{speed:s,look});g.updateMatrixWorld();rig.trail(dt,false,0);if(ev&&ev.step&&s>.5)X.foot(cl(.13-dk()/170,0,.13)*min(1,.5+s/9),p)}
+  let hs='';function hud(){const on=mode==='with'&&S.started,t=on?(down>0?'d':'')+Math.round(hp*100)+(vis?'':'h'):'';if(t===hs)return;hs=t;for(const b of bars){if(!b)continue;b.classList.toggle('on',on);b.classList.toggle('low',on&&(hp<.35||down>0));b.querySelector('i').style.transform=`scaleX(${down>0?1-down/DOWN:hp})`;b.querySelector('span').textContent=down>0?'Воительница встаёт':'Воительница'}}
+  for(const b of bars)if(b){const no=()=>{A.finger=false};b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(mode==='with')A.finger=true});for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,no)}
+  return A}
