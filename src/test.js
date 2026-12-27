@@ -395,6 +395,7 @@ woe('graves','Камни у дверей','После дракона: камен
 ['Комнаты замка'],
 ['room-hall','Тронный зал: вход','Дверь, колонны, трофеи семи королей',()=>rest(),room()],
 ['room-lady','Воительница у трона','Стоит на верхней ступени, встречает князя и следит за ним взглядом',()=>rest(),async t=>{await room('throne',6)(t);const h=t.hero.position;h.set(1.4,0,-8.4);t.hero.rotation.y=t.S.camYaw=atan2(2.2-h.x,-12.35-h.z);await t.show()},{still:1}],
+['room-queen','Королева у трона','Жена короля: ходит по залам, стоит, сидит у огня в штабе, замечает короля и говорит с ним',()=>rest(),async t=>{await room('throne',6)(t);const h=t.hero.position;h.set(-1.2,0,-8.4);t.hero.rotation.y=t.S.camYaw=atan2(-2.2-h.x,-12.35-h.z);await t.show()},{still:1}],
 ['room-possess','Вселиться в воительницу','Стоишь рядом с ней: нажми R, дым перейдёт в её тело, доспехи сядут на трон',()=>rest(),async t=>{await room('throne',6)(t);const h=t.hero.position;h.set(.9,.9,-9.9);t.hero.rotation.y=t.S.camYaw=atan2(2.2-h.x,-12.35-h.z);await t.until(()=>t.G.room.lady.ready,20);await t.show()},{still:1}],
 ['room-return','Вернуться в доспехи','Король в теле воительницы, доспехи на троне: подойди и нажми R',()=>siege({w:10,next:900,set:{she:1}}),async t=>{await room('throne',6)(t);const h=t.hero.position;h.set(.5,0,-8);t.hero.rotation.y=t.S.camYaw=PI;await t.show()},{still:1}],
 ['room-throne','Трон и указ','Сесть на трон, выбрать указ на волну',()=>rest(),room('throne',2.2)],

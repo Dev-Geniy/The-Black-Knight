@@ -1,6 +1,6 @@
 # the woman who stands by the throne: skin, long dark hair, studded leather, two short swords.  Own sculpture, made of the same clay as the ninjas.
 # L is her left hand (+x), she looks along +z; metres, 1.74 tall without the soles
-import clay;from clay import *;lib.soft(ctypes.c_float(1));lib.king(2,ctypes.c_float(.0007),ctypes.c_float(.0034))
+import clay,os;from clay import *;lib.soft(ctypes.c_float(1));lib.king(2,ctypes.c_float(.0007),ctypes.c_float(.0034))
 SKN,HR=28,29;CLOTH=27;STEEL=clay.BLACK
 TONE=0xcb9168;LIPC=0xa9615c;HC=0x26130f;LE=0x46301f;LD=0x2b1d14;LX=0x5a3f29;ED=0x8d8a86;SIL=0x9a9c9e;GO=0xb58a3c;BLD=0xb4bcc8
 SIDE='cla ua fa ha pau pa2 sw th sh ft toe ey lid'.split()
@@ -67,7 +67,7 @@ def body():
         U,E,H=J['ua'+n],J['fa'+n],J['ha'+n];d=nz(E-U);d2=nz(H-E)
         e(U+d*.03+A(s*.004,.004,0),(.043,.066,.046),'ua'+n,R=axis(d),k=.04,b1='cla'+n,ya=1.4,yb=1.47);c_(U,E,.038,.0315,'ua'+n,k=.035);e(U+d*.135+A(0,0,.013),(.029,.07,.029),'ua'+n,R=axis(d),k=.035);e(U+d*.12+A(0,0,-.015),(.028,.08,.027),'ua'+n,R=axis(d),k=.035)
         c_(E,H,.0325,.0215,'ua'+n,b1='fa'+n,ya=E[1]+.025,yb=E[1]-.025,k=.03);e(E+d2*.07+A(s*.006,0,.002),(.031,.075,.033),'fa'+n,R=axis(d2),k=.03);e(E+A(0,0,-.022),(.014,.018,.012),'ua'+n,b1='fa'+n,ya=E[1]+.02,yb=E[1]-.02,k=.025)
-        f.cut('cap',(s*.012,1.44,.03),(0,1.415,.04),.008,.006,layer='b',k=.02)
+        if FACE['notch']:f.cut('cap',(s*.012,1.44,.03),(0,1.415,.04),.008,.006,layer='b',k=.02)
         # the legs of one who runs and rides: the long muscles of the thigh stand apart, the drops over the knee, two cords behind
         e(T_+A(s*.045,-.20,.018),(.030,.135,.040),'th'+n,k=.022);e(K+A(s*.022,.112,.018),(.019,.058,.020),'th'+n,k=.022);e(K+A(s*-.024,.096,.015),(.0185,.042,.020),'th'+n,k=.020);e(T_+A(s*.026,-.215,-.045),(.025,.150,.026),'th'+n,k=.036);e(T_+A(s*-.020,-.220,-.042),(.024,.150,.026),'th'+n,k=.036)
         # where the blood is near the skin it is redder
@@ -76,51 +76,53 @@ def body():
     f.cut('box',(0,.025,0),(.4,.215,.3),layer='b',k=.002)# nothing of her is under the boots
     for s in(-1,1):f.cut('cap',(s*.062,1.15,.070),(s*.075,1.0,.062),.0012,.001,layer='b',k=.05)
 
+# what makes a face her own; another woman of the same clay (consort.py) has other numbers
+FACE=dict(chin=(-.0915,.0685,.0132,.0108,.0118),jaw=1,cheek=1,full=1,nose=1,tip=0,lip=1,lips=0x5c2228,iris=0x3c4c54,brow=0x2e1c13,arch=0,soft=0,smile=0,notch=True,bold=1,lid=0x5b3a33,paint=True,open=1,lift=0)
 def head():
-    f=piece('head',4.6,.0019);c=HD;Q=lambda x,y,z:c+A(x,y,z);S=dict(layer='b')
+    f=piece('head',4.6,.0019);Z=FACE;c=HD;Q=lambda x,y,z:c+A(x,y,z);S=dict(layer='b')
     e=lambda p,r,b='head',R=None,k=.02,**o:f.ell(p,r,SKN,TONE,b,R=R,k=k,**S,**o);cp=lambda a,b,r1,r2,k=.012,bn='head',col=TONE,**o:f.cap(a,b,r1,r2,SKN,col,bn,k=k,**S,**o)
     e(Q(0,.034,-.016),(.0705,.084,.092),k=.03);e(Q(0,.010,.018),(.0590,.076,.063),k=.03);e(Q(0,.046,.04),(.049,.036,.036),k=.03)# skull, face, forehead
     f.cap(A(0,1.45,-.03),A(0,1.57,-.006),.0455,.0415,SKN,TONE,'neck',b1='head',ya=1.5,yb=1.565,k=.018,**S)
-    e(Q(0,-.060,.030),(.036,.037,.039),k=.026);e(Q(0,-.0915,.0685),(.0132,.0108,.0118),k=.022)# jaw, chin
+    e(Q(0,-.060,.030),(.036,.037,.039),k=.026);e(Q(0,Z['chin'][0],Z['chin'][1]),Z['chin'][2:],k=.022)# jaw, chin
     for s in(-1,1):
-        cp(Q(s*.0440,-.040,.002),Q(s*.0110,-.0875,.0555),.0140,.0104,k=.034)# the line of the jaw
-        cp(Q(s*.0365,-.013,.0590),Q(s*.0555,-.002,.022),.0125,.0115,k=.028)# cheekbone
-        e(Q(s*.0245,-.044,.050),(.0172,.028,.0172),k=.028);e(Q(s*.0475,-.022,.012),(.0115,.032,.032),k=.025)
+        cp(Q(s*.0440,-.040,.002),Q(s*.0110,-.0875,.0555),.0140*Z['jaw'],.0104*Z['jaw'],k=.034)# the line of the jaw
+        cp(Q(s*.0365,-.013,.0590),Q(s*.0555,-.002,.022),.0125*Z['cheek'],.0115*Z['cheek'],k=.028)# cheekbone
+        e(Q(s*.0245,-.044,.050),(.0172*Z['full'],.028,.0172*Z['full']),k=.028);e(Q(s*.0475,-.022,.012),(.0115,.032,.032),k=.025)
         cp(Q(s*.012,.0205,.0805),Q(s*.048,.0245,.059),.0068,.0060,k=.014)# brow
         f.cut('ell',Q(s*.0315,.0088,.094),(.0180,.0080,.0165),k=.010,layer='b')# socket
         e(Q(s*.0735,-.004,-.006),(.0075,.0265,.0165),R=rot(0,s*.38,s*-.12),k=.008);f.cut('ell',Q(s*.081,-.001,.0),(.0045,.0145,.0075),k=.004,layer='b')
-        f.spot(Q(s*.044,-.02,.066),.022,0xb8604a,.14,.5,.5);f.spot(Q(s*.0335,.0165,.082),.0135,0x1c0f0c,.85,.5,.3);f.spot(Q(s*.036,-.004,.08),.0080,0x7a4a3c,.06,.5,.3);f.spot(Q(s*.034,-.0165,.077),.0135,0xd2a07e,.75,.5,.2)
+        f.spot(Q(s*.044,-.02,.066),.022,0xb8604a,.14,.5,.5);Z['paint'] and f.spot(Q(s*.0335,.0165,.082),.0135,0x1c0f0c,.85,.5,.3);f.spot(Q(s*.036,-.004,.08),.0080,0x7a4a3c,.06,.5,.3);f.spot(Q(s*.034,-.0165,.077),.0135,0xd2a07e,.75,.5,.2)
     # nose
-    e(Q(0,-.040,.066),(.0195,.024,.0195),k=.016);cp(Q(0,.019,.0785),Q(0,-.0275,.0975),.0049,.0054,k=.011);e(Q(0,-.0322,.0985),(.0067,.0062,.0074),k=.006)
+    e(Q(0,-.040,.066),(.0195,.024,.0195),k=.016);cp(Q(0,.019,.0785),Q(0,-.0275,.0975),.0049,.0054,k=.011);e(Q(0,-.0322+Z['tip'],.0985),(.0067*Z['nose'],.0062*Z['nose'],.0074),k=.006)
     for s in(-1,1):
         e(Q(s*.0078,-.0345,.0905),(.0050,.0049,.0063),k=.005);f.cut('ell',Q(s*.0050,-.0402,.0945),(.0026,.0022,.0040),k=.002,layer='b');f.spot(Q(s*.0050,-.0392,.0945),.0045,0x2a100c,.85,.7,.1)
     # mouth: the mound, the furrow above it, two lips and the line between them
     e(Q(0,-.0635,.0675),(.0240,.0185,.0165),k=.016);f.cut('cap',Q(-.009,-.0818,.0925),Q(.009,-.0818,.0925),.004,.004,k=.012,layer='b')
     on=lambda pts,g:[q+A(0,0,g) for q in ray(['head'],[Q(x,y,.2) for x,y in pts],(0,0,-1))[0]]
-    lipu,lipl=[],[];xs=np.linspace(-1,1,17);up=on([(x*.0192,-.0624+.0036*math.cos(x*1.57)-.0014*math.exp(-(x/.14)**2)) for x in xs],-.0008);lo=on([(x*.0175,-.0652-.0048*math.cos(x*1.57)) for x in xs],-.0010);seam=on([(x*.0192,-.0640+.0006*math.cos(x*4.7)) for x in xs],.0006)
-    f.path(up,[.0006+.0022*(1-abs(x)**2.0) for x in xs],SKN,LIPC,'head',layer='lip',k=.0024);f.path(lo,[.0006+.0033*(1-abs(x)**2.0) for x in xs],SKN,LIPC,'head',layer='lip',k=.0024)
-    f.path([q-A(0,0,.0012) for q in seam],[.0006+.0016*(1-abs(x)**3) for x in xs],SKN,0x5c2228,'head',layer='lip',k=.0008)
+    lipu,lipl=[],[];xs=np.linspace(-1,1,17);up=on([(x*.0192,-.0624+Z['smile']*x*x+.0036*math.cos(x*1.57)-.0014*math.exp(-(x/.14)**2)) for x in xs],-.0008);lo=on([(x*.0175,-.0652+Z['smile']*x*x-.0048*math.cos(x*1.57)) for x in xs],-.0010);seam=on([(x*.0192,-.0640+Z['smile']*x*x+.0006*math.cos(x*4.7)) for x in xs],.0006)
+    f.path(up,[.0006+.0022*Z['lip']*(1-abs(x)**2.0) for x in xs],SKN,LIPC,'head',layer='lip',k=.0024);f.path(lo,[.0006+.0033*Z['lip']*(1-abs(x)**2.0) for x in xs],SKN,LIPC,'head',layer='lip',k=.0024)
+    f.path([q-A(0,0,.0012) for q in seam],[.0006+.0016*(1-abs(x)**3) for x in xs],SKN,Z['lips'],'head',layer='lip',k=.0008)
     for q in seam[1:-1]:f.spot(q-A(0,0,.0008),.0021,0x30100f,.75,.6,.05)
     # eyes: the ball, the iris and the pupil turn on their own; the lids close over them
     R_=.0137
     for n,s in(('L',1),('R',-1)):
-        o=EY(s);Rl=rot(0,s*.12,s*.16);e(o,(R_+.0017,)*3,k=.007);f.cut('ell',o+Rl@A(s*.0005,.0022,R_*1.02),(.0166,.0073,.0125),R=Rl,k=.0008,layer='b')
+        o=EY(s);Rl=rot(0,s*.12,s*.16);e(o,(R_+.0017,)*3,k=.007);f.cut('ell',o+Rl@A(s*.0005,.0022,R_*1.02),(.0166,.0073*Z['open'],.0125),R=Rl,k=.0008,layer='b')
         f.spot(o+A(-s*.0148,-.002,.0085),.0032,0x9a4a40,.7,.4,.1)
-        for t in np.linspace(-1,1,13):f.spot(o+Rl@A(t*.0156,.0042*(1-t*t)**.5,R_+.0014-.0055*t*t),.0022,0x120807,.8,.7,.05)
-    for s in(-1,1):
+        for t in np.linspace(-1,1,13):f.spot(o+Rl@A(t*.0156,.0042*(1-t*t)**.5,R_+.0014-.0055*t*t),.0022,0x120807,.8 if Z['paint'] else .55,.7,.05)
+    for s in(-1,1) if Z['paint'] else ():
         o=EY(s);Rl=rot(0,s*.12,s*.16)
         for t in np.linspace(-1,1,11):
             f.spot(o+Rl@A(t*.0175,.0068*(1-t*t)**.5+.0012,R_-.0045*t*t),.0062,0x2a1512,.62,.6,.6);f.spot(o+Rl@A(t*.0165,-.0062*(1-t*t)**.5-.0006,R_-.0050*t*t),.0046,0x2a1512,.50,.6,.6)
         for t in np.linspace(0,1,7):f.spot(o+Rl@A(s*(.0165+.0125*t),.0022+.0046*t,R_*(.70-.62*t)),.0036*(1-.65*t),0x140909,.62*(1-.5*t),.6,.3)# a wing at the outer corner
-    P_=[(.0095,.0098),(.020,.0138),(.032,.0184),(.043,.0208),(.0535,.0180)]
+    P_=[(x,y+Z['lift']+Z['arch']*math.sin(i*.785)+Z['soft']*(1-i/2)) for i,(x,y) in enumerate([(.0095,.0098),(.020,.0138),(.032,.0184),(.043,.0208),(.0535,.0180)])]
     for s in(-1,1):
-        q=on([(s*np.interp(t,range(5),[a for a,_ in P_]),np.interp(t,range(5),[b for _,b in P_])) for t in np.linspace(0,4,34)],0.0);f.path(q,[.0006+.0012*math.sin(min(1,(1-i/34)*1.25)*1.57)*(.6+.4*min(1,i/7)) for i in range(34)],HR,0x2e1c13,'head',layer='brow',k=.002)
+        q=on([(s*np.interp(t,range(5),[a for a,_ in P_]),np.interp(t,range(5),[b for _,b in P_])) for t in np.linspace(0,4,34)],0.0);f.path(q,[.0006+.0012*Z['bold']*math.sin(min(1,(1-i/34)*1.25)*1.57)*(.6+.4*min(1,i/7)) for i in range(34)],HR,Z['brow'],'head',layer='brow',k=.002)
     g=piece('eyes',2.2,.0014)
     for n,s in(('L',1),('R',-1)):
-        o=EY(s);b='ey'+n;g.ell(o,(R_,R_,R_),HORN,0xb5aca3,b,layer='w'+n,k=0);g.ell(o+A(0,0,R_*.80),(.0066,.0066,.0038),HORN,0x3c4c54,b,layer='i'+n,k=0);g.ell(o+A(0,0,R_*.93),(.0031,.0031,.0022),HORN,0x040303,b,layer='p'+n,k=0)
+        o=EY(s);b='ey'+n;g.ell(o,(R_,R_,R_),HORN,0xb5aca3,b,layer='w'+n,k=0);g.ell(o+A(0,0,R_*.80),(.0066,.0066,.0038),HORN,FACE['iris'],b,layer='i'+n,k=0);g.ell(o+A(0,0,R_*.93),(.0031,.0031,.0022),HORN,0x040303,b,layer='p'+n,k=0)
     g=piece('lids',2.0,.0012)
     for n,s in(('L',1),('R',-1)):
-        o=EY(s);b='lid'+n;R=rot(-.03,0,s*.16);r=R_+.0021;g.dome(o,(r,r,r),.0031,SKN,0x5b3a33,b,R=R,t=.0011,layer='l'+n,k=0)
+        o=EY(s);b='lid'+n;R=rot(-.03,0,s*.16);r=R_+.0021;g.dome(o,(r,r,r),.0031,SKN,FACE['lid'],b,R=R,t=.0011,layer='l'+n,k=0)
         l=[o+R@A(math.sin(a)*(r+.0006),.0031,math.cos(a)*(r+.0006)) for a in np.linspace(-1.12,1.12,25)];g.path(l,[.0005+.0004*math.sin((i+1)/26*math.pi) for i in range(25)],HR,0x0c0706,b,layer='e'+n,k=.0006)
         for i in range(13):a=-.95+i*.158;p=o+R@A(math.sin(a)*(r+.0008),.0031,math.cos(a)*(r+.0008));q=p+R@A(math.sin(a)*.0030+s*.0012,.0014,math.cos(a)*.0040);g.cap(p,q,.0006,.00035,HR,0x0c0706,b,layer='e'+n,k=.0008)
 
@@ -160,6 +162,17 @@ def hair():# locks from the parting: over the skull, then down; a cap under them
         strand(pt+[c+A(-.0785-.008*u,-.095+.03*u,.030-.036*u),(-(.086+.016*u),1.47,.040-.045*u),(-(.090+.022*u),1.38,.062-.05*u),(-(.088+.022*u),1.27+.03*R.rand(),.075-.05*u)],.0088,'head','hgR',1.52,1.42,wave=.004,col=cl_(),start=.7,k=.0014)
     for i in range(7):# the other side of the parting frames the left cheek
         u=i/6;strand([c+A(hx,.121+.003*u,.034-.02*u),c+A(hx+.004+.010*u,.101+.012*u,.0715-.020*u),c+A(.041+.011*u,.074+.014*u,.0745-.022*u),c+A(.0665+.007*u,.030+.01*u,.054-.020*u),c+A(.0765+.006*u,-.03,.036-.014*u),(.081+.010*u,1.52,.036-.02*u),(.088+.014*u,1.40,.066-.03*u),(.088+.012*u,1.27+.03*R.rand(),.088-.03*u)],.0088,'hfL','hgL',1.53,1.41,wave=.004,col=cl_(),start=.7,k=.0014)
+
+# the hand closed on the grip; the fingers have joints of their own and open in the game
+def hand(n,s,grip=True):
+    f=piece('hand'+n,1.8,.0024);U,E,H=J['ua'+n],J['fa'+n],J['ha'+n];D=nz(E-U);fr=A(0,0,1);inn=nz(A(-s*.907,-.42,0));b='ha'+n;S=dict(layer='b')
+    f.cap(H-D*.02,H+D*.02,.0225,.0215,SKN,TONE,b,b1='fa'+n,ya=H[1]-.01,yb=H[1]+.02,k=.012,sx=.9,**S);f.ell(H+D*.045-inn*.003,(.0135,.042,.034),SKN,TONE,b,R=axis(D),k=.016,**S);f.ell(H+D*.026+fr*.02+inn*.006,(.0115,.026,.016),SKN,TONE,b,R=axis(D),k=.012,**S)
+    for i in range(4):
+        p0=H+D*.079+fr*(.0265-.0175*i)-inn*.003;L=(.0345,.038,.0355,.029)[i];p1=p0+nz(D*.62+inn*.78)*L;p2=p1+nz(-D*.42+inn*.9)*L*.62;p3=p2+nz(-D*.95-inn*.2)*L*.55
+        f.cap(p0,p1,.0089,.0080,SKN,TONE,'fi'+n,layer='f%d'%i,k=.003);f.cap(p1,p2,.0079,.0072,SKN,TONE,'fj'+n,layer='f%d'%i,k=.003);f.cap(p2,p3,.0071,.0058,SKN,TONE,'fj'+n,layer='f%d'%i,k=.003);f.ell(p0-inn*.0035,(.0088,.0085,.0072),SKN,TONE,b,R=along(H,H+D,-inn),layer='f%d'%i,k=.006)
+    t0=H+D*.03+fr*.031+inn*.006;t1=t0+nz(D*.62+fr*.28+inn*.75)*.036;t2=t1+nz(D*.55-fr*.45+inn*.35)*.027;f.cap(t0,t1,.0112,.0092,SKN,TONE,'tb'+n,k=.01,**S);f.cap(t1,t2,.0092,.0068,SKN,TONE,'tb'+n,k=.004,**S)
+    if grip:f.cap(H-D*.012,H+D*.052,.0265,.0195,LEATHER,LD,b,sx=.74,sz=1.72,layer='g',k=.004,b1=None);f.path([H+D*.055-inn*.0+(A(0,0,1)*math.cos(a)*.0365+inn*math.sin(a)*.0175) for a in np.linspace(0,6.2832,21)],[.0026]*21,LEATHER,LX,b,layer='g',k=.002)
+    return D,inn
 
 def armour():
     # ---- the top: two studded cups that cover the breast up to the collarbones, a band under them round the back, straps that cross and climb to the collar
@@ -212,14 +225,7 @@ def armour():
         for i in range(5):t=.108+.026*i;f.tor(E+d2*t,.0402-.0122*(t-.085)/.147+.0012,.0024,LEATHER,(LD,RED)[i%2],'fa'+n,R=axis(d2+A(.16*(-1)**i,0,.12)),sy=2.8,layer='w%d'%(i%2),k=.002)
         studs(f,[E+d2*t+o*(.0415-.012*(t-.085)/.147) for t in(.1,.13,.16,.19,.215)],'fa'+n,.0042)
         for a0 in(-.32,.32):qs=[E+d2*t+R2@A(math.sin(a0)*(.0412-.012*(t-.085)/.147),0,math.cos(a0)*(.0412-.012*(t-.085)/.147)) for t in np.linspace(.094,.226,22)];stitch(f,qs,[q-E-d2*((q-E)@d2) for q in qs],'fa'+n,step=.0085)
-        # ---- the hand closed on the grip
-        f=piece('hand'+n,1.8,.0024);D=d;fr=A(0,0,1);inn=nz(A(-s*.907,-.42,0));b='ha'+n;S=dict(layer='b')
-        f.cap(H-D*.02,H+D*.02,.0225,.0215,SKN,TONE,b,b1='fa'+n,ya=H[1]-.01,yb=H[1]+.02,k=.012,sx=.9,**S);f.ell(H+D*.045-inn*.003,(.0135,.042,.034),SKN,TONE,b,R=axis(D),k=.016,**S);f.ell(H+D*.026+fr*.02+inn*.006,(.0115,.026,.016),SKN,TONE,b,R=axis(D),k=.012,**S)
-        for i in range(4):
-            p0=H+D*.079+fr*(.0265-.0175*i)-inn*.003;L=(.0345,.038,.0355,.029)[i];p1=p0+nz(D*.62+inn*.78)*L;p2=p1+nz(-D*.42+inn*.9)*L*.62;p3=p2+nz(-D*.95-inn*.2)*L*.55
-            f.cap(p0,p1,.0089,.0080,SKN,TONE,'fi'+n,layer='f%d'%i,k=.003);f.cap(p1,p2,.0079,.0072,SKN,TONE,'fj'+n,layer='f%d'%i,k=.003);f.cap(p2,p3,.0071,.0058,SKN,TONE,'fj'+n,layer='f%d'%i,k=.003);f.ell(p0-inn*.0035,(.0088,.0085,.0072),SKN,TONE,b,R=along(H,H+D,-inn),layer='f%d'%i,k=.006)
-        t0=H+D*.03+fr*.031+inn*.006;t1=t0+nz(D*.62+fr*.28+inn*.75)*.036;t2=t1+nz(D*.55-fr*.45+inn*.35)*.027;f.cap(t0,t1,.0112,.0092,SKN,TONE,'tb'+n,k=.01,**S);f.cap(t1,t2,.0092,.0068,SKN,TONE,'tb'+n,k=.004,**S)
-        f.cap(H-D*.012,H+D*.052,.0265,.0195,LEATHER,LD,b,sx=.74,sz=1.72,layer='g',k=.004,b1=None);f.path([H+D*.055-inn*.0+(A(0,0,1)*math.cos(a)*.0365+inn*math.sin(a)*.0175) for a in np.linspace(0,6.2832,21)],[.0026]*21,LEATHER,LX,b,layer='g',k=.002)
+        D,inn=hand(n,s)
         sword(n,s,D,inn)
     waist()
 
@@ -313,4 +319,4 @@ def allprims():
     L=[]
     for f,_,_ in P.values():L+=f.P
     return np.array(L,PT)
-build();wear()
+if not os.environ.get('CONSORT'):build();wear()
