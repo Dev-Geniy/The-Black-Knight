@@ -3,19 +3,20 @@
 import * as THREE from 'three';
 import {Kit,B,C,SP,K,T,O,D,H,M,basic,planar,mesh,yard,PROPS,woodTex,woodB,metalTex,metalN,stoneTex,stoneN,flameM} from './world.js';
 import {CASTLE} from './keep.js';
-import {zombieModel,foeAnim,dressOne} from './foes.js';
+import {zombieModel,foeAnim,dressOne,boneAt,BONE} from './foes.js';
 const {sin,cos,hypot,min,max,abs,PI,atan2,random}=Math,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=x=>{x=cl(x);return x*x*(3-2*x)},wr=a=>atan2(sin(a),cos(a));
 // ---- places
 export const BAR=[-17.4,-17.4,PI/4],YCAT=[[17.4,-17.4],[-17.4,17.4]],DUN=[CASTLE.SX,-4.35],AMMO=[CASTLE.SX,-1.55];
 const loc=(x,z,[cx,cz,r]=BAR)=>[cx+x*cos(r)+z*sin(r),cz-x*sin(r)+z*cos(r)];
 const CAP=loc(1.75,2.7),OUT=loc(0,2.5);
 // the four of the castle: x, z, where each one looks
-const TOP=[[0,10.05,0],[8.95,0,PI/2],[0,-7.75,PI],[-8.95,0,-PI/2]];
+const TOP=[[0,10.05,0],[9.75,3.4,PI/2],[0,-8.85,PI],[-9.75,3.4,-PI/2]];
 for(const x of[-1.65,0,1.65]){const [a,b]=loc(x,0);PROPS.push({x:a,z:b,r:1.6})}PROPS.push({x:CAP[0],z:CAP[1],r:.4});
 const plot=YCAT.map(([x,z])=>{const q={x,z,r:-9};PROPS.push(q);return q});
 const COST=[220,340,560],NAMES=['Катапульта','Тяжёлая катапульта','Огненный град'],SAY=['огненный камень через стену','камень тяжелее, взрыв шире','три камня за один залп'];
 const POW=[{n:130,r:3.4,s:2.1,shots:1},{n:290,r:4.2,s:2.7,shots:1},{n:210,r:3.9,s:2.3,shots:3}],RATE=5.2,NEAR=19,FAR=74;
 const woodM=M(0xffffff,{vertexColors:true,map:woodTex,normalMap:woodB,roughness:.85,envMapIntensity:.3}),ironM=M(0xffffff,{vertexColors:true,map:metalTex,normalMap:metalN,roughness:.45,metalness:.8,envMapIntensity:1}),stoneM=M(0xffffff,{vertexColors:true,map:stoneTex,normalMap:stoneN,roughness:.9,envMapIntensity:.4}),hotM=basic(new THREE.Color(2.4,.62,.14));
+const wallM=M(0xffffff,{vertexColors:true,map:stoneTex,normalMap:stoneN,roughness:.95,envMapIntensity:.6});wallM.color.setRGB(2.1,2.05,2);
 const lay=(k,m,p)=>{const o=mesh(planar(k.geo(),.6),m,0,0,0,p);o.castShadow=o.receiveShadow=true;return o};
 // ---- a catapult in the manner of the castle: black iron, a dragon at the brow, gold where the castle has gold
 const LOOK=lv=>lv<2?{w:0x6a4a2e,i:0x5a606c,g:0x8a7040}:lv<4?{w:0x54382a,i:0x4a4e5a,g:0xa87c3a}:{w:0x33221c,i:0x33363f,g:0xd2a044};
@@ -56,9 +57,9 @@ export function makeCourt(X){const {S,scene,FX,hero}=X,cats=[],h=hero.position;l
  for(const [x,z,ry] of TOP)cats.push({top:1,x,z,ry,yaw:ry,t:9,cd:random()*2,g:null,look:-1,s:.9,id:{}});for(const [x,z] of YCAT)cats.push({x,z,ry:atan2(x,z),yaw:atan2(x,z),t:9,cd:1,g:null,look:-1,s:1.35,id:{}});
  const lvl=(c,i)=>c.top?X.castle()>1?X.castle():0:(S.cats||[])[i-4]||0,live=()=>S.started&&!S.isle&&!S.inMenu;
  // ---- models follow what is built
- function dress(){cats.forEach((c,i)=>{const lv=live()?lvl(c,i):0,k=!lv?0:c.top?lv<4?2:4:lv<2?1:lv<3?2:4;if(c.look===k)return;c.look=k;if(c.g)yard.remove(c.g.g);c.g=null;if(k){c.g=build(k);c.g.g.position.set(c.x,c.top?CASTLE.Y:.1,c.z);c.g.g.scale.setScalar(c.s*(c.top?1:1+(lv-1)*.08));yard.add(c.g.g)}if(!c.top){sign[i-4].visible=!k;plot[i-4].r=k?1.55:-9}})}
+ const STEP=1.2;function dress(){cats.forEach((c,i)=>{const lv=live()?lvl(c,i):0,k=!lv?0:c.top?lv<4?2:4:lv<2?1:lv<3?2:4;if(c.look===k)return;c.look=k;if(c.g)yard.remove(c.g.g);c.g=null;if(k){c.g=build(k);c.g.g.position.set(c.x,c.top?CASTLE.Y+STEP:.1,c.z);if(c.top){/* a round of masonry lifts it above the battlements */const q=new Kit().a(C(1.12,1.2,STEP/c.s-.1,24),0xffffff,[0,-STEP/c.s/2-.05,0]).a(C(1.24,1.24,.1,24),0xd8d8e0,[0,-.05,0]);if(i){/* three of them stand on the wall itself, half over the yard, on a corbel: the way behind the battlements stays free */q.a(C(1.2,.7,.75,24),0xffffff,[0,-STEP/c.s-.375,0]).a(C(.7,.2,.6,20),0xe4e4ea,[0,-STEP/c.s-1.05,0]).a(T(1.17,.06,6,28),0xd8d8e0,[0,-STEP/c.s,0],[H,0,0])}lay(q,wallM,c.g.g)}c.g.g.scale.setScalar(c.s*(c.top?1:1+(lv-1)*.08));yard.add(c.g.g)}if(!c.top){sign[i-4].visible=!k;plot[i-4].r=k?1.55:-9}})}
  const span=c=>c.top?1.95:PI,flat=(c,x,z)=>hypot(x-c.x,z-c.z),mouth=c=>{c.g.turn.updateWorldMatrix(true,true);return c.g.rock.getWorldPosition(V())};
- const power=(c,i)=>{const lv=lvl(c,i);if(c.top)return{n:(16+lv*14)*2*(1.4+X.rank()*.16)*(1+.5*X.egg()),r:2.7+lv*.12,s:1.5+min(6,lv)*.07,shots:1};const p=POW[lv-1];return{...p,n:p.n*(1+X.rank()*.14)*X.mul()}};
+ const power=(c,i)=>{const lv=lvl(c,i);if(c.top)return{n:(16+lv*14)*1.35*(1.4+X.rank()*.16)*(1+.5*X.egg()),r:2.7+lv*.12,s:1.5+min(6,lv)*.07,shots:1};const p=POW[lv-1];return{...p,n:p.n*(1+X.rank()*.14)*X.mul()}};
  // one shot at a living target, or at a point on the ground
  function shoot(c,i,to,own){const P=power(c,i),a=mouth(c),n=P.n*(own?1.5:1);c.t=0;c.cd=c.top?3.5+random()*.3:RATE;X.gs('siege',a,c.top?.2:.34,c.top?.8:.6,.12);FX.flash(a,V(0,1,0),.9,[2.4,.8,.2]);FX.smoke(a,V(0,1,0),3,.6);
   for(let j=0;j<P.shots;j++){const f=j?((q,b)=>()=>q.copy(to()).add(b))(V(),V((random()-.5)*7,0,(random()-.5)*7)):to,d=a.distanceTo(f());FX.shoot('fire',{a:a.clone(),to:f,arc:3+d*.2,s:P.s*(j?.8:1),speed:23+j*2.5,hit:q=>{const g=X.ground(q.x,q.z),p=V(q.x,max(g+.3,min(q.y,g+4)),q.z);FX.blast(p,P.r*.62,[2.5,.85,.2]);X.ring(V(q.x,g+.1,q.z),P.r,0xff8a30);X.burnt(V(q.x,g,q.z),P.r*.5);X.gs('blast',p,.32,.75+random()*.15,.08);if(X.far(p)<18)S.shake=max(S.shake,.16);
@@ -74,8 +75,15 @@ export function makeCourt(X){const {S,scene,FX,hero}=X,cats=[],h=hero.position;l
  // a shot of somebody else
  function other(i,x,z){i|=0;x=+x;z=+z;const c=cats[i];if(!c||!c.g||!isFinite(x)||!isFinite(z)||c.t<1.5)return;const d=flat(c,x,z);if(d>FAR+2||d<8)return;c.yaw=atan2(x-c.x,z-c.z);const p=V(x,X.ground(x,z)+.4,z);shoot(c,i,()=>p,true)}
  // ---- the commander
- let cap=null;function captain(dt){if(!live()){if(cap){scene.remove(cap.g);cap=null}return}if(!cap){dressOne('p_gunnar');cap=zombieModel('p_gunnar');Object.assign(cap,{type:'folk',T:{size:1,hp:1},hp:1,max:1,bar:{visible:true},hit:0,fk:0,fs:0,stun:0,hitCd:1,kv:[0,0],die:0,dead:0,act:null,p:cap.g.position,ry:BAR[2]});cap.g.scale.setScalar(1.22);cap.g.position.set(CAP[0],0,CAP[1]);scene.add(cap.g)}
-  const d=hypot(h.x-CAP[0],h.z-CAP[1]),to=d<9&&!S.up?cl(wr(atan2(h.x-CAP[0],h.z-CAP[1])-BAR[2]),-1.1,1.1)+BAR[2]:BAR[2];cap.ry+=wr(to-cap.ry)*min(1,dt*4);cap.g.rotation.y=cap.ry;foeAnim(cap,dt,{on:true})}
+ // steel over his blue cloth, so that he reads as a knight: a helmet with a crest, shoulders, a breastplate, a long sword before him
+ function plate(){const g=new THREE.Group(),st=0x8f97a6,dk=0x3c414e,gd=0xb8903c,part=(k,bone,x,y,z)=>{const o=lay(k,ironM,g);o.bone=bone;o.off=V(x,y,z);return o};
+  const a=new Kit().a(new THREE.SphereGeometry(.142,20,10,0,PI*2,0,H*1.02),st,[0,.05,-.005],[0,0,0],[.96,1.16,1.08]).a(T(.14,.016,6,24),gd,[0,.055,-.005],[H,0,0],[.97,1.08,1]).a(B(.026,.13,.02),st,[0,.0,.148]).a(B(.03,.05,.27),gd,[0,.215,-.01]);
+  for(const s of[-1,1])a.a(B(.02,.15,.1),st,[s*.128,-.03,.03],[0,0,s*.08]);for(let i=0;i<11;i++){const q=-.9+i*.2;a.a(B(.026,.13-abs(i-4)*.008,.05),0x7a1c18,[0,.06+cos(q)*.22,-.01-sin(q)*.2],[-q,0,0])}part(a,BONE.HEA,0,.045,0);
+  const c=new Kit().a(new THREE.SphereGeometry(.2,20,12,0,PI*2,0,PI),st,[0,.0,.05],[0,0,0],[1.02,1.02,.92]).a(B(.022,.3,.02),gd,[0,0,.236]).a(T(.165,.014,6,24),gd,[0,-.14,.045],[H,0,0],[.98,.92,1]);part(c,BONE.CHE,0,.05,.0);
+  for(const s of[-1,1]){const p=new Kit();for(let i=0;i<3;i++)p.a(new THREE.SphereGeometry(.15-i*.014,14,7,0,PI*2,0,H),i%2?dk:st,[s*i*.028,-i*.05,0],[0,0,-s*(.35+i*.2)],[1,.8,1.1]);p.a(SP(.02,8,6),gd,[s*.02,.09,0]);part(p,BONE.CHE,s*.215,.15,0)}
+  return g}
+ let cap=null;function captain(dt){if(!live()){if(cap){scene.remove(cap.g);cap=null}return}if(!cap){dressOne('p_gunnar');cap=zombieModel('p_gunnar');Object.assign(cap,{type:'folk',T:{size:1,hp:1},hp:1,max:1,bar:{visible:true},hit:0,fk:0,fs:0,stun:0,hitCd:1,kv:[0,0],die:0,dead:0,act:null,p:cap.g.position,ry:BAR[2]});cap.g.scale.setScalar(1.22);cap.g.position.set(CAP[0],0,CAP[1]);scene.add(cap.g);cap.arm=plate();cap.g.add(cap.arm)}
+  const d=hypot(h.x-CAP[0],h.z-CAP[1]),to=d<9&&!S.up?cl(wr(atan2(h.x-CAP[0],h.z-CAP[1])-BAR[2]),-1.1,1.1)+BAR[2]:BAR[2];cap.ry+=wr(to-cap.ry)*min(1,dt*4);cap.g.rotation.y=cap.ry;foeAnim(cap,dt,{on:true});for(const p of cap.arm.children)if(p.bone!==undefined){boneAt(cap,p.bone,p.position);cap.g.worldToLocal(p.position);p.position.add(p.off)}}
  // ---- where the king stands
  function spot(){if(!live()||S.room)return'';if(S.up){if(h.y<4.6)return'';for(let i=0;i<4;i++)if(cats[i].g&&flat(cats[i],h.x,h.z)<2)return'cat'+i;return''}if(h.y>2)return'';
   if(hypot(h.x-CAP[0],h.z-CAP[1])<3)return'cap';if(abs(h.z-DUN[1])<1.35&&h.x>DUN[0]&&h.x<DUN[0]+1.9)return'dun';if(abs(h.z-AMMO[1])<1.4&&h.x>AMMO[0]&&h.x<AMMO[0]+2.7)return'ammo';for(let i=4;i<6;i++)if(flat(cats[i],h.x,h.z)<3.5)return'cat'+i;return''}
@@ -83,7 +91,7 @@ export function makeCourt(X){const {S,scene,FX,hero}=X,cats=[],h=hero.position;l
   z:()=>cap,door:p=>p==='dun'?[DUN[0]+1.7,DUN[1],H]:null,takes:(x,z)=>YCAT.some(q=>hypot(x-q[0],z-q[1])<3.3)||hypot(x-CAP[0],z-CAP[1])<2.2||x>CASTLE.SX&&x<CASTLE.SX+3.4&&z>-6&&z<1.6,
   off(){leave();cats.forEach(c=>{c.t=9;c.cd=1});if(cap){scene.remove(cap.g);cap=null}},
   // the small ones on the terrace leave a way along the wall
-  push(p){if(!S.up||p.y<4.6)return;for(let i=0;i<4;i++){const c=cats[i];if(!c.g)continue;const d=flat(c,p.x,p.z)||.01,m=1.0;if(d<m){p.x=c.x+(p.x-c.x)/d*m;p.z=c.z+(p.z-c.z)/d*m}}},
+  push(p){if(!S.up||p.y<4.6)return;for(let i=0;i<4;i++){const c=cats[i];if(!c.g)continue;const d=flat(c,p.x,p.z)||.01,m=1.08;if(d<m){p.x=c.x+(p.x-c.x)/d*m;p.z=c.z+(p.z-c.z)/d*m}}},
   step(dt){dress();captain(dt);if(!live())return;
    if(man&&(!man.g||S.room||S.down>0||flat(man,h.x,h.z)>4.2||S.cine||S.nuke||S.aim))leave();
    cats.forEach((c,i)=>{if(!c.g)return;c.t+=dt;c.cd-=dt;const own=man===c;
@@ -95,7 +103,7 @@ export function makeCourt(X){const {S,scene,FX,hero}=X,cats=[],h=hero.position;l
    if(man){const p=point(man),r=power(man,on).r;if(!mark){mark=new THREE.Group();const m=new THREE.MeshBasicMaterial({color:0xff7a2a,transparent:true,opacity:.75,depthTest:false,depthWrite:false,side:THREE.DoubleSide,fog:false}),a=new THREE.Mesh(new THREE.RingGeometry(.9,1,56),m),b=new THREE.Mesh(new THREE.CircleGeometry(.12,16),m),c=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1,6,1,true),m);a.rotation.x=b.rotation.x=-H;mark.add(a,b,c);mark.c=c;mark.m=m;mark.traverse(o=>o.renderOrder=9);scene.add(mark)}
     mark.visible=true;mark.position.copy(p);mark.scale.set(r,1,r);mark.c.scale.set(1,9,1);mark.c.position.y=4.5;mark.m.color.set(abs(wr(S.camYaw-man.ry))>span(man)?0x8a8a8a:ready(man)?0xff7a2a:0xc8b090)}else if(mark)mark.visible=false},
   // the guards who serve them
-  men(put){cats.forEach((c,i)=>{if(!c.g||man===c)return;const s=c.s,x=c.x+(-1.05*cos(c.yaw)-.62*sin(c.yaw))*s,z=c.z+(1.05*sin(c.yaw)-.62*cos(c.yaw))*s,T=c.top?3.2:4.4,wind=c.t>.7&&c.t<T-.4;put(x,c.top?CASTLE.Y:.1,z,c.yaw+(wind?.5:.12),wind?.32+.2*sin(c.t*5):0,c.id,{no:['gun'],tint:c.top?[1.25,.98,.62]:[1.05,.95,.85],glow:1.3})})},
+  men(put){cats.forEach((c,i)=>{if(!c.g||man===c)return;const s=c.s*(c.top?.86:1),x=c.x+(-1.05*cos(c.yaw)-.62*sin(c.yaw))*s,z=c.z+(1.05*sin(c.yaw)-.62*cos(c.yaw))*s,T=c.top?3.2:4.4,wind=c.t>.7&&c.t<T-.4;put(x,c.top?CASTLE.Y+STEP:.1,z,c.yaw+(wind?.5:.12),wind?.32+.2*sin(c.t*5):0,0,c.id,{no:['gun'],tint:c.top?[1.25,.98,.62]:[1.05,.95,.85],glow:1.3})})},
   // ---- the card at the bottom of the picture
   key(){const a=at;if(!a)return'';if(a==='cap')return['cap',X.men(),S.gold>=X.manCost(),X.manCost(),S.gold>=X.troopCost(),S.sendCd>0].join();if(a==='ammo')return'ammo'+X.ammoKey();if(a==='dun')return'dun'+(S.cap||[]).length;const i=+a[3],lv=lvl(cats[i],i);return[a,lv,on,i>3&&S.gold>=COST[lv],ready(cats[i])].join()},
   note(){const a=at;if(a==='cap')return'Командир наёмников: воины выйдут из казармы и встанут на стены';if(a==='ammo')return X.ammoNote();if(a==='dun')return`Дверь в темницу. Пленников: ${(S.cap||[]).length} из 6`;const i=+a[3],lv=lvl(cats[i],i);if(on===i)return'Камень полетит туда, куда ты смотришь. Опусти взгляд, чтобы бросить ближе';if(i<4)return'Катапульта замка: стреляет сама. Вместе с замком становится сильнее';return lv?`${NAMES[lv-1]}: бьёт через стену, далеко и сильно, вблизи не достаёт`:'Место для катапульты: она бьёт через стену, очень далеко'},
