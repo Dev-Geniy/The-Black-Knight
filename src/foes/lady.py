@@ -73,11 +73,11 @@ def body():
         # where the blood is near the skin it is redder
         for q,r_ in((K+A(0,.006,.048),.030),(E+A(0,0,-.036),.024),(U+A(s*.02,.02,.02),.045),(T_+A(s*.05,-.25,.05),.060)):f.spot(q,r_,0xb4603f,.16,.5,.5)
     f.cut('cap',(0,1.2,.085),(0,1.05,.0855),.0035,.003,layer='b',k=.03);f.cut('cap',(0,1.38,-.13),(0,1.02,-.112),.009,.012,layer='b',k=.035);f.cut('ell',(0,1.028,.0765),(.0055,.0085,.012),layer='b',k=.008);f.spot((0,1.028,.071),.012,0x6a3a28,.5,.6,.2)
-    f.cut('box',(0,.025,0),(.4,.215,.3),layer='b',k=.002)# nothing of her is under the boots
+    if FACE['boots']:f.cut('box',(0,.025,0),(.4,.215,.3),layer='b',k=.002)# nothing of her is under the boots
     for s in(-1,1):f.cut('cap',(s*.062,1.15,.070),(s*.075,1.0,.062),.0012,.001,layer='b',k=.05)
 
 # what makes a face her own; another woman of the same clay (consort.py) has other numbers
-FACE=dict(chin=(-.0915,.0685,.0132,.0108,.0118),jaw=1,cheek=1,full=1,nose=1,tip=0,lip=1,lips=0x5c2228,iris=0x3c4c54,brow=0x2e1c13,arch=0,soft=0,smile=0,notch=True,bold=1,lid=0x5b3a33,paint=True,open=1,lift=0)
+FACE=dict(chin=(-.0915,.0685,.0132,.0108,.0118),jaw=1,cheek=1,full=1,nose=1,tip=0,lip=1,lips=0x5c2228,iris=0x3c4c54,brow=0x2e1c13,arch=0,soft=0,smile=0,notch=True,bold=1,lid=0x5b3a33,paint=True,open=1,lift=0,boots=True,rest=-.03)
 def head():
     f=piece('head',4.6,.0019);Z=FACE;c=HD;Q=lambda x,y,z:c+A(x,y,z);S=dict(layer='b')
     e=lambda p,r,b='head',R=None,k=.02,**o:f.ell(p,r,SKN,TONE,b,R=R,k=k,**S,**o);cp=lambda a,b,r1,r2,k=.012,bn='head',col=TONE,**o:f.cap(a,b,r1,r2,SKN,col,bn,k=k,**S,**o)
@@ -122,7 +122,7 @@ def head():
         o=EY(s);b='ey'+n;g.ell(o,(R_,R_,R_),HORN,0xb5aca3,b,layer='w'+n,k=0);g.ell(o+A(0,0,R_*.80),(.0066,.0066,.0038),HORN,FACE['iris'],b,layer='i'+n,k=0);g.ell(o+A(0,0,R_*.93),(.0031,.0031,.0022),HORN,0x040303,b,layer='p'+n,k=0)
     g=piece('lids',2.0,.0012)
     for n,s in(('L',1),('R',-1)):
-        o=EY(s);b='lid'+n;R=rot(-.03,0,s*.16);r=R_+.0021;g.dome(o,(r,r,r),.0031,SKN,FACE['lid'],b,R=R,t=.0011,layer='l'+n,k=0)
+        o=EY(s);b='lid'+n;R=rot(FACE['rest'],0,s*.16);r=R_+.0021;g.dome(o,(r,r,r),.0031,SKN,FACE['lid'],b,R=R,t=.0011,layer='l'+n,k=0)
         l=[o+R@A(math.sin(a)*(r+.0006),.0031,math.cos(a)*(r+.0006)) for a in np.linspace(-1.12,1.12,25)];g.path(l,[.0005+.0004*math.sin((i+1)/26*math.pi) for i in range(25)],HR,0x0c0706,b,layer='e'+n,k=.0006)
         for i in range(13):a=-.95+i*.158;p=o+R@A(math.sin(a)*(r+.0008),.0031,math.cos(a)*(r+.0008));q=p+R@A(math.sin(a)*.0030+s*.0012,.0014,math.cos(a)*.0040);g.cap(p,q,.0006,.00035,HR,0x0c0706,b,layer='e'+n,k=.0008)
 
