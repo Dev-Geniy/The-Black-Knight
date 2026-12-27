@@ -6,7 +6,7 @@
 // The body is drawn by ninja.js (a crowd of one), the blades in his hands here.
 import * as THREE from 'three';
 import {Kit,B,C,K} from './world.js';
-const {sin,cos,abs,min,max,hypot,PI,atan2,random}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,wr=a=>atan2(sin(a),cos(a)),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),rnd=(a,b)=>a+random()*(b-a);
+const {sin,cos,abs,min,max,hypot,PI,atan2,random}=Math,mix_=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,wr=a=>atan2(sin(a),cos(a)),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),rnd=(a,b)=>a+random()*(b-a);
 // ---- his numbers. One blow is DMG times the share of it in ROW; everything that makes the king's blow grow makes his grow (game.js, hit)
 export const N={SPEED:1.25,DMG:62,
  // the row: [seconds, when it lands, share, reach, half the angle]; the fourth is the turn
@@ -21,7 +21,7 @@ export const N={SPEED:1.25,DMG:62,
  KILL:11,BLOW:1.5,DANCE:7,DFAR:15,DCUT:5,DGAP:.17};
 // X: S, hero, scene, army (buildArmy, for twin), zombies, chest(z), hit(z,n,dir,by), buildKing(), makeKing(k), free(x,z), ground(x,z), post() [x,z,ry],
 // can() he may go into him now, sfx(k,v,p,r), puff(p,c,s,o), flash(p,i,c), sparks(p,n,c), slow(t), shake(v), banner(t), touch
-export function makeShinobi(X){const {S,hero}=X;let broke=0,seen=0,kin=null,blades=null,hold=null,husk=null,on=false,me={},cut=0,cs=1,row=0,rowT=0,next=false,busy=0,spin=0,veil=0,smokeT=0,starT=0,ki=0,dance=null,tip=0,hand=[0,0];
+export function makeShinobi(X){const {S,hero}=X;let film=null,capE=null,broke=0,seen=0,kin=null,blades=null,hold=null,husk=null,on=false,me={},cut=0,cs=1,row=0,rowT=0,next=false,busy=0,spin=0,veil=0,smokeT=0,starT=0,ki=0,dance=null,tip=0,hand=[0,0];
  const M=new THREE.Matrix4(),L=new THREE.Matrix4(),v=V(),w=V();
  const good=z=>!z.dead&&!z.hide&&!z.cine&&!(z.born<1)&&z.g.visible;
  function build(){if(kin)return;kin=X.army.twin(X.scene,2);const g=new THREE.Group();X.scene.add(g);
@@ -58,10 +58,10 @@ export function makeShinobi(X){const {S,hero}=X;let broke=0,seen=0,kin=null,blad
      for(const z of X.zombies){if(!good(z)||z.type==='boss')continue;const q=z.g.position;if(hypot(q.x-h.x,q.z-h.z)<N.SMOKE)z.stun=max(z.stun||0,N.BLIND)}X.sfx('cannon',.18,1.6,.1)},
    // the dance of blades: from one to the next, the world slowed; he ends where the last one stood
    dance(){if(!on||dance)return;if(ki<100){X.beep();X.banner(`Танец клинков: дыхание ${Math.floor(ki)} из 100`);return}const h=hero.position,L=X.zombies.filter(z=>good(z)&&hypot(z.g.position.x-h.x,z.g.position.z-h.z)<N.DFAR).sort((a,b)=>a.g.position.distanceToSquared(h)-b.g.position.distanceToSquared(h)).slice(0,N.DANCE);
-     if(!L.length){X.banner('Рядом некого рубить');return}ki=0;dance={L,i:0,t:0};X.award&&X.award('dance');X.slow(1.6);X.sfx('rune',.34,.8,.08);X.shake(.2)},
+     if(!L.length){X.banner('Рядом некого рубить');return}ki=0;dance={L,i:0,t:0,n:0};film={t:0,out:-1,eye:null,side:1,n:0,L:L.length};cap('Танец клинков','');X.award&&X.award('dance');X.slow(1.6);X.sfx('rune',.34,.8,.08);X.shake(.2)},
    // the hands of the player every frame, in place of the sword. held: the button is down
    _p(dt,held){if(!on)return;if(S.down>0){out(true);return}starT-=dt;smokeT-=dt;veil=max(0,veil-dt);rowT-=dt;
-     if(dance){dance.t-=dt;if(dance.t<=0){const z=dance.L[dance.i++];if(!z){dance=null;busy=0;return}if(good(z)){const q=z.g.position,a=atan2(q.x-hero.position.x,q.z-hero.position.z);X.puff(hero.position,0x0c0a12,.8,.5);hero.position.set(q.x-sin(a)*1.1,X.ground(q.x-sin(a)*1.1,q.z-cos(a)*1.1),q.z-cos(a)*1.1);hero.rotation.y=a;cut=.01;cs=dance.i%2;busy=N.DGAP;land(z,z.type==='boss'?N.DCUT*.4:N.DCUT,v.set(sin(a),0,cos(a)));X.flash(X.chest(z),14,0xff3a2a);X.shake(.12)}dance.t=N.DGAP}}
+     if(dance){dance.t-=dt;if(dance.t<=0){const z=dance.L[dance.i++];if(!z){dance=null;busy=0;if(film){film.out=0;cap('Танец клинков',film.n?`повержено: ${film.n}`:'')}return}if(good(z)){const q=z.g.position,a=atan2(q.x-hero.position.x,q.z-hero.position.z);X.puff(hero.position,0x0c0a12,.8,.5);hero.position.set(q.x-sin(a)*1.1,X.ground(q.x-sin(a)*1.1,q.z-cos(a)*1.1),q.z-cos(a)*1.1);hero.rotation.y=a;cut=.01;cs=dance.i%2;busy=N.DGAP;land(z,z.type==='boss'?N.DCUT*.4:N.DCUT,v.set(sin(a),0,cos(a)));if(film){film.side=-film.side;film.cut=performance.now();if(z.dead)film.n++}X.flash(X.chest(z),14,0xff3a2a);X.shake(.12)}dance.t=N.DGAP}}
      if(busy>0){const R=N.ROW[row],T=R[0];busy-=dt;cut=cl(1-busy/T);if(row===3&&!dance)spin=cut*PI*2;if(!me.hit&&cut*T>=R[1]&&!dance){me.hit=true;reach(R[3],R[4],R[2]);if(row===3){X.shake(.1);X.sfx('sword',.25,.5,.05)}}
        if(busy<=0){cut=0;spin=0;if(!dance){rowT=N.KEEP;row=(row+1)%4;if(next||held){next=false;begin()}}}}else if(held&&!dance){if(rowT<=0)row=0;begin()}},
    // the picture: him at the hero (or at his post when nobody is in him), the empty armour, the blades
@@ -73,5 +73,13 @@ export function makeShinobi(X){const {S,hero}=X;let broke=0,seen=0,kin=null,blad
      if(on){const h=hero.position;put(h.x,h.y,h.z,hero.rotation.y+spin,cl((S.pace||0)/4.5),{blades:1,cut,cs,twist:cut>0&&cs<2?(cs?-1:1)*.35*sin(PI*cut):0,no:['gun','kat']},me)}
      else if(p&&!S.room&&!S.isle){put(p[0],X.ground(p[0],p[1]),p[1],p[2],0,{blades:.35,no:['gun','kat']},A)}
      kin.end();for(const b of blades){b.count=k;b.instanceMatrix.needsUpdate=true}},
-   reset(){if(on)out(true);ki=0;smokeT=starT=0;if(husk)husk.g.visible=false}};
-const draw=A._f,act=A._p;return A}
+   // the camera of the dance: close beside him after every cut, from the other side each time; at the end it steps back and up
+   camera(cam){if(!film)return;const now=performance.now()/1000,dt=min(.05,now-(film.last||now));film.last=now;film.t+=dt;if(film.out>=0){film.out+=dt;if(film.out>1.2){film=null;cap('');return}}
+     const h=hero.position,a=hero.rotation.y+film.side*(film.out>=0?.9:1.15),R=film.out>=0?mix_(2.6,5.2,min(1,film.out/1.2)):2.35,up=film.out>=0?mix_(1.4,2.8,min(1,film.out/1.2)):1.25,want=V(h.x+sin(a)*R,h.y+up,h.z+cos(a)*R);
+     if(!film.eye)film.eye=want.clone();else film.eye.lerp(want,1-Math.exp(-dt*(film.out>=0?3:9)));cam.position.copy(film.eye);cam.lookAt(h.x,h.y+1.15,h.z)},
+   reset(){film=null;cap('');if(on)out(true);ki=0;smokeT=starT=0;if(husk)husk.g.visible=false}};
+const draw=A._f,act=A._p;
+ // the words over the scene of the dance
+ function cap(t,sub){if(!capE){if(typeof document==='undefined')return;const st=document.createElement('style');st.textContent='#ndance{position:fixed;left:0;right:0;top:14%;text-align:center;pointer-events:none;z-index:15;opacity:0;transition:opacity .3s}#ndance.on{opacity:1}#ndance b{display:block;font:400 clamp(36px,6vw,80px)/1 Forum,serif;color:#e8f0ff;letter-spacing:.05em;text-shadow:0 3px 0 #000,0 0 30px #3a6aff}#ndance small{display:block;margin-top:8px;font:400 clamp(15px,1.6vw,20px) Philosopher,serif;color:#e8dcc4;text-shadow:0 1px 3px #000}';document.head.appendChild(st);capE=document.createElement('div');capE.id='ndance';capE.innerHTML='<b></b><small></small>';document.body.appendChild(capE)}
+   capE.firstChild.textContent=t;capE.lastChild.textContent=sub||'';capE.classList.toggle('on',!!t)}
+ return A}

@@ -1531,7 +1531,7 @@ let rdt=0;const wp0=V();function stepIn(dt){rdt=dt;
     if(S.nk>0&&S.nc){const e=S.nk*S.nk*(3-2*S.nk),q0=cam.quaternion.clone();if(S.nk>=1)cam.position.copy(S.nc.p);else cam.position.lerp(S.nc.p,e);cam.lookAt(S.nc.l);if(S.nk<1){const q1=cam.quaternion.clone();cam.quaternion.copy(q0).slerp(q1,e)}hero.visible=true}else if(!N){S.nc=null;S.ncs=''}}
   {const z=ZOOM[S.aim?S.zoom||0:0],want=S.aim&&S.vk>=.72?2*Math.atan(Math.tan(31*Math.PI/180)/z)*180/Math.PI:0;if(want&&Math.abs(want-cam.fov)>.04){cam.fov+=(want-cam.fov)*Math.min(1,dt*13);cam.updateProjectionMatrix()}}
   cam.position.x+=rand(-sh,sh);cam.position.y+=rand(-sh,sh);
-  EPIC.camera(rdt);CINE.camera(dt);finMark();HS.step(rdt);HS.camera();
+  EPIC.camera(rdt);CINE.camera(dt);finMark();HS.step(rdt);HS.camera();SHIN.camera(cam);
   if(SITE)siteStep(dt);else shadowAt(hero.position.x,hero.position.z,S.map);if(!SITE)scene.fog.near=S.map?170:S.event==='fog'?12:50;if(!SITE)scene.fog.far=S.map?420:S.event==='fog'?46:150;
   shield(Math.min(1,S.lives/DIFF[S.diff].lives),true,hq.lv>4,S.dome=Math.max(0,(S.dome||0)-dt*1.4));ambience(dt,1);cam.updateMatrixWorld();
   // weapon
