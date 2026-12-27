@@ -1,0 +1,98 @@
+// ===== Olga in the field. The king may call her and take her place as he does with Liv (mate.js), and then she shoots: a revolver of six shots, each of them heavy enough to go through three.
+// She walks, she never runs, leaps or strikes: all her strength is in the gun and in the two copies of herself that come for a while and shoot beside her.
+// Here are her body in the field, her aim and her shots; how she lives in the castle is in consort.js. One body serves both, the companion and the player, for she is never both at once
+import * as THREE from 'three';
+import {makeBody,makeStand,LADY} from './lady.js';
+import {QKIT,QPOSE,QST,QSHUT,QFACE,SC,revolver,gripOf} from './consort.js';
+import {makeSwirl} from './fitting.js';
+const {sin,cos,abs,min,max,hypot,PI,exp,atan2,random}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=x=>{x=cl(x);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,wr=a=>atan2(sin(a),cos(a)),rnd=(a,b)=>a+random()*(b-a),pick=l=>l[random()*l.length|0];
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),{B}=LADY;
+// ---- the numbers of her strength, measured against the king on the same waves (see the table in src/OLGA.md)
+export const Q={WALK:2.4,SEE:36,MAG:6,GAP:.46,LOAD:1.5,DMG:115,MDMG:54,THRU:[1,.75,.6],HEAD:1.6,CLOSE:6,
+ // the copies: how long they stay, how long she waits for them again, how fast and how hard they shoot
+ STAY:10,REST:38,CGAP:.62,CPOW:.7,
+ // walking beside the king she does not hurry
+ MGAP:1.15,MPOW:1};
+
+// ===== one body with a revolver. draw(): where it stands and what it does; everything else, the gait, the arm, the skirt, it knows by itself
+function makeGunner(scene){
+  const o={far:99,sit:false,look:null,own:true,walk:0,swing:[0,0],sway:0,dy:0,dz:0,step:i=>gait[i]},gait=[[0,0,0,0],[0,0,0,0]],lk=[0,0],bag=['clasp','rest','hip','heart'];
+  const O=makeBody(scene,{scale:SC,kit:QKIT,far:()=>[7,15],hung:()=>{O.write(M.pose(0,o));O.gown.step(0,0)}}),M=makeStand(O,{pose:QPOSE,st:QST,long:{heart:7,hip:8},hail:'clasp',bag,first:'clasp',shut:QSHUT,lid:.13,drop:.009}),gun=revolver(),swirl=makeSwirl(O.g);
+  gripOf(gun.g);O.bones[B.swR].add(gun.g);gun.g.visible=false;O.fin[0]=O.fin[1]=.68;O.hang();O.off=true;
+  let ph=0,sp=0,lx=0,lz=0,first=true,wore='';const G={O,M,at:V(),ry:0,kick:0,pit:0,foe:null,aim:0,load:0,shots:Q.MAG,cd:0,gun,swirl,
+    get ready(){return O.ready},
+    wear(l){const k=JSON.stringify(l);if(k===wore||!O.gown)return;wore=k;O.gown.wear(l)},
+    show(v){if(v===!O.off)return;O.off=!v;if(v){first=true;if(O.g.parent!==scene)scene.add(O.g)}},
+    tip(out=V()){O.g.updateWorldMatrix(true,true);return gun.g.localToWorld(out.copy(gun.tip))},
+    // to: the chest of the one she aims at, or null; look: where the head turns when there is nobody
+    draw(dt,x,y,z,ry,to,look,quiet){if(O.off||!O.meshes.length)return;dt=min(dt,.1);if(first){first=false;lx=x;lz=z;sp=0;O.gown.reset()}
+      const vx=x-lx,vz=z-lz,real=dt>0?min(4,hypot(vx,vz)/dt):0;lx=x;lz=z;G.at.set(x,y,z);G.ry=ry;sp+=(real-sp)*(1-exp(-dt*9));if(sp<.03)sp=0;
+      // the feet go where the body goes, also aside and back while she holds somebody at gunpoint
+      const c=cos(ry),s=sin(ry),l=hypot(vx,vz),fz=l>1e-4?(vx*s+vz*c)/l:1,fx=l>1e-4?(vx*c-vz*s)/l:0,LEN=mix(1.02,1.44,cl((sp-1)/1.4));if(l>1e-4){G.fz=mix(G.fz??1,fz,min(1,dt*10));G.fx=mix(G.fx??0,fx,min(1,dt*10))}
+      const k=cl(sp/.5);o.walk+=(k-o.walk)*(1-exp(-dt*8));if(o.walk<.004)o.walk=0;ph=(ph+sp*dt/SC/LEN)%1;
+      for(let i=0;i<2;i++){const u=(ph+i*.5)%1,A=.29*LEN*cl(sp/1.05,.35,1),q=gait[i],e=u<.6?1-2*u/.6:2*sm((u-.6)/.4)-1,w=u<.6?0:(u-.6)/.4;q[0]=max(-.03,.026+.02*sin(PI*w)+(i?-1:1)*A*e*(G.fx||0)*.6);q[1]=A*e*(G.fz??1);q[2]=sin(PI*w);q[3]=(u<.6?.55*sm((u/.6-.72)/.28):.55*(1-sm(w*1.6)))*max(0,G.fz??1)}
+      const arm=to||G.aim>0||G.load>0;o.sway=.74*sin(2*PI*(ph-.05));o.tw=(arm?.03:.105)*cos(2*PI*ph);o.swing[0]=-.088*cos(2*PI*ph)-.018;o.swing[1]=(arm?0:.080)*cos(2*PI*ph)-.018;o.dy=-.008*o.walk*(1-cos(4*PI*ph));
+      const name=G.load>0?'low':to||G.aim>0?'aim':sp>.35?'walk':quiet?null:'low';if(name){if(M.name!==name)M.do(name,99)}else if(['aim','low','walk'].includes(M.name))M.do(pick(bag),rnd(7,11));
+      gun.g.visible=!!(name&&name!=='walk')||G.aim>-3;
+      o.look=null;if(to){const a=wr(atan2(to.x-x,to.z-z)-ry),d=hypot(to.x-x,to.z-z);G.pit+=(cl(atan2(y+1.40*SC-to.y,d),-.7,1.1)-G.pit)*min(1,dt*14);if(abs(a)<1.7){lk[0]=cl(a,-1.25,1.25);lk[1]=cl(atan2(y+1.62*SC-to.y,d),-.4,.6);o.look=lk}}else{G.pit*=exp(-dt*3);if(look!==null&&look!==undefined){lk[0]=cl(look,-1.1,1.1);lk[1]=.03;o.look=lk}}
+      swirl.step(dt);O.g.position.set(x,y,z);O.g.rotation.set(0,ry,0);O.lod();M.mind(dt,o);
+      // the arm is one for all who have this pose, so every body sets it just before it is taken
+      {const p=QPOSE.aim[1],a=G.pit-G.kick*.5,c_=cos(a),s_=sin(a);p[1]=.185-.455*s_;p[2]=.455*c_;p[4]=c_;p[5]=s_;p[7]=-s_;p[8]=c_}G.kick=max(0,G.kick-dt*6);
+      let b=0;for(let r=dt;r>1e-5;r-=1/60)b=M.pose(min(r,1/60),o);const g_=gun.g.visible;O.fin[1]+=((g_?0:.68)-O.fin[1])*min(1,dt*9);O.write(b);O.gown.step(dt,0)},
+    free(){scene.remove(O.g)}};
+  return G}
+
+// X: S, hero, scene, zombies, chest(z), hit(z,power,mine,head,dir), swift(), thru(), shot(a,b), trace(), clear(p,q), stand(x,z), ground(x,z), puff(p,gold), say(k,gap), look(), sfx, banner, touch, dt, cam
+export function makeOlga(X){const {S,hero,zombies}=X;let me=null,two=null,left=0,rest=0,tgt=null,tgtT=0,head=false,press=false,kills=0,downed=false,user=null,mk=null,nearT=0,tip=0;const v=V(),w=V();
+  const build=()=>{if(!me){me=makeGunner(X.scene);two=[makeGunner(X.scene),makeGunner(X.scene)]}for(const G of[me,...two])G.wear(X.look())};
+  const good=z=>!z.dead&&!z.hide&&!z.cine&&!(z.born<1)&&z.g.visible;
+  // ---- one shot: it goes on through those who stand behind
+  function shoot(G,z,pow,mine,hd,at){const a=G.tip(V()),c=z?X.chest(z):at,d=c.clone().sub(a),L=d.length()||1;d.multiplyScalar(1/L);const l=[];
+    if(z){const T=[...Q.THRU,...Array(X.thru()).fill(.5)];l.push([z,1]);if(T.length>1){const more=[];for(const q of zombies){if(q===z||!good(q))continue;v.copy(X.chest(q)).sub(a);const t=v.dot(d);if(t<.5||t>L+14||v.lengthSq()-t*t>(.62*max(1,q.g.scale.x))**2)continue;more.push([t,q])}more.sort((p,q)=>abs(p[0]-L)-abs(q[0]-L));for(let i=1;i<T.length&&more[i-1];i++)l.push([more[i-1][1],T[i]])}}
+    G.kick=1;G.gun.dr.rotation.y+=PI/3;X.shot(a,a.clone().addScaledVector(d,l.length>1?max(...l.map(q=>w.copy(X.chest(q[0])).sub(a).dot(d))):L));
+    for(const [q,k]of l){X.hit(q,pow*k*(hd&&q===z?Q.HEAD:1),mine,hd&&q===z,d);if(q.dead&&mine&&++kills%5===1)X.say('kill',24)}}
+  const loadUp=G=>{if(G.load>0||G.shots>=Q.MAG)return false;G.load=Q.LOAD/X.swift();X.sfx('clang',.10,1.9,.05);return true};
+  function drum(G,dt){G.cd-=dt;G.aim-=dt;if(G.load>0&&(G.load-=dt)<=0){G.shots=Q.MAG;X.sfx('clang',.14,1.5,.05)}}
+  // ---- whom the player means: the one under the sight, else the one nearest to it, else whoever has come too close
+  function choose(){const h=hero.position,yaw=S.camYaw,t=X.touch?null:X.trace();head=false;if(t&&t.z&&good(t.z)&&X.clear(h,t.z.g.position)){head=t.head;return t.z}let b=null,bs=1e9;for(const z of zombies){if(!good(z))continue;const q=z.g.position,dx=q.x-h.x,dz=q.z-h.z,d=hypot(dx,dz);if(d>Q.SEE)continue;const a=abs(wr(atan2(dx,dz)-yaw));if(d>Q.CLOSE&&a>(X.touch?1.5:.62))continue;if(!X.clear(h,q))continue;const s=(d<Q.CLOSE?d*.35-6:d*.45+a*(X.touch?7:26))-(z===tgt?1.2:0);if(s<bs){bs=s;b=z}}return b}
+  // ---- the copies
+  const POS=[[-2.1,1.0],[2.3,1.2]];
+  function power(){if(S.she!==2&&user!=='mate')return false;if(left>0)return false;if(rest>0){if(S.she===2){X.beep();X.banner(`Копии вернутся через ${Math.ceil(rest)} с`)}return false}build();if(!me.ready||me.O.off)return false;left=Q.STAY;rest=Q.STAY+Q.REST;
+    /* they step out of her, one to each side */two.forEach((G,i)=>{G.at.copy(me.at);G.ry=me.ry;G.shots=99;G.cd=.6+.2*i;G.born=0;G.foe=null;G.aim=1;G.load=0;G.show(true)});X.puff(me.at,true);X.puff(me.at,true);X.sfx('rune',.34,1.35,.05);X.say('copies',8);return true}
+  const place=(i,c,s)=>{const p=POS[i];for(const k of[1,.6,.3]){const x=me.at.x+(p[0]*c+p[1]*s)*k,z=me.at.z+(-p[0]*s+p[1]*c)*k;if(X.stand(x,z))return[x,z]}return[me.at.x+(i?.7:-.7)*c,me.at.z-(i?.7:-.7)*s]};
+  function away(){left=0;if(two)for(const G of two)if(!G.O.off){X.puff(G.at,true);G.show(false)}}
+  function copies(dt){if(rest>0)rest-=dt;if(left<=0)return;if((left-=dt)<=0||me.O.off){away();return}const c=cos(me.ry),s=sin(me.ry),taken=new Set([me.foe]);
+    two.forEach((G,i)=>{G.cd-=dt;const [x,z]=place(i,c,s),dx=x-G.at.x,dz=z-G.at.z,d=hypot(dx,dz),m=d>6?d:min(d,((G.born+=dt)<.9?4.2:d>1?2.9:1.4)*dt*(d>.25||G.born<.9?1:0)),nx=G.at.x+(d?dx/d*m:0),nz=G.at.z+(d?dz/d*m:0);
+      if(!G.foe||!good(G.foe)||(G.look_=(G.look_||0)-dt)<0){G.look_=.5;let b=null,bs=1e9;for(const q of zombies){if(!good(q))continue;const e=q.g.position,r=hypot(e.x-nx,e.z-nz);if(r>Q.SEE||!X.clear(G.at,e))continue;const k=r+(taken.has(q)?5:0)-(q===G.foe?2:0);if(k<bs){bs=k;b=q}}G.foe=b}taken.add(G.foe);
+      let ry=G.ry;if(G.foe){const q=G.foe.g.position,e=wr(atan2(q.x-nx,q.z-nz)-.02-ry);ry+=e*min(1,dt*10);if(G.cd<=0&&abs(e)<.2){G.cd=Q.CGAP/X.swift()*rnd(.9,1.1);G.aim=1;shoot(G,G.foe,Q.CPOW*(user==='mate'?Q.MPOW:1),user!=='mate')}}else ry+=wr(me.ry-ry)*min(1,dt*4);
+      G.draw(dt,nx,me.at.y+(X.ground(nx,nz)-X.ground(me.at.x,me.at.z)),nz,ry,G.foe?X.chest(G.foe):null,null,false)})}
+  // ---- a thin gold ring under the one she will hit
+  function mark(z){if(!mk){mk=new THREE.Mesh(new THREE.RingGeometry(.80,.90,40),new THREE.MeshBasicMaterial({color:0xffc860,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide}));mk.rotation.x=-PI/2;mk.renderOrder=3;mk.visible=false}if(z&&mk.parent!==X.scene)X.scene.add(mk);mk.visible=!!z;if(z){const p=z.g.position,k=.75*z.g.scale.x;mk.position.set(p.x,p.y+.07,p.z);mk.scale.setScalar(k)}}
+  const A={build,power,Q,get me(){return me},get two(){return two},get left(){return left},get rest(){return max(0,rest)},get part(){return left>0?left/Q.STAY:1-cl(rest/Q.REST)},get shots(){return me?me.shots:Q.MAG},get loading(){return!!me&&me.load>0},get target(){return tgt},
+    // she holds somebody at gunpoint: her face goes to him and not where the feet go
+    get aiming(){return!!me&&S.she===2&&me.aim>0},
+    trigger(){press=true},reload(){return!!me&&loadUp(me)},
+    // the player in her body, called in place of the sword. held: the button is down
+    play(dt,held){if(!me)build();user='me';const G=me;drum(G,dt);if(S.room||S.down>0||S.cine){press=false;tgt=null;mark(null);return}
+      if((tgtT-=dt)<=0||tgt&&!good(tgt)){tgtT=.06;tgt=choose()}const h=hero.position,z=tgt,near=z?hypot(z.g.position.x-h.x,z.g.position.z-h.z):99;mark(z);G.foe=z;
+      if(near<3.2&&(nearT-=dt)<=0){nearT=30;X.say('close',25)}
+      // like the sword of the king the revolver answers by itself to whoever is near; on the phone to all she sees
+      const want=press||held||z&&(X.touch||near<Q.CLOSE);if(!want)return;if(G.load>0)return void(press=false);if(G.shots<=0){loadUp(G);return}
+      const a=z?atan2(z.g.position.x-h.x,z.g.position.z-h.z):S.camYaw,e=wr(a-hero.rotation.y);G.aim=max(G.aim,.7);hero.rotation.y+=e*min(1,dt*16);
+      if(G.cd<=0&&abs(e)<.3){press=false;G.cd=Q.GAP/X.swift();G.aim=1.1;const far=z?null:h.clone().add(V(sin(a)*22,1.2,cos(a)*22));shoot(G,z,1,true,head,far);if(--G.shots<=0){loadUp(G);if(random()<.3)X.say('load',50)}}},
+    // the companion: the same gun with her own mind. foe: whom she has chosen; answers true when she shot
+    side(dt,p,g,foe){user='mate';const G=me;drum(G,dt);G.foe=foe;if(!foe||G.load>0)return false;if(G.shots<=0){loadUp(G);return false}const q=foe.g.position,e=wr(atan2(q.x-p.x,q.z-p.z)-.02-g.rotation.y);g.rotation.y+=e*min(1,dt*9);G.aim=max(G.aim,.6);if(G.cd<=0&&abs(e)<.2){G.cd=Q.MGAP*rnd(.9,1.15);G.aim=1.1;shoot(G,foe,Q.MPOW,false);G.shots--;return true}return false},
+    seek(p,kp){let b=null,bs=1e9,n=0;for(const z of zombies){if(!good(z)||z.alt>6)continue;const q=z.g.position,d=hypot(q.x-p.x,q.z-p.z);if(d<16)n++;if(d>Q.SEE-4||!X.clear(p,q))continue;const s=d-(z.type==='shaman'||z.type==='spit'||z.type==='skel'?4:0)-(hypot(q.x-kp.x,q.z-kp.z)<4?3:0);if(s<bs){bs=s;b=z}}return[b,n]},
+    // the picture. hero: she is where the king's own body would be
+    hero(on){if(!on){if(user==='me'){user=null;tgt=null;mark(null);if(me)me.show(false);away()}return}if(!me)build();user='me'},
+    after(dt,look){const h=hero.position,dn=S.down>0;if(dn!==downed){downed=dn;X.puff(h,false)}me.show(hero.visible&&!dn&&!S.film);me.draw(dt,h.x,h.y,h.z,hero.rotation.y,me.foe&&(me.aim>0)?X.chest(me.foe):null,look,!X.war());face(dt);copies(dt)},
+    // the same for the companion
+    body(){let on=false;return{get on(){return on},stand:null,O:null,pre(){},set(v){if(v===on)return;on=v;if(v){build();user='mate';me.fz=1}else{if(user==='mate'){user=null;/* the copies stay when he goes into her */if(S.she!==2)away()}if(me)me.show(false)}},
+      step(dt,f,o){if(!on)return;const p=o.p;me.show(!(f.down>0));me.draw(dt,p.x,p.y,p.z,o.ry,me.foe&&good(me.foe)&&(me.aim>0)?X.chest(me.foe):null,o.look,!X.war());face(dt);copies(dt)}}},
+    // she gets up from where she sat behind a swirl of cloth
+    cover(){if(me)me.swirl.start(()=>{})},
+    // where the words are written
+    get spot(){return me&&!me.O.off?me.at:null},
+    reset(){left=rest=0;tgt=null;press=false;user=null;downed=false;if(me){me.show(false);me.shots=Q.MAG;me.load=me.cd=0}away();mark(null)}};
+  const f3=[.2,0,0];function face(dt){const aim=me.aim>0&&me.foe,t=X.talk()?max(0,.42+.5*sin(performance.now()*.0131)):0;f3[0]+=((aim?-.05:.28)-f3[0])*(1-exp(-dt*3));f3[1]+=((aim?-.45:.05)-f3[1])*(1-exp(-dt*5));f3[2]+=(t-f3[2])*(1-exp(-dt*20));QFACE(f3)}
+  return A}

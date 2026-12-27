@@ -278,11 +278,11 @@ export function makePossess(X){const {S,hero,king,rig,room}=X;let SHE=null,husk=
     get held(){return!!(S.poss&&S.poss.d<0&&!S.poss.go&&S.poss.out&&!S.poss.eye)},
     get speed(){return S.poss&&S.poss.go?S.poss.sp||0:0},
     // before and after the king's own skeleton
-    sync(){const on=!!S.she&&!X.off();if(on!==(SHE?SHE.on:false)){if(on||SHE){she().set(on)}}return on},
+    sync(){const on=S.she===1&&!X.off(),q=S.she===2;if(on!==(SHE?SHE.on:false)){if(on||SHE){she().set(on)}}/* Olga has a body and movements of her own: under her the armour is not drawn */king.g.visible=!q;X.olga.hero(q);return on||q},
     pre(){if(SHE&&SHE.on)SHE.pre()},
-    after(dt,speed,look){if(SHE&&SHE.on){SHE.step(dt,S,{speed,look,wake});return true}return false},
+    after(dt,speed,look){if(S.she===2){X.olga.after(dt,look);return true}if(SHE&&SHE.on){SHE.step(dt,S,{speed,look,wake});return true}return false},
     // the hall: who stands by the throne and who sits on it
-    hall(dt,taken,walks){/* walks: the armour is not empty, it goes about beside her */const v=!!S.she||!!taken;if(!S.poss){room.lady.off=v;if(v&&!walks){const h=mkHusk();if(!h.g.visible){huskAt(...SEAT,0,true);h.g.visible=true}}else if(husk&&husk.g.visible)husk.g.visible=false}huskStep(dt)},
+    hall(dt,taken,walks){/* walks: the armour is not empty, it goes about beside her */const v=S.she===1||!!taken;if(!S.poss){room.lady.off=v;if(v&&!walks){const h=mkHusk();if(!h.g.visible){huskAt(...SEAT,0,true);h.g.visible=true}}else if(husk&&husk.g.visible)husk.g.visible=false}huskStep(dt)},
     // the picture of the possession: he, the smoke, she
     cam(cam,dt){const p=S.poss,on=p&&!(p.d<0&&p.go)?1:0;if(on&&!film){film=1}if(!on)film=0;const end=p&&p.d>0&&p.t>IN_T-.45||p&&p.d<0&&p.t>OUT_T-.5;camW=cl(camW+(on&&!end?dt/.7:-dt/.9));if(camW<=0)return false;const k=sm(camW);
       if(p&&on){const O=room.g.position;if(p.d>0){const t=p.t,hx=p.in?0:hero.position.x-O.x,q=sm((t-1.5)/1.7);if(!p.c){p.c=[hx,hero.position.z-O.z];// the place from which the two stand furthest apart
