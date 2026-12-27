@@ -179,13 +179,25 @@ function make(lv){sd=41;const S=SZ(lv),dark=lv>4,wood=lv===1,gold=lv===4||lv===7
    add(ST,B(w,Y-.1,.5),A,[xi+w/2,Y/2-.05,z2+.25]);
    AR.forEach(([z,a,y,r],i)=>{const P=[xo,0,z,H];if(wood){const dc=()=>jit(0x7a5030,.9,.2);arch(P,a,r,y,.2,-.3,.12,9,'wood',dc);for(const s of[-1,1]){put(P,'wood',B(.24,y+.04,.42),dc(),s*(a+.1),y/2,-.09);put(P,'wood',B(.36,.14,.5),0x8a6240,s*(a+.1),y,-.07)}}else{arch(P,a,r,y,.26,-.3,.1,9);for(const s of[-1,1]){const n=Math.max(2,Math.round(y/.45));for(let j=0;j<n;j++)put(P,TR,B(j%2?.26:.36,y/n*.985,.36),ec(),s*(a+(j%2?.13:.18)),y/n*(j+.5),-.08);put(P,TR,B(.46,.14,.46),E,s*(a+.16),y,-.06)}put(P,TR,quad([[-.13,y+r-.04],[.13,y+r-.04],[.2,y+r+.42],[-.2,y+r+.42]],-.2,.18),E);}
     const N=nook(P,a+.02,-.4,w-.46,y,r-.02,wood?{wood:1,wl:0x8a6844,vl:0x6a4e34,fl:0x8a7a68}:{wl:dark?0x7a7684:0xa89c8a,fl:dark?0x6a6674:0x9a8e7c}),q=N.q,bz=-w;
-    const barrel=(x,yy,zz,rx,s=1)=>{const g=[0x9a6a40,0x8a5a34][Math.floor(rnd()*2)];q(N.w,C(.27*s,.27*s,.8*s,10),g,x,yy,zz,0,rx);q(N.w,C(.32*s,.32*s,.36*s,10),g,x,yy,zz,0,rx);for(const o of[-.26,.26])q(N.s,C(.31*s,.31*s,.05*s,10),0x4a4c54,x,yy+(rx?0:o*s),zz+(rx?o*s:0),0,rx)};
-    if(i===0){// the wine cellar
-     barrel(-.36,.32,bz+.75,H);barrel(.34,.32,bz+.75,H);barrel(0,.86,bz+.75,H);q(N.w,B(.4,.36,.4),0xb08450,.42,.2,-.75,.3);N.lamp(-.45,1.25,bz+.6,.9,.32);q(N.s,B(.05,.3,.05),0x3a3c44,-.45,1.42,bz+.6)}
-    else if(i===1){// the smithy: a hearth, an anvil, swords on the wall
-     q(N.s,B(1.1,.8,.6),0x7a7068,-.2,.4,bz+.55);q(N.s,quad([[-.6,0],[.6,0],[.28,1],[-.28,1]],-.25,.25),0x8a8078,-.2,1.5,bz+.45);for(let j=0;j<9;j++)put(P,'warm',D(.09+rnd()*.05),Cl(1.6,.2+rnd()*.3,.04),-.5+rnd()*.62,.84,bz+.4+rnd()*.4);N.lamp(-.2,.9,bz+.6,2.4,.8);q(N.w,C(.16,.2,.42,8),0x6a4a30,.42,.21,-.95);q(N.s,B(.5,.16,.2),0x5a5e68,.42,.52,-.95);q(N.s,K(.09,.26,6),0x5a5e68,.1,.52,-.95,0,0,H);for(let j=0;j<4;j++){q(N.s,B(.055,.9,.02),0xb8bec8,.42+j*.13,1.35,bz+.1);q(N.w,B(.16,.04,.04),0xc89a40,.42+j*.13,.92,bz+.1)}}
-    else{// the store: sacks, crates, a wheel, a lantern under the vault
-     for(const [x,yy,zz,s] of[[-.55,.38,bz+.55,.74],[.3,.34,bz+.5,.66],[-.45,1.05,bz+.55,.56]]){q(N.w,B(s,s,s),0xb08450,x,yy,zz,rnd()*.5-.25);for(const t of[-1,1])q(N.w,B(s*1.05,s*.13,s*1.05),0x7a5636,x,yy+t*s*.42,zz,0)}for(const [x,yy,zz] of[[.62,.26,-1.1],[.3,.24,-.95],[.5,.62,-1.05]])q(N.w,new THREE.SphereGeometry(.3,9,7),0xc8b088,x,yy,zz,rnd()*3,.2,.1);q(N.w,new THREE.TorusGeometry(.42,.05,6,18),0x7a5636,-.8,.45,-.85,H*.8);for(let j=0;j<4;j++)q(N.w,B(.05,.8,.05),0x7a5636,-.8,.45,-.85,H*.8,0,j*Math.PI/4);q(N.s,B(.03,1.1,.03),0x3a3c44,0,y+r-.55,bz/2);N.lamp(0,y+r-1.2,bz/2,1.6,.42);barrel(.62,.4,bz+.5,0)}});
+    
+    if(i===0){// the small one keeps only a torch
+     // it burns on a low iron stand in the middle, so that the fire is seen from every side of the yard
+     const zt=-.95;put(P,'iron',C(.2,.26,.07,10),0x3a3e48,0,.04,zt);put(P,'wood',C(.035,.045,1.0,7),0x5a4030,0,.55,zt);put(P,'iron',T(.06,.014,5,10),0x6a6e78,0,.7,zt,H);put(P,'iron',C(.12,.06,.17,8),0x4a4e58,0,1.1,zt);lamps.push([P[0]+zt*Math.sin(P[3]),1.24,P[2]+zt*Math.cos(P[3]),.5]);
+     N.lamp(0,1.35,zt,1.6,.8)}
+    else if(i===1){// the smith and his store: a hearth, an anvil at the threshold, boxes of cartridges
+     q(N.s,B(1.1,.8,.6),0x7a7068,-.2,.4,bz+.55);q(N.s,quad([[-.6,0],[.6,0],[.28,1],[-.28,1]],-.25,.25),0x8a8078,-.2,1.5,bz+.45);for(let j=0;j<9;j++)put(P,'warm',D(.09+rnd()*.05),Cl(1.6,.2+rnd()*.3,.04),-.5+rnd()*.62,.84,bz+.4+rnd()*.4);N.lamp(-.2,.9,bz+.6,2.4,.8);
+     put(P,'wood',C(.2,.25,.46,10),0x6a4a30,0,.23,-.12);put(P,'iron',B(.24,.16,.5),0x7a808c,0,.56,-.12);put(P,'iron',B(.17,.1,.3),0x5a606c,0,.45,-.12);put(P,'iron',K(.1,.3,6),0x7a808c,0,.56,.22,0,1,H);
+     for(let j=0;j<4;j++){q(N.s,B(.055,.9,.02),0xb8bec8,.42+j*.13,1.35,bz+.1);q(N.w,B(.16,.04,.04),0xc89a40,.42+j*.13,.92,bz+.1)}
+     for(const [x,y,z,s] of[[1.3,.24,.42,.46],[1.36,.68,.4,.4],[-1.36,.24,.4,.46]]){put(P,'wood',B(s*1.2,s,s),0x6a5232,x,y,z);for(const t of[-1,1])put(P,'iron',B(s*.1,s*1.04,s*1.05),0x4a4e58,x+t*s*.42,y,z);put(P,'gold',B(s*.5,s*.3,.02),0xd8a848,x,y,z+s*.51)}
+     for(let j=0;j<9;j++)put(P,'gold',C(.026,.03,.17,6),0xd8a848,-1.52+(j%3)*.13,.56,.3+Math.floor(j/3)*.1)}
+    else{// the way down to the dungeon: a heavy door bound with iron, a barred window with a red light behind it
+     const zd=-.62;put(P,'wood',pane(a,r,y),0x4a3022,0,0,zd);for(let j=-3;j<4;j++)put(P,'dark',B(.022,y+r*.72-Math.abs(j)*.16,.02),0x050505,j*.29,(y+r*.72-Math.abs(j)*.16)/2,zd+.01);
+     for(const v of[.45,1.35,2.5]){put(P,'iron',B(a*1.96,.15,.06),0x565b67,0,v,zd+.04);for(let j=-3;j<4;j++)put(P,'iron',D(.045),0x9aa0ac,j*.29+.02,v,zd+.08)}
+     put(P,'warm',B(.62,.52,.02),Cl(1.35,.34,.1),0,1.92,zd+.03);for(let j=-2;j<3;j++)put(P,'iron',C(.022,.022,.6,6),0x3a3e48,j*.14,1.92,zd+.08);for(const s of[-1,1]){put(P,'iron',B(.76,.08,.09),0x565b67,0,1.92+s*.3,zd+.07);put(P,'iron',B(.08,.66,.09),0x565b67,s*.36,1.92,zd+.07)}
+     put(P,'iron',T(.13,.028,6,18),0xb08a48,.62,1.12,zd+.12);put(P,'bone',SP(.17,12,9),0xd8ccae,0,y+.38,zd+.12,0,[.85,1,.9]);put(P,'bone',B(.17,.12,.14),0xcabf9e,0,y+.2,zd+.16);for(const s of[-1,1]){put(P,'dark',SP(.045,7,5),0x030303,s*.062,y+.38,zd+.26);put(P,'bone',K(.045,.4,6),0xbcae8c,s*.24,y+.58,zd+.1,-s*.7)}
+     // a chain and an iron bracket with fire on each side of the arch, a worn step before it
+     for(const s of[-1,1]){put(P,'iron',B(.08,.5,.16),0x3a3e48,s*1.42,2.0,.1);put(P,'iron',C(.17,.09,.22,8),0x4a4e58,s*1.42,2.3,.24);const w=[P[0]+s*1.42*Math.cos(P[3])+.24*Math.sin(P[3]),2.52,P[2]-s*1.42*Math.sin(P[3])+.24*Math.cos(P[3])];lamps.push([...w,.62]);for(let j=0;j<6;j++)put(P,'iron',T(.05,.014,5,9),0x6a6e78,s*1.42,1.68-j*.085,.14,0,1,j%2?H:0)}
+     put(P,TR,B(2.0,.12,.5),F,0,.06,-.2);N.lamp(0,2.2,-.3,.8,0,[1,.35,.16],1)}});
    // steps
    const n=30,l=(Q.S0-Q.S1)/n,sw=w-.4;for(let i=0;i<n;i++){const h=Y*(i+1)/n,z=Q.S0-(i+.5)*l;add(TR,B(sw,.09,l+.07),ec(),[xi+sw/2,h-.045,z+.03]);add(wood?'wood':ST,B(sw-.02,.32,l),wood?0x5a4028:F,[xi+sw/2,h-.23,z])}
    add(TR,B(w-.3,.12,.9),E,[xi+(w-.3)/2,Y-.05,Q.S1-.4]);
