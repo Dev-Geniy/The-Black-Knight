@@ -1,4 +1,7 @@
-import sys,time,os;from lady import *;from PIL import Image
+import sys,time,os;
+if os.environ.get('WHO')=='consort':from consort import *
+else:from lady import *
+from PIL import Image
 F=ctypes.c_float;t=time.time();E=allprims();ONLY=os.environ.get('ONLY','').split();print(len(P),'pieces',len(E),'prims',len(BN),'bones')
 def look(W,H,yaw,pitch,c,half):
     out=np.full((H,W,3),120,np.uint8);best=np.full((H,W),9.,np.float32);lib.env(E.ctypes.data_as(ctypes.c_void_p),len(E))
