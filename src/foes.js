@@ -188,6 +188,8 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n;let G=GAIT[n];const p=z.
     if(ak==='back'){tilt-=.25;ax=[-.9,-.9]}
     if(ak==='block'){ax[0]=-1.35;el[0]=-.7;cr+=.1;RT.y-=.08;tilt+=.18;hx+=.2}
     if(z.hy>0){tilt-=.75;ax=[-2,-1.7];az=[-.7,.7];hx=-.4;jaw=.8}
+    // a blow that lands throws the arms out from the body and snaps the head; it fades as the spring of the blow comes to rest
+    {const jolt=min(1,abs(b.sx)*1.6+abs(b.sz)*1.2);if(jolt>.02){for(const i of[0,1]){az[i]+=(i?1:-1)*.75*jolt;el[i]-=.45*jolt;ax[i]+=.25*jolt}hx+=b.sx*.7;jaw=max(jaw,.3+.5*jolt)}}
     const cp=z.cp;if(cp){// held, on its knees, run through: the scene says how
       const w=cp.w??1,m=(a,q)=>lerp(a,q||0,w);if(cp.ax){ax=ax.map((q,i)=>m(q,cp.ax[i]));ay=ay.map((q,i)=>m(q,cp.ay?cp.ay[i]:0));az=az.map((q,i)=>m(q,cp.az?cp.az[i]:0));el=el.map((q,i)=>m(q,cp.el[i]))}tilt=m(tilt,cp.tilt);tx=m(tx,cp.tx);ty=m(ty,cp.ty);tz=m(tz,cp.tz);hx=m(hx,cp.hx);jaw=m(jaw,cp.jaw);lung=0;if(cp.hold){tilt+=lean+go*G.ln*.5;RT.y+=cp.y||0;if(cp.step){step=0;lung=cp.step*(cp.step>0?.3:.6)}}else{RT.x*=1-w;RT.y=cp.kneel?lerp(RT.y,-(H-k.l1-.07)*cp.kneel,w):m(RT.y,cp.y)}}
     RT.z+=lung*.55;tilt-=b.sx*.55;tz+=b.sz*.6-b.tw*.35*go;
