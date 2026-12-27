@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import {makeBody,makeStand,LADY} from './lady.js';
 import {scene,cam,basic} from './world.js';
-import {MOVES,NK,at,turnAt,hopAt} from './ladymoves.js';
+import {MOVES,NK,at,turnAt,hopAt,accent} from './ladymoves.js';
 const {sin,cos,abs,min,max,hypot,PI,exp,sqrt,atan2,random}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=x=>{x=cl(x);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,wr=a=>atan2(sin(a),cos(a));
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),QT=()=>new THREE.Quaternion(),UP=V(0,1,0),AX=V(1,0,0),FORE=V(0,0,1);
 const {B,J,OFF,SIDE,PAR,look,qe}=LADY,NB=PAR.length;
@@ -83,7 +83,7 @@ export function makeShade({king,rig,far,own=false}){
   // out: the place and the direction the hand is asked for, in the measures of the breast
   const tg=[0,1].map(()=>new Float64Array(9)),put=(i,p,k=null)=>{for(let j=0;j<9;j++)tg[i][j]=p[j]},poleOf=(i,x,y,z,o)=>{const s=SIDE[i].s,u=sm((y-.10)/.35),ac=sm((.10-x*s)/.35);o[0]=mix(.75,.85,u);o[1]=mix(-.66,-.05,u)-.25*ac;o[2]=mix(-.45,.55,u)+.25*ac;return o},po=[0,0,0];
   function pose(dt,S,o){T+=dt;read();/* a scene of her own is played like a blow, by the clock of the scene */const HS=S.cine&&S.cine.D.her||null,SW=HS?S.cine.sw||(S.cine.sw={n:'her',T:HS.T}):S.swing,cn=!HS&&S.cine&&S.cine.K||null,hk=!cn&&S.hk||null,bw=(st.bw||0)>.05,vk=S.vk>0||S.aim,W=S.walk||0,A=S.amp||0,run=(st.rn||0)*A,slow=A-run,cw=cos(W),sw_=sin(W),mz=st.mz??1;wakeT+=dt;
-    const Vs=HS?[HS]:!cn&&!hk&&S.slash>0&&S.swing?MOVES[S.swing.n]||null:null,u=HS?cl(S.cine.t/HS.T):Vs?1-S.slash/S.swing.T:0,fresh=Vs&&(sw!==SW||u<ut-.02);
+    const Vs=HS?[HS]:!cn&&!hk&&S.slash>0&&S.swing?MOVES[S.swing.n]||null:null,u0=HS?cl(S.cine.t/HS.T):Vs?1-S.slash/S.swing.T:0,u=Vs&&!HS?accent(u0,S.swing,S.swing.T,!!S.tz):u0,fresh=Vs&&(sw!==SW||u0<ut-.02);
     O.g.updateWorldMatrix(true,false);gm.copy(O.g.matrixWorld);gi.copy(gm).invert();O.g.getWorldQuaternion(gq);const ry=E3.setFromQuaternion(gq,'YXZ').y;
     if(fresh){const n=SW.n;nth[n]=(nth[n]??-1)+1;mv=Vs[(HS?0:O.force??nth[n])%Vs.length];
       // the feet stand where they stood
@@ -93,12 +93,14 @@ export function makeShade({king,rig,far,own=false}){
     if(id!==mode){// what the body did a moment ago fades into what it does now
       if(mode&&(id!=='swing'||mode==='still'||mode==='wake'||lfl||lsp)){Q.forEach((q,i)=>Qp[i].copy(q));hipP.copy(P[B.hips]);fade=1}if(id==='dash'){dashF=o.speed>2||S.dash>.2?++dashN%2:0}if(id==='air'){airV=S.vy;airT=0;if(S.vy>5&&o.speed>4.2)airN++}if(mode==='air'&&S.vy>-1&&!S.swim)landT=0;mode=id;spun=0}else if(fresh&&(lfl||lsp||lup>.08||SW.n==='slam'||HS)){Q.forEach((q,i)=>Qp[i].copy(q));hipP.copy(P[B.hips]);fade=1}
     airT+=dt;landT+=dt;
-    if(fresh){sw=SW;row0=null}ut=u;if(!Mv)sw=null;
+    if(fresh){sw=SW;row0=null}ut=u0;if(!Mv)sw=null;
     // ---- the trunk
-    let yw=0,ln=0,tl=0,cr=0,fw=0,hy=0,hr=0,hx=0,spin=0,spH=0,hop=0,flip=0,nod=null,tuck=0,tw=0,twL_=0,sy=0,brt=sin(T*1.5);const e2=k=>1-exp(-dt*k),tgt=(y,l,t,c_,z,k)=>{const e=e2(k);bo[0]+=(y-bo[0])*e;bo[1]+=(l-bo[1])*e;bo[2]+=(t-bo[2])*e;bo[3]+=(c_-bo[3])*e;bo[4]+=(z-bo[4])*e};
+    let yw=0,ln=0,tl=0,cr=0,fw=0,hy=0,hr=0,hx=0,spin=0,spH=0,hop=0,flip=0,nod=null,tuck=0,tw=0,twL_=0,sy=0,jolt=0,brt=sin(T*1.5);const e2=k=>1-exp(-dt*k),tgt=(y,l,t,c_,z,k)=>{const e=e2(k);bo[0]+=(y-bo[0])*e;bo[1]+=(l-bo[1])*e;bo[2]+=(t-bo[2])*e;bo[3]+=(c_-bo[3])*e;bo[4]+=(z-bo[4])*e};
     if(Mv){// from the ground up: the hips go first, the breast after them, the blade comes last
       const T1=SW.T,uh=min(1,u+.040/T1),k0_=Mv.k[0][0];at(Mv.L,u,row);at(Mv.L,uh,rowH);at(Mv.L,max(0,u-.016/T1),rowL);if(!row0)row0={b:[...bo],h:[...bh],c:cur.map(q=>q.slice())};const k=sm(u/k0_),kh=sm(uh/k0_);for(let j=0;j<5;j++){bo[j]=mix(row0.b[j],row[j],k);bh[j]=mix(row0.h[j],rowH[j],kh)}
-      spin=turnAt(Mv.sp,u)*2*PI;spH=turnAt(Mv.sp,uh)*2*PI;if(!SW.hop)hop=hopAt(Mv.hop,u);flip=turnAt(Mv.fl,u)*2*PI;if(Mv.tuck)tuck=sm((u-Mv.tuck[0])/.10)*(1-sm((u-Mv.tuck[1]+.07)/.10));if(Mv.tw){const q=sm((u-Mv.tw[0])/(Mv.tw[1]-Mv.tw[0]))*2*PI;tw=q*Mv.tw[2];twL_=q*(Mv.tw[3]||0)}if(Mv.hd)nod=at(Mv.hd,u,[0])[0]}
+      spin=turnAt(Mv.sp,u)*2*PI;spH=turnAt(Mv.sp,uh)*2*PI;if(!SW.hop)hop=hopAt(Mv.hop,u);flip=turnAt(Mv.fl,u)*2*PI;if(Mv.tuck)tuck=sm((u-Mv.tuck[0])/.10)*(1-sm((u-Mv.tuck[1]+.07)/.10));if(Mv.tw){const q=sm((u-Mv.tw[0])/(Mv.tw[1]-Mv.tw[0]))*2*PI;tw=q*Mv.tw[2];twL_=q*(Mv.tw[3]||0)}if(Mv.hd)nod=at(Mv.hd,u,[0])[0]
+      // the hit goes through her: the knees give, the breast follows the steel, then she straightens
+      if(S.tz&&!HS)for(const h of[S.swing.hit,S.swing.h2])if(h&&u0>h){const x=(u0-h)*T1,j=min(1,x/.035)*exp(-max(0,x-.035)*11);if(j>.01){sy-=.026*j*(hop>.05?0:1);jolt=max(jolt,j)}}}
     else if(id==='go'){const g=st.alert>0&&run<.5?.55:1;tgt((st.lean||0)*.4,.03+.30*run*max(.2,mz)+(g<1?.06:0),-(st.lean||0)*.9,.02+.05*run+(g<1?.05:0),0,9);yw=cw*(.13*slow+.16*run)*mz;hy=-cw*(.20*slow+.22*run)*mz;hr=sw_*(.115*slow+.05*run);hx=sw_*(.034*slow+.012*run);sy=-(1-run)*.016*abs(sw_)*slow}
     else if(id==='dash'){const k=S.dash>0?1:st.dash;tgt(.15,.62*k+.1,0,.14*k,.05,20);if(dashF&&S.dash>0&&S.dashAll){const d_=cl(1-S.dash/S.dashAll);flip=sm(d_/.96)*2*PI;hop=.30*4*d_*(1-d_);tuck=sm(d_/.22)*(1-sm((d_-.68)/.26))}}
     else if(id==='air'){tgt(0,S.vy<-3?.05:-.10,0,0,0,9);if(airN%2===1&&airV>5&&airT<.60){const d_=cl((airT-.06)/.52);flip=sm(d_)*2*PI;tuck=sm(d_/.25)*(1-sm((d_-.70)/.28))}}
@@ -116,7 +118,7 @@ export function makeShade({king,rig,far,own=false}){
     a.set(0,.985,0).applyQuaternion(kh).add(king.hips.position);const H=P[B.hips],dy=(a.y-.985)/KS;if(mir){H.set(a.x/KS*.8,J[B.hips].y-.015+dy*.92,a.z/KS*.95);Q[B.hips].copy(kh);qb.copy(kh).slerp(kb,.5);Q[B.spine].copy(qb);place(B.spine);Q[B.chest].copy(kb);place(B.chest)}
     else{const still=id==='still'||id==='wake';H.set(hx+(id==='go'||still?0:a.x/KS*.4),J[B.hips].y-.018+(Mv?SW.hop?max(0,dy)*.95:0:dy*(id==='dash'?.75:.9))-bh[3]*(Mv?1.12:.95)+hop+sy+.002*brt,(id==='go'?a.z/KS*.6:id==='dash'?a.z/KS:0)+bh[4]*.55-.10*sin(max(-.6,bh[1])));if(Mv){// the weight goes over the foot that stands
         const w0=fs[0].au>=0||fs[0].st?.25:.5,k=sm(u/.2)*.55;H.x+=(fs[0].x*w0+fs[1].x*(1-w0))*k;H.z+=cl(fs[0].z*w0+fs[1].z*(1-w0),-.3,.3)*k*.8}
-      const L=bo[1]-bh[1]*.38,sw2=id==='swing'||id==='fight',Yh=bh[0]*(sw2?.45:.35),Y=bo[0]-Yh+wr(spin-spH);qe(Q[B.hips],.04+bh[1]*.38,hy+Yh+spH,hr+bh[2]*.3);qe(qb,L*.53-.05,(yw-hy)*.45+Y*.45,-hr*.95+bo[2]*.3);Q[B.spine].copy(Q[B.hips]).multiply(qb);place(B.spine);qe(qb,L*.47-.03+.010*brt*(1-A),(yw-hy)*.55+Y*.55,-hr*.35+bo[2]*.4);Q[B.chest].copy(Q[B.spine]).multiply(qb);place(B.chest)}
+      const L=bo[1]+.085*jolt-bh[1]*.38,sw2=id==='swing'||id==='fight',Yh=bh[0]*(sw2?.45:.35),Y=bo[0]-Yh+wr(spin-spH);qe(Q[B.hips],.04+bh[1]*.38,hy+Yh+spH,hr+bh[2]*.3);qe(qb,L*.53-.05,(yw-hy)*.45+Y*.45,-hr*.95+bo[2]*.3);Q[B.spine].copy(Q[B.hips]).multiply(qb);place(B.spine);qe(qb,L*.47-.03+.010*brt*(1-A),(yw-hy)*.55+Y*.55,-hr*.35+bo[2]*.4);Q[B.chest].copy(Q[B.spine]).multiply(qb);place(B.chest)}
     // ---- the feet: the king's own steps, only closer to one line; in a turn they turn with her
     const wS=Mv&&Mv.sp?sm((u-Mv.s0+.04)/.08)*(1-sm((u-Mv.s1-.02)/.10)):0,ft=[],up_=lup=Mv?hop||(SW.hop?max(0,dy)*.95:0):0,hipY=Mv?bh[0]*.45+spH:0;let low=9;
     SIDE.forEach((e,i)=>{const s=e.s,k=kank[i],q=ft[i]=ft[i]||{p:V(),q:QT(),pl:V(),g:1};const narrow=id==='go'?.092*slow*(1-.8*abs(st.mx||0))+.065*run:id==='still'?.035:.02;q.p.set(k.x/KS-s*narrow,(k.y-.098)/KS*.95+J[e.ft].y,k.z/KS*(id==='go'?.90:1));q.q.copy(kft[i]);q.g=q.p.y<.16&&!(S.air||S.swim)?1:0;
@@ -210,7 +212,7 @@ export function makeShade({king,rig,far,own=false}){
     // before the king's own rig moves: it must find its own measures
     pre(){if(!on)return;king.body.scale.setScalar(1);king.sword.scale.setScalar(1);king.bow.g.scale.setScalar(1);arms.forEach((q,i)=>q.hand.position.copy(hp[i]))},
     // after it: o.speed, o.look (or null), o.wake (0..1 while the smoke takes her)
-    step(dt,S,o){if(!on)return;veil(true);far_=O.lod();dt=min(dt,.05);const id=pose(dt,S,o);stepIn(S);own_(S);cloth(dt);back(id,dt,S);O.write(sin(T*1.5));daggers(S,dt);O.rags.step(dt);trails(dt,S);if(O.eye)0},
+    step(dt,S,o){if(!on)return;veil(true);far_=O.lod();dt=min(dt,.05);const id=pose(dt,S,o);stepIn(S);own_(S);cloth(dt);back(id,dt,S);O.write(sin(T*1.5));daggers(S,dt);O.rags.step(dt);O.mask.step(dt,1.6);trails(dt,S);if(O.eye)0},
     free(){A.set(false);king.g.remove(O.g);for(const r of rib)scene.remove(r.m)}};
   O.which=()=>mv?mv.n+':'+mv.i:'';return A}
 
