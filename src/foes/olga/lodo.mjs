@@ -1,0 +1,6 @@
+// three bodies in one: triangles are taken where nobody misses them, the face keeps more of its own
+import {createRequire} from 'module';import fs from 'fs';const {MeshoptSimplifier:S}=await import('../../node_modules/meshoptimizer/index.js');await S.ready;
+const [,,f,...L]=process.argv,b=fs.readFileSync(f),[n,m]=new Uint32Array(b.buffer.slice(b.byteOffset,b.byteOffset+8)),all=new Float32Array(b.buffer.slice(b.byteOffset+8,b.byteOffset+8+n*36)),idx=new Uint32Array(b.buffer.slice(b.byteOffset+8+n*36,b.byteOffset+8+n*36+m*4));
+const pos=new Float32Array(n*3),at=new Float32Array(n*6),W=[.12,.12,.12,1.2,1.2,1.5];for(let i=0;i<n;i++){const y=all[i*9+1],k=y>1.5?1.9:1;/* the head is measured larger than it is */for(let j=0;j<3;j++)pos[i*3+j]=all[i*9+j];if(k>1){pos[i*3]*=k;pos[i*3+2]*=k;pos[i*3+1]=1.5+(y-1.5)*k}else if(y>1.42){const t=(y-1.42)/.08,q=1+.9*t*t*(3-2*t);pos[i*3]*=q;pos[i*3+2]*=q}for(let j=0;j<6;j++)at[i*6+j]=all[i*9+3+j]}
+const out=[];for(const [i,t]of L.entries()){const w=[1,.8,.45][i],[r,er]=S.simplifyWithAttributes(idx,pos,3,at,6,W.map((x,i)=>i<5?x*w:x),null,Math.min(m,+t*3),[.05,.2,.6][i],['Permissive','Prune']);out.push(r);console.log(t,r.length/3,er.toFixed(4))}
+const c=Buffer.alloc(12);out.forEach((o,i)=>c.writeUInt32LE(o.length,i*4));fs.writeFileSync(f+'.lod',Buffer.concat([c,...out.map(o=>Buffer.from(new Uint32Array(o).buffer))]));

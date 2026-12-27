@@ -1,9 +1,7 @@
-# python3 makelady.py consort  -> consort.json, the queen (src/consort.js)
 # the woman by the throne: surface, fewer triangles, unwrapping, baking, packing.  python3 makelady.py  -> lady.json, sewn into the game by src/lady.js
 # what is the same on both sides is baked once: the left side serves the right one as a mirror
-import sys,time,base64,io,json,subprocess,os;WHO='consort' if 'consort' in sys.argv else 'lady'
-if WHO=='consort':from consort import *
-else:from lady import *
+import sys,time,base64,io,json,subprocess,os;WHO='lady'# the queen is made in olga/olga.py
+from lady import *
 from make import bounds,F,fl;from skimage import measure;import fast_simplification as fs,xatlas;from PIL import Image
 from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components;from scipy.ndimage import distance_transform_edt as edt
 PART=dict(gown=1,belt=1,slip=2,toe=2,crown=3,jewel=4)# which pieces of the queen can be taken off: k is the kind + 4 * the part, written as one letter
