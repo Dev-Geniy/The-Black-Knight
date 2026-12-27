@@ -1,7 +1,7 @@
 // ===== finishing scenes: the king and one enemy on a common clock, with a camera of its own and time that slows down
 import * as THREE from 'three';
 import {LENS,buildGun} from './world.js';
-import {apart,fall,lie,pose,boneAt,rebake,throwBody,sever,BONE} from './foes.js';import {lens} from './gore.js';import {LADY} from './lady.js';import {HER,LINES,HERNAMES,herFit} from './ladyfin.js';
+import {apart,fall,lie,pose,boneAt,rebake,throwBody,sever,BONE} from './foes.js';import {lens} from './gore.js';import {LADY} from './lady.js';import {HERS} from './sound.js';import {HER,LINES,HERNAMES,herFit} from './ladyfin.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},PI=Math.PI,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),rnd=(a,b)=>a+Math.random()*(b-a);
 // value on a track of keys [time, value, how it goes there]: s smooth, i speeds up (a strike), o brakes, l even
 const ez={s:sm,i:u=>u*u*u,o:u=>1-(1-u)*(1-u)*(1-u),l:u=>u};
@@ -151,7 +151,7 @@ export function makeFinish(X0){
    // directions and places round the king as he stood at the start
    R:(x,y,w,k=1,up=0)=>[(w*c.sf+x*c.cf)*k,y*k+up,(w*c.cf-x*c.sf)*k],toWorld:(x,y,w)=>V(h.x+(w*c.sf+x*c.cf)*1.2,h.y+y*1.2,h.z+(w*c.cf-x*c.sf)*1.2),toRoot:p=>{const a=hero.rotation.y,x=p.x-h.x,w=p.z-h.z;return[(x*Math.cos(a)-w*Math.sin(a))/1.2,(p.y-h.y)/1.2,(x*Math.sin(a)+w*Math.cos(a))/1.2]},
    // a line of hers: under the picture of a scene, in the usual place when the fight goes on
-   line:()=>{const l=LINES[kind];if(!l||Math.random()<.15)return;const b=bags['q'+kind]=bags['q'+kind]&&bags['q'+kind].length?bags['q'+kind]:l.slice().sort(()=>Math.random()-.5),s=b.pop();c.said=s;if(c.live)X.line&&X.line(s,2.4);else{herQ.textContent=s;herQ.style.opacity=1;herT=2.2}},lay:()=>lie(z,c.dt),
+   line:()=>{const l=LINES[kind]||S.she&&!S.human&&HERS.fin.map(q=>q[1]);if(!l||Math.random()<.15)return;const b=bags['q'+kind]=bags['q'+kind]&&bags['q'+kind].length?bags['q'+kind]:l.slice().sort(()=>Math.random()-.5),s=b.pop();c.said=s;if(c.live)X.line&&X.line(s,2.4);else{X.voice&&X.voice(s);herQ.textContent=s;herQ.style.opacity=1;herT=2.2}},lay:()=>lie(z,c.dt),
    // one of a crowd is cut in passing
    reap:(q,a,d,k)=>{const p=q.g.position;q.cineKill=1;X.damage(q,c.dmg*k/2,'star');q.cineKill=0;c.n++;const ch=p.clone();ch.y+=1.2*q.g.scale.x;const G=X.gore&&X.gore();if(G){G.slash(ch,V(Math.cos(a),.3,-Math.sin(a)).normalize(),1.1,q);G.gash(q,ch,V(-Math.sin(a),0,-Math.cos(a)),{w:.035,l:.30,turn:1.25,runs:9,len:.4,raw:3,guts:1,jet:1})}X.FX.sparks(ch,6,[2.8,1.1,.3],6,.09,.5);c.snd('hit',.3,rnd(.8,1.2));c.shake(.18);if(q.dead){const m=6.5/q.T.size,ux=(p.x-h.x)/d,uz=(p.z-h.z)/d;q.kv=[(ux*.8+uz*.7)*m,(uz*.8-ux*.7)*m];q.hv=rnd(2,4)}else{q.stun=Math.max(q.stun||0,1.4);q.sst=q.stun}},
    snd:(n,v,r)=>X.sfx(n,v,r,.05),thud:X.thud,shake:v=>S.shake=Math.max(S.shake,v),stop:v=>c.pause=v,roar:(v,r)=>X.sfx(z.type==='hound'?'horde':'roar',v,r,.3),chest:()=>z?boneAt(z,BONE.CHE,V()):h.clone().setY(h.y+1.4),
@@ -167,7 +167,7 @@ export function makeFinish(X0){
    // the blade leaves the wound and a few drops leave the blade
    flick:(n=7)=>{const G=X.gore&&X.gore();if(!G||!G.bloody(z))return;const a=king.sword.localToWorld(V(0,1.35,0)),w=V(c.cf*-c.mir,-.2,c.sf*c.mir);G.fine(a,w,n,2.6,.12,.95,.02);G.fine(king.sword.localToWorld(V(0,.9,0)),w,n*.6,1.8,.14,.9,.03);G.stain(a.x+w.x*rnd(.4,.9),a.z+w.z*rnd(.4,.9),rnd(.09,.15),2,Math.atan2(w.x,w.z)+PI,2.2)},
    ash:(b,n)=>{const r=z.b.rag;for(let i=0;i<n;i++)if(Math.random()<.6){const P=r&&r.P?r.P[Math.floor(Math.random()*r.P.length)]:c.chest().toArray(),d=Math.random()<.55;X.fx.push({o:X.puff(V(P[0]+rnd(-.12,.12),P[1]+rnd(-.1,.1),P[2]+rnd(-.12,.12)),d?0xff7a2a:0x18100e,d?rnd(.05,.12):rnd(.12,.26),d?.95:.5,d),t:rnd(.5,1.1),s:d?-.3:.6,mat:1,v:V(rnd(-.5,.5),d?rnd(.3,1.6):rnd(-1.4,-.3),rnd(-.5,.5))})}},
-   kill:()=>{if(c.dead)return;c.dead=1;z.cineKill=1;const hp=S.hp;z.hp=0;X.kill(z,'star');z.cineKill=0;z.bar.visible=false;S.hp=Math.min(X.maxHp(),Math.max(hp,S.hp)+X.maxHp()*.08);c.hp=S.hp;S.chainT=1.2;S.flk=false;c.title();c.dT=c.t;if(c.live){c.pause=Math.max(c.pause||0,.09);X.slow&&X.slow(.22)}},
+   kill:()=>{if(c.dead)return;c.dead=1;z.cineKill=1;const hp=S.hp;z.hp=0;X.kill(z,'star');z.cineKill=0;z.bar.visible=false;S.hp=Math.min(X.maxHp(),Math.max(hp,S.hp)+X.maxHp()*.08);c.hp=S.hp;S.chainT=1.2;S.flk=false;c.title();c.dT=c.t;/* the scenes of the king have no words of hers inside, she says them with the last blow */if(S.she&&!LINES[kind])c.line();if(c.live){c.pause=Math.max(c.pause||0,.09);X.slow&&X.slow(.22)}},
    title:()=>{if(c.live)return;bars.querySelector('b').textContent=NAMES[kind];bars.classList.add('t')},
    // the enemy stands w metres before the king
    near:(w,k,x=0)=>{c.nw=w;w+=c.gx||0;const p=z.g.position,q=V(c.h0.x+(w*c.sf+x*c.cf),0,c.h0.z+(w*c.cf-x*c.sf));p.x=c.v00.x+(q.x-c.v00.x)*k;p.z=c.v00.z+(q.z-c.v00.z)*k;p.y=X.ground(p.x,p.z);z.g.rotation.y+=wrap(c.f+PI-z.g.rotation.y)*Math.min(1,k*1.2);c.vp.copy(p)},
