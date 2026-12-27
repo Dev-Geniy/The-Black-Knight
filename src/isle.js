@@ -62,30 +62,42 @@ vec4 rockTri(vec3 p,vec3 n,float k,float lay,out vec3 nn){vec3 w=pow(abs(n),vec3
  if(w.z>.05){vec2 u=vec2(p.x,p.y)*k;vec3 q=texture(tN,vec3(u,lay)).xyz;c+=w.z*vec4(lin(texture(tA,vec3(u,lay)).rgb),q.z);q.xy=q.xy*2.-1.;m+=w.z*vec3(q.x,q.y,0.);}
  nn=m;return c;}
 `;
-// colour and size of the nine pictures of the ground
-const KG=[[1.75,1.7,1.5,.27],[1.7,1.75,1.7,.25],[1.7,1.75,1.55,.24],[.96,.95,.98,.13],[1.5,1.5,1.5,.085],[1.12,1.12,1.12,.24],[.60,.61,.64,.11],[1.9,1.9,1.9,.12],[1.75,1.8,1.7,.2]].map(a=>new THREE.Vector4(...a));
-function groundMat(){const m=new THREE.MeshStandardMaterial({roughness:.95,metalness:0,envMapIntensity:0});const gq=q=>{m.defines={...m.defines,GQ:q};m.needsUpdate=true};gq(quality);onQuality(gq);m.fog=false;m.onBeforeCompile=s=>{wire(s,['tA','tN','tO1','tO2','tG','tW']);s.uniforms.uKG={value:KG};
+// colour and size of the ten pictures of the ground
+const KG=[[1.75,1.7,1.5,.27],[1.7,1.75,1.7,.25],[1.38,1.47,1.36,.24],[.96,.95,.98,.13],[1.5,1.5,1.5,.085],[1.12,1.12,1.12,.24],[.60,.61,.64,.11],[1.9,1.9,1.9,.12],[1.75,1.8,1.7,.2],[2.15,2.1,1.9,.31]].map(a=>new THREE.Vector4(...a));
+// where the moss lies, 0 to 1; tw: the red of the noise picture, as the video card sees it
+const MOSS=[.505,.545];let tw=null;const twAt=(u,v)=>{const n=tw.n,x=u*n-.5,y=(1-v)*n-.5,X=Math.floor(x),Y=Math.floor(y),a=x-X,b=y-Y,p=(i,j)=>tw.d[(((Y+j)%n+n)%n*n+((X+i)%n+n)%n)*4];return((p(0,0)*(1-a)+p(1,0)*a)*(1-b)+(p(0,1)*(1-a)+p(1,1)*a)*b)/255};
+// more: how much the noise must be above the usual, for the leaves
+export const mossAt=(x,z,more=0)=>tw?ss(MOSS[0]+more,MOSS[1]+more,twAt(x*.0031,z*.0031)*.6+twAt(x*.021+.3,z*.021+.3)*.4):0;
+// how light each picture is on the whole, for the grain close to the eye
+const KM=new Array(10).fill(.05);
+function groundMat(){const m=new THREE.MeshStandardMaterial({roughness:.95,metalness:0,envMapIntensity:0});const gq=q=>{m.defines={...m.defines,GQ:q};m.needsUpdate=true};gq(quality);onQuality(gq);m.fog=false;m.onBeforeCompile=s=>{wire(s,['tA','tN','tO1','tO2','tG','tW']);s.uniforms.uKG={value:KG};s.uniforms.uKM={value:KM};
   s.vertexShader='varying vec3 vW;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);').replace('#include <project_vertex>','#include <project_vertex>\nvW=transformed;');
   s.fragmentShader=`varying vec3 vW;uniform sampler2D tO1,tO2,tG,tW;
 `+AIR+ROCKG+`vec3 gN,gC;float gR;
 // GQ: the level of the picture. The two lighter ones look at fewer pictures of the ground: the far one takes over sooner, the grain ends nearer to the eye
+#define MOSS0 ${MOSS[0].toFixed(3)}
+#define MOSS1 ${MOSS[1].toFixed(3)}
 #define NEAR_ ${phone?'26.':'(GQ<2?17.:GQ<3?30.:42.)'}
 #define FAR_ ${LQ?'40.':'(GQ<2?56.:GQ<3?105.:150.)'}
-#define BAND_ ${phone?'.405':'(GQ<1?.2:GQ<2?.28:.405)'}
-uniform vec4 uKG[9];
+#define BAND_ ${phone?'.405':'(GQ<1?.12:GQ<2?.28:.405)'}
+uniform vec4 uKG[10];uniform float uKM[10];
+// slow noise needs no walk along the slant of the ground: one look at a level chosen by the distance
+float slow(vec2 u,float k,float d){return textureLod(tW,u,max(0.,log2(d*k*3.4))).r;}
 void kind(vec2 p,vec2 dx,vec2 dy,float L,float near,float far,bool grain,out vec3 col,out vec4 nh){vec4 G=uKG[int(L)];float k=G.w;vec2 u=p*k,gx=dx*k,gy=dy*k;vec3 q=vec3(.5);col=vec3(0.);
- if(far<.998${phone?'||true':''}){q=textureGrad(tN,vec3(u,L),gx,gy).xyz;${phone?'':'q=mix(q,vec3(.5),smoothstep(.8,.998,far));'}col=lin(textureGrad(tA,vec3(u,L),gx,gy).rgb);}
+ if(far<.998${phone?'||true':''}){${phone?'q=textureGrad(tN,vec3(u,L),gx,gy).xyz;':'float f0=GQ<1?.45:.8,f1=GQ<1?.75:.998;if(far<f1){q=textureGrad(tN,vec3(u,L),gx,gy).xyz;q=mix(q,vec3(.5),smoothstep(f0,f1,far));}'}col=lin(textureGrad(tA,vec3(u,L),gx,gy).rgb);}
 ${phone?'':' float f2=GQ<2?far:.35+.65*far;if(f2>.004){vec2 u2=vec2(p.y,-p.x)*k*.137+.37;col=mix(col,lin(textureGrad(tA,vec3(u2,L),gx.yx*.137,gy.yx*.137).rgb),f2);}'}
-${LQ?'':'#ifndef TONE_MAPPING\n if(near>.01&&grain){const mat2 M=mat2(.8,.6,-.6,.8);vec2 u3=M*u*5.3,g3=M*gx*5.3,h3=M*gy*5.3;vec3 d=lin(textureGrad(tA,vec3(u3,L),g3,h3).rgb),m=lin(textureLod(tA,vec3(u3,L),7.).rgb);const vec3 Y=vec3(.3,.55,.15);col*=mix(1.,clamp(dot(d,Y)/max(dot(m,Y),.004),.35,2.1),near*.62);q.xy+=(textureGrad(tN,vec3(u3,L),g3,h3).xy*2.-1.)*near*.35;}\n#endif'}
+${LQ?'':'#ifndef TONE_MAPPING\n if(near>.01&&grain){const mat2 M=mat2(.8,.6,-.6,.8);vec2 u3=M*u*5.3,g3=M*gx*5.3,h3=M*gy*5.3;vec3 d=lin(textureGrad(tA,vec3(u3,L),g3,h3).rgb);const vec3 Y=vec3(.3,.55,.15);col*=mix(1.,clamp(dot(d,Y)/uKM[int(L)],.35,2.1),near*.62);q.xy+=(textureGrad(tN,vec3(u3,L),g3,h3).xy*2.-1.)*near*.35;}\n#endif'}
  col*=G.rgb;nh=vec4((q.xy*2.-1.)*(1.-far*.75),q.z*.7+.3,0.);}
 void lay9(){vec2 p=vW.xz,uv=(p/3.+512.5)/1024.;vec4 a=texture(tO1,uv),b=texture(tO2,uv),g=texture(tG,uv);vec3 N;N.xz=g.xy*2.-1.;N.xz*=abs(N.xz)*1.0+.0;N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));N=normalize(N);
- float dist=length(vW-cameraPosition),near=1.-smoothstep(4.,NEAR_,dist),far=smoothstep(14.,FAR_,dist),mac=texture(tW,p*.0031).r,mic=texture(tW,p*.021+.3).r,sl=length(N.xz)/N.y;
- // of the nine kinds of ground only the three strongest can show at one point: they are found first, and only their pictures are read.
+ float dist=length(vW-cameraPosition),near=1.-smoothstep(4.,NEAR_,dist),far=smoothstep(${phone?'14.':'(GQ<1?24.:14.)'},FAR_,dist),mac=slow(p*.0031,.0031,dist),mic=slow(p*.021+.3,.021,dist),sl=length(N.xz)/N.y;
+ // of the ten kinds of ground only the three strongest can show at one point: they are found first, and only their pictures are read.
  // (a walk over all nine with tables was more than half of the whole frame)
  float w0=max(0.,1.-dot(a,vec4(1.))-dot(b.rgb,vec3(1.)));
- float rk=smoothstep(.72+b.r*.7+a.b*.15,1.02+b.r*.9+a.b*.15,sl+(mic-.5)*.55),pt=g.w*smoothstep(.12,.62,g.w+(mic-.5)*.6),lf=(1.-rk)*(1.-pt);vec3 B3=vec3(0.),K3=vec3(0.);
+ float rk=smoothstep(.72+b.r*.7+a.b*.15,1.02+b.r*.9+a.b*.15,sl+(mic-.5)*.55),pt=g.w*smoothstep(.12,.62,g.w+(mic-.5)*.6),lf=(1.-rk)*(1.-pt);
+ // moss lies in patches of its own over the needles and the leaves: the picture of the floor repeats every four metres, the patches never do. mossAt() knows the same patches
+ float mo=mac*.6+mic*.4,m1=a.r*smoothstep(MOSS0,MOSS1,mo),m2=a.g*smoothstep(MOSS0+.035,MOSS1+.035,mo);vec3 B3=vec3(0.),K3=vec3(0.);
 #define PUT(v,id) {float x=v;if(x>B3.x){B3=vec3(x,B3.xy);K3=vec3(id,K3.xy);}else if(x>B3.y){B3.yz=vec2(x,B3.y);K3.yz=vec2(id,K3.y);}else if(x>B3.z){B3.z=x;K3.z=id;}}
- PUT(w0*lf,0.)PUT(a.r*lf,1.)PUT(a.g*lf,2.)PUT(a.b*lf,3.)PUT(a.a*lf+pt*(1.-rk),5.)PUT(b.r*lf,6.)PUT(b.g*lf,7.)PUT(b.b*lf,8.)
+ PUT(w0*lf,0.)PUT((a.r-m1)*lf,1.)PUT((a.g-m2)*lf,2.)PUT((m1+m2)*lf,9.)PUT(a.b*lf,3.)PUT(a.a*lf+pt*(1.-rk),5.)PUT(b.r*lf,6.)PUT(b.g*lf,7.)PUT(b.b*lf,8.)
  // a kind so much weaker than the strongest never shows
  float wm=max(.03,max(B3.x,rk)-BAND_);vec3 dpx=dFdx(vW),dpy=dFdy(vW),c0=vec3(0.),c1=c0,c2=c0,cr=c0;vec4 q0=vec4(0.),q1=q0,q2=q0;float hr=0.;
  if(B3.x>wm)kind(p,dpx.xz,dpy.xz,K3.x,near,far,true,c0,q0);if(B3.y>wm)kind(p,dpx.xz,dpy.xz,K3.y,near,far,GQ>1||B3.y>wm+.1,c1,q1);if(B3.z>wm)kind(p,dpx.xz,dpy.xz,K3.z,near,far,GQ>1,c2,q2);
@@ -97,11 +109,11 @@ vec3 r2;vec4 q=rockTri(vW+7.,N,.019,4.,r2),r=q;if(far<.998)r=rockTri(vW,N,.085,4
 #endif
 cr=mix(r.rgb,q.rgb,.45)*1.5*mix(.8,1.25,mac);cr=mix(cr,cr*vec3(1.9,1.35,.86),smoothstep(.1,.5,a.b));cr=mix(cr,cr*vec3(.5,.45,.47),smoothstep(.1,.6,b.g));hr=r.a*.7+.3;N=normalize(N+(rn*(1.-far*.6)+r2*.9)*rk*.85);}
  vec4 e=vec4(B3.x>wm?B3.x+q0.z*.35:0.,B3.y>wm?B3.y+q1.z*.35:0.,B3.z>wm?B3.z+q2.z*.35:0.,rk>.03?rk+hr*.35:0.);float mx=max(max(e.x,e.y),max(e.z,e.w))-.16;e=max(e-mx,0.);e/=e.x+e.y+e.z+e.w;gC=c0*e.x+c1*e.y+c2*e.z+cr*e.w;vec2 t=q0.xy*e.x+q1.xy*e.y+q2.xy*e.z;
- gC*=mix(.72,1.3,mac)*mix(.86,1.14,mic);gC=mix(gC,gC*vec3(1.22,1.06,.7),smoothstep(.55,.85,texture(tW,p*.0013+.6).r)*w0*lf);
+ gC*=mix(.72,1.3,mac)*mix(.86,1.14,mic);gC=mix(gC,gC*vec3(1.22,1.06,.7),smoothstep(.55,.85,slow(p*.0013+.6,.0013,dist))*w0*lf);
  // under the far woods it is dark and green
  float sh=b.a*smoothstep(${LQ?'260.,520.':'620.,1150.'},dist);gC=mix(gC,vec3(.024,.042,.016)*(.7+.9*mic),sh*.85);gC*=mix(1.,.72,b.a*(1.-far));
  gC*=.45+.75*g.z;float wet=smoothstep(.75,.05,vW.y+(mic-.5)*.6);gR=mix(.96,.42,wet);gC*=mix(1.,.52,wet);gN=normalize(vec3(N.x+t.x*.85,N.y,N.z+t.y*.85));}
-float cloudS(){vec2 q=vW.xz*.00042+vec2(uT*.0021,uT*.0012);return mix(1.,smoothstep(.36,.62,texture(tW,q).r*.65+texture(tW,q*2.7).r*.35)*.55+.45,1.-uNight);}
+float cloudS(){vec2 q=vW.xz*.00042+vec2(uT*.0021,uT*.0012);return mix(1.,smoothstep(.36,.62,textureLod(tW,q,0.).r*.65+textureLod(tW,q*2.7,1.).r*.35)*.55+.45,1.-uNight);}
 `+FOGGED(s.fragmentShader).replace('#include <map_fragment>','lay9();diffuseColor.rgb=gC*cloudS();').replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;').replace('#include <normal_fragment_begin>','float faceDirection=1.;vec3 normal=normalize((viewMatrix*vec4(gN,0.)).xyz);vec3 nonPerturbedNormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);').replace('#include <normal_fragment_maps>','')};return m}
 // ---- tiles of ground: the nearer, the finer
 const TS=192,LV=[96,48,24,12],LD=LQ?[150,340,800]:[260,560,1150],IDX=[];
@@ -194,5 +206,5 @@ export async function decode(say){const A=window.ISLE;const [h,o,d,p]=await Prom
   U.tG.value=tex(g,N,THREE.RGBAFormat,THREE.UnsignedByteType);U.tG.value.generateMipmaps=true;U.tG.value.minFilter=THREE.LinearMipmapLinearFilter;say(.22);await nap();
   const a1=new Uint8Array(1048576),a2=new Uint8Array(1048576);for(let k=0;k<262144;k++){for(let i=0;i<4;i++)a1[k*4+i]=O[i][k]*17;for(let i=0;i<3;i++)a2[k*4+i]=O[4+i][k]*17;a2[k*4+3]=Math.min(255,(D[0][k]+D[1][k]+D[2][k]+D[3][k])*17)}U.tO1.value=tex(a1,512,THREE.RGBAFormat,THREE.UnsignedByteType);U.tO2.value=tex(a2,512,THREE.RGBAFormat,THREE.UnsignedByteType);
   const hf=new Uint16Array(N*N);for(let k=0;k<N*N;k++)hf[k]=THREE.DataUtils.toHalfFloat(hg[k]);U.tH.value=tex(hf,N,THREE.RedFormat,THREE.HalfFloatType);say(.3);await nap();
-  const X=A.tx,I=await Promise.all(Object.keys(X).map(async k=>[k,await pic(X[k])])),M=Object.fromEntries(I);say(.5);await nap();U.tA.value=layers([...Array(9)].map((_,i)=>M['t'+i]),phone?512:1024);say(.62);await nap();U.tN.value=layers([...Array(9)].map((_,i)=>M['t'+i+'_n']),phone?256:512);say(.7);await nap();
-  const tt=(m,srgb,an=8)=>{const q=new THREE.Texture(m);q.wrapS=q.wrapT=THREE.RepeatWrapping;q.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;q.anisotropy=phone?2:an;q.needsUpdate=true;return q};U.tW.value=tt(M.water,false);U.tB.value=tt(M.bark,true);U.tBn={value:tt(M.bark_n,false)};U.tL.value=tt(M.leaves,true);U.tL.value.wrapS=U.tL.value.wrapT=THREE.ClampToEdgeWrapping;window.ISLE.tx=window.ISLE.h=window.ISLE.o=window.ISLE.d=window.ISLE.p=null;say(.75)}
+  const X=A.tx,I=await Promise.all(Object.keys(X).map(async k=>[k,await pic(X[k])])),M=Object.fromEntries(I);say(.5);await nap();U.tA.value=layers([...Array(10)].map((_,i)=>M['t'+i]),phone?512:1024);{const d=U.tA.value.image.data,n=d.length/10,L=v=>{v/=255;return v*v*(v*.305306+.682171)+v*.012523};for(let k=0;k<10;k++){let s=0,c=0;for(let i=k*n;i<(k+1)*n;i+=1996,c++)s+=.3*L(d[i])+.55*L(d[i+1])+.15*L(d[i+2]);KM[k]=Math.max(.004,s/c)}}say(.62);await nap();U.tN.value=layers([...Array(10)].map((_,i)=>M['t'+i+'_n']),phone?256:512);say(.7);await nap();
+  const tt=(m,srgb,an=8)=>{const q=new THREE.Texture(m);q.wrapS=q.wrapT=THREE.RepeatWrapping;q.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;q.anisotropy=phone?2:an;q.needsUpdate=true;return q};U.tW.value=tt(M.water,false);{const n=M.water.width,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(M.water,0,0);tw={n,d:x.getImageData(0,0,n,n).data}}U.tB.value=tt(M.bark,true);U.tBn={value:tt(M.bark_n,false)};U.tL.value=tt(M.leaves,true);U.tL.value.wrapS=U.tL.value.wrapT=THREE.ClampToEdgeWrapping;window.ISLE.tx=window.ISLE.h=window.ISLE.o=window.ISLE.d=window.ISLE.p=null;say(.75)}
