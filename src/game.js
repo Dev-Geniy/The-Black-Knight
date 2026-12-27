@@ -2,7 +2,7 @@ import './icons.js';
 import {credits} from './credits.js';import {makeRow,drive,arrows} from './reel.js';import {makeStall} from './stall.js';import {makeTitle} from './title.js';import {makeFly} from './fly.js';
 import * as THREE from 'three';
 import {buildArmy,dressArmy} from './ninja.js';import {buildKing,fillKing} from './khero.js';import {dressLady} from './lady.js';import {dressConsort,makeConsort} from './consort.js';import {fillProps} from './props.js';
-import {MENV,V,rand,R,scene,cam,M,basic,glow,mesh,box,MAPS,buildWorld,splat,clearSplats,puff,ambience,flashAt,shield,holoMat,holoColor,beamMat,setQuality,draw,roadDist,allDist,toW,toL,ROT,openRoute,buildPart,buildTrap,buildGun,YD,YO,PROPS,MOUNT,shadowAt,holoBase} from './world.js';import {buildKeep,castleD,castleClear,castlePush,castleFloor,castleSolid,castleTop as HQTOP,CASTLE,inGate} from './keep.js';W3.setKeeper(buildKeep);
+import {MENV,V,rand,R,scene,cam,M,basic,glow,mesh,box,MAPS,buildWorld,splat,clearSplats,puff,ambience,flashAt,shield,holoMat,holoColor,beamMat,setQuality,draw,roadDist,allDist,toW,toL,ROT,openRoute,buildPart,buildTrap,buildGun,YD,YO,PROPS,MOUNT,shadowAt,holoBase} from './world.js';import {buildKeep,dropKeep,castleD,castleClear,castlePush,castleFloor,castleSolid,castleTop as HQTOP,CASTLE,inGate} from './keep.js';W3.setKeeper(buildKeep);
 import * as W3 from './world.js';import {makeMind,WIT} from './mind.js';import {footing,concrete,OCT,RECT} from './footing.js';
 import {portals,portalPulse,buildKeg,buildCrystal} from './world.js';
 import {makeNuke} from './bow.js';
@@ -287,7 +287,7 @@ function drop(p,gold){const g=new THREE.Group();g.position.set(clamp(p.x,-LIM,LI
   mesh(new THREE.CylinderGeometry(.03,.05,7,6,1,true),basic(0xffc060,{transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false}),0,3.9,0,g);drops.push({g,t:30,gold,id:++dropN})}let dropN=0;
 
 // ===== towers
-function model(t){const p=t.pad;if(t.g)scene.remove(t.g);if(t.holo)scene.remove(t.holo);const old=t.head?t.head.rotation.y:0;
+function model(t){const p=t.pad;toss(t.g);toss(t.holo);const old=t.head?t.head.rotation.y:0;
   Object.assign(t,buildTower(t.k,t.lv,t.mod||0));clearLand(p.x,p.z,1.4);if(!p.slot)p.y=padTop(p.x,p.z);t.g.position.set(p.x,py(p),p.z);t.head.rotation.y=old;scene.add(t.g);
   // it is printed from the hologram, bottom to top
   t.holo=buildTower(t.k,t.lv,t.mod||0,holoMat).g;t.holo.position.copy(t.g.position);scene.add(t.holo);t.born=.6;t.size=t.g.scale.x;t.g.scale.y=.02}
@@ -406,12 +406,14 @@ const fixCost=q=>Math.max(5,Math.ceil((1-q.hp/q.max)*PCOST[q.type].slice(0,q.lv)
 const barBack=basic(0x101820,{transparent:true,opacity:.8,depthTest:false}),barA=basic(0x5aff9a,{depthTest:false}),barB=basic(0xffb03a,{depthTest:false}),barC=basic(0xff4a3a,{depthTest:false});
 const stairFlip=q=>{const [x,z]=toW(q.side,q.u,YD),c=Math.cos(q.rot),n=Math.sin(q.rot),[u]=toL(q.side,x+c*-2.2,z-n*-2.2);return Math.abs(u)>Math.abs(q.u)};
 const twin=q=>{const a=q.mat,b=q.mat2;if(!b||!a)return;b.opacity=a.opacity;if(b.transparent!==a.transparent){b.transparent=a.transparent;b.depthWrite=a.depthWrite;b.needsUpdate=true}};
-function slotModel(q){if(q.g){scene.remove(q.g);q.mat&&q.mat.dispose();q.mat2&&q.mat2.dispose();q.mat2=null;q.g=null}if(!q.lv)return;const r=buildPart(q.type,q.lv);Object.assign(q,r);q.g.position.set(q.x,0,q.z);q.g.rotation.y=q.rot;scene.add(q.g);if(q.type==='wall'&&stairFlip(q))q.g.scale.x=-1;
+// a part that leaves the scene gives its bodies back to the video card: an upgrade builds the castle, a wall or a gun anew, and the old ones stayed in memory
+function toss(g){if(!g)return;scene.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+function slotModel(q){if(q.g){toss(q.g);q.mat&&q.mat.dispose();q.mat2&&q.mat2.dispose();q.mat2=null;q.g=null}if(!q.lv)return;const r=buildPart(q.type,q.lv);Object.assign(q,r);q.g.position.set(q.x,0,q.z);q.g.rotation.y=q.rot;scene.add(q.g);if(q.type==='wall'&&stairFlip(q))q.g.scale.x=-1;
   if(q.type==='wall'||q.type==='gate'){const b=q.bar=new THREE.Group();b.position.set(q.x,q.type==='gate'?7.6:5,q.z);if(q.barOld)scene.remove(q.barOld);q.barOld=b;scene.add(b);mesh(new THREE.PlaneGeometry(2.3,.26),barBack,0,0,0,b).renderOrder=5;q.fill=mesh(new THREE.PlaneGeometry(2.2,.16),barA,0,0,.01,b);q.fill.renderOrder=6}
   q.rise=.5;for(const p of pads)if(p.slot===q)p.tower.g.visible=true}
 function resetBase(){for(const q of slots){if(q.g)scene.remove(q.g);if(q.barOld)scene.remove(q.barOld);if(q.holo)scene.remove(q.holo);Object.assign(q,{g:null,barOld:null,holo:null,lv:q.type==='hq'?1:0,hp:q.type==='hq'?1:0,max:1,hit:0,rise:0})}slotModel(hq);for(const t of traps)scene.remove(t.g);traps.length=0;S.sides=1}
 function raise(q,free){const c=slotCost(q);if(c===undefined)return false;if(!free){if(S.gold<c){beep(120,.15,'square',.05);return false}S.gold-=c;{const w=q.type==='wall'?7:q.type==='hq'?15:3.4;ringAt(G_(q.x,.05,q.z),w,0xffb850,.55);FX.sparks(G_(q.x,1,q.z),30,[2.6,1.7,.5],6,.09,.8);flashAt(G_(q.x,2.6,q.z),18,0xffb050)}}
-  q.lv++;if(q.type==='corner')for(const p of pads)if(p.slot===q)p.high=reach(p.x,p.z,q);q.max=slotMax(q);q.hp=q.max;if(q.type==='hq'&&q.lv>1)S.lives+=6;slotModel(q);shown='';burst(G_(q.x,1.6,q.z),0x6fd8ff,16,5,.6);smoke(G_(q.x,.4,q.z),3,1.6);beep(180,.18,'square',.07,1.6);beep(420,.2,'triangle',.08,1.6,.1);
+  q.lv++;if(q.type==='corner')for(const p of pads)if(p.slot===q)p.high=reach(p.x,p.z,q);q.max=slotMax(q);q.hp=q.max;if(q.type==='hq'&&q.lv>1)S.lives+=6;slotModel(q);if(q.type==='hq')dropKeep(q.lv);shown='';burst(G_(q.x,1.6,q.z),0x6fd8ff,16,5,.6);smoke(G_(q.x,.4,q.z),3,1.6);beep(180,.18,'square',.07,1.6);beep(420,.2,'triangle',.08,1.6,.1);
   if(sides.every(s=>s.gate.hp>0&&s.L.hp>0&&s.R.hp>0))award('fort');return true}
 // the towers at both ends rise together with their side, if they are built
 const cornersOf=s=>slots.filter(q=>q.type==='corner'&&toL(s,q.x,q.z)[1]>0);
@@ -429,7 +431,7 @@ function strike(q,n){if(GUEST())return;if(q.pad){jam(q.pad,n);return}if(q.mate){
 const FAR=V(0,-900,900);
 function baseStep(dt){const h=S.room?FAR:hero.position;for(const q of slots){
     if(q.rise>0&&q.g){q.rise-=dt;q.g.scale.y=clamp(1-q.rise/.5,.03,1)}
-    if(!q.lv&&q.hp<=0){const near=!S.aim&&!S.map&&S.build<0&&S.down<=0&&!settings.clean&&Math.hypot(h.x-q.x,h.z-q.z)<15;if(near&&!q.holo){q.holo=buildPart(q.type,1,holoBase).g;q.holo.position.set(q.x,0,q.z);q.holo.rotation.y=q.rot;if(q.type==='wall'&&stairFlip(q))q.holo.scale.x=-1;scene.add(q.holo)}if(q.holo)q.holo.visible=near}else if(q.holo){scene.remove(q.holo);q.holo=null}
+    if(!q.lv&&q.hp<=0){const near=!S.aim&&!S.map&&S.build<0&&S.down<=0&&!settings.clean&&Math.hypot(h.x-q.x,h.z-q.z)<15;if(near&&!q.holo){q.holo=buildPart(q.type,1,holoBase).g;q.holo.position.set(q.x,0,q.z);q.holo.rotation.y=q.rot;if(q.type==='wall'&&stairFlip(q))q.holo.scale.x=-1;scene.add(q.holo)}if(q.holo)q.holo.visible=near}else if(q.holo){toss(q.holo);q.holo=null}
     if(q.door){const open=q.lv&&(Math.hypot(h.x-q.x,h.z-q.z)<5||MATE.vis&&Math.hypot(MATE.p.x-q.x,MATE.p.z-q.z)<4.5||troops.some(m=>m.hp>0&&Math.hypot(m.x-q.x,m.z-q.z)<3));q.door.position.y+=((open?4.1:0)-q.door.position.y)*Math.min(1,dt*7)}
     if(q.lv&&q.side!==undefined&&q.hp<q.max*.45&&Math.random()<dt*(q.hp<q.max*.2?7:3)){const u=rand(-1,1)*(q.type==='gate'?1.6:11),[x,z]=toW(q.side,q.u+u,YD),hot=Math.random()<.4;fx.push({o:puff(V(x,rand(.6,1.9),z),hot?0xff7a2a:0x2a2624,hot?rand(.3,.6):rand(.8,1.4),hot?.8:.42,hot),t:hot?.45:1.1,s:hot?.5:1,mat:1})}
     if(q.mat){q.hit-=dt;q.mat.emissive.setHex(q.hit>0?0x552010:0)}
