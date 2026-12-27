@@ -64,7 +64,7 @@ export function makeSmithy(X){const {S,cam,room,sfx,beep,hammerSnd}=X,arm=room.a
  function close(){if(!on)return;on=S.mini=false;cam.fov=fov;cam.updateProjectionMatrix();document.body.classList.remove('mini');ui.classList.remove('on');for(const k in work)work[k].visible=false;idle.visible=true;tool.visible=SPK.visible=false;for(const o of[glow,spot,ring,aim])o.visible=false;X.closed()}
  const tmp=V(),tq=new THREE.Quaternion();
  return{get on(){return on},open,close,blow,
-  key(e){if(e.code==='Escape'||e.code==='KeyO'||e.code==='KeyP')close();else if(done){if((e.code==='Enter'||e.code==='Space')&&now()-done>.5){e.preventDefault();close()}}else if(['Space','KeyK','KeyE','Enter','KeyF'].includes(e.code)){e.preventDefault();blow()}},
+  key(e){if(e.code==='Escape'||e.code==='KeyO'||e.code==='KeyP')close();else if(done){if((e.code==='Enter'||e.code==='Space')&&now()-done>.5){e.preventDefault();close()}}else if(['Space','KeyQ','KeyE','Enter','KeyF'].includes(e.code)){e.preventDefault();blow()}},
   // once a frame, by the clock on the wall: the speed of the battle does not hurry the hand
   step(){const n=now(),dt=min(.05,n-last);last=n;const t=n-T0;let i=beats.findIndex((_,i)=>res[i]===undefined);
    if(!done&&i>=0&&t>beats[i]+.24&&!(h&&h.i===i)){combo=0;tell(i,0);hammerSnd('dull',.12);i=beats.findIndex((_,j)=>res[j]===undefined)}
