@@ -43,7 +43,7 @@ export function makeShinobi(X){const {S,hero}=X;let film=null,capE=null,broke=0,
  // nearest foe in front, for the turn of the body before a blow
  function face(){const h=hero.position;let b=null,bs=4.5;for(const z of X.zombies){if(!good(z))continue;const q=z.g.position,d=hypot(q.x-h.x,q.z-h.z);if(d<bs&&abs(wr(atan2(q.x-h.x,q.z-h.z)-hero.rotation.y))<1.3){bs=d;b=z}}if(b){const q=b.g.position;hero.rotation.y=atan2(q.x-h.x,q.z-h.z)}}
  function begin(){const R=N.ROW[row];busy=R[0];cut=0;cs=row===3?2:row%2?0:1;me.hit=false;face();X.sfx('sword',.2,row===3?.55:rnd(.9,1.15),.06)}
- const A={N,get on(){return on},get ki(){return ki},get veil(){return veil},get smoke(){return max(0,smokeT)},near,into,out,
+ const A={N,get on(){return on},get ki(){return ki},get veil(){return veil},/* time until the smoke is ready again; the move itself is smoke() below, and a getter of the same name was hidden by it */get smokeLeft(){return max(0,smokeT)},near,into,out,
    press(){if(on)return out();return into()},
    strike(){if(!on||dance)return;if(busy>0){next=true;return}if(rowT<=0)row=0;begin()},
    // the step through the shadow: he is gone and is there, and those on the way are cut
