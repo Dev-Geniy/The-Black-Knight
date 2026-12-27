@@ -34,9 +34,9 @@ def build(d):
     # ===== the eyes: the picture of the iris is stretched towards the middle, where it is looked at
     E0,EW=(1692,1000),340;yy,xx=np.mgrid[0:EW,0:EW];X=(xx+.5)/EW*2-1;Y=(yy+.5)/EW*2-1;rr=np.hypot(X,Y);an=np.arctan2(X,-Y);TH=np.clip(rr,1e-6,1)**(1/.56)*math.radians(105);I=math.radians(25)
     k=TH/I;pn=np.stack([np.cos(an)*3,np.sin(an)*3,k*1.2],-1).reshape(-1,3);fb=noise(pn*A(1,1,.25),7).reshape(EW,EW)*.6+noise(pn*A(1,1,.18)+2,17).reshape(EW,EW)*.5;big=noise(pn*A(1,1,.8)+5,1.7).reshape(EW,EW)
-    c=np.tile(lin(0xE7DFDA),(EW,EW,1)).astype(float);mx=lambda c,h,a:c+(lin(h)-c)*np.clip(a,0,1)[...,None]
+    c=np.tile(lin(0xD4CAC4),(EW,EW,1)).astype(float);mx=lambda c,h,a:c+(lin(h)-c)*np.clip(a,0,1)[...,None]
     ve=noise(np.stack([X*9,Y*9,X*0],-1).reshape(-1,3),1.0).reshape(EW,EW);ve2=noise(np.stack([X*21,Y*21,X*0+4],-1).reshape(-1,3),1.0).reshape(EW,EW);c=mx(c,0xC98A80,.10+.45*ss(1.4,3.4,k)*.7);c=mx(c,0xB84A42,.38*np.exp(-(ve/.05)**2)*ss(1.3,2.4,k)+.22*np.exp(-(ve2/.06)**2)*ss(1.5,2.8,k))
-    ir=np.zeros((EW,EW,3))+lin(0x5E8CA8);ir=ir*(1+.55*fb)[...,None];ir=mx(ir,0xA6C6D2,.50*ss(.05,.6,fb));ir=mx(ir,0x9A7C48,.62*np.exp(-((k-.47)/.12)**2)*(1+.6*big));ir=mx(ir,0x24353F,ss(.74,1.0,k)*.86);ir=ir*(1-.30*np.exp(-((Y+.55)/.35)**2))[...,None];ir=mx(ir,0x050404,ss(.40,.355,k+.012*fb))
+    ir=np.zeros((EW,EW,3))+lin(0x3C7096);ir=ir*(1+.55*fb)[...,None];ir=mx(ir,0x9CC0D0,.36*ss(.05,.6,fb));ir=mx(ir,0x9A7C48,.62*np.exp(-((k-.47)/.12)**2)*(1+.6*big));ir=mx(ir,0x24353F,ss(.74,1.0,k)*.86);ir=ir*(1-.30*np.exp(-((Y+.55)/.35)**2))[...,None];ir=mx(ir,0x050404,ss(.40,.355,k+.012*fb))
     a=ss(1.06,.955,k);c=c*(1-a)[...,None]+ir*a[...,None];x,y=E0;s_=np.s_[y:y+EW,x:x+EW];d['img'][s_]=c;d['RG'][s_]=.05;d['MT'][s_]=0;d['OC'][s_]=1;d['M'][s_]=True
     r0=.01443
     for q,s in(('L',1),('R',-1)):
@@ -65,7 +65,7 @@ def build(d):
                 od=nz((p-EYE*A(s,1,1))*A(1,.6,1));fan=A(s*np.interp(u,[0,.35,1],[.85,.30,-.42]),0,0);cl=math.sin(i*2.4)*.10
                 if up:L=np.interp(u,[0,.18,.5,1],[.0074,.0088,.0078,.0042])*(.82+.28*R.rand());d0=nz(od*.9+A(0,-.02,.35)+fan*.8+A(cl*s,0,0));curl=.95
                 else:L=np.interp(u,[0,.3,1],[.0040,.0036,.0020])*(.75+.4*R.rand());d0=nz(od*.8+A(0,-.35,.3)+fan*.7+A(cl*s,0,0));curl=-.05
-                sd=nz(np.cross(d0,A(0,1,0)));m=4;w0=.00017 if up else .00012;b0=len(vv)
+                sd=nz(np.cross(d0,A(0,1,0)));m=4;w0=.00024 if up else .00012;b0=len(vv)
                 for j in range(m+1):
                     q=j/m;c_=p+d0*L*q+A(0,1,0)*L*curl*q*q*.62;hw=w0*(1-.82*q)
                     for g_ in(-1,1):vv.append(c_+sd*hw*g_);nn.append(nz(A(0,.5,.8)));ww.append(w);[ee[z].append(ei[z]) for z in range(3)]
