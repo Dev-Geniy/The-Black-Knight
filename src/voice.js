@@ -9,3 +9,5 @@ export const voiceLen=t=>{const l=names(t);return l?l.reduce((s,n)=>s+have[n]+.2
 // the next line of a talk is fetched while this one still sounds
 export const voiceSoon=t=>{const l=names(t);l&&l.forEach(one)};
 export function voiceOf(t,go){const l=names(t);if(l)Promise.all(l.map(one)).then(L=>L.every(Boolean)&&go(L))}
+// one recording by its own name, null when there is none
+export const clip=n=>have&&have[n]?one(n):Promise.resolve(null);

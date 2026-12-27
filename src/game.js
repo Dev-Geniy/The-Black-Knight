@@ -21,7 +21,7 @@ import {makeHands,makeFists} from './hands.js';import {makeHang} from './hang.js
 import {kingSmoke,smokeBurst,scrape} from './smoke.js';
 import {makePossess,makeShade} from './possess.js';
 import * as ISL from './isle.js';import {Flora,KIND as TREES} from './isleflora.js';import {Places,tomb,drowned,hunters} from './isleplaces.js';import {Life,airSound} from './islelife.js';import {smokePts} from './smoke.js';import {sun,hemi,flare} from './world.js';
-import {foley,cry,hasLoop,throat,THROATS,step as footStep,around,warm,_fol} from './foley.js';import {voiceLen,voiceSoon} from './voice.js';import {speak as tellVoice,unspeak,mix,gunSfx,initSound,thud,rush,toll,song,dragon as roarD,sfx,say,voiceStep,hush,track,has,_dbg,omen,hammerSnd,bodySnd,tape} from './sound.js';import {makeMenu} from './kmenu.js';import {makeWall,ROWS,cost as wallCost} from './wall.js';import {iconPath} from './icons.js';import {makeCamp} from './camp.js';import {skin} from './kmskin.js';import {makeUI,makeKeys} from './kmui.js';import {makeImprove} from './improve.js';import {makePages,upgradeSettings} from './kmset.js';
+import {foley,cry,hasLoop,throat,THROATS,step as footStep,around,warm,_fol} from './foley.js';import {voiceLen,voiceSoon} from './voice.js';import {speak as tellVoice,unspeak,mix,gunSfx,initSound,thud,rush,toll,song,dragon as roarD,sfx,say,voiceStep,hush,track,has,_dbg,omen,hammerSnd,bodySnd,tape,sheCry,warmHer} from './sound.js';import {makeMenu} from './kmenu.js';import {makeWall,ROWS,cost as wallCost} from './wall.js';import {iconPath} from './icons.js';import {makeCamp} from './camp.js';import {skin} from './kmskin.js';import {makeUI,makeKeys} from './kmui.js';import {makeImprove} from './improve.js';import {makePages,upgradeSettings} from './kmset.js';
 import {makePvp} from './pvp.js';import {makeLook} from './menulook.js';
 const $=id=>document.getElementById(id),clamp=THREE.MathUtils.clamp;
 let LIM=42+YO;const WH=11.9,WU=14.05,WY=W3.WY,DECK=1.5*WY,STAIRS=[-3,-1,1,3].map(k=>WU+k*MOUNT-1.9);
@@ -48,7 +48,7 @@ const flash=mesh(new THREE.OctahedronGeometry(.07),basic(new THREE.Color(3,2,.9)
 
 // ===== sound
 let ac,muted=false;
-const wake=()=>{try{ac=ac||new AudioContext();ac.resume();initSound(ac,{muted:()=>muted,guns:()=>settings.gunV*1.8*(S.room?.22:1),voice:()=>settings.voice!==false,music:()=>settings.music&&!document.hidden,room:()=>S.room,sub:(who,t)=>{if(who==='Советник')return;const el=$('sub');el.innerHTML=who?`<b>${who}</b>${t}`:'';el.className=who?'show '+(who==='Король'?'king':''):''}})}catch(e){}};
+const wake=()=>{try{ac=ac||new AudioContext();ac.resume();initSound(ac,{muted:()=>muted,guns:()=>settings.gunV*1.8*(S.room?.22:1),voice:()=>settings.voice!==false,music:()=>settings.music&&!document.hidden,room:()=>S.room,she:()=>!!S.she&&!S.human,sub:(who,t)=>{if(who==='Советник')return;const el=$('sub');el.innerHTML=who?`<b>${who}</b>${t}`:'';el.className=who?'show '+(who==='Король'||who==='Воительница'?'king':''):''}})}catch(e){}};
 const uiS=(k,v=.5,r=1)=>!ACT&&foley(k,v,r,.03);function beep(f,d,type='square',v=.06,to=.3,delay=0){if(!delay&&!ACT){if(type==='square'&&f<=120&&d<=.16&&v<=.05&&uiS('u_no'))return;if(type==='triangle'&&d<=.12&&v<=.08&&uiS('u_tick',.6,Math.min(1.4,Math.max(.75,Math.sqrt(f/440)))))return}v*=settings.vol*settings.vFx;if(!ac||muted||ACT||v<1e-4)return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f*to),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
 const coinSound=big=>{if(big&&sfx('coins',.4,1,.3))return;beep(880,.08,'square',.04,1);beep(1320,.12,'square',.04,1,.07);if(big)beep(1760,.2,'square',.05,1,.15)};
 
@@ -651,7 +651,7 @@ function forge(){if(GUEST()){S.spark=1;return orderable()&&rpc('forge')}if(!orde
 // the king may leave his armour on the throne and fight as the woman who stands beside it (possess.js)
 const sheTaken=()=>{if(NET.on)for(const R of REM.values())if(R.fresh&&R.fs.she)return true;return false};
 const POSS=makePossess({S,hero,king,rig,room,buildKing,makeKing,far:()=>[7,15],off:()=>unarmed()&&!S.poss,canPlay:()=>S.room&&canRoom()&&!unarmed()&&!S.tableV&&!sheTaken(),eyes:()=>twoEyes?1:0,sfx,beep,shake:v=>S.shake=Math.max(S.shake,v),wind:t=>foley('gust',.6,1,.3)||beep(140,t,'sawtooth',.012,.5),flash:(p,i,c)=>flashAt(p,i,c),
-  puff:(p,c,s,o,add,t,grow,v)=>fx.push({o:puff(p,c,s,o,add),t,s:grow,mat:1}),done:d=>{shown='';S.ct=null;save();if(S.isle)saveIsle();if(d>0&&!S.sheTip){S.sheTip=1;banner(touch?'Ты в теле воительницы. Доспехи ждут на троне':'Ты в теле воительницы. Вернуться в доспехи: [R] у трона')}}});
+  puff:(p,c,s,o,add,t,grow,v)=>fx.push({o:puff(p,c,s,o,add),t,s:grow,mat:1}),done:d=>{shown='';if(d>0){warmHer();say('she',3,0)}S.ct=null;save();if(S.isle)saveIsle();if(d>0&&!S.sheTip){S.sheTip=1;banner(touch?'Ты в теле воительницы. Доспехи ждут на троне':'Ты в теле воительницы. Вернуться в доспехи: [R] у трона')}}});
 const possess=()=>S.she?POSS.end():POSS.begin(),soul=()=>S.room&&!S.poss&&(S.she?['throne','sit','lady'].includes(at)||Math.hypot(hero.position.x,hero.position.z+12.2)<3:POSS.near())&&possess();
 let hidden=[],at='';const canRoom=()=>S.started&&!S.over&&!S.paused&&!S.choosing&&!S.poss;
 function enterRoom(){if(!canAct()||S.map)return;if(S.isle){if(TALE.step||!keepStep(hero.position,0))return}if(S.isle?castleD(kl.x,kl.z)>3.6:castleD(hero.position.x,hero.position.z)>3.6)return;const top=above();
@@ -1451,7 +1451,7 @@ let rdt=0;const wp0=V();function stepIn(dt){rdt=dt;
   if(S.down<=0)S.hp=Math.min(maxHp(),S.hp+(S.brewOn==='blood'?9:2.5)*dt);
   tellStep(dt);hud(dt);$('low').style.opacity=S.down>0?.9:clamp(1-S.hp/maxHp()/.35,0,1)*(.6+.25*Math.sin(performance.now()/260));
   if(GUEST()){}else if(S.lives<=0)finish(false);else if(S.wave>=WAVES&&!S.endless&&!S.queue.length&&!zombies.length)finish(true)}
-let hurtT;let ouT=0;function hurt(){{const t=performance.now();if(t>ouT&&kingUp()){ouT=t+rand(900,2300);foley(S.human?'boypain':'kingpain',S.human?.5:.42)}}$('hurt').style.opacity=1;clearTimeout(hurtT);hurtT=setTimeout(()=>$('hurt').style.opacity=0,160)}
+let hurtT;let ouT=0;function hurt(){{const t=performance.now();if(t>ouT&&kingUp()){ouT=t+rand(900,2300);S.she&&!S.human&&sheCry(.5)||foley(S.human?'boypain':'kingpain',S.human?.5:.42)}}$('hurt').style.opacity=1;clearTimeout(hurtT);hurtT=setTimeout(()=>$('hurt').style.opacity=0,160)}
 
 // ===== friends in one castle. The head of the clan counts the battle; the guests see it, move their own kings and send their deeds
 const HOST=()=>NET.on&&NET.role==='host',GUEST=()=>NET.on&&NET.role==='guest',FROZE=()=>NET.on&&(S.choosing||S.paused);
