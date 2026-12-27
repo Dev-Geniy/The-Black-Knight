@@ -60,6 +60,9 @@ def plates(f,o,c0,trim,layer='plate',th=.022):
     f.cap((0,1.42,.1*w+th),(0,1.1,.115*w+th),.012,.018,IRON,c0,'chest',layer=layer,k=.03,b1='spine',ya=1.2,yb=1.1)
     for i in range(3):ring(f,(0,1.02-i*.042,0),.155*w+i*.012+th*.6,.118*w+i*.012+th*.6,.024,IRON,c0,'pelvis' if i else 'spine',layer=layer+'f',k=.004)
     ring(f,(0,1.475,-.005),.112*w,.092*w,.0125,GOLD if trim==1 else IRON,0xa8803a if trim==1 else trim,'chest',layer='trim')
+    # rivets along the upper lame over the belly and round the collar
+    for i in range(11):a_=(i-5)*.24;f.ell((math.sin(a_)*(.155*w+th*.6+.022),1.02,math.cos(a_)*(.118*w+th*.6+.022)),(.0085,.0085,.0085),IRON,0x9a948c,'spine',layer=layer+'f',k=0)
+    for i in range(7):a_=(i-3)*.32;f.ell((math.sin(a_)*(.112*w+.012),1.475,-.005+math.cos(a_)*(.092*w+.012)),(.007,.007,.007),IRON,0x9a948c,'chest',layer='trim',k=0)
     for n,s in(('L',-1),('R',1)):
         a=o.arm;D=f.D['ua'+n];U,E,H=J['ua'+n],J['fa'+n],J['ha'+n];K,An=J['sh'+n],J['ft'+n];R=axis(-D)@rot(0,0,s*.35)
         for i in range(3):f.dome(U+D*(.0+.045*i)+A(s*.012,.012,0),(.093*a+.004-.006*i,.09*a,.094*a),.012*a,IRON,c0,'ua'+n,R=R,t=.009,layer='pau%d'%i+n)
