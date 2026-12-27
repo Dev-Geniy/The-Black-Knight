@@ -71,6 +71,17 @@ def head(f,o):
         f.ell(P(s*.042,-.05,.052),r(.022,.03,.028),S,dk,'head',k=.02)# hollow cheeks come from the cut
         f.cut('ell',P(s*.066,-.052,.06),r(.02,.026,.03),k=.025*h);f.cut('ell',P(s*.009,-.02,.112),r(.0055,.008,.012),k=.006)
         f.spot(P(s*.031,.004,.085),.034*h,0x0c0605,.92,.5,.25)
+        # the finer face: a slit in the glow, swollen lids under it, creases at the corners, the wings of the nose, the folds from the nose to the mouth, a vein at the temple
+        f.ell(P(s*.031,.003,.0868),r(.0035,.009,.0015),S,0x080303,'head',layer='eye',k=0)
+        f.ell(P(s*.033,-.014,.086),r(.016,.006,.008),S,dk,'head',k=.01)
+        for j in(-1,0,1):f.cut('ell',P(s*.057,.004+j*.0065,.07),r(.0075,.0016,.007),k=.003*h)
+        f.ell(P(s*.014,-.021,.1),r(.009,.007,.009),S,T,'head',k=.008)
+        f.cap(P(s*.021,-.018,.097),P(s*.041,-.058,.083),.0055*h,.0045*h,S,T,'head',k=.01)
+        f.cut('ell',P(s*.009,.033,.093),r(.0028,.013,.006),k=.004*h)
+        f.spot(P(s*.072,.03,.035),.022*h,0x2a0c18,.55,.5,.3)
+    # the forehead is furrowed and the upper lip is drawn back from the teeth
+    for j in range(3):f.cut('ell',P(0,.055+j*.016,.079-.004*j),r(.045-.007*j,.0025,.008),k=.004*h)
+    f.cap(P(-.028,-.054,.094),P(.028,-.054,.094),.005*h,.005*h,S,dk,'head',k=.007)
     # upper jaw, lower jaw, teeth, tongue
     f.ell(P(0,-.05,.066),r(.036,.02,.034),S,T,'head',k=.014);jw=o.jaw
     f.path([P(-.062,-.035,-.0),P(-.05,-.095,.03),P(0,-.115,.078),P(.05,-.095,.03),P(.062,-.035,-.0)],[.014*h*jw,.0155*h*jw,.018*h*jw,.0155*h*jw,.014*h*jw],S,T,'jaw',k=.02,layer='jaw')
