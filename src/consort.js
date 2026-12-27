@@ -127,7 +127,7 @@ function makeWays(room){const S=.4,X0=-13.2,Z0=-46,NX=68,NZ=156;let ok=null;cons
     while(q.length){let k=0;for(let i=1;i<q.length;i++)if(q[i][0]<q[k][0])k=i;const n=q[k][1];q[k]=q[q.length-1];q.pop();if(done[n])continue;done[n]=1;if(n===e)break;const i=n%NX,j=floor(n/NX);for(let dj=-1;dj<2;dj++)for(let di=-1;di<2;di++){if(!di&&!dj)continue;const a=i+di,b=j+dj;if(a<0||b<0||a>=NX||b>=NZ)continue;const m=b*NX+a;if(done[m]||!(abs(ok[m]-ok[n])<.42))continue;if(di&&dj&&(ok[j*NX+a]!==ok[j*NX+a]||ok[b*NX+i]!==ok[b*NX+i]))continue;const c=G[n]+hypot(di,dj);if(c<G[m]){G[m]=c;from[m]=n;q.push([c+hypot(a-ex,b-ez),m])}}}
     if(from[e]<0&&e!==s)return null;const l=[];for(let n=e;n>=0;n=from[n])l.push([X(n%NX),Zc(floor(n/NX))]);l.reverse();l[0]=[x0,z0];l.push([x1,z1]);const o=[l[0]];let i=0;while(i<l.length-1){let j=min(l.length-1,i+14);while(j>i+1&&!clear(l[i],l[j]))j--;o.push(l[j]);i=j}return o.slice(1)}}
 
-const GO=1.05,STEP=1.02,POST=[5,8.2],DOOR=[0,6.5],SEE=27,SHY=5.5;
+const GO=1.05,STEP=1.02,POST=[5,8.2],DOOR=[0,6.5],SEE=34,SHY=5.5;
 // X: S, hero, room, scene, cam, zombies, FX, sfx, chest(z), hit(z,n), power(), clear(a,b), on(): may she be here at all, war(): does she go out to shoot
 export function makeConsort(X){const {S,hero,room,scene,cam,zombies}=X,L=LADY,{B}=L,O=makeBody(room.g,{scale:SC,kit:KIT,far:()=>[7,15],hung:()=>{O.write(M.pose(0,o));O.gown.step(0,0,null)}}),M=makeStand(O,{pose:POSE,st:ST,long:{lock:7,heart:7},hail:'curtsey',bag:['clasp','rest','clasp','heart','lock'],first:'clasp'}),g=O.g,ways=makeWays(room),mouth=lips();
   const o={far:99,sit:false,look:null,own:false,walk:0,swing:[0,0],sway:0,dy:0,dz:0,step:i=>gait[i]},lk=[0,0],gait=[[0,0,0,0],[0,0,0,0]],gun=revolver(),v=V(),w=V();gun.g.visible=false;O.bones[B.swR].add(gun.g);
