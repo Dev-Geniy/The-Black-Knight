@@ -6,49 +6,15 @@ import * as THREE from 'three';
 import {makeKit,dressKit,makeBody,makeStand,LADY} from './lady.js';
 import {CASTLE} from './keep.js';
 import {REST,HEARTH,STOOL} from './bedroom.js';
+import {STAGE,makeSwirl,makePanel} from './fitting.js';
+import {makeClothes,paintOf,uniforms,LOOKS,tidy} from './wardrobe.js';
 import DATA from './foes/consort.json';
 const {sin,cos,abs,min,max,hypot,PI,exp,sqrt,atan2,random,floor}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=x=>{x=cl(x);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,wr=a=>atan2(sin(a),cos(a)),rnd=(a,b)=>a+random()*(b-a),pick=l=>l[random()*l.length|0];
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),SC=1.12;
 
-// ===== the skirt: rings strung on a line that runs from the sash along the thighs and ends above the knee. The legs push the cloth out from inside.
-// Standing, walking and sitting are one and the same thing here: when she sits, the line goes forward with the thighs
-const NA=72,NR=20,LEN=.445,SLIT=.62;let GM=null;
-function cloth(){if(GM)return GM;const m=GM=new THREE.MeshStandardMaterial({color:0xffffff,side:THREE.DoubleSide,roughness:.9,metalness:0,envMapIntensity:.6});m.defines={USE_UV:'',STANDARD:''};
-  m.onBeforeCompile=s=>{s.vertexShader='attribute float fd;varying float vF;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvF=fd;');
-    s.fragmentShader=`varying float vF;float qh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float qn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(qh(i),qh(i+vec2(1,0)),f.x),mix(qh(i+vec2(0,1)),qh(i+1.),f.x),f.y);}
-`+s.fragmentShader.replace('#include <map_fragment>',`{float a=vUv.x,t=vUv.y,n=qn(vec2(a*60.,t*18.))*.6+qn(vec2(a*190.,t*60.))*.4;/* a: from -.5 to .5 round her, 0 in front */
-      // the cut over the left thigh, the lace along it and along the hem: small scallops with eyelets
-      float d=abs(a-.085)-.030*smoothstep(${SLIT},1.05,t),cut=t>${SLIT}?d:1.,sc=.005*abs(sin(a*188.)),h=1.-t-.012+sc;if(cut<.0004*sin(t*150.)||h<0.)discard;
-      vec3 c=mix(vec3(.0225,.0152,.0170),vec3(.0370,.0260,.0290),n);float lace=max(1.-smoothstep(.060,.064,h),t>${SLIT}?1.-smoothstep(.0095,.0110,d):0.);
-      if(lace>.5){vec2 q=vec2(a*60.,(1.-t)*34.);float e=smoothstep(.16,.24,length(fract(q)-.5));if(h<.052&&h>.012)c*=mix(1.7,.55,e);else c*=.6;}
-      vec2 z=vec2(a*560.,t*220.);float k=1.-smoothstep(.25,.7,max(fwidth(z.x),fwidth(z.y)));c*=mix(1.,.76+.48*(sin(z.x*6.2832)*.5+.5)*(sin(z.y*6.2832)*.5+.5),.7*k);
-      c*=mix(.50,1.25,vF);diffuseColor.rgb=c*(gl_FrontFacing?1.:.35);}`)
-      .replace('#include <roughnessmap_fragment>','float roughnessFactor=.80;').replace('#include <metalnessmap_fragment>','float metalnessFactor=0.;')
-      .replace('#include <emissivemap_fragment>','{float f=1.-abs(dot(normalize(vViewPosition),normal));totalEmissiveRadiance+=diffuseColor.rgb*(.13+.7*f*f*f);}')};
-  m.customProgramCacheKey=()=>'olgaskirt';return m}
-function makeGown(O,{B,J,SIDE},low){const na=low?48:NA,nr=low?14:NR,W=na+1,g=new THREE.BufferGeometry(),N=W*(nr+1),p=new Float32Array(N*3),uv=new Float32Array(N*2),fd=new Float32Array(N),ix=[],{P,Q}=O;
-  const TS=[];for(let j=0;j<=nr;j++)TS.push(Math.pow(j/nr,.92));const nf=11,A_=[],fold=[];for(let i=0;i<=na;i++){const a=(i/na-.5)*2*PI,side=sm((abs(a)-.42)/.35);A_.push([sin(a),cos(a)]);fold.push((sin(a*nf+.9*sin(a*2+1)+.4*sin(a*5))*.7+.3*sin(a*(nf+6)+2))*side)}fold[na]=fold[0];const ruck=(i,t)=>{const a=(i/na-.5)*2*PI;return sin(t*30+1.8*abs(sin(a*.5))*3+.8*sin(a*3))*(.55+.45*sin(a*2+t*5))*(1-.55*t)};
-  for(let j=0;j<=nr;j++)for(let i=0;i<=na;i++){const o=j*W+i;uv[o*2]=i/na-.5;uv[o*2+1]=TS[j];fd[o]=.5+.5*ruck(i,TS[j]);if(j<nr&&i<na)ix.push(o,o+W,o+1,o+1,o+W,o+W+1)}
-  g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setAttribute('fd',new THREE.BufferAttribute(fd,1));g.setIndex(ix);g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(N*3),3));
-  const m=new THREE.Mesh(g,cloth());m.frustumCulled=false;m.castShadow=m.receiveShadow=true;O.g.add(m);
-  const lag=TS.map(()=>[0,0]),H0=V(),Hm=V(),K=V(),F=V(),C=V(),T=V(),X=V(),Z=V(),a=V(),b=V(),d=V(),old=V(),up=V(),LK=[V(),V()];let oy=0,wet=false,T0=0;
-  const L1=.10,L2=.41,L3=.49,LL=L1+L2+L3,at=(o,s,h,t,k,f)=>{s*=LL;if(s<L1)return o.lerpVectors(h,t,s/L1);s-=L1;if(s<L2)return o.lerpVectors(t,k,s/L2);return o.lerpVectors(k,f,min(1.02,(s-L2)/L3))};
-  return{mesh:m,reset(){wet=false},
-    // seat: how much she sits; gy(x,z): the floor under a point, in her own measures
-    step(dt,seat,gy){T0+=dt;const s=O.g.scale.x,gx=O.g.position.x,gz=O.g.position.z,ry=O.g.rotation.y,cy=cos(ry),sy=sin(ry);
-      // the hem stays behind for a moment when she goes or turns
-      if(!wet||hypot(gx-old.x,gz-old.z)>1){wet=true;for(const l of lag)l[0]=l[1]=0}else if(dt>0){const wx=(gx-old.x)/s,wz=(gz-old.z)/s,lx=cy*wx-sy*wz,lz=sy*wx+cy*wz,da=wr(ry-oy);for(let j=0;j<=nr;j++){const l=lag[j],t=TS[j],k=exp(-dt*mix(30,4.2,t)),x=l[0]*cos(da)-l[1]*sin(da),z=l[0]*sin(da)+l[1]*cos(da);l[0]=(x-lx*t)*k;l[1]=(z-lz*t)*k;const q=hypot(l[0],l[1]),mx=.022*t;if(q>mx&&q>0){l[0]*=mx/q;l[1]*=mx/q}}}
-      old.set(gx,0,gz);oy=ry;
-      up.set(0,1,0).applyQuaternion(Q[B.hips]);H0.copy(P[B.hips]).addScaledVector(up,.058);Hm.copy(P[B.thL]).add(P[B.thR]).multiplyScalar(.5);K.copy(P[B.shL]).add(P[B.shR]).multiplyScalar(.5);F.copy(P[B.ftL]).add(P[B.ftR]).multiplyScalar(.5);F.y=.012;F.z+=.02;X.set(1,0,0).applyQuaternion(Q[B.hips]);X.y=0;X.normalize();
-      for(let j=0;j<=nr;j++){const t=TS[j],l=lag[j];at(C,t*LEN,H0,Hm,K,F);at(a,min(1,t+.12)*LEN,H0,Hm,K,F);at(b,max(0,t-.12)*LEN,H0,Hm,K,F);T.subVectors(a,b).normalize();Z.crossVectors(T,X).normalize();C.x+=l[0];C.z+=l[1]-.008*(1-t);
-        SIDE.forEach((e,i)=>{b.copy(P[e.ft]);b.y=min(b.y,.05);at(LK[i],t*LEN,H0,P[e.th],P[e.sh],b).sub(C)});const q=Math.pow(t,.7),st=sm(t*3)*seat,rx=.146+.040*sin(PI*min(1,t*1.25))*(1-.3*t)*(1-.35*st)+.006*t,rz=(.112+.030*sin(PI*min(1,t*1.2))*(1-st))*(1-.16*st),rl=mix(.092,.070,t)+.010,on=sm(t*6);
-        const x0=LK[0].dot(X),z0=LK[0].dot(Z),x1=LK[1].dot(X),z1=LK[1].dot(Z),fa=.012*t;
-        for(let i=0;i<=na;i++){const [u,w]=A_[i];let r=rx*rz/sqrt((rz*u)**2+(rx*w)**2);if(w<0)r+=.020*sin(PI*min(1,t*1.5))*w*w*(1-seat);const sup=max(x0*u+z0*w,x1*u+z1*w)+rl;if(sup>0&&on>0){const v=Math.pow(Math.pow(r,7)+Math.pow(sup,7),1/7);r=mix(r,v,on)}
-          r*=1+fa*fold[i]+.016*ruck(i,t);d.copy(C).addScaledVector(X,r*u).addScaledVector(Z,r*w);const o=(j*W+i)*3;p[o]=d.x;p[o+1]=d.y;p[o+2]=d.z}}
-      g.attributes.position.needsUpdate=true;g.computeVertexNormals();const n=g.attributes.normal;for(let j=0;j<=nr;j++){const q=j*W,e=q+na;a.set(n.getX(q)+n.getX(e),n.getY(q)+n.getY(e),n.getZ(q)+n.getZ(e)).normalize();n.setXYZ(q,a.x,a.y,a.z);n.setXYZ(e,a.x,a.y,a.z)}}}}
-
 // ===== her look
-const KIT=makeKit(DATA,{hair:[1.0,.95,.86],nape:[.20,.130,.065],locks:[[.200,.125,.055],[.560,.400,.205],[.740,.580,.350]],wear(O,L,low){O.gown=makeGown(O,L,low)}});
+const PU=uniforms(),LOOK=LOOKS();
+const KIT=makeKit(DATA,{hair:[1.0,.95,.86],nape:[.20,.130,.065],locks:[[.200,.125,.055],[.560,.400,.205],[.740,.580,.350]],paintU:PU,paint:paintOf(PU),wear(O,L,low){O.gown=makeClothes(O,L,low,KIT,uniforms());O.gown.wear(LOOK.day)}});
 export const dressConsort=S=>dressKit(KIT,S);
 
 // ---- how she holds herself. For each hand: the wrist from the joint of the breast, where the thumb looks, where the fingers point, where the elbow looks
@@ -153,10 +119,10 @@ const PLACES=[{id:'throne',x:-2.2,z:-12.35,ry:.16,do:['clasp','rest','heart','cl
  {id:'window',x:-10.6,z:-45.1,ry:PI,do:['clasp','lock','heart'],T:[16,30],say:'window',w:1.6},{id:'balcony',x:-1.95,z:-38.2,ry:PI/2,do:['rest','clasp'],T:[12,22],say:'window',w:1.2},{id:'books',x:-12.2,z:-35.2,ry:-PI/2,do:['read','take','read'],T:[14,24],say:'books',w:1.2},{id:'map',x:3.8,z:-25.2,ry:PI/2,do:['point','rest','point'],T:[12,20],say:'map',w:1.2},{id:'hall',x:1.2,z:2.5,ry:PI,do:['clasp','lock'],T:[8,16],say:'hall',w:1.2},{id:'stele',x:6.6,z:6.2,ry:PI/2,do:['heart','clasp'],T:[9,16],say:'hall',w:.8},
  {id:'gold',x:-4.6,z:-4.4,ry:-PI/2,do:['point','rest'],T:[9,16],say:'gold',w:.8},{id:'arms',x:-15.6,z:2.9,ry:0,do:['take','rest','clasp'],T:[10,18],say:'arms',w:.9},
  // the royal chamber: she sleeps, reads by the hearth, sits before the mirror, looks through her dresses, waters the flowers
- {id:'bed',x:-25.4,z:-39.90,ry:PI,do:['lie'],T:[45,80],say:'wake',seat:1,lie:1,hi:.21,w:2.2},{id:'hearth',x:HEARTH[0]+sin(HEARTH[2])*.45,z:HEARTH[1]+cos(HEARTH[2])*.45,ry:HEARTH[2],do:['readsit','seat','readsit'],T:[28,48],say:'reading',seat:1,w:2},
+ {id:'fit',x:STAGE[0],z:STAGE[1],ry:0,do:['clasp','lock','rest','heart'],T:[16,28],say:'dresses',w:1.2},{id:'bed',x:-25.4,z:-39.90,ry:PI,do:['lie'],T:[45,80],say:'wake',seat:1,lie:1,hi:.21,w:2.2},{id:'hearth',x:HEARTH[0]+sin(HEARTH[2])*.45,z:HEARTH[1]+cos(HEARTH[2])*.45,ry:HEARTH[2],do:['readsit','seat','readsit'],T:[28,48],say:'reading',seat:1,w:2},
  {id:'mirror',x:STOOL[0],z:STOOL[1]+.40,ry:0,do:['comb','seat','comb'],T:[20,34],say:'mirror',seat:1,w:1.5},{id:'dresses',x:-23.2,z:-33.0,ry:0,do:['take','rest','take'],T:[12,20],say:'dresses',w:1.1},{id:'flowers',x:-16.25,z:-32.95,ry:1.0,do:['take','heart'],T:[9,15],say:'flowers',w:1},{id:'stars',x:-16.7,z:-44.25,ry:PI,do:['clasp','lock','heart'],T:[14,24],say:'window',w:1}];
 // ---- the way from hall to hall, over the floor the king walks on
-function makeWays(room){const S=.4,X0=-28.4,Z0=-46,NX=106,NZ=156;let ok=null;const X=i=>X0+i*S,Zc=j=>Z0+j*S;
+function makeWays(room){const S=.4,X0=-36.4,Z0=-46,NX=126,NZ=156;let ok=null;const X=i=>X0+i*S,Zc=j=>Z0+j*S;
   const build=()=>{const st=room.stay;room.stay=null;ok=new Float32Array(NX*NZ).fill(NaN);const f=(x,z)=>room.free(x,z);for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=X(i),z=Zc(j);if(f(x,z)&&f(x+.18,z)&&f(x-.18,z)&&f(x,z+.18)&&f(x,z-.18))ok[j*NX+i]=room.floorY(x,z)}room.stay=st};
   const near=(x,z)=>{let b=-1,bd=9;const ci=Math.round((x-X0)/S),cj=Math.round((z-Z0)/S);for(let j=max(0,cj-4);j<=min(NZ-1,cj+4);j++)for(let i=max(0,ci-4);i<=min(NX-1,ci+4);i++){const n=j*NX+i;if(ok[n]!==ok[n])continue;const d=hypot(X(i)-x,Zc(j)-z);if(d<bd){bd=d;b=n}}return b};
   const clear=(a,b)=>{const d=hypot(b[0]-a[0],b[1]-a[1]),n=max(1,Math.ceil(d/.2));for(let i=1;i<n;i++){const x=mix(a[0],b[0],i/n),z=mix(a[1],b[1],i/n);if(!room.free(x+.14,z+.14)||!room.free(x-.14,z-.14)||!room.free(x,z))return false}return true};
@@ -174,9 +140,15 @@ export function makeConsort(X){const {S,hero,room,scene,cam,zombies}=X,L=LADY,{B
   let mode='home',place=null,path=null,ry=0,T=0,sp=0,ph=0,seat=0,want=0,seen=false,was=false,met=0,chat=8,bore=20,gave=0,left=0,shots=6,cd=1,load=0,foe=null,pit=0,kick=0,back=0,hidden=0,kills=0,wonT=0,bySit=false,lay=0,doze=0,side=1,idle=0,stroll=false,upT=0,downT=0,words=20,readT=0,act=8;const qA=new THREE.Quaternion(),qB=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0,0,-1),V(-1,0,0),V(0,1,0))),UP=V(0,1,0),bk=book();O.g.add(bk);
   const p=V();p.set(-2.2,1.3,-12.35);place=PLACES[0];T=20;ry=place.ry;g.rotation.y=ry;
   const free=(x,z)=>room.free(x,z);
+  // ---- what she has on: a look for the day and one for the bed, both are kept. The change itself is never seen: a cloth swirls up round her
+  const swirl=makeSwirl(O.g),WKEY='bk-olga';let worn='day',fit=false,spin=0,near_=false;try{const q=JSON.parse(localStorage.getItem(WKEY)||'null');if(q){LOOK.day=tidy(q.day,LOOKS().day);LOOK.night=tidy(q.night,LOOKS().night)}}catch(e){}
+  const dress=(k,quick)=>{worn=k;const f=()=>{if(O.gown)O.gown.wear(LOOK[worn])};if(quick||O.off||!O.gown)f();else{swirl.start(f);X.rustle&&X.rustle()}};
+  const panel=makePanel({get:()=>LOOK,show:k=>dress(k),set(k,l){LOOK[k]=tidy(l,LOOKS()[k]);try{localStorage.setItem(WKEY,JSON.stringify(LOOK))}catch(e){}dress(k)},spin:a=>{spin+=a},zoom:()=>{near_=!near_},close:()=>fitting(false)});
+  const FIT=PLACES.find(q=>q.id==='fit'),canFit=()=>mode==='home'&&O.ready&&X.on()&&!S.she&&!S.active&&!X.net();
+  function fitting(on){if(on===fit)return true;if(on){if(!canFit())return false;if(O.off||hypot(p.x-FIT.x,p.z-FIT.z)>9){p.set(-30.6,4.8,-34.1);seat=lay=doze=0;path=null;O.gown.reset()}fit=S.wardV=true;spin=0;near_=false;goto(FIT);panel.open()}else{fit=S.wardV=false;panel.close();place=FIT;T=rnd(8,14);if(worn!=='day')dress('day')}return true}
   function choose(){const h=hero.position,here=S.room&&hypot(h.x-p.x,h.z-p.z)<14;if(here&&seen&&!S.she&&random()<.4){come();if(path)return}
     let sum=0;const l=PLACES.filter(q=>q!==place).map(q=>{let k=q.w/(1+hypot(q.x-p.x,q.z-p.z)/24);if(q.id==='throne'&&S.room&&S.sit)k*=8;return[q,sum+=k]}),r=random()*sum,q=l.find(e=>r<e[1])[0];goto(q)}
-  function goto(q){const f=q.seat?[q.x+sin(q.ry)*.55,q.z+cos(q.ry)*.55]:[q.x,q.z],l=ways(p.x,p.z,...f);place=q;if(!l){T=3;return}if(q.seat)l.push([q.x,q.z]);path=l;T=rnd(...q.T)}
+  function goto(q){if(fit&&q!==FIT)q=FIT;const f=q.seat?[q.x+sin(q.ry)*.55,q.z+cos(q.ry)*.55]:[q.x,q.z],l=ways(p.x,p.z,...f);place=q;if(!l){T=3;return}if(q.seat)l.push([q.x,q.z]);path=l;T=rnd(...q.T)}
   // to the king: she stops a step and a half before him
   function come(){const h=hero.position,a=atan2(p.x-h.x,p.z-h.z);for(const d of[0,.6,-.6,1.2,-1.2]){const x=h.x+sin(a+d)*1.75,z=h.z+cos(a+d)*1.75;if(!free(x,z)||abs(room.floorY(x,z)-h.y)>.4)continue;const l=ways(p.x,p.z,x,z);if(!l)continue;place={id:'king',x,z,ry:null,do:['clasp','lock','heart','rest'],T:[10,18]};path=l;T=rnd(10,18);return}}
   const turn=(dt,a,k)=>{const e=wr(a-ry);ry=wr(ry+e*(1-exp(-dt*k)));return abs(e)};
@@ -188,6 +160,7 @@ export function makeConsort(X){const {S,hero,room,scene,cam,zombies}=X,L=LADY,{B
   function body(dt,floor){sp+=(want-sp)*(1-exp(-dt*4));if(sp<.01)sp=0;const k=cl(sp/.45);o.walk+=(k-o.walk)*(1-exp(-dt*7));if(o.walk<.004)o.walk=0;ph=(ph+sp*dt/SC/STEP)%1;
     for(let i=0;i<2;i++){const u=(ph+i*.5)%1,A=.29*STEP*cl(sp/GO,.35,1),q=gait[i];if(u<.6){const s=u/.6;q[0]=.050;q[1]=A*(1-2*s);q[2]=0;q[3]=.55*sm((s-.72)/.28)}else{const s=(u-.6)/.4;q[0]=.050+.012*sin(PI*s);q[1]=A*(2*sm(s)-1);q[2]=sin(PI*s);q[3]=.55*(1-sm(s*1.6))}}
     // the weight goes over to the foot that stands; the arms answer the legs
+    swirl.step(dt);
     o.sway=.52*sin(2*PI*(ph-.05));o.swing[0]=-.085*cos(2*PI*ph);o.swing[1]=.02*cos(2*PI*ph);const sit=place&&place.seat&&!path&&mode==='home',st=sit&&(T>1.4||lay>.01)?1:0;seat+=cl(st-seat,-dt*.85,dt*.85);const down=sit&&place.lie&&T>3.4&&(seat>.98||lay>0)?1:0;lay+=cl(down-lay,-dt*.55,dt*.5);const la=sm(lay),se=sm(seat)*(1-la),hi=place&&place.hi||0,cu=M.name==='curtsey'?1:0;back+=(cu-back)*(1-exp(-dt*3.2));o.dy=(-.355+hi)*se-.012*back-.008*o.walk*(1-cos(4*PI*ph));o.dz=-.40*se;
     g.position.copy(p);g.rotation.set(0,ry,0);if(la>0){g.quaternion.slerp(qB,la);g.position.set(mix(p.x,-24.98,la),mix(p.y,REST.y+.115,la)+.10*sin(PI*la),mix(p.z,REST.lie[1],la))}const h=hero.position;doze+=((lay>=1&&nearKing()>4.5?1:0)-doze)*(1-exp(-dt*(doze>.5?2.5:.6)));o.sleep=doze>.02?doze:0;o.look=null;if(foe){w.copy(X.chest(foe));}else if(S.room===(mode!=='wall')){w.set(h.x,h.y+(S.sit?1.35:1.75)*1.05,h.z)}else w.set(0,-99,0);
     const dx=w.x-p.x,dz=w.z-p.z,l=hypot(dx,dz);if(w.y>-50&&(foe||l<9)&&l>.3&&la<.2&&!(M.name==='read'||M.name==='readsit'&&l>3)){const a=wr(atan2(dx,dz)-ry);if(abs(a)<1.7){lk[0]=cl(a,-1.25,1.25);lk[1]=cl(atan2(p.y+1.62*SC-w.y,l),-.4,.6);o.look=lk}}o.far=99;
@@ -198,8 +171,11 @@ export function makeConsort(X){const {S,hero,room,scene,cam,zombies}=X,L=LADY,{B
   // the words of a meeting are those of the hall they meet in; between the waves she thinks of the next one
   const where=()=>{const z=room.zone(p.x,p.z);return z==='bed'?'bed':S.wave>0&&!S.active&&random()<.3?'lull':z==='hall'&&random()<.55?'hall':'meet'};
   const speak=(k,gap)=>mouth.say(S.she?'her':k,S.she?90:gap);
-  function home(dt){want=0;const d=nearKing();
-    if(path)along(dt,room.floorY);else{T-=dt;const q=place;const a=q&&q.ry!==null?q.ry:d<9?atan2(hero.position.x-p.x,hero.position.z-p.z):ry;if(lay<=0)turn(dt,seat>.02||d>3||q&&q.seat?a:a+cl(wr(atan2(hero.position.x-p.x,hero.position.z-p.z)-a),-.9,.9),2.6);if(T<=0&&seat<=.01&&lay<=0)choose()}
+  function home(dt){want=0;const d=nearKing();if(!path&&seat<.01)p.y+=(room.floorY(p.x,p.z)-p.y)*min(1,dt*9);if(fit){T=max(T,5);met=max(met,20);if(!path&&place===FIT)ry+=wr(spin-ry)*(1-exp(-dt*6))}
+    // she goes to bed in what is meant for it, and gets up as a queen
+    if(!fit){const n=place&&place.id==='bed'&&!path&&seat>.3?'night':seat<.3||place&&place.id!=='bed'?'day':worn;if(n!==worn)dress(n)}
+
+    if(path)along(dt,room.floorY);else{T-=dt;const q=place;const a=q&&q.ry!==null?q.ry:d<9?atan2(hero.position.x-p.x,hero.position.z-p.z):ry;if(lay<=0&&!fit)turn(dt,seat>.02||d>3||q&&q.seat?a:a+cl(wr(atan2(hero.position.x-p.x,hero.position.z-p.z)-a),-.9,.9),2.6);if(T<=0&&seat<=.01&&lay<=0)choose()}
     if(path){if(M.name!=='walk'&&M.name!=='curtsey')hold('walk',99)}else if(gave>0){const g0=gave;gave-=dt;if(g0>1.1&&gave<=1.1)hold('give',1.3)}else if(M.name==='walk')hold(pick(place?place.do:['clasp']),rnd(7,12));else if(place&&place.seat){if(lay>0||place.lie&&seat>.98)hold('lie',99);else if(!place.do.includes(M.name)||M.name==='lie')hold(place.lie?'seat':pick(place.do),rnd(9,16));else if((act-=dt)<0){act=rnd(9,16);const n=pick(place.do);if(n!=='lie')hold(n,99)}}else if(place&&(act-=dt)<0){act=rnd(6,11);hold(pick(place.do),act+1)}
     if(!seen){met=max(0,met-dt);return}
     // ---- the king is here
@@ -235,7 +211,10 @@ export function makeConsort(X){const {S,hero,room,scene,cam,zombies}=X,L=LADY,{B
   let live=false;
   return{g,O,M,places:PLACES,get mode(){return mode},get place(){return place&&place.id},get path(){return path},get foe(){return foe},get seat(){return seat},get lay(){return lay},get at(){return p},mouth,say:speak,ways,
     get ready(){return O.ready},goto:id=>{const q=PLACES.find(q=>q.id===id);if(q){goto(q)}},put(x,z,a=0,y){p.set(x,y??room.floorY(x,z),z);ry=a;path=null;O.gown.reset()},come,
-    reset(){mode='home';foe=null;path=null;live=false;hidden=seat=sp=pit=lay=doze=0;stroll=false;upT=0;gun.g.visible=false;place=PLACES[0];p.set(place.x,1.3,place.z);ry=place.ry;T=rnd(14,24);met=0;wonT=0;room.stay=null;if(g.parent!==room.g)room.g.add(g);O.off=true;mouth.off()},
+    get fit(){return fit},fitting,canFit,swirl,panel,LOOK,dress,
+    // where the eye of the camera is while the king chooses
+    eye(at,look,wide){const u=near_?1:0,s=wide?0:.55;at.set(STAGE[0]+.15,4.8+(near_?1.65:1.45),STAGE[1]+(near_?1.75:wide?4.0:3.9));look.set(STAGE[0]+(wide?0:near_?.32:.72),4.8+(near_?1.58:wide?.55:1.02),STAGE[1])},
+    reset(){if(fit)fitting(false);mode='home';foe=null;path=null;live=false;hidden=seat=sp=pit=lay=doze=0;stroll=false;upT=0;gun.g.visible=false;place=PLACES[0];p.set(place.x,1.3,place.z);ry=place.ry;T=rnd(14,24);met=0;wonT=0;room.stay=null;if(g.parent!==room.g)room.g.add(g);O.off=true;mouth.off()},
     // every frame, in the castle and outside
     step(dt){const on=X.on();if(!on||!O.meshes.length){if(live){this.reset()}O.off=true;room.stay=null;return}live=true;dt=min(dt,.1);
       if(mode==='home'&&X.war()&&(!seen||!S.room)&&zombies.length){toWall()}

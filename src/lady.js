@@ -19,6 +19,8 @@ for(const e of SIDE){e.D=J[e.fa].clone().sub(J[e.ua]).normalize();e.ua0=rest(e.u
 
 // a look of its own on the same bones: the woman by the throne, the queen (consort.js). hair, nape: colours for the skin shader; locks: the three colours of the ribbons, root, end, light lock
 export const makeKit=(DATA,o={})=>({DATA,GEO:null,ready:null,WAIT:[],tA:{value:null},tN:{value:null},hair:[.44,.32,.25],nape:[.022,.011,.008],locks:null,...o});const LK=makeKit(DATA);
+// the queen borrows the leather of the woman by the throne (wardrobe.js)
+export const ladyKit=LK;
 
 // ---- the look: the pictures are packed like those of the warriors; k says what a point is made of: 1 skin, 2 hair, 3 eye
 const tD={value:null};
@@ -43,13 +45,14 @@ mat3 tfr(vec3 e,vec3 N,vec2 uv){vec3 q0=dFdx(e),q1=dFdy(e);vec2 s0=dFdx(uv),s1=d
       .replace('#include <normal_fragment_maps>','{vec3 q=vec3(qN.xy*2.-1.,0.);q.xy+=vK.x>.5?(qD.zw-.5)*.15:vK.y<.5&&vK.z<.5?(qD.xy-.5)*(.9-.7*qN.a):vec2(0.);q.xy*=1.-vK.z;q.z=sqrt(max(.02,1.-dot(q.xy,q.xy)));normal=normalize(tfr(-vViewPosition,normal,vUv)*q);if(vK.y>.5){vec3 X=dFdx(vViewPosition),Y=dFdy(vViewPosition),a=cross(Y,normal),b=cross(normal,X);float D=dot(X,a);normal=normalize(abs(D)*normal+sign(D)*.0009*(dFdx(hs)*a+dFdy(hs)*b));}}')
       // light goes a little way into the skin and comes out red; hair catches it on its edge
       .replace('#include <emissivemap_fragment>','{float f=1.-max(0.,dot(normalize(vViewPosition),normal)),r=f*f*f;totalEmissiveRadiance+=qA.rgb*oc*(.13+vK.x*(vec3(.075,.045,.035)+vec3(.30,.13,.08)*r)+vK.y*vec3(.26,.15,.10)*r+vK.z*.35);}')};
-  m.customProgramCacheKey=()=>'lady';return m}
+  {const f=m.onBeforeCompile;if(K.paint)m.onBeforeCompile=s=>{f(s);K.paint(s)}}m.customProgramCacheKey=()=>K.paint?'ladypaint':'lady';return m}
+LK.stuff=stuff;
 // unpacked once, while the game loads
 export const dressLady=S=>dressKit(LK,S);
-export const dressKit=(K,S)=>K.ready||(K.ready=(async()=>{const DATA=K.DATA;await MeshoptDecoder.ready;THRIFT=S<2048;K.hg=hairGeo(DATA.hair,B,THRIFT);const d=decode(DATA),k=new Float32Array(d.N);for(let i=0;i<d.N;i++)k[i]=+DATA.k[i];
+export const dressKit=(K,S)=>K.ready||(K.ready=(async()=>{const DATA=K.DATA;await MeshoptDecoder.ready;THRIFT=S<2048;K.hg=hairGeo(DATA.hair,B,THRIFT);const d=decode(DATA),k=new Float32Array(d.N);const pt=K.paint?new Float32Array(d.N):null;for(let i=0;i<d.N;i++){const q=parseInt(DATA.k[i],32);k[i]=q&3;if(pt)pt[i]=q>>2}
   // the hair on the skull goes with the head and not with the lock behind it, else it comes up through the ribbons when she bows
   for(let i=0;i<d.N;i++){const y=d.pos[i*3+1];if(k[i]!==2||y<1.6)continue;const f=min(1,(y-1.6)/.06),I=d.I,S=d.S,o=i*4;for(let j=0;j<4;j++)if(I[o+j]===B.hb1&&S[o+j]){const q=Math.round(S[o+j]*f*f*(3-2*f));let h=-1,l=-1;for(let n=0;n<4;n++){if(I[o+n]===B.head&&S[o+n])h=n;else if(!S[o+n])l=n}if(h<0&&l<0)break;if(h<0){h=l;I[o+h]=B.head;S[o+h]=0}S[o+j]-=q;S[o+h]+=q;break}}
-  const GEO=K.GEO={at:{position:new THREE.BufferAttribute(d.pos,3),normal:new THREE.BufferAttribute(d.nor,4,true),uv:new THREE.BufferAttribute(d.U,2,true),skinIndex:new THREE.BufferAttribute(d.I,4),skinWeight:new THREE.BufferAttribute(d.S,4,true),kd:new THREE.BufferAttribute(k,1)},ix:[]};let a=0;for(const c of DATA.lod){GEO.ix.push(new THREE.BufferAttribute(d.X.slice(a,a+c),1));a+=c}
+  const GEO=K.GEO={at:{position:new THREE.BufferAttribute(d.pos,3),normal:new THREE.BufferAttribute(d.nor,4,true),uv:new THREE.BufferAttribute(d.U,2,true),skinIndex:new THREE.BufferAttribute(d.I,4),skinWeight:new THREE.BufferAttribute(d.S,4,true),kd:new THREE.BufferAttribute(k,1)},ix:[]};if(pt)GEO.at.pt=new THREE.BufferAttribute(pt,1);let a=0;for(const c of DATA.lod){GEO.ix.push(new THREE.BufferAttribute(d.X.slice(a,a+c),1));a+=c}
   const [A,M]=await aside(DATA,S),t=(D,srgb)=>{const q=new THREE.DataTexture(D,S,S,THREE.RGBAFormat,THREE.UnsignedByteType);q.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;q.generateMipmaps=true;q.minFilter=THREE.LinearMipmapLinearFilter;q.magFilter=THREE.LinearFilter;q.anisotropy=8;q.needsUpdate=true;return q};K.tA.value=t(A,true);K.tN.value=t(M,false);if(!THRIFT&&!tD.value)tD.value=grain();DATA.a=DATA.m=DATA.r=DATA.g=DATA.k=null;for(const f of K.WAIT)f()})());
 
 // ---- one body: bones, the meshes of three distances and the ways to put a hand, a foot, a lock of hair in its place. The woman by the throne and the one the king plays share all of it

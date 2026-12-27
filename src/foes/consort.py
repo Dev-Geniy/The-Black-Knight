@@ -6,8 +6,10 @@ lady.TONE=TONE=0xe2b192;lady.LIPC=0xb8706a
 FACE.update(chin=(-.0885,.0655,.0148,.0112,.0118),jaw=.90,cheek=1.02,full=1.10,nose=.96,tip=.0014,lip=.82,lips=0x8a4640,iris=0x5d7c8c,brow=0x8a6a48,arch=.0022,soft=.0078,smile=.0052,notch=False,bold=.62,lid=0xc79a82,paint=False,open=1.22,lift=.0020,boots=False,rest=-.19)
 GLD=0xd0a040;FAIR=0xc8a468;INK=0x2c2023;INK2=0x3a2b2e;LAC=0x1f1619;PEARL=0xe6dccb
 
-def trunk():# the trunk under the cloth is cut away, so that nothing comes through it
-    body();f=P['body'][0];f.cut('box',(0,1.055,0),(.166,.215,.3),layer='b',k=.002);f.cut('box',(0,.90,0),(.23,.075,.3),layer='b',k=.002)
+def trunk():# a smooth dressed form: clothes of many kinds are put on it in the game (src/wardrobe.js), and it is never seen without them
+    body();f=P['body'][0];K=dict(layer='b');c=lambda a,b,r1,r2,bn,k=.05,**o:f.cap(a,b,r1,r2,SKN,TONE,bn,k=k,**K,**o);e=lambda p,r,bn,k=.06,**o:f.ell(p,r,SKN,TONE,bn,k=k,**K,**o)
+    e((0,1.262,-.018),(.112,.140,.086),'chest',b1='spine',ya=1.2,yb=1.1,k=.03);c((0,1.18,-.013),(0,1.055,-.006),.092,.091,'spine',sx=1.06,sz=.79,b1='hips',ya=1.09,yb=.99);e((0,.950,-.010),(.143,.088,.089),'hips',k=.06)
+    e((0,1.268,.038),(.078,.040,.046),'chest',k=.03)
 
 def gown():
     f=piece('gown',1.25,.0032);K=dict(layer='m');c=lambda a,b,r1,r2,bn,k=.05,**o:f.cap(a,b,r1,r2,CLOTH,INK,bn,k=k,**K,**o);e=lambda p,r,bn,k=.06,**o:f.ell(p,r,CLOTH,INK,bn,k=k,**K,**o)
