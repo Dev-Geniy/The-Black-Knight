@@ -75,14 +75,14 @@ export function makeCourt(X){const {S,scene,FX,hero}=X,cats=[],h=hero.position;l
  // a shot of somebody else
  function other(i,x,z){i|=0;x=+x;z=+z;const c=cats[i];if(!c||!c.g||!isFinite(x)||!isFinite(z)||c.t<1.5)return;const d=flat(c,x,z);if(d>FAR+2||d<8)return;c.yaw=atan2(x-c.x,z-c.z);const p=V(x,X.ground(x,z)+.4,z);shoot(c,i,()=>p,true)}
  // ---- the commander
- // steel over his blue cloth, so that he reads as a knight: a helmet with a crest, shoulders, a breastplate, a long sword before him
+ // steel over his plain cloth, so that he reads as a knight; a man without a name, not one of Solvik: a helmet with a crest, shoulders, a breastplate, a long sword before him
  function plate(){const g=new THREE.Group(),st=0x8f97a6,dk=0x3c414e,gd=0xb8903c,part=(k,bone,x,y,z)=>{const o=lay(k,ironM,g);o.bone=bone;o.off=V(x,y,z);return o};
   const a=new Kit().a(new THREE.SphereGeometry(.142,20,10,0,PI*2,0,H*1.02),st,[0,.05,-.005],[0,0,0],[.96,1.16,1.08]).a(T(.14,.016,6,24),gd,[0,.055,-.005],[H,0,0],[.97,1.08,1]).a(B(.026,.13,.02),st,[0,.0,.148]).a(B(.03,.05,.27),gd,[0,.215,-.01]);
   for(const s of[-1,1])a.a(B(.02,.15,.1),st,[s*.128,-.03,.03],[0,0,s*.08]);for(let i=0;i<11;i++){const q=-.9+i*.2;a.a(B(.026,.13-abs(i-4)*.008,.05),0x7a1c18,[0,.06+cos(q)*.22,-.01-sin(q)*.2],[-q,0,0])}part(a,BONE.HEA,0,.045,0);
   const c=new Kit().a(new THREE.SphereGeometry(.2,20,12,0,PI*2,0,PI),st,[0,.0,.05],[0,0,0],[1.02,1.02,.92]).a(B(.022,.3,.02),gd,[0,0,.236]).a(T(.165,.014,6,24),gd,[0,-.14,.045],[H,0,0],[.98,.92,1]);part(c,BONE.CHE,0,.05,.0);
   for(const s of[-1,1]){const p=new Kit();for(let i=0;i<3;i++)p.a(new THREE.SphereGeometry(.15-i*.014,14,7,0,PI*2,0,H),i%2?dk:st,[s*i*.028,-i*.05,0],[0,0,-s*(.35+i*.2)],[1,.8,1.1]);p.a(SP(.02,8,6),gd,[s*.02,.09,0]);part(p,BONE.CHE,s*.215,.15,0)}
   return g}
- let cap=null;function captain(dt){if(!live()){if(cap){scene.remove(cap.g);cap=null}return}if(!cap){dressOne('p_gunnar');cap=zombieModel('p_gunnar');Object.assign(cap,{type:'folk',T:{size:1,hp:1},hp:1,max:1,bar:{visible:true},hit:0,fk:0,fs:0,stun:0,hitCd:1,kv:[0,0],die:0,dead:0,act:null,p:cap.g.position,ry:BAR[2]});cap.g.scale.setScalar(1.22);cap.g.position.set(CAP[0],0,CAP[1]);scene.add(cap.g);cap.arm=plate();cap.g.add(cap.arm)}
+ let cap=null;function captain(dt){if(!live()){if(cap){scene.remove(cap.g);cap=null}return}if(!cap){dressOne('folk');cap=zombieModel('folk');Object.assign(cap,{type:'folk',T:{size:1,hp:1},hp:1,max:1,bar:{visible:true},hit:0,fk:0,fs:0,stun:0,hitCd:1,kv:[0,0],die:0,dead:0,act:null,p:cap.g.position,ry:BAR[2]});cap.g.scale.setScalar(1.22);cap.g.position.set(CAP[0],0,CAP[1]);scene.add(cap.g);cap.arm=plate();cap.g.add(cap.arm)}
   const d=hypot(h.x-CAP[0],h.z-CAP[1]),to=d<9&&!S.up?cl(wr(atan2(h.x-CAP[0],h.z-CAP[1])-BAR[2]),-1.1,1.1)+BAR[2]:BAR[2];cap.ry+=wr(to-cap.ry)*min(1,dt*4);cap.g.rotation.y=cap.ry;foeAnim(cap,dt,{on:true});for(const p of cap.arm.children)if(p.bone!==undefined){boneAt(cap,p.bone,p.position);cap.g.worldToLocal(p.position);p.position.add(p.off)}}
  // ---- where the king stands
  function spot(){if(!live()||S.room)return'';if(S.up){if(h.y<4.6)return'';for(let i=0;i<4;i++)if(cats[i].g&&flat(cats[i],h.x,h.z)<2)return'cat'+i;return''}if(h.y>2)return'';
