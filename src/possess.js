@@ -183,15 +183,16 @@ export function makeShade({king,rig,far,own=false}){
     const g=king.back;g.scale.setScalar(.86/BS);const k=1-sm(((S.vk||0)-.42)/.5);g.position.z+=.015*k;g.position.y-=.05*k;king.belt.visible=false;king.bow.g.scale.multiplyScalar(.86/BS)}
   // ---- the scenes were made for the long sword of the king. Her blades are short, so she steps in until the steel is where the scene wants it: the body goes along the ground, the hands up and down,
   // and to a foe who lies she sinks on her knees
-  const DOWN=[{at:1.125,from:.84,till:1.78,out:.3}],nd_=V(),nb=V(),np=V(),nt=V(),ne=V(),nf=[V(),V()],nq=[QT(),QT()];
+  const DOWN=[{at:1.125,from:.84,till:1.78,out:.3}],nd_=V(),nh=V(),nb=V(),np=V(),nt=V(),ne=V(),nf=[V(),V()],nq=[QT(),QT()];
   function stepIn(S){const c_=S.cine,D=c_&&c_.D,G=c_&&c_.rag,lies=!!c_&&c_.kind==='verdict',l=lies?DOWN:D&&D.hits;if(!l||D.gun||(lies?!G||!G.P:!c_.tl)){nd_.set(0,0,0);return}
     let k=0,H=null;for(const q of l){const v=sm((c_.t-q.from)/(q.at-.02-q.from))*(1-sm((c_.t-q.till)/(q.out||.18)));if(v>k){k=v;H=q}}if(k<.001)return;
     // whoever already hangs on the blade goes with it
     if(lies||!(G&&G.pin)){if(lies)nd_.fromArray(G.P[1]);else nd_.copy(c_.tl);nb.set(0,0,1).applyQuaternion(Q[SIDE[1].sw]);nd_.applyMatrix4(gi).sub(P[SIDE[1].sw]).addScaledVector(nb,-GRIP);const h=hypot(nd_.x,nd_.z);if(h>1){nd_.x/=h;nd_.z/=h}nd_.y=cl(nd_.y,-1,1)}
     /* to the heart of a giant she goes up with the blow */const rise=H.up||c_.s>3;np.copy(nd_).multiplyScalar(k);let y=rise?0:cl(np.y,-.75,.40);if(!rise)np.y=max(-.42,min(0,y+.22));y-=rise?0:np.y;
+    /* a foe she holds by the neck goes wherever she goes: after him she would never come to an end. Only the hand with the blade reaches out */const held=c_.toHand>.5&&!c_.free;if(held){nh.copy(nd_).multiplyScalar(k);y=nh.y;np.set(0,0,0)}
     SIDE.forEach((e,i)=>{nf[i].copy(P[e.ft]);nq[i].copy(Q[e.ft])});for(const q of P)q.add(np);
     if(!rise&&np.y<0)SIDE.forEach((e,i)=>{nf[i].x+=np.x;nf[i].z+=np.z;O.leg(i,nf[i],ne.set(e.s*.45,.1,1).applyQuaternion(Q[B.hips]));Q[e.ft].copy(nq[i]);place(e.toe)});
-    if(abs(y)>.004)SIDE.forEach((e,i)=>{if(!i&&hs[0]>.5)return;nb.set(0,0,1).applyQuaternion(Q[e.sw]);nt.copy(P[e.ha]);nt.y+=y;ne.copy(P[e.fa]).sub(P[e.ua]).normalize();/* at once and without a trace: the springs of the hand know nothing of this step */const t0=thv[i],f0=O.fin[i];nf[i].copy(ep[i]);hand(i,nt,ne,nb,1,tws[i]);thv[i]=t0;O.fin[i]=f0;ep[i].copy(nf[i]);O.pads(i);belt(i)})}
+    if(held||abs(y)>.004)SIDE.forEach((e,i)=>{if(!i&&(held||hs[0]>.5))return;nb.set(0,0,1).applyQuaternion(Q[e.sw]);nt.copy(P[e.ha]);nt.y+=y;if(held){nt.x+=nh.x;nt.z+=nh.z}ne.copy(P[e.fa]).sub(P[e.ua]).normalize();/* at once and without a trace: the springs of the hand know nothing of this step */const t0=thv[i],f0=O.fin[i];nf[i].copy(ep[i]);hand(i,nt,ne,nb,1,tws[i]);thv[i]=t0;O.fin[i]=f0;ep[i].copy(nf[i]);O.pads(i);belt(i)})}
   // in a scene of her own a part of her stands exactly where the scene has it (the palms on the ground, the sole on the dagger), and a blade may be out of her hand
   const hb=(l,o)=>{o.set(0,0,0);for(const i of l)o.addScaledVector(P[i],1/l.length);return o.applyMatrix4(gm)};
   function own_(S){const c_=S.cine;if(!c_)return;c_.hb=hb;const p=c_.pull;if(p&&p.k>0){hb(p.b,nd_).applyMatrix4(gi);np.copy(p.p).applyMatrix4(gi).sub(nd_).multiplyScalar(p.k);for(const q of P)q.add(np)}
