@@ -51,11 +51,14 @@ export const dressLady=S=>ready||(ready=(async()=>{await MeshoptDecoder.ready;TH
 // ---- one body: bones, the meshes of three distances and the ways to put a hand, a foot, a lock of hair in its place. The woman by the throne and the one the king plays share all of it
 export function makeBody(parent,{scale=1,far=()=>[4.5,11],hung=()=>{}}={}){
   const g=new THREE.Group();g.scale.setScalar(scale);parent.add(g);const bones=N.map((n,i)=>{const b=new THREE.Bone();b.position.copy(J[i]);g.add(b);return b}),Q=N.map(()=>QT()),P=J.map(p=>p.clone()),mat=stuff();let L=[],off=false,wide=1,HM=null;
-  const q0=QT(),d=V(),pl=V(),v1=V(),kp=V();
+  const q0=QT(),d=V(),pl=V(),v1=V(),kp=V(),v2=V(),v3=V(),kf=V(),kq=V();
   const place=i=>{const p=PAR[i];P[i].copy(OFF[i]).applyQuaternion(Q[p]).add(P[p])},bend=(i,a,b,c)=>{Q[i].copy(Q[PAR[i]]).multiply(qe(q0,a,b,c));place(i)};
   // two bones reach for a point, the joint between them looks at the pole
   const reach=(a,b,c,a0,b0,l1,l2,to,pole)=>{d.copy(to).sub(P[a]);const r=d.length()||1e-4,D=max(abs(l1-l2)+.02,min(r,(l1+l2)*.997));d.multiplyScalar(1/r);const ca=cl((l1*l1+D*D-l2*l2)/(2*l1*D),-1,1),sa=sqrt(1-ca*ca);pl.copy(pole).addScaledVector(d,-pole.dot(d));if(pl.lengthSq()<1e-6)pl.set(0,0,1).addScaledVector(d,-d.z);pl.normalize();P[b].copy(P[a]).addScaledVector(d,l1*ca).addScaledVector(pl,l1*sa);P[c].copy(P[a]).addScaledVector(d,D);look(Q[a],v1.copy(P[b]).sub(P[a]),pl).multiply(a0);look(Q[b],v1.copy(P[c]).sub(P[b]),pl).multiply(b0)};
-  const O={g,P,Q,bones,mat,place,bend,reach,scale,arm:(i,to,pole)=>{const e=SIDE[i];reach(e.ua,e.fa,e.ha,e.ua0,e.fa0,e.a1,e.a2,to,pole)},leg:(i,to,pole)=>{const e=SIDE[i];reach(e.th,e.sh,e.ft,e.th0,e.sh0,e.l1,e.l2,to,pole)},
+  const O={g,P,Q,bones,mat,place,bend,reach,scale,arm:(i,to,pole)=>{const e=SIDE[i];reach(e.ua,e.fa,e.ha,e.ua0,e.fa0,e.a1,e.a2,to,pole)},leg:(i,to,pole)=>{const e=SIDE[i];
+      // a knee bends one way only: its front is the front of the hips, swung along with the thigh. Whatever the pose asks for, the knee does not leave that side
+      v2.copy(to).sub(P[e.th]).normalize();v3.set(0,-1,0).applyQuaternion(Q[B.hips]);kf.set(0,0,1).applyQuaternion(Q[B.hips]).applyQuaternion(q0.setFromUnitVectors(v3,v2));kq.copy(pole).addScaledVector(v2,-pole.dot(v2));if(kq.lengthSq()>1e-6)kq.normalize();const k=kq.dot(kf);if(k<.8)kq.addScaledVector(kf,(.8-k)*2.2).normalize();pole=kq;
+      reach(e.th,e.sh,e.ft,e.th0,e.sh0,e.l1,e.l2,to,pole)},
     // the plates of the shoulder ride on the arm, each by its own share
     pads(i){const e=SIDE[i];Q[e.pau].copy(Q[e.cla]).slerp(Q[e.ua],.36);place(e.pau);Q[e.pa2].copy(Q[e.cla]).slerp(Q[e.ua],.72);place(e.pa2)},
     // how far the fingers of each hand are open: 0 a closed grip, 1 a flat palm
