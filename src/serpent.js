@@ -2,7 +2,7 @@
 // veins, diving through the mountain and leaping out of it. At the last door it circles a grove of basalt pillars:
 // it rears, then lunges in a straight line. Lure it into a pillar and it lies stunned. Three times, and it turns to
 // stone; its fang is the key to the last door, and behind the door lies the letter Sigrid never sent.
-import * as THREE from 'three';
+import * as THREE from 'three';import {Lamp} from './lamps.js';
 import {rockTex,rockN} from './world.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},rnd=(a,b)=>a+Math.random()*(b-a),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),{sin,cos,hypot,PI,min,max,abs}=Math;
 const C=[-300,770],N=44,SP=1.6,R0=2.25;
@@ -35,7 +35,7 @@ export function makeSerpent(X){const {S,hero,scene,FX,fx,ISL}=X,H=(x,z)=>ISL.H(x
  const fangs=[];for(const q of[-1,1]){const f=mk(new THREE.ConeGeometry(.2,1.5,6),bone,[q*.62,-.55,3.35],null,[PI,0,0]);head.add(f);fangs.push(f);for(const k of[.25,.45])head.add(mk(new THREE.ConeGeometry(.09,.55,5),bone,[q*k*1.7,-.3,2.7+k],null,[PI,0,0]))}
  const jaw=new THREE.Group();jaw.position.set(0,-.25,-.2);head.add(jaw);jaw.add(mk(new THREE.BoxGeometry(1.8,.5,3.4),hm,[0,-.2,2.1],null,[-.05,0,0]));for(const q of[-1,1])jaw.add(mk(new THREE.ConeGeometry(.13,.7,5),bone,[q*.7,.2,3.4],null,[0,0,0]));
  const throat=mk(new THREE.SphereGeometry(.85,14,10),new THREE.MeshBasicMaterial({color:0xffb040,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}),[0,-.15,1.4],[1,.6,1.6]);throat.castShadow=false;head.add(throat);
- const lamp=new THREE.PointLight(0xff6020,0,38,1.5);lamp.position.set(0,.5,2);head.add(lamp);
+ const lamp=new Lamp(0xff6020,0,38,1.5);lamp.position.set(0,.5,2);head.add(lamp);
  // ---- the pillars of the grove, the vein that leads there, the door, the fang
  const colG=new THREE.CylinderGeometry(1,1.12,1,6);colG.translate(0,.5,0);const colM=new THREE.MeshStandardMaterial({color:0x68666c,map:rockTex,normalMap:rockN,roughness:.95,flatShading:true});
  let marks=[],cols=[],shards=[],pools=[],globs=[],built=false,vein=null,door=null,fangO=null,letter=null;
@@ -54,7 +54,7 @@ export function makeSerpent(X){const {S,hero,scene,FX,fx,ISL}=X,H=(x,z)=>ISL.H(x
   for(const q of[-1,1])d.add(mk(new THREE.BoxGeometry(1.3,7,1.3),colM,[q*2.6,3.5,0]));d.add(mk(new THREE.BoxGeometry(6.8,1.2,1.6),colM,[0,7.4,0]));
   const slab=mk(new THREE.BoxGeometry(4,6.2,.5),new THREE.MeshStandardMaterial({color:0x3a3230,roughness:.5,metalness:.6}),[0,3.1,0]);d.add(slab);const key=mk(new THREE.ConeGeometry(.22,1.1,5),new THREE.MeshBasicMaterial({color:0xff7a2a}),[0,3.2,.27],null,[PI,0,0]);slab.add(key);key.position.set(0,.1,.27);
   const nook=mk(new THREE.BoxGeometry(3.8,6,3),new THREE.MeshBasicMaterial({color:0x0a0606}),[0,3.05,-1.6]);d.add(nook);const st=mk(new THREE.BoxGeometry(1.2,.9,.9),colM,[0,.45,-2.2]);d.add(st);
-  letter=mk(new THREE.PlaneGeometry(.6,.8),new THREE.MeshBasicMaterial({color:0xe8dcc0,side:THREE.DoubleSide}),[0,.92,-2.2],null,[-PI/2,0,.3]);d.add(letter);const glow=new THREE.PointLight(0xffb060,0,9,1.6);glow.position.set(0,2,-1.6);d.add(glow);
+  letter=mk(new THREE.PlaneGeometry(.6,.8),new THREE.MeshBasicMaterial({color:0xe8dcc0,side:THREE.DoubleSide}),[0,.92,-2.2],null,[-PI/2,0,.3]);d.add(letter);const glow=new Lamp(0xffb060,0,9,1.6);glow.position.set(0,2,-1.6);d.add(glow);
   door={g:d,slab,key,glow,open:S.letter?1:0,t:0};slab.position.y=3.1-6.5*door.open;
   fangO=mk(new THREE.ConeGeometry(.26,1.9,6),bone,[0,0,0]);fangO.visible=false;scene.add(fangO)}
  // ---- hurting the king

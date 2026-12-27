@@ -2,7 +2,7 @@
 // tale.js hands the story over here after the fight for Solvik; every scene is a step of its own (S.tale0 20..25), so a saved game goes on from it.
 // The stage at the top (films, lamps, black screen, things that are cleared away) serves act six as well.
 import {foley,cry} from './foley.js';
-import * as THREE from 'three';
+import * as THREE from 'three';import {Lamp} from './lamps.js';
 import {foeAnim} from './foes.js';
 import {goal,goalStep,noGoal} from './goal.js';
 import {palisade} from './fort.js';
@@ -25,7 +25,7 @@ export function withActs(T,X,A,acts){const {S}=X;let on=null;const go=n=>{for(co
 export function makeStage(X,A){const {S,hero,scene,cam,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z),v=V(),w=V();let film=null,things=[],later=[],lamps=null,blk=null;
  const st={H,get film(){return film},
   put(o){scene.add(o);things.push(o);return o},
-  lamp(i){if(!lamps)lamps=[0,1].map(()=>{const l=new THREE.PointLight(0xff8a3a,0,18,1.6);scene.add(l);return l});return lamps[i]},
+  lamp(i){if(!lamps)lamps=[0,1].map(()=>{const l=new Lamp(0xff8a3a,0,18,1.6);scene.add(l);return l});return lamps[i]},
   light(i,x,y,z,c,k,d=18){const l=st.lamp(i);l.position.set(x,y,z);l.color.setHex(c);l.intensity=k;l.distance=d},
   dark(){if(lamps)for(const l of lamps)l.intensity=0},
   black(on,s=.4){if(!blk){blk=document.createElement('div');blk.id='actblk';blk.style.cssText='position:fixed;inset:0;background:#000;z-index:4;pointer-events:none;opacity:0';document.body.appendChild(blk);void blk.offsetWidth}blk.style.transition=`opacity ${s}s`;blk.style.opacity=on?1:0},

@@ -1,6 +1,6 @@
 // ===== the hall in the old cave: a round crypt that roots have held for twenty years, black armour chained to a stone
 // seat, a shaft of moonlight through the broken vault. A dying man crawls to it, the chains let go one by one, and the armour takes him
-import * as THREE from 'three';
+import * as THREE from 'three';import {Lamp} from './lamps.js';
 import {zombieModel,foeAnim,boneAt,BONE} from './foes.js';
 import {Kit,B,C,T,planar,stoneTex,stoneN,rockTex,rockN,woodTex,woodB,metalTex,metalN,flameG,flameM} from './world.js';
 import {makeTrail} from './blood.js';
@@ -28,8 +28,8 @@ export function makeOath(X,o_={}){const {scene,cam,fx}=X,O=V(-2100,620,-2060),g=
  // ---- what fell when the vault broke, and the moonlight that comes in after it
  {const f=new Kit(),fr=new Kit();for(let i=0;i<26;i++){const a=rr(0,6.28),r=Math.sqrt(rn())*2.1,q=rr(.16,.5);if(sin(a)*r+3.1-q*.9<1.7)continue;(i%3?f:fr).a(B(q*1.5,q*.8,q*1.1),[0x4e4a48,0x5a5552,0x413e3e][i%3],[sin(a)*r+3.1,q*.3,cos(a)*r+4.0],[rr(-.4,.4),rr(0,3),rr(-.4,.4)])}for(const [K_,m] of[[f,wallM],[fr,rockM]]){const o=new THREE.Mesh(planar(K_.geo(),.34),m);o.castShadow=o.receiveShadow=true;g.add(o)}}
  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.75,2.3,9.4,28,1,true),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{t:{value:0},k:{value:1}},vertexShader:'varying vec2 u;varying float f;void main(){u=uv;vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);f=abs(dot(n,normalize(p.xyz)));gl_Position=projectionMatrix*p;}',fragmentShader:'uniform float t,k;varying vec2 u;varying float f;void main(){float s=.75+.25*sin(u.x*50.+sin(t*.4+u.x*19.)*2.);gl_FragColor=vec4(vec3(.5,.66,1.)*pow(f,2.2)*s*(.05+.24*u.y*u.y)*k*(.94+.06*sin(t*.9)),1.);\n#include <colorspace_fragment>\n}'}));beam.position.set(0,4.6,2.2);beam.rotation.x=.12;beam.frustumCulled=false;g.add(beam);
- const shaft=new THREE.SpotLight(0x9ab8ff,340,16,.34,.7,1.5);shaft.position.set(0,9.4,3);shaft.target.position.set(0,0,1.6);g.add(shaft,shaft.target);
- const cold=new THREE.PointLight(0x7a8cff,20,12,1.5);cold.position.set(2.4,4.6,-6.4);g.add(cold);const warm=new THREE.PointLight(0xffa060,14,9,1.5);warm.position.set(-2.2,2.6,-2.4);g.add(warm);const eye=new THREE.PointLight(0xff1a08,0,8,1.6);g.add(eye);
+ const shaft=/* a real spotlight would make the video card build everything anew */new Lamp(0x9ab8ff,74,8,1.5);shaft.position.set(0,3.6,2);g.add(shaft);
+ const cold=new Lamp(0x7a8cff,20,12,1.5);cold.position.set(2.4,4.6,-6.4);g.add(cold);const warm=new Lamp(0xffa060,14,9,1.5);warm.position.set(-2.2,2.6,-2.4);g.add(warm);const eye=new Lamp(0xff1a08,0,8,1.6);g.add(eye);
  // ---- black candles that light up by themselves, one after another
  const cn=new Kit(),cs=[];for(let i=0;i<16;i++){const q=i%2?1:-1,j=i>>1,x=q*(1.75+j*.28+rr(-.06,.06)),z=SEAT+1.5+j*.62+rr(-.1,.1)-(j>5?1.2:0),h=rr(.14,.42);cn.a(C(.04,.05,h,8),0x1c1614,[x,h/2+.03,z]).a(C(.1,.12,.03,10),0x1c1614,[x,.05,z]);const f=new THREE.Mesh(flameG,flameM);f.position.set(x,h+.03,z);f.scale.setScalar(.001);f.renderOrder=4;f.frustumCulled=false;g.add(f);cs.push({f,at:3+j*1.05+rr(0,.3),s:rr(.15,.2)})}g.add(new THREE.Mesh(cn.geo(),std({roughness:.6})));
  // ---- the armour on the seat
@@ -65,7 +65,7 @@ export function makeOath(X,o_={}){const {scene,cam,fx}=X,O=V(-2100,620,-2060),g=
    if(me.g.visible){const a=sm((t-9.2)/1.5),r=sm((t-10.6)/1.3);me.cp=a<.02?{prone:{u:sp>.1?1:.4}}:{w:1,kneel:1,ax:[-.5-1.25*r,-.35],az:[-.1,.2],el:[-.7+.4*r,-.6],tilt:.55-.45*r,hx:.35-.75*r,jaw:.15};if(a>=.02&&a<1)me.g.position.y=O.y+.03;foeAnim(me,dt,{})}
    rig.update({look:null,dt,speed:0,yaw:0,S:f,time:performance.now()/1000});if(f.sit){K.head.rotation.x+=.34;K.head.rotation.y*=.3}else{const h=1-sm((t-22.8)/1.7)*.92-sm((t-25)/2)*.08;K.head.rotation.x+=.42*h-.16*(1-h);if(t>21.6){K.head.rotation.x*=h;K.head.rotation.y=.12*(1-h)+K.head.rotation.y*h;K.head.rotation.z*=h}}K.g.updateMatrixWorld();K.dress(0);K.g.updateMatrixWorld();K.wave&&K.wave(performance.now()/1000,0,dt,O.y+.05);if(K.sword){K.sword.visible=false}
    chains(dt);for(const c of cs){const u=cl((t-c.at)*2.2);c.f.scale.setScalar(max(.001,c.s*u*(1+.1*sin(t*9+c.at*7))))}
-   const lit=cs.filter(c=>t>c.at).length/cs.length;warm.intensity=4+26*lit+2*sin(t*11);warm.position.x=-2.2+(t>24?1.2:0);cold.intensity=t>16.6?34:20;shaft.intensity=340*(.95+.05*sin(t*.9));if(black){warm.intensity=0;if(t-beat>.82){beat=t;X.beep(44,.3,'sine',.42,.6);X.beep(40,.26,'sine',.26,.55)}}
+   const lit=cs.filter(c=>t>c.at).length/cs.length;warm.intensity=4+26*lit+2*sin(t*11);warm.position.x=-2.2+(t>24?1.2:0);cold.intensity=t>16.6?34:20;shaft.intensity=74*(.95+.05*sin(t*.9));if(black){warm.intensity=0;if(t-beat>.82){beat=t;X.beep(44,.3,'sine',.42,.6);X.beep(40,.26,'sine',.26,.55)}}
    eye.position.set(.11,2.03,-2.6);eye.intensity=t>24.2?.3+1.1*Math.exp(-(t-24.2)*2)+.03*sin(t*5):0;if(t>24.2&&random()<dt*9)fx.push({o:X.puff(V(O.x+rnd(-.16,.16),O.y+2.25,O.z-3.12),0x2a2222,rnd(.12,.26),.3),t:rnd(1,1.8),s:.6,mat:1,v:V(rnd(-.15,.15),rnd(.5,1),rnd(-.1,.2))});
    if(t>14.2&&t<20.6&&random()<dt*16)smoke(1,.1,1.7);
    const a=eg.attributes.position;for(let i=0;i<N;i++){let y=a.getY(i)-dt*(.35+.2*(i%3));if(y<0)y=9;a.setY(i,y);a.setX(i,a.getX(i)+sin(t+i)*dt*.12)}a.needsUpdate=true;return t<32.5},
