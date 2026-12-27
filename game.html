@@ -663,7 +663,7 @@ BOOT(.03);
 <script>
 // the game is fetched here, so that the progress is real
 window.ISLEV='f8f20530c2';window.ISLEN=6411064;
-(async()=>{const V='6ce25cc948',ALL=9029560,DV='a74efd5130',DALL=55248424,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const V='64147b8ec8',ALL=9030265,DV='a74efd5130',DALL=55248424,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const cfg=add('config.js?v='+Math.floor(Date.now()/3e5)).catch(()=>{});
 const names=[[.08,'Меч входит в горн'],[.3,'Огонь лижет сталь'],[.52,'Руны пробуждаются']];
 // a silent line for 20 seconds counts as a break
@@ -675,7 +675,7 @@ async function one(i){for(let k=0;k<3;k++)try{return await bring(i)}catch(e){con
 // an iPhone or iPad (every browser there is Safari inside) or a phone with little memory: a copy of 64 MB held in the page as well as by the browser
 // closes the tab. There the browser takes the files itself, one after the other, and the bar only moves with the time
 const lite=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1||(navigator.deviceMemory||8)<=4;
-let tick=0;if(lite){const t0=performance.now();tick=setInterval(()=>{const p=.04+.66*(1-Math.exp(-(performance.now()-t0)/2e4));BOOT(p,(names.filter(q=>q[0]<=p).pop()||[])[1])},250)}
+window.BK_TIGHT=lite;let tick=0;if(lite){const t0=performance.now();tick=setInterval(()=>{const p=.04+.66*(1-Math.exp(-(performance.now()-t0)/2e4));BOOT(p,(names.filter(q=>q[0]<=p).pop()||[])[1])},250)}
 const blobs=location.protocol!=='file:'&&!lite?await Promise.all([0,1].map(one)):[null,null];
 await cfg;await window.__T;for(let i=0;i<2;i++){try{if(!blobs[i])throw 0;const u=URL.createObjectURL(blobs[i]);blobs[i]=null;await add(u);URL.revokeObjectURL(u)}
 catch(e){let ok=false;for(let k=0;k<3&&!ok;k++)try{await add(F[i][0]+(k?'&r='+k:''));ok=true}catch(x){if(k<2)await wait(1500*(k+1))}if(!ok){clearInterval(tick);BOOT.fail('Не удалось скачать игру. Проверь интернет и попробуй ещё раз.');return}}}clearInterval(tick);})();
