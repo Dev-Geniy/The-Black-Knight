@@ -16,7 +16,7 @@ def piece(name,k=1.0,h=.004):
 nz=lambda v:np.asarray(v,float)/np.linalg.norm(v)
 def face(n,up=(0,1,0)):z=nz(n);y=np.array(up,float);y=nz(y-z*(y@z));return np.stack([np.cross(y,z),y,z],1)
 def along(a,b,n):y=nz(np.array(a,float)-np.array(b,float));n=np.array(n,float);z=nz(n-y*(n@y));return np.stack([np.cross(y,z),y,z],1)
-STEEL=clay.BLACK;CLOTH=27
+STEEL=clay.BLACK;CLOTH=30# smoother than the lady's cloth (27)
 def rivets(f,pts,b,r=.0046):
     for p in pts:f.ell(p,(r,r,r),STEEL,ED,b,layer='riv',k=0)
 def light(f,pts,r,b,g=1.9):# a glowing line sunk into the plate
