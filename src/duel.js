@@ -36,7 +36,8 @@ const FCH=['f1','f2','f3'],PW={blade:'lunge',fire:'ring',stone:'skin'},DASH={T:.
 export const LOOK=.14;// this long before the blow lands he can no longer turn after the other one
 export const attack=k=>!!MOVES[k]&&k!=='skin';
 export const LOCK={T:1.7,step:.13};// two blades caught in each other: how long, and what one push is worth
-export function makeFight(wa,wb,rnd=Math.random){const F={t:0,state:'fight',left:ROUND,win:-1,wins:[0,0],round:0,ev:[],arrows:[],fires:[],men:[wa,wb].map((w,i)=>({i,way:w,W:WAYS[w],id:0}))};
+// boost: [for A, for B], each a function that gives back his WAYS entry made stronger (career skills, skills.js); left out, both are as in WAYS
+export function makeFight(wa,wb,rnd=Math.random,boost=[]){const F={t:0,state:'fight',left:ROUND,win:-1,wins:[0,0],round:0,ev:[],arrows:[],fires:[],men:[wa,wb].map((w,i)=>({i,way:w,W:boost[i]?boost[i](WAYS[w]):WAYS[w],id:0}))};
  const say=(k,o)=>F.ev.push({k,...o});
  F.start=()=>{F.t=0;F.left=ROUND;F.state='fight';F.win=-1;F.round++;F.arrows=[];F.fires=[];F.lock=null;F.men.forEach((m,i)=>Object.assign(m,{x:0,z:i?-3:3,yaw:i?0:PI,hp:m.W.hp,max:m.W.hp,st:100,sd:0,pow:min(50,m.pow||0),arrows:m.W.arrows,act:'',at:0,id:m.id+1,dx:0,dz:0,vx:0,vz:0,stun:0,imm:0,row:0,rowT:0,ch:0,chT:0,want:'',wantT:0,block:false,bt:9,pc:0,sword:true,sx:0,sz:0,sT:0,burn:0,skin:0,sharp:0,edge:0,wb:false,weak:0,run:0,done:false,done2:false,ans:0}))};
  const foe=m=>F.men[1-m.i],dir=(a,b)=>atan2(b.x-a.x,b.z-a.z),far=(a,b)=>hypot(b.x-a.x,b.z-a.z);
@@ -46,13 +47,13 @@ export function makeFight(wa,wb,rnd=Math.random){const F={t:0,state:'fight',left
  const daze=(m,s,hard)=>{if(m.skin>0||m.imm>0||(m.act==='heavy'||m.act==='ram')&&m.way==='stone'&&!hard)return false;m.row=m.rowT>0?m.row+1:1;m.rowT=1.3;m.stun=s;m.act='';m.block=false;m.want='';if(m.row>2||s>.5){m.imm=s+1.4;m.row=0}return true};
  // the last will: his power gathers faster when little life is left
  const will=m=>m.hp<m.max*.25?1.5:1;
- const hurt=(m,by,n,k,a,o={})=>{if(m.skin>0)n*=.6;if(m.imm>0)n*=.8;m.hp=max(0,m.hp-n);m.pow=min(100,m.pow+n*.65*will(m));if(by)by.pow=min(100,by.pow+n*.95*will(by));say('hit',{who:m.i,move:k,n,a,...o})};
+ const hurt=(m,by,n,k,a,o={})=>{if(m.skin>0)n*=.6;if(m.imm>0)n*=.8;m.hp=max(0,m.hp-n);m.pow=min(100,m.pow+n*.65*will(m)*(m.W.gain||1));if(by)by.pow=min(100,by.pow+n*.95*will(by)*(by.W.gain||1));say('hit',{who:m.i,move:k,n,a,...o})};
  // what comes of a blow that has reached him: caught in time, taken on the blade, or let through
  function meet(m,by,k,M,a){if(m.act==='dash'&&m.at>DASH.from&&m.at<DASH.to){const late=m.at<.15;if(late){/* gone at the last moment: breath comes back and the answer is stronger */m.st=min(100,m.st+16);m.pow=min(100,m.pow+10);m.edge=1.3}say('miss',{who:m.i,move:k,late});return 'miss'}
   const back=abs(wrap(a+PI-m.yaw))>1.5;
   // a kick goes under the blade: he who hides behind it is thrown open
   if(k==='kick'&&m.block&&!back){m.st=max(4,m.st-24);m.sd=.8;hurt(m,by,M.dmg,k,a);daze(m,.5,1);m.vx+=sin(a)*M.push*4;m.vz+=cos(a)*M.push*4;by.edge=1.2;say('open',{who:m.i,a});return}const rip=k!=='shoot'&&k!=='ring'&&(by.sharp>0||by.edge>0);let n=M.dmg*(rip?by.sharp>0?1.5:1.25:1);if(rip)by.sharp=by.edge=0;
-  if(m.block&&!back){if(m.sword&&m.bt<.17){m.st=min(100,m.st+18);m.pow=min(100,m.pow+14);if(m.way==='blade')m.sharp=2.5;else m.edge=1.5;if(k!=='shoot')m.ans=1;say('parry',{who:m.i,move:k,a});if(k!=='shoot'){if(daze(by,.8,1)&&M.big&&k!=='lunge')lose(by)}return 'parry'}
+  if(m.block&&!back){if(m.sword&&m.bt<(m.W.parry||.17)){m.st=min(100,m.st+18);m.pow=min(100,m.pow+14);if(m.way==='blade')m.sharp=2.5;else m.edge=1.5;if(k!=='shoot')m.ans=1;say('parry',{who:m.i,move:k,a});if(k!=='shoot'){if(daze(by,.8,1)&&M.big&&k!=='lunge')lose(by)}return 'parry'}
    if(k!=='shoot'&&k!=='ring')by.held=true;/* a blade that was met comes back slower: he who blocks gets his turn */m.st-=M.guard*m.W.guard*(m.sword?1:1.5);m.sd=.8;hurt(m,null,n*(m.sword?.14:.55),k,a,{blocked:1});if(m.st<=0){m.st=12;daze(m,.9,1);lose(m);say('break',{who:m.i,a})}return}
   hurt(m,by,n,k,a,{rip});if(by.way==='fire'&&(k==='heavy'||k==='shoot'||k==='sweep'||k==='leap'))m.burn=max(m.burn,k==='heavy'?2.5:2);if(daze(m,M.stun||.25)&&M.push){m.vx+=sin(a)*M.push*5;m.vz+=cos(a)*M.push*5}}
  function land(m,k){const M=MOVES[k],o=foe(m),a=dir(m,o),d=far(m,o);if(k in FRESH)say('blow',{who:m.i,move:k,two:m.done2});
@@ -67,7 +68,7 @@ export function makeFight(wa,wb,rnd=Math.random){const F={t:0,state:'fight',left
  function man(m,I,dt){const o=foe(m),a=dir(m,o),d=far(m,o);
   for(const k of['imm','skin','sharp','ans','rowT','chT','pc','sd','wantT','edge','weak'])m[k]=max(0,m[k]-dt);if(m.burn>0){m.burn-=dt;m.hp=max(0,m.hp-2.4*dt)}
   if(!m.sword&&((m.sT-=dt)<=0||hypot(m.x-m.sx,m.z-m.sz)<1.1&&m.stun<=0&&!m.act&&m.sT<9.3)){m.sword=true;say('pick',{who:m.i})}
-  if(m.sd<=0)m.st=min(100,m.st+(m.block?9:27)*dt);
+  if(m.sd<=0)m.st=min(100,m.st+(m.block?9:27)*(m.W.breath||1)*dt);
   let vx=0,vz=0,turn=0;
   // what was pressed a moment too early is kept for a moment
   for(const k of['hit','heavy','dash','shoot','power','kick'])if(I[k]){m.want=k;m.wantT=.28}if(m.wantT<=0)m.want='';
@@ -78,7 +79,7 @@ export function makeFight(wa,wb,rnd=Math.random){const F={t:0,state:'fight',left
    // a heavy blow may be only shown: the block pressed early takes it back
    if((m.act==='heavy'||m.act==='fheavy')&&m.at>.08&&m.at<M.hit*.58&&I.block&&!m.wb){m.act='';m.at=0;m.st=max(0,m.st-4);free=true;say('feint',{who:m.i})}if(M){const t=m.at;if(t>M.hit+.2&&(m.want==='dash'||I.block))free=true;if(t>M.hit+(m.held?.34:.17)&&(m.want==='hit'||m.want==='heavy'&&m.ch>1&&m.sword)&&LIGHT.test(m.act)&&m.ch)free=true}
    if(free){const w=m.want,C=m.sword?m.W.chain:FCH;
-    if(w==='dash'&&m.st>=DASH.cost*.6){begin(m,'dash');m.st=max(0,m.st-DASH.cost);const l=hypot(I.mx,I.mz);[m.dx,m.dz]=l>.2?[I.mx/l,I.mz/l]:[-sin(a),-cos(a)]}
+    if(w==='dash'&&m.st>=DASH.cost*(m.W.dash||1)*.6){begin(m,'dash');m.st=max(0,m.st-DASH.cost*(m.W.dash||1));const l=hypot(I.mx,I.mz);[m.dx,m.dz]=l>.2?[I.mx/l,I.mz/l]:[-sin(a),-cos(a)]}
     else if(w==='power'&&m.pow>=100&&(m.sword||m.way!=='blade')){m.pow=0;begin(m,PW[m.way])}
     else if(w==='shoot'&&m.arrows>0){m.arrows--;begin(m,'shoot')}
     else if(w==='kick'&&m.st>8)begin(m,'kick');
