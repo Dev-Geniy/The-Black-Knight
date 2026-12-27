@@ -135,7 +135,7 @@ export function makeStand(O,W={}){const {P,Q,place,bend}=O,POSE_=W.pose||POSE,ST
     bend(B.spine,-.075+.012*br+.09*bow.x+ln.x*.5,T*.45,-h*.17);bend(B.chest,-.045-.018*br+.10*bow.x+ln.x*.6,T*.55,-h*.115);const sum=T+hy.x;
     const Y=yaw.x+hy.x-sum,nod=bow.x*.30;bend(B.neck,.06+pit.x*.35-.10*bow.x+nod*.6,Y*.42,h*.045+kt.x*.5+.02*sin(t*.5));bend(B.head,-.01+pit.x*.6-.06*bow.x+nod*.7+.006*br2,Y*.56,h*.035+kt.x*.7-Y*.06);bend(B.jaw,0,0,0);
     // ---- eyes and lids
-    const shut=bl>0?sm(1-abs(bl-.1)/.1):0;for(const e of SIDE){bend(e.ey,ep*.8,ey*.8,0);bend(e.lid,mix(.10+cl(ep,-.1,.25)*.3+.02*bow.x,.74,shut),0,0)}
+    const shut=bl>0?sm(1-abs(bl-.1)/.1):0;for(const e of SIDE){bend(e.ey,ep*.8,ey*.8,0);bend(e.lid,mix(.10+cl(ep,-.1,.25)*.3+.02*bow.x,W.shut||.74,max(shut,o.sleep||0)),0,0)}
     // ---- legs: a foot stands where it stands until another pose asks it to step, and only while the other one carries her
     SIDE.forEach((e,i)=>{const s=e.s,f=feet[i],b=Z.f[i],o2=feet[1-i];if(f.u>=1&&o2.u>=1&&hypot(f.c[0]-b[0],f.c[1]-b[1])>.012&&h*s<.25){f.a=[...f.c];f.b=[...b];f.u=0}if(f.u<1){f.u=min(1,f.u+dt/.55);const k=sm(f.u);for(let j=0;j<3;j++)f.c[j]=mix(f.a[j],f.b[j],k)}
       const gw=wk>0&&o.step?o.step(i):null;if(gw){f.u=1;f.c[0]=mix(f.c[0],gw[0],wk);f.c[1]=mix(f.c[1],gw[1],wk);f.c[2]=mix(f.c[2],.10,wk)}const up=gw?gw[2]*wk:f.u<1?sin(PI*f.u):0,free=sm(-h*s*1.6),heel=gw?gw[3]*wk:b[3]*free+.45*up;f.h=(f.h||0)+(heel-(f.h||0))*(1-exp(-dt*(gw?16:7)));place(e.th);const hl=f.h,cy=cos(s*f.c[2]),sy=sin(s*f.c[2]),az=.115*(1-cos(hl)),ay=.115*sin(hl)*.82+.035*up;
