@@ -34,7 +34,7 @@ body:not(.touch) .round{bottom:20px}body:not(.touch) #dash,body:not(.touch) #dis
 #cross{display:none;position:fixed;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#6f6;pointer-events:none}
 #cross:before,#cross:after{content:"";position:absolute;background:inherit}#cross:before{left:-11px;top:1px;width:26px;height:2px;-webkit-mask:linear-gradient(90deg,#000 35%,#0000 35% 65%,#000 65%);mask:linear-gradient(90deg,#000 35%,#0000 35% 65%,#000 65%)}
 #cross:after{top:-11px;left:1px;height:26px;width:2px;-webkit-mask:linear-gradient(#000 35%,#0000 35% 65%,#000 65%);mask:linear-gradient(#000 35%,#0000 35% 65%,#000 65%)}
-#cross.hot{background:#ff4a3a}#cross.mark{box-shadow:-8px -8px 0 #fff,8px -8px 0 #fff,-8px 8px 0 #fff,8px 8px 0 #fff}#cross.head{box-shadow:-9px -9px 0 1px #ffd35a,9px -9px 0 1px #ffd35a,-9px 9px 0 1px #ffd35a,9px 9px 0 1px #ffd35a}
+#cross.hot{background:#ff4a3a}#cross.row{background:#ffd35a;transform:scale(1.5)}#cross.mark{box-shadow:-8px -8px 0 #fff,8px -8px 0 #fff,-8px 8px 0 #fff,8px 8px 0 #fff}#cross.head{box-shadow:-9px -9px 0 1px #ffd35a,9px -9px 0 1px #ffd35a,-9px 9px 0 1px #ffd35a,9px 9px 0 1px #ffd35a}
 #ammo{display:none;position:fixed;left:50%;top:calc(50% + 30px);transform:translateX(-50%);font-weight:bold;pointer-events:none;text-shadow:0 1px 3px #000}
 #low{position:fixed;inset:0;background:radial-gradient(ellipse at center,#0000 52%,#7a0008aa 100%);opacity:0;pointer-events:none}.inroom #low,.inmenu #low{display:none}#hurt{position:fixed;inset:0;box-shadow:inset 0 0 90px #f22;opacity:0;pointer-events:none;transition:opacity .15s}
 #panel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:5px;white-space:nowrap}
@@ -663,7 +663,7 @@ BOOT(.03);
 <script>
 // the game itself is one big file: it is fetched here, so that the progress is real
 window.ISLEV='f8f20530c2';window.ISLEN=6411064;
-(async()=>{const V='902c6b4a1a',ALL=64337095,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const V='4f396ccc28',ALL=64338799,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const cfg=add('config.js?v='+Math.floor(Date.now()/3e5)).catch(()=>{});
 const names=[[.08,'Меч входит в горн'],[.3,'Огонь лижет сталь'],[.52,'Руны пробуждаются']];
 // a silent line for 20 seconds counts as a break
