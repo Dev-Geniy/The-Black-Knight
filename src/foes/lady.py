@@ -4,20 +4,20 @@ import clay;from clay import *;lib.soft(ctypes.c_float(1));lib.king(1,ctypes.c_f
 SKN,HR=28,29;CLOTH=27;STEEL=clay.BLACK
 TONE=0xc99672;LIPC=0xb8636c;HC=0x26130f;LE=0x46301f;LD=0x2b1d14;LX=0x5a3f29;ED=0x8d8a86;SIL=0x9a9c9e;GO=0xb58a3c;BLD=0xb4bcc8
 SIDE='cla ua fa ha pau pa2 sw th sh ft toe ey lid'.split()
-BN='hips spine chest neck head jaw'.split()+[s+n for n in'LR' for s in SIDE]+'hb1 hb2 hb3 hfL hgL hfR hgR lf1 lf2 lf3 lb1 lb2 lb3'.split();BI=clay.BI;BI.clear();BI.update({n:i for i,n in enumerate(BN)})
+BN='hips spine chest neck head jaw'.split()+[s+n for n in'LR' for s in SIDE]+'hb1 hb2 hb3 hfL hgL hfR hgR lf1 lf2 lf3 lb1 lb2 lb3 fiL fjL tbL fiR fjR tbR'.split();BI=clay.BI;BI.clear();BI.update({n:i for i,n in enumerate(BN)})
 HD=A(0,1.628,.004)
 J={'hips':A(0,.945,0),'spine':A(0,1.07,-.004),'chest':A(0,1.215,-.012),'neck':A(0,1.452,-.026),'head':A(0,1.545,-.008),'jaw':HD+A(0,-.012,.012)}
 PAR=dict(hips=None,spine='hips',chest='spine',neck='chest',head='neck',jaw='head',hb1='head',hb2='hb1',hb3='hb2',hfL='head',hgL='hfL',hfR='head',hgR='hfR',lf1='hips',lf2='lf1',lf3='lf2',lb1='hips',lb2='lb1',lb3='lb2')
 J.update(hb1=A(0,1.60,-.085),hb2=A(0,1.42,-.125),hb3=A(0,1.26,-.135),hfL=A(.078,1.60,.01),hgL=A(.092,1.45,.035),hfR=A(-.078,1.60,.01),hgR=A(-.092,1.45,.035),lf1=A(0,.93,.112),lf2=A(0,.79,.122),lf3=A(0,.65,.126),lb1=A(0,.94,-.118),lb2=A(0,.80,-.135),lb3=A(0,.66,-.135))
 EY=lambda s:HD+A(s*.0312,.0035,.0735)
+nz=lambda v:np.asarray(v,float)/np.linalg.norm(v)
 for n,s in(('L',1),('R',-1)):
     d=A(s*.42,-.907,0);d/=np.linalg.norm(d);U=A(s*.158,1.405,-.022);E=U+d*.268;H=E+(d+A(0,0,.05))/np.linalg.norm(d+A(0,0,.05))*.238
-    J.update({'cla'+n:A(s*.03,1.4,-.01),'ua'+n:U,'fa'+n:E,'ha'+n:H,'pau'+n:U+A(-s*.012,.02,0),'pa2'+n:U.copy(),'sw'+n:H+d*.068+A(-s*.907,-.42,0)*.026,'th'+n:A(s*.086,.905,0),'sh'+n:A(s*.101,.495,.012),'ft'+n:A(s*.107,.092,-.018),'toe'+n:A(s*.118,.03,.088),'ey'+n:EY(s),'lid'+n:EY(s)})
-    PAR.update({'cla'+n:'chest','ua'+n:'cla'+n,'fa'+n:'ua'+n,'ha'+n:'fa'+n,'pau'+n:'cla'+n,'pa2'+n:'cla'+n,'sw'+n:'ha'+n,'th'+n:'hips','sh'+n:'th'+n,'ft'+n:'sh'+n,'toe'+n:'ft'+n,'ey'+n:'head','lid'+n:'head'})
+    J.update({'cla'+n:A(s*.03,1.4,-.01),'ua'+n:U,'fa'+n:E,'ha'+n:H,'pau'+n:U+A(-s*.012,.02,0),'pa2'+n:U.copy(),'sw'+n:H+d*.068+A(-s*.907,-.42,0)*.026,'th'+n:A(s*.086,.905,0),'sh'+n:A(s*.101,.495,.012),'ft'+n:A(s*.107,.092,-.018),'toe'+n:A(s*.118,.03,.088),'ey'+n:EY(s),'lid'+n:EY(s),'fi'+n:H+d*.079+A(-s*.907,-.42,0)*-.003,'fj'+n:H+d*.079+nz(d*.62+A(-s*.907,-.42,0)*.78)*.035,'tb'+n:H+d*.03+A(0,0,.031)+A(-s*.907,-.42,0)*.006})
+    PAR.update({'cla'+n:'chest','ua'+n:'cla'+n,'fa'+n:'ua'+n,'ha'+n:'fa'+n,'pau'+n:'cla'+n,'pa2'+n:'cla'+n,'sw'+n:'ha'+n,'th'+n:'hips','sh'+n:'th'+n,'ft'+n:'sh'+n,'toe'+n:'ft'+n,'ey'+n:'head','lid'+n:'head','fi'+n:'ha'+n,'fj'+n:'fi'+n,'tb'+n:'ha'+n})
 P={}
 def piece(name,k=1.0,h=.004):
     f=Fig(len(P)+1);f.J=J;P[name]=(f,k,h);return f
-nz=lambda v:np.asarray(v,float)/np.linalg.norm(v)
 def face(n,up=(0,1,0)):z=nz(n);y=np.array(up,float);y=nz(y-z*(y@z));return np.stack([np.cross(y,z),y,z],1)
 def along(a,b,n):y=nz(np.array(a,float)-np.array(b,float));n=np.array(n,float);z=nz(n-y*(n@y));return np.stack([np.cross(y,z),y,z],1)
 def oval(c,rx,rz,a0=0,a1=6.2832,n=24,y=lambda a:0):c=np.asarray(c,float);return [c+A(math.sin(a)*rx,y(a),math.cos(a)*rz) for a in np.linspace(a0,a1,n+1)]
@@ -190,8 +190,8 @@ def armour():
         f.cap(H-D*.02,H+D*.02,.0225,.0215,SKN,TONE,b,b1='fa'+n,ya=H[1]-.01,yb=H[1]+.02,k=.012,sx=.9,**S);f.ell(H+D*.045-inn*.003,(.0135,.042,.034),SKN,TONE,b,R=axis(D),k=.016,**S);f.ell(H+D*.026+fr*.02+inn*.006,(.0115,.026,.016),SKN,TONE,b,R=axis(D),k=.012,**S)
         for i in range(4):
             p0=H+D*.079+fr*(.0265-.0175*i)-inn*.003;L=(.0345,.038,.0355,.029)[i];p1=p0+nz(D*.62+inn*.78)*L;p2=p1+nz(-D*.42+inn*.9)*L*.62;p3=p2+nz(-D*.95-inn*.2)*L*.55
-            f.cap(p0,p1,.0089,.0080,SKN,TONE,b,layer='f%d'%i,k=.003);f.cap(p1,p2,.0079,.0072,SKN,TONE,b,layer='f%d'%i,k=.003);f.cap(p2,p3,.0071,.0058,SKN,TONE,b,layer='f%d'%i,k=.003);f.ell(p0-inn*.0035,(.0088,.0085,.0072),SKN,TONE,b,R=along(H,H+D,-inn),layer='f%d'%i,k=.006)
-        t0=H+D*.03+fr*.031+inn*.006;t1=t0+nz(D*.62+fr*.28+inn*.75)*.036;t2=t1+nz(D*.55-fr*.45+inn*.35)*.027;f.cap(t0,t1,.0112,.0092,SKN,TONE,b,k=.01,**S);f.cap(t1,t2,.0092,.0068,SKN,TONE,b,k=.004,**S)
+            f.cap(p0,p1,.0089,.0080,SKN,TONE,'fi'+n,layer='f%d'%i,k=.003);f.cap(p1,p2,.0079,.0072,SKN,TONE,'fj'+n,layer='f%d'%i,k=.003);f.cap(p2,p3,.0071,.0058,SKN,TONE,'fj'+n,layer='f%d'%i,k=.003);f.ell(p0-inn*.0035,(.0088,.0085,.0072),SKN,TONE,b,R=along(H,H+D,-inn),layer='f%d'%i,k=.006)
+        t0=H+D*.03+fr*.031+inn*.006;t1=t0+nz(D*.62+fr*.28+inn*.75)*.036;t2=t1+nz(D*.55-fr*.45+inn*.35)*.027;f.cap(t0,t1,.0112,.0092,SKN,TONE,'tb'+n,k=.01,**S);f.cap(t1,t2,.0092,.0068,SKN,TONE,'tb'+n,k=.004,**S)
         f.cap(H-D*.012,H+D*.052,.0265,.0195,LEATHER,LD,b,sx=.74,sz=1.72,layer='g',k=.004,b1=None);f.path([H+D*.055-inn*.0+(A(0,0,1)*math.cos(a)*.0365+inn*math.sin(a)*.0175) for a in np.linspace(0,6.2832,21)],[.0026]*21,LEATHER,LX,b,layer='g',k=.002)
         sword(n,s,D,inn)
     waist()
