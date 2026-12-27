@@ -76,7 +76,7 @@ def body():
     if FACE['boots']:f.cut('box',(0,.025,0),(.4,.215,.3),layer='b',k=.002)# nothing of her is under the boots
     for s in(-1,1):f.cut('cap',(s*.062,1.15,.070),(s*.075,1.0,.062),.0012,.001,layer='b',k=.05)
 
-# what makes a face her own; another woman of the same clay (consort.py) has other numbers
+# what makes a face her own; another woman of the same clay may have other numbers
 FACE=dict(chin=(-.0915,.0685,.0132,.0108,.0118),jaw=1,cheek=1,full=1,nose=1,tip=0,lip=1,lips=0x5c2228,iris=0x3c4c54,brow=0x2e1c13,arch=0,soft=0,smile=0,notch=True,bold=1,lid=0x5b3a33,paint=True,open=1,lift=0,boots=True,rest=-.03)
 def head():
     f=piece('head',4.6,.0019);Z=FACE;c=HD;Q=lambda x,y,z:c+A(x,y,z);S=dict(layer='b')
