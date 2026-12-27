@@ -144,6 +144,7 @@ export function makeKing(king){const STEPS=makeSteps(king);const TN=96,tg=new TH
       for(const [l,x,j,z0] of[[legR,-1.95,1.62,-.05],[legL,.5,.16,.08]]){l.rotation.x=lerp(l.rotation.x,x+wv,F);l.rotation.z=lerp(l.rotation.z,z0,F);l.joint.rotation.x=lerp(l.joint.rotation.x,j-wv,F)}
       const q=sm(d);armL.rotation.set(lerp(armL.rotation.x,1.02,q),0,lerp(armL.rotation.z,.42,q));armL.joint.rotation.x=lerp(armL.joint.rotation.x,-.32,q)}
     else if(S.slamT>.12){st.still=0;st.planted=false;st.alert=1.6;const e=sm((S.slamT-.1)/.35),tr=S.slamT>.5?Math.sin(time*46)*.006:0;go(POSE.rise,13,dt);body.rotation.x-=.2*e;body.position.y+=.03*e+tr;head.rotation.x+=.1*e;const b=1-a;legL.rotation.x-=.34*e*b;legL.joint.rotation.x+=.3*e*b;legR.rotation.x+=.26*e*b;legR.joint.rotation.x+=.1*e*b}
+    else if(S.duck){st.still=0;st.planted=false;st.long='';go(POSE.guard,8,dt)}
     else if(a>.12||speed>.5){st.still=0;st.planted=false;const P=st.alert>0?POSE.guard:v>5.2?POSE.run:st.gait%30>16&&st.gait%30<26?POSE.carry:POSE.drag;go(P,P===POSE.guard?8:4.5,dt);if(P===POSE.drag&&st.gait>.9&&a>.6&&Math.random()<dt*(3+16*Math.max(0,.5-cp)))ev.scrape=true}
     else if(st.alert>0){st.still=0;st.planted=false;go(POSE.guard,9,dt);const b=1-a;legL.rotation.x-=.24*b;legL.joint.rotation.x+=.26*b;legR.rotation.x+=.2*b;legR.joint.rotation.x+=.12*b;body.position.y-=.035*b;body.rotation.y=-.18*b;head.rotation.y=.18*b}
     else{const n0=()=>/shoulder|side|rest|point/.test(st.long);// standing: raise the sword, drive it into the ground, rest both hands on it
@@ -173,6 +174,8 @@ export function makeKing(king){const STEPS=makeSteps(king);const TN=96,tg=new TH
       N[0]=body.rotation.x;N[1]=body.rotation.y;N[2]=body.rotation.z;N[3]=body.position.x;N[4]=body.position.y;N[5]=body.position.z;N[6]=head.rotation.x;N[7]=head.rotation.y;N[8]=head.rotation.z;
       const e=Math.exp(-dt*(id===7||id===8?16:9.5));for(let i=0;i<9;i++)O.o[i]*=e;if(id!==O.id){if(O.id>=0&&id!==1)for(let i=0;i<9;i++){let d=O.l[i]-N[i];if(i===1||i===7)d=Math.atan2(Math.sin(d),Math.cos(d));O.o[i]=cl(d,-.7,.7)}else O.o.fill(0);O.id=id}
       const q=O.o;for(let i=0;i<9;i++)O.l[i]=N[i]+q[i];body.rotation.x+=q[0];body.rotation.y+=q[1];body.rotation.z+=q[2];body.position.x+=q[3];body.position.y+=q[4];body.position.z+=q[5];head.rotation.x+=q[6];head.rotation.y+=q[7];head.rotation.z+=q[8]}
+    // sitting low: the hips go down, the knees bend by themselves, the back leans, the helm looks ahead
+    st.dk=(st.dk||0)+((S.duck&&!S.sit&&!cn&&!(S.down>0)?1:0)-(st.dk||0))*(1-Math.exp(-dt*11));if(st.dk>.004){const d=st.dk;body.position.y-=.40*d;body.rotation.x+=.30*d;head.rotation.x-=.24*d}
     // ---- from the waist down: the trunk bends at the belt, the hips keep level over the feet
     const free0=S.sit||S.down>0,F=S.sit?1:Math.max(sm(st.fly),st.air>0?sm(st.air*1.6)*.8:0,S.air||S.swim?.75:0,hk&&hk.leg?hk.leg[0]*.75:0);st.full=(st.full||0)+(F-(st.full||0))*Math.min(1,dt*(F>st.full?30:12));const fl_=S.sit?1:st.full;
     if(!free0){// the lean turns round the belt, not round the heels

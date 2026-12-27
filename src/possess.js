@@ -83,16 +83,16 @@ export function makeShade({king,rig,far,own=false}){
   const rib=[ribbon(),ribbon()];
   // ---- hair and cloth: chains that hang in the world and are pulled after her
   const chain=(ids,tip,base,o)=>({ids,o,n:ids.length+1,base,rest:ids.map((id,i)=>i<ids.length-1?OFF[ids[i+1]].clone():V(...tip)),len:ids.map((id,i)=>(i<ids.length-1?OFF[ids[i+1]].length():V(...tip).length())),p:Array.from({length:ids.length+1},()=>V()),q:Array.from({length:ids.length+1},()=>V()),ok:false});
-  const CH=[chain([B.hb1,B.hb2,B.hb3],[0,-.17,-.005],'head',{st:.10,g:6,back:1}),chain([B.hfL,B.hgL],[.008,-.19,.01],'head',{st:.16,g:6,front:1}),chain([B.hfR,B.hgR],[-.008,-.19,.01],'head',{st:.16,g:6,front:1}),chain([B.lf1,B.lf2,B.lf3],[0,-.13,.004],'hips',{st:.05,g:9,leg:1}),chain([B.lb1,B.lb2,B.lb3],[0,-.13,0],'hips',{st:.05,g:9,leg:-1})];
+  const CH=[chain([B.hb1,B.hb2,B.hb3],[0,-.17,-.005],'head',{st:.10,g:6,back:1}),chain([B.hfL,B.hgL],[.008,-.19,.01],'head',{st:.16,g:6,front:1}),chain([B.hfR,B.hgR],[-.008,-.19,.01],'head',{st:.16,g:6,front:1}),chain([B.lf1,B.lf2,B.lf3],[0,-.13,.004],'hips',{st:.09,g:9,leg:1}),chain([B.lb1,B.lb2,B.lb3],[0,-.13,0],'hips',{st:.09,g:9,leg:-1})];
   const gm=new THREE.Matrix4(),gi=new THREE.Matrix4(),gq=QT(),wq=QT();let ls=null;
   function cloth(dt){O.g.updateWorldMatrix(true,false);gm.copy(O.g.matrixWorld);gi.copy(gm).invert();O.g.getWorldQuaternion(gq);const S0=1.12;const n=dt>0?min(4,Math.ceil(dt/.0125)):0,h=n?dt/n:0;
     c.copy(P[B.hips]).applyMatrix4(gm);const jump=!ls||c.distanceTo(ls)>1.6;ls=(ls||V()).copy(c);
     for(const k of CH){const bq=k.base==='head'?Q[B.head]:Q[B.hips];const root=place(k.ids[0])||P[k.ids[0]];const R=k.R=k.R||k.p.map(()=>V());R[0].copy(P[k.ids[0]]);for(let i=0;i<k.ids.length;i++){qa.copy(bq);if(k.base==='head')qa.slerp(Q[B.chest],i?.62:.10);(k.bq=k.bq||k.ids.map(()=>QT()))[i].copy(qa);R[i+1].copy(k.rest[i]).applyQuaternion(qa).add(R[i])}
       for(const r of R)r.applyMatrix4(gm);if(!k.ok||jump){k.ok=true;k.p.forEach((p,i)=>{p.copy(R[i]);k.q[i].copy(R[i])})}
-      a.copy(k.p[0]);for(let s=0;s<n;s++){k.p[0].copy(a).lerp(R[0],(s+1)/n);for(let i=1;i<k.n;i++){const p=k.p[i],q=k.q[i];d.copy(p).sub(q).multiplyScalar(exp(-h*(k.leg?2.4:2.0)));const m=S0*.16;if(d.length()>m)d.setLength(m);q.copy(p);p.add(d);p.y-=k.o.g*h*h;p.lerp(R[i],1-exp(-h*60*k.o.st/i))}
-        for(let it=0;it<3;it++)for(let i=1;i<k.n;i++){const p=k.p[i];
+      a.copy(k.p[0]);for(let s=0;s<n;s++){k.p[0].copy(a).lerp(R[0],(s+1)/n);for(let i=1;i<k.n;i++){const p=k.p[i],q=k.q[i];d.copy(p).sub(q).multiplyScalar(exp(-h*(k.o.leg?2.4:2.0)));const m=S0*.16;if(d.length()>m)d.setLength(m);q.copy(p);p.add(d);p.y-=k.o.g*h*h;p.lerp(R[i],1-exp(-h*60*(i<2&&!k.o.leg?1.1:k.o.st/i)))}
+        for(let it=0;it<3;it++)for(let i=1;i<k.n;i++){const p=k.p[i];if(i<2&&!k.o.leg)continue;
           // nothing goes through her: the back, the breast, the thighs
-          w.copy(p).applyMatrix4(gi);let mv=false;if(k.o.back||k.o.front){b.copy(w).sub(P[B.chest]).applyQuaternion(qb.copy(Q[B.chest]).invert());b.y-=.06;const rx=.165,rz=k.o.back?.150:.165,e=hypot(b.x/rx,b.z/rz),in_=e<1&&abs(b.y)<.32;if(in_){if(k.o.back){b.z=-rz*sqrt(max(0,1-min(.98,(b.x/rx)**2)))}else b.z=max(b.z,rz*sqrt(max(0,1-min(.98,(b.x/rx)**2))));b.y+=.06;w.copy(b).applyQuaternion(Q[B.chest]).add(P[B.chest]);mv=true}}
+          w.copy(p).applyMatrix4(gi);let mv=false;if(k.o.back||k.o.front){b.copy(w).sub(P[B.chest]).applyQuaternion(qb.copy(Q[B.chest]).invert());b.y-=.06;const f_=sqrt(max(.05,1-(b.y/.34)**2)),rx=.165*f_,rz=(k.o.back?.150:.165)*f_,e=hypot(b.x/rx,b.z/rz),in_=e<1&&abs(b.y)<.32;if(in_){if(k.o.back){b.z=-rz*sqrt(max(0,1-min(.98,(b.x/rx)**2)))}else b.z=max(b.z,rz*sqrt(max(0,1-min(.98,(b.x/rx)**2))));b.y+=.06;w.copy(b).applyQuaternion(Q[B.chest]).add(P[B.chest]);mv=true}}
           else for(const e of SIDE)for(const [i0,i1,r0,r1] of[[e.th,e.sh,.100,.075],[e.sh,e.ft,.075,.065]]){b.copy(P[i1]).sub(P[i0]);const l2=b.lengthSq(),u=cl(d.copy(w).sub(P[i0]).dot(b)/l2);b.multiplyScalar(u).add(P[i0]);const r=mix(r0,r1,u);d.copy(w).sub(b);const l=d.length();if(l<r){n0.set(0,0,k.o.leg).applyQuaternion(Q[B.hips]);d.multiplyScalar(1/(l||1)).lerp(n0,.6).normalize();w.copy(b).addScaledVector(d,r);mv=true}}
           if(mv)p.copy(w).applyMatrix4(gm);
           d.copy(p).sub(k.p[i-1]);const L=k.len[i-1]*S0;p.copy(k.p[i-1]).addScaledVector(d.normalize(),L)}}
@@ -131,13 +131,14 @@ export function makeShade({king,rig,far,own=false}){
     else if(id==='fight')tgt(-.62,.10,.02,.07+.012*sin(T*3.4),0,10);
     else if(id==='wake'){const k=o.wake,q=sm(k/.12)*(1-sm((k-.42)/.2)),r=sm((k-.45)/.2)*(1-sm((k-.80)/.2));tgt(0,-.42*q+.16*r,.0,.05*q,0,14);sy=.03*q+.004*sin(T*38)*q}
     else tgt(0,0,0,0,0,8);
+    const dk=mir?0:st.dk||0;if(dk>.004){bo[1]+=0;sy-=.10*dk}
     // ---- the hips
     a.set(0,.985,0).applyQuaternion(kh).add(king.hips.position);const H=P[B.hips],dy=(a.y-.985)/KS;if(mir){H.set(a.x/KS*.8,J[B.hips].y-.015+dy*.92,a.z/KS*.95);Q[B.hips].copy(kh);qb.copy(kh).slerp(kb,.5);Q[B.spine].copy(qb);place(B.spine);Q[B.chest].copy(kb);place(B.chest)}
     else{const still=id==='still'||id==='wake';H.set(hx+(id==='go'||still?0:a.x/KS*.4),J[B.hips].y-.018+(Mv&&!S.swing.hop?0:dy*(id==='dash'?.75:.9))-bo[3]*.95+hop+sy+.002*brt,(id==='go'?a.z/KS*.6:id==='dash'?a.z/KS:0)+bo[4]*.55-.10*sin(max(0,bo[1])));
       const L=bo[1],sw2=id==='swing'||id==='fight';qe(Q[B.hips],.04+L*.38,hy+bo[0]*(sw2?.45:.35)+spin,hr+bo[2]*.3);qe(qb,L*.34-.05,(yw-hy)*.45+bo[0]*.25,-hr*.95+bo[2]*.3);Q[B.spine].copy(Q[B.hips]).multiply(qb);place(B.spine);qe(qb,L*.34-.03+.010*brt*(1-A),(yw-hy)*.55+bo[0]*(sw2?.30:.40),-hr*.35+bo[2]*.4);Q[B.chest].copy(Q[B.spine]).multiply(qb);place(B.chest)}
     // ---- the feet: the king's own steps, only closer to one line; in a turn they turn with her
     const wS=Mv&&Mv.sp?sm((u-Mv.sp[0]+.04)/.08)*(1-sm((u-Mv.sp[1]-.04)/.12)):0,ft=[];let low=9;
-    SIDE.forEach((e,i)=>{const s=e.s,k=kank[i],q=ft[i]=ft[i]||{p:V(),q:QT(),pl:V(),g:1};const narrow=id==='go'?.092*slow*(1-.8*abs(st.mx||0))+.065*run:id==='still'?.035:.02;q.p.set(k.x/KS-s*narrow,(k.y-.098)/KS*.95+J[e.ft].y,k.z/KS);q.q.copy(kft[i]);q.g=q.p.y<.16&&!(S.air||S.swim)?1:0;
+    SIDE.forEach((e,i)=>{const s=e.s,k=kank[i],q=ft[i]=ft[i]||{p:V(),q:QT(),pl:V(),g:1};const narrow=id==='go'?.092*slow*(1-.8*abs(st.mx||0))+.065*run:id==='still'?.035:.02;q.p.set(k.x/KS-s*narrow,(k.y-.098)/KS*.95+J[e.ft].y,k.z/KS*(id==='go'?.90:1));q.q.copy(kft[i]);q.g=q.p.y<.16&&!(S.air||S.swim)?1:0;
       q.pl.copy(kkn[i]).sub(khip[i]);d.copy(kank[i]).sub(khip[i]);q.pl.addScaledVector(d,-q.pl.dot(d)/d.lengthSq());if(q.pl.lengthSq()<1e-4)q.pl.set(0,0,1);q.pl.normalize();if(!S.down&&!S.sit&&!S.air&&!S.swim&&id!=='dash')q.pl.lerp(FORE,.35).normalize();if(id==='go'||id==='fight')q.pl.x-=s*.10;
       if(hop>0||S.swing&&S.swing.hop&&Mv){const up=hop||max(0,dy)*.9;if(tuck<1)q.p.y+=up*(hop?1:0)}
       if(wS>0){qa.setFromAxisAngle(UP,spin);a.set(s*.115,J[e.ft].y+hop,i?-.06:.08).applyQuaternion(qa);q.p.lerp(a,wS);E3.set(.35*wS,spin+s*.22,0);q.q.slerp(qb.setFromEuler(E3),wS);q.p.y+=.05*wS;a.set(s*.12,0,1).applyQuaternion(qa);q.pl.lerp(a,wS).normalize()}
@@ -179,7 +180,7 @@ export function makeShade({king,rig,far,own=false}){
     // the somersault turns everything round the middle of the body
     if(flip>0&&flip<2*PI-.001){a.copy(H);a.y+=.12;qa.setFromAxisAngle(AX,flip);for(let i=0;i<NB;i++){P[i].sub(a).applyQuaternion(qa).add(a);Q[i].premultiply(qa)}}
     // ---- nobody near and nothing to do: she stands as she stood by the throne
-    const wI=id==='still'&&!(S.throwT>0)?1:0;idle+=cl(wI-idle,-dt*7,dt*1.5);if(idle>.001){for(let i=0;i<NB;i++)Qs[i].copy(Q[i]);hipS.copy(H);const lk=o.look==null?null:[cl(o.look,-1.2,1.2),0];stand.mind(dt,{own:true,far:99});for(let r=dt;r>1e-5;r-=1/60)stand.pose(min(r,1/60),{own:true,nohair:true,look:lk});const k=sm(idle);
+    const wI=id==='still'&&!(S.throwT>0)?1:0;idle+=cl(wI-idle,-dt*(S.throwT>0||id==='swing'||id==='cine'?18:7),dt*1.5);if(idle>.001){for(let i=0;i<NB;i++)Qs[i].copy(Q[i]);hipS.copy(H);const lk=o.look==null?null:[cl(o.look,-1.2,1.2),0];stand.mind(dt,{own:true,far:99});for(let r=dt;r>1e-5;r-=1/60)stand.pose(min(r,1/60),{own:true,nohair:true,look:lk});const k=sm(idle);
       // the ground under the feet is the king's: on a slope hers are lifted to it
       for(let i=0;i<NB;i++)Q[i].slerp(Qs[i],1-k);H.lerp(hipS,1-k);for(let i=1;i<NB;i++)place(i);for(const e of SIDE)thv[SIDE.indexOf(e)]=null;for(let i=0;i<2;i++){const e=SIDE[i],s=e.s;qi.copy(Q[B.chest]).invert();a.copy(P[e.ha]).sub(P[B.chest]).applyQuaternion(qi);if(k>.6){cur[i][0]=s*a.x;cur[i][1]=a.y;cur[i][2]=a.z;b.set(0,0,1).applyQuaternion(Q[e.sw]).applyQuaternion(qi);cur[i][3]=s*b.x;cur[i][4]=b.y;cur[i][5]=b.z}}
       SIDE.forEach((e,i)=>{const h=(st.ft&&st.ft[i]?st.ft[i].h:0)/KS*k;if(abs(h)>.002){v_.copy(P[e.ft]);v_.y+=h;a.set(e.s*.2,0,1);qb.copy(Q[e.ft]);O.leg(i,v_,a);Q[e.ft].copy(qb);place(e.toe)}})}
