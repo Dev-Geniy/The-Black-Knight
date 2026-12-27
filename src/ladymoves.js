@@ -150,4 +150,6 @@ const o1=[0],turn=s=>!s?null:s.c?line(s.c,q=>[q[1]]):s;export const turnAt=(L,u)
 const lag=(x,a,b,p)=>{if(x<=a||x>=b)return 0;x=(x-a)/(b-a);return x<p?sm(x/p):1-sm((x-p)/(1-p))};
 export const accent=(u,q,T,hit)=>{let o=u;for(const h of[q.hit,q.h2])if(h)o-=lag(u,h-.17/T,h,.58)*.020/T+lag(u,h,h+.24/T,.30)*(hit?.040:.018)/T;return cl(o)};
 export const hopAt=(h,u)=>{if(!h)return 0;const x=cl((u-h[0])/(h[1]-h[0]));return 4*x*(1-x)*h[2]};
-for(const n in A)A[n].forEach((s,i)=>{s.n=n;s.i=i;s.L=line(s.k,q=>[...q[1],0,...unit(q[2]),...unit(q[3])]);s.sp=turn(s.sp);s.fl=turn(s.fl);s.hd=s.hd?line(s.hd,q=>[q[1]]):null;for(const j of['legs','air'])if(s[j])s[j]=s[j].map(([f,K])=>[f,line(K,q=>q.slice(1))]);const L=s.sp;if(L){if(L.T){let a=0,b=L.T.length-1;while(L.F[a+1][0]===L.F[0][0])a++;while(L.F[b-1][0]===L.F[b][0])b--;s.s0=L.T[a];s.s1=L.T[b]}else{s.s0=L[0];s.s1=L[1]}}});
+// one record made ready for the engine; the scenes of ladyfin.js pass theirs through it too
+export const beats=(s,n,i)=>{s.n=n;s.i=i;s.L=line(s.k,q=>[...q[1],0,...unit(q[2]),...unit(q[3])]);s.sp=turn(s.sp);s.fl=turn(s.fl);s.hd=s.hd?line(s.hd,q=>[q[1]]):null;for(const j of['legs','air'])if(s[j])s[j]=s[j].map(([f,K])=>[f,line(K,q=>q.slice(1))]);const L=s.sp;if(L){if(L.T){let a=0,b=L.T.length-1;while(L.F[a+1][0]===L.F[0][0])a++;while(L.F[b-1][0]===L.F[b][0])b--;s.s0=L.T[a];s.s1=L.T[b]}else{s.s0=L[0];s.s1=L[1]}}return s};
+for(const n in A)A[n].forEach((s,i)=>beats(s,n,i));
