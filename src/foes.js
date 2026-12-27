@@ -82,6 +82,8 @@ export async function dressOne(n){await MeshoptDecoder.ready;return wear(KINDSF[
 // a body that is not in the game file: models/NAME.json comes when its place is near. Until it is dressed, or if it never comes, its kind is not ready
 const COME={};export const bring=n=>COME[n]||(COME[n]=fetch(new URL('models/'+n+'.json',document.baseURI)).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(async d=>{await MeshoptDecoder.ready;window.FOES[n]=d;await dress(kind(n),tiny?1024:2048)}).catch(()=>{delete COME[n]}));
 export const kindOf=n=>KINDSF[n==='blobs'?'blob':n]||kind(n==='blobs'?'blob':n);
+// ===== how each one strikes: [coil, how far past the mark, how long the carry lasts]. The heavy ones gather longer and carry further, the quick ones snap
+const ATK={_:[.04,.12,.13],brute:[.09,.18,.2],troll:[.1,.2,.22],giant:[.1,.2,.22],boss:[.08,.16,.18],chief:[.08,.16,.18],run:[.03,.1,.09],gold:[.02,.08,.08],armor:[.05,.14,.15],shield:[.05,.1,.15],ram:[.12,.1,.2],stump:[.06,.12,.2],sandk:[.07,.15,.18],rootk:[.07,.15,.18],bomber:[.04,.1,.12]};
 // ===== how each one walks: length of a step, crouch, lean forward, swing of the arms, lift of the feet, how it rolls from side to side
 const GAIT={folk:{st:.98,cr:.0,ln:.05,arm:.42,lift:.09,roll:.045,up:.03},folkw:{st:.86,cr:.0,ln:.035,arm:.3,lift:.075,roll:.06,up:.05},walk:{st:.62,cr:.05,ln:.2,arm:.2,lift:.07,roll:.09,limp:1,up:-.35},run:{st:1.5,cr:.13,ln:.55,arm:.85,lift:.24,roll:.04,up:-.3,duty:.38},armor:{st:.72,cr:.03,ln:.06,arm:.35,lift:.09,roll:.05,up:-.12},brute:{st:.8,cr:.07,ln:.2,arm:.45,lift:.11,roll:.13,up:-.1,wide:.05},bomber:{st:.95,cr:.08,ln:.3,arm:.5,lift:.14,roll:.06,up:-.4,duty:.5},gold:{st:1.6,cr:.1,ln:.35,arm:.95,lift:.26,roll:.05,up:-.5,duty:.36},shaman:{st:.6,cr:.05,ln:.2,arm:.12,lift:.06,roll:.04,up:-.3},flyer:{st:1,cr:0,ln:.7,arm:.1,lift:0,roll:0,up:-.3,fly:1},spit:{st:.6,cr:.1,ln:.0,arm:.3,lift:.09,roll:.14,up:-.35,wide:.04},ram:{st:.72,cr:.09,ln:.1,arm:0,lift:.1,roll:.08,up:0,wide:.05},skel:{st:.85,cr:.03,ln:.08,arm:.3,lift:.12,roll:.05,up:-.15},shield:{st:.66,cr:.09,ln:.12,arm:.1,lift:.08,roll:.05,up:0,wide:.02},rootk:{st:.8,cr:.05,ln:.14,arm:.25,lift:.1,roll:.1,up:-.15,wide:.06},siren:{st:.8,cr:.02,ln:.06,arm:.15,lift:.05,roll:.05,up:-.15,wide:.04},sandk:{st:.9,cr:.04,ln:.12,arm:.3,lift:.12,roll:.08,up:-.15,wide:.05},raven:{st:1.05,cr:.05,ln:.22,arm:.2,lift:.17,roll:.06,up:-.25},queen:{st:2,cr:0,ln:.12,arm:.1,lift:0,roll:0,up:-.7,ghost:1},ghost:{st:2,cr:0,ln:.25,arm:.1,lift:0,roll:0,up:-.7,ghost:1},boss:{st:.85,cr:.05,ln:.1,arm:.35,lift:.12,roll:.09,up:-.1,wide:.04},chief:{st:.82,cr:.08,ln:.22,arm:.45,lift:.12,roll:.12,up:-.1,wide:.05},troll:{st:.95,cr:.06,ln:.34,arm:.4,lift:.13,roll:.11,up:-.2,wide:.07},giant:{st:.95,cr:.06,ln:.34,arm:.4,lift:.12,roll:.11,up:-.2,wide:.07},stump:{st:.42,cr:0,ln:.05,arm:.3,lift:.12,roll:.16,up:-.2,wide:.03},hound:{st:1.7,quad:1},blob:{st:.9,blob:1}};
 export const flat=()=>0;// who is alive: they walk and stand like people
@@ -117,7 +119,9 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n;let G=GAIT[n];const p=z.
   {const a=(b.v-(b.v0??b.v))/max(dt,.008);b.v0=b.v;const tg=cl(a*.03*(b.fw>0?1:-1),-.15,.15),h=min(dt,.033);b.lv=(b.lv||0)+((tg-(b.ln||0))*110-(b.lv||0)*10)*h;b.ln=cl((b.ln||0)+b.lv*h,-.26,.26)}
   const go=b.go,hit=o.hit,big=n==='brute'||n==='giant'||n==='boss'||n==='chief'||n==='ram'||n==='stump'||n==='troll'||n==='queen'||n==='raven'||n==='sandk'||n==='siren'||n==='rootk';
   // one blow: slow draw back, fast strike, rest
-  const c=1-cl(z.hitCd??1),up=hit?(c>.8?1-sm((c-.8)/.2):sm((c-.3)/.45)):0,dn=hit?(c>.8?sm((c-.8)/.2):1-sm(c/.3)):0,act=z.act,ak=act?act.k:'',au=act?cl(act.t/act.T):0,stun=z.stun>0&&!(z.sst>0)?1:0,roar=z.roar>0&&z.prey&&!hit?1:0;
+  const c=1-cl(z.hitCd??1),up=hit?(c>.8?1-sm((c-.8)/.2):sm((c-.3)/.45)):0,dn0=hit?(c>.8?sm((c-.8)/.2):1-sm(c/.3)):0,act=z.act,ak=act?act.k:'',au=act?cl(act.t/act.T):0,stun=z.stun>0&&!(z.sst>0)?1:0,roar=z.roar>0&&z.prey&&!hit?1:0;
+  // the blow has a body: before it the body coils (lower, weight back), after it the arm and the trunk carry past the mark and settle back. ATK: how deep the coil, how far past, how long
+  const AK=ATK[n]||ATK._,coil=hit?sm((c-.5)/.28)*(1-sm((c-.82)/.12)):0,dn=dn0+(hit&&c<AK[2]*2?sin(PI*cl(c/(AK[2]*2)))*AK[1]:0);
   // the living break into a run when they hurry
   const rk=LIVE.has(n)?sm((b.v-2.3)/1.5):0;if(rk>0)G=Object.assign(GR,{st:lerp(G.st,RUN.st,rk),cr:lerp(G.cr,RUN.cr,rk),ln:lerp(G.ln,RUN.ln,rk),arm:lerp(G.arm,RUN.arm,rk),lift:lerp(G.lift,RUN.lift,rk),roll:lerp(G.roll,RUN.roll,rk),up:lerp(G.up,RUN.up,rk),duty:rk>.05?lerp(.62,RUN.duty,rk):0});
   const st=G.st*(1+(rk>0?.06:.25)*cl(b.v-1.5,0,4)*(G.quad?1:.5));b.ph=(b.ph+(b.v*dt/st)*(b.fw<-.3?-1:1)*(stun?0:1)+1)%1;const ph=b.ph*2*PI;
@@ -132,6 +136,10 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n;let G=GAIT[n];const p=z.
       const id=1-go;RT.x+=.016*sin(t*.6)*id;tz+=.018*sin(t*.6)*id;az[0]-=.03+.02*sin(t*1.6);az[1]+=.03+.02*sin(t*1.6);az=[-.14,.14];el=[el[0]+.1,el[1]+.1];jaw=z.talk>0?.05+.09*abs(sin(t*10.5)):0;if(z.fear){ax=[-.9,-.9];el=[-1.1,-1.1];az=[-.3,.3];hx=-.25}}
     if(n==='walk'){ax[0]-=.45+.15*sin(t*.9);ax[1]-=.12;az[0]=-.02;hx+=.12*sin(t*.7);tz+=.06;if(z.prey){ax[0]-=.55;ax[1]-=.75;el[0]=-.3;el[1]=-.2}}
     if(n==='run'&&z.prey){ax[0]+=.1;jaw+=.3}
+    // the heavy ones land hard: when a foot comes down the body sags a little more and the head nods after it
+    if(big&&!run&&!fly&&!gh){const imp=max(0,-cos(2*(ph-1.85)))**6*go;cr+=.035*imp;hx+=.07*imp;tilt+=.02*imp}
+    // the dead bones rattle: the skull ticks on the neck and the jaw clacks now and then
+    if(n==='skel'){hx+=.05*sin(t*7.3)*sin(t*1.13);jaw+=.1*max(0,sin(t*3.7))**4}
     if(fly){tilt=.75+.2*go;RT.y=sin(t*4.2-1)*.06;cr=0;ax=[-.5,-.5];el=[-.8,-.8]}
     if(gh){RT.y=.24+.09*sin(t*1.5);tilt=.16+.3*go;ax=[-.75+.14*sin(t*1.1),-.75+.14*sin(t*1.1+1.3)];el=[-.55,-.55];az=[-.16,.16]}
     if(n==='gold'&&go>.5)hx-=.15;
@@ -143,7 +151,8 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n;let G=GAIT[n];const p=z.
       else if(n==='ram'){tilt+=-.2*up+.2*dn;lung=-.32*up+.55*dn}
       else if(big||mv===0){for(const i of[0,1]){ax[i]=-.35-2.45*up-1.05*dn;el[i]=-.3-1.1*up+.15*dn;az[i]=(i?1:-1)*(-.05-.12*up)}tilt+=-.34*up+.62*dn;hx=.2*up-.25*dn;lung=-.14*up+.34*dn;cr+=.1*dn;RT.y-=.09*dn-.03*up}
       else{const i=mv-1,q=i?1:-1;ax[i]=-.75-.65*up-.75*dn;ay[i]=q*(.95*up-1.05*dn);az[i]=q*(.6*up+.05);el[i]=-.4-.8*up+.2*dn;ax[1-i]=-.35+.25*dn;el[1-i]=-.9;ty=q*(-.6*up+.75*dn);tilt+=-.1*up+.3*dn;tz=q*.12*(dn-up);lung=-.1*up+.32*dn}
-      if(gh)lung*=1.4;step=dn}
+      cr+=AK[0]*coil;lung-=AK[0]*coil;tilt-=AK[0]*.6*coil;RT.y-=AK[0]*.5*coil;
+      if(gh)lung*=1.4;step=min(1,dn)}
     // bow and acid
     if(n==='skel'){const cd=z.hitCd??2,dr=hit?sm((1.05-cd)/.6):0,rl=hit&&cd>1.45?1:0;ax[0]=lerp(-.45,-1.5,hit?1:0);b.dr=dr;b.rl=rl;ty=hit?-.5:0;if(hit)tilt=.02}
     if(n==='spit'&&hit){const cd=z.hitCd??1,u=sm((.75-cd)/.6),f=cd>1.2?sm((cd-1.2)/.4):0;tilt+=-.35*u+.5*f;hx=-.35*u+.35*f;jaw=.25+1.0*f+.2*u;ax=[-.3+.7*u,-.3+.7*u];az=[-.5*u,.5*u];b.sw=1+.12*u-.1*f}else b.sw=1;
