@@ -35,9 +35,10 @@ export function makePages(X){
     memo:{t:'Управление',solo:1,rows:memo,main:()=>{const p=X.KM().top();return p&&p.go?{t:'В бой',go:()=>{const f=p.go;X.KM().close();f()}}:null}},
     root:{t:()=>X.NET.on?'Меню рода':'Пауза',sub:()=>X.NET.on?'Бой идёт дальше, но враги тебя не трогают.':X.where(),list:()=>[
       {t:'Продолжить',go:X.resume},{t:'Сохранить игру',go:'saves',when:()=>S.isle},{t:'Позвать друга',go:X.invite,when:HOST},{t:'Мой род',go:'clan',when:()=>X.NET.on},
-      {t:'Настройки',go:'settings'},{t:'Закончить обучение',go:X.tutQuit,when:()=>S.tut&&S.tut<99},{t:'В меню',go:leave}]},
+      {t:'Настройки',go:'settings'},{t:'Награды',go:'hall'},{t:'Закончить обучение',go:X.tutQuit,when:()=>S.tut&&S.tut<99},{t:'В меню',go:leave}]},
     saves:{t:'Сохранения',sub:'Кампания и сама запоминает, где ты остановился. Здесь хранятся копии, к которым можно вернуться.',rows:saves},
     clan:{t:'Мой род',rows:()=>[{node:X.clan}]},
+    hall:{t:'Награды',sub:'Всё, что ты заслужил во всех боях. Награда даётся один раз за бой.',rows:()=>[{node:X.hall()}]},
     settings:{t:'Настройки',first:'gfx',list:()=>[{t:'Графика',go:'gfx'},{t:'Звук',go:'sound'},{t:'Управление',go:'control'},{t:'Игра',go:'play'},{t:'Интерфейс',go:'ui'},{t:'Назад',back:1}]},
     gfx:{t:'Графика',rows:()=>[
       {t:'Качество',one:X.GFX.length>3,note:()=>(s.gfxPick?'':`Игра сама подбирает под твоё устройство. Сейчас: ${X.GFX[s.gfx].toLowerCase()}. `)+`Точек в кадре: ${X.pix()}.`+(X.noCard?' Браузер рисует без видеокарты, поэтому игра идёт медленно. Включи в настройках браузера аппаратное ускорение и перезапусти его.':''),opts:[['auto','Авто'],...X.GFX.map((n,i)=>[i,n]),['own','Своя']],get:()=>s.own&&s.own.on?'own':s.gfxPick?s.gfx:'auto',set:v=>{if(v==='own'){const g=s.gfx;s.own={nature:g,light:g,shadow:g,hero:g,foes:g,fin:g,...s.own,on:true};s.gfxPick=1;s.gfx=s.own.light}else{if(s.own)s.own.on=false;if(v==='auto'){s.gfxPick=0;s.gfx=X.autoGfx}else{s.gfxPick=1;s.gfx=v}}X.hard()}},
