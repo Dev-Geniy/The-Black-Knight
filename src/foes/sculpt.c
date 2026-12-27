@@ -71,6 +71,9 @@ static float kdisp(int mat,v3 p,int fine){float d=0,a,b,c;switch(mat){
 static float disp(int mat,v3 p,int fine){if(KG&&(mat==19||mat==3||mat==21||mat==18||mat==2))return kdisp(mat,p,fine);float d=0,a,b,c;if(mat==25){d=.0012f*fbm(mul(p,9),2);if(fine)d+=.0004f*fbm(mul(p,40),2);return d;}if(mat==26){d=.0035f*vn(V(p.x*13+SEED,p.y*3.2f,p.z*13))+.0018f*vn(V(p.x*27,p.y*7,p.z*27+SEED));if(fine)d+=.0003f*(sinf(p.y*820)*.5f+sinf((p.x+p.z)*820)*.5f)+.0006f*fbm(mul(p,90),2);return d;}switch(mat){
  case 0:d=.004f*fbm(mul(p,9),2);if(fine){d+=.0034f*fbm(mul(p,26),4);float wr=fabsf(vn(V(p.x*30,p.y*75,p.z*30)));d-=.0013f*sst(.22f,0,wr)*sst(-.1f,.3f,vn(mul(p,9)));float v=fabsf(fbm(add(mul(p,8),V(4,9,2)),3));d+=.0024f*sst(.035f,0,v);wor(mul(p,95),&a,&b,&c);d-=.00045f*sst(.2f,0,b-a);d+=.0008f*vn(mul(p,210));}break;
  case 1:d=.012f*vn(V(p.x*13+SEED,p.y*3.2f,p.z*13))+.006f*vn(V(p.x*27,p.y*7,p.z*27+SEED));if(fine){d+=.004f*vn(V(p.x*48,p.y*20,p.z*48));d+=.0004f*(sinf(p.y*820)*.5f+sinf((p.x+p.z)*820)*.5f)+.0016f*fbm(mul(p,90),2);}break;
+ // 28: smooth living skin, 29: long combed hair: the strands run down, over the crown they run from the parting to the sides
+ case 28:if(fine){wor(mul(p,820),&a,&b,&c);d-=.00005f*sst(.3f,.05f,a);d+=.00012f*fbm(mul(p,60),3);}break;
+ case 29:{float X=p.x-.012f,Z=p.z+.018f,q=1/sqrtf(X*X+Z*Z+1e-5f);X*=q;Z*=q;d=.0005f*vn(V(X*6,p.y*.7f,Z*6));if(fine)d+=.0005f*vn(V(X*22,p.y*.9f,Z*22))+.0003f*vn(V(X*58,p.y*1.2f,Z*58));}break;
  // 27: the twill of the ninjas: long folds, a fine slanting thread
  case 27:d=.0042f*vn(V(p.x*13+SEED,p.y*4.f,p.z*13))+.002f*vn(V(p.x*29,p.y*9,p.z*29+SEED));if(fine){float u=(p.x+p.z)*1150.f,w=p.y*1150.f;d+=.00016f*sinf(u+w)+.0009f*fbm(mul(p,46),3)+.00025f*vn(mul(p,300));d-=.0009f*sst(.03f,0,fabsf(vn(V(p.x*26,p.y*50+p.x*30,p.z*26))));}break;
  case 2:d=.0014f*fbm(mul(p,11),2);if(fine){wor(mul(p,70),&a,&b,&c);d+=.0012f*(b-a);d-=.0018f*sst(.03f,0,fabsf(fbm(mul(p,17),3)));}break;
@@ -99,10 +102,11 @@ static float disp(int mat,v3 p,int fine){if(KG&&(mat==19||mat==3||mat==21||mat==
  }return d;}
 typedef struct{float d;int mat;v3 col;int layer;}Hit;
 static __thread int*ACT=0;static __thread int NACT=0,AB[4096];
+static float KX=0;void soft(float k){KX=k;}// 1: a lump is also counted as far as it still melts into the others
 static void actAll(){ACT=0;}
 // only the lumps near a point, or near a ray
-static void actAt(v3 c,float R){NACT=0;for(int i=0;i<NP;i++){float X=c.x-BC[i][0],Y=c.y-BC[i][1],Z=c.z-BC[i][2],r=R+BC[i][3];if(X*X+Y*Y+Z*Z<r*r)AB[NACT++]=i;}ACT=AB;}
-static void actRay(v3 o,v3 d,float R){NACT=0;for(int i=0;i<NP;i++){float X=BC[i][0]-o.x,Y=BC[i][1]-o.y,Z=BC[i][2]-o.z,t=X*d.x+Y*d.y+Z*d.z,r=R+BC[i][3];if(X*X+Y*Y+Z*Z-t*t<r*r)AB[NACT++]=i;}ACT=AB;}
+static void actAt(v3 c,float R){NACT=0;for(int i=0;i<NP;i++){float X=c.x-BC[i][0],Y=c.y-BC[i][1],Z=c.z-BC[i][2],r=R+BC[i][3]+KX*P[i].k;if(X*X+Y*Y+Z*Z<r*r)AB[NACT++]=i;}ACT=AB;}
+static void actRay(v3 o,v3 d,float R){NACT=0;for(int i=0;i<NP;i++){float X=BC[i][0]-o.x,Y=BC[i][1]-o.y,Z=BC[i][2]-o.z,t=X*d.x+Y*d.y+Z*d.z,r=R+BC[i][3]+KX*P[i].k;if(X*X+Y*Y+Z*Z-t*t<r*r)AB[NACT++]=i;}ACT=AB;}
 static float field(v3 p,int fine,Hit*H,float*bw){float L[MAXL],mw[MAXL];int lm[MAXL];for(int i=0;i<NL;i++){L[i]=1e3;mw[i]=1e3;lm[i]=0;}static __thread float D[4096];const int*AC=ACT;const int NN=AC?NACT:NP;
  #define EACH for(int ii=0;ii<NN;ii++){int i=AC?AC[ii]:ii;
  EACH const Prim*q=P+i;float X=p.x-BC[i][0],Y=p.y-BC[i][1],Z=p.z-BC[i][2],lb=X*X+Y*Y+Z*Z,rr=BC[i][3]+.2f,d;if(lb>rr*rr){if(q->op){D[i]=9;continue;}d=sqrtf(lb)-BC[i][3];}else d=prim(q,p);D[i]=d;if(q->op==0){L[q->layer]=smin(L[q->layer],d,q->k);if(d<mw[q->layer]){mw[q->layer]=d;lm[q->layer]=q->mat;}}else{int a=q->layer<0?0:q->layer,b=q->layer<0?NL-1:q->layer;for(int l=a;l<=b;l++)L[l]=-smin(-L[l],d,q->k);}}
@@ -158,6 +162,8 @@ static void paint(v3 p,v3 n,int mat,v3 c,float ao,float cv,float*ro,float*me,flo
  case 25:{o=mix3(c,mul(V(c.x*1.1f,c.y*.94f,c.z*.88f),1.05f),sst(-.1f,.35f,n1)*.6f);o=mix3(o,V(c.x*1.08f,c.y*.82f,c.z*.8f),sst(.1f,.5f,n2)*.35f);o=mix3(o,mul(o,.55f),cav*.8f);o=mix3(o,mul(o,1.15f),edge*.4f);o=mul(o,1+.05f*n3);r=.62f+.1f*n2;break;}
  case 26:{float w=sinf(p.y*820)*sinf((p.x+p.z)*820);o=mul(c,1+.05f*w+.18f*n1+.12f*n2);float dirt=sst(.3f,-.1f,p.y+.12f*n1);o=mix3(o,V(.09f,.07f,.05f),dirt*.4f);o=mix3(o,mul(o,.4f),cav*.8f);o=mix3(o,mul(o,1.25f),edge*.4f);r=.93f;break;}
  case 27:{float w=sinf((p.x+p.y+p.z)*1150);o=mul(c,1+.09f*w+.22f*n1+.16f*n2);o=mix3(o,V(c.x*1.5f+.012f,c.y*1.5f+.012f,c.z*1.45f+.013f),sst(.1f,.5f,fbm(add(mul(p,13),V(3,SEED,7)),3))*.4f);float dirt=sst(.42f,-.05f,p.y+.12f*n1);o=mix3(o,V(.07f,.06f,.048f),dirt*.45f);o=mix3(o,mul(o,.32f),cl(cav*1.1f,0,1)*.85f);o=mix3(o,mul(o,1.55f),edge*.5f);r=.9f+.06f*n2;break;}
+ case 28:{o=mix3(c,V(c.x*1.04f,c.y*.93f,c.z*.88f),sst(-.15f,.35f,n1)*.5f);o=mix3(o,V(c.x*1.03f,c.y*.86f,c.z*.82f),sst(.1f,.5f,n2)*.22f);o=mix3(o,V(o.x*.62f,o.y*.42f,o.z*.36f),cl(cav*1.1f,0,1)*.55f);o=mix3(o,mul(o,1.08f),edge*.3f);o=mul(o,1+.025f*n3);r=.50f+.06f*n2-.05f*edge;break;}
+ case 29:{float X=p.x-.012f,Z=p.z+.018f,q=1/sqrtf(X*X+Z*Z+1e-5f);X*=q;Z*=q;float h=vn(V(X*22,p.y*2.2f,Z*22)),g=vn(V(X*58,p.y*3,Z*58));o=mul(c,.92f+.42f*h+.25f*g+.08f*n1);o=mix3(o,V(c.x*1.9f,c.y*1.45f,c.z*1.2f),sst(.25f,.6f,h+.1f*n1)*.5f);o=mix3(o,mul(o,.3f),cl(cav*1.1f,0,1)*.8f);r=.42f-.08f*h+.08f*g;break;}
  case 1:{float w=sinf(p.y*820)*sinf((p.x+p.z)*820);o=mul(c,1+.05f*w+.28f*n1+.2f*n2);float dirt=sst(.35f,-.1f,p.y+.12f*n1);o=mix3(o,V(.075f,.055f,.035f),dirt*.65f);float st=sst(.18f,.36f,fbm(add(mul(p,7),V(2,SEED,5)),4));o=mix3(o,V(.12f,.022f,.018f),st*.8f);o=mix3(o,mul(o,.32f),cav*.8f);o=mix3(o,mix3(mul(o,1.5f),V(.35f,.3f,.24f),.25f),edge*.5f);r=.93f-.2f*st;break;}
  case 2:{o=mul(c,1+.35f*n1+.2f*n2);o=mix3(o,mul(o,.3f),cav);{float dk=c.x<.02f?.18f:1;o=mix3(o,V(c.x*1.7f+.05f*dk,c.y*1.6f+.035f*dk,c.z*1.5f+.02f*dk),edge*.8f);}r=.7f+.2f*n2-.1f*edge;break;}
  case 3:{float ru=sst(.02f,.34f,fbm(add(mul(p,8),V(SEED,2,6)),5)+cav*.35f-edge*.2f);wor(mul(p,30),&a,&b,&id);o=mul(c,.85f+.3f*n1+.12f*n2);v3 rs=mix3(V(.23f,.085f,.03f),V(.11f,.045f,.022f),sst(-.3f,.3f,n2));o=mix3(o,rs,ru*.85f);o=mix3(o,V(.62f,.63f,.66f),edge*.75f*(1-ru*.5f));o=mix3(o,mul(o,.25f),cav*.8f);m=cl(.95f-ru*.8f,0,1);r=cl(.36f+.4f*ru+.12f*n2-.12f*edge,.15f,1);break;}

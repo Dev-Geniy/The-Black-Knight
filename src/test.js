@@ -392,6 +392,7 @@ woe('graves','Камни у дверей','После дракона: камен
 ['siege-victory','Победа в обороне','Итог битвы, медали и выбор дальше',()=>siege({w:30,next:300}),async t=>{await t.show(1.5);t.G.finish(true)},{still:1}],
 ['Комнаты замка'],
 ['room-hall','Тронный зал: вход','Дверь, колонны, трофеи семи королей',()=>rest(),room()],
+['room-lady','Воительница у трона','Стоит на верхней ступени, встречает князя и следит за ним взглядом',()=>rest(),async t=>{await room('throne',6)(t);const h=t.hero.position;h.set(1.4,0,-8.4);t.hero.rotation.y=t.S.camYaw=atan2(2.2-h.x,-12.35-h.z);await t.show()},{still:1}],
 ['room-throne','Трон и указ','Сесть на трон, выбрать указ на волну',()=>rest(),room('throne',2.2)],
 ['room-wall','Стена развития','Камни умений, цена и что они дают',()=>rest(),async t=>{await room('wall',1.2)(t);t.S.choosing='wall';t.G.WALL.show()},{still:1}],
 ['room-treasury','Казна','Вложить монеты, доход виден',()=>rest(),room('gold',2)],
