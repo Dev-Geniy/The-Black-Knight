@@ -2,7 +2,7 @@
 // to the palisade, one lifts his fallen brothers. Kill one and the other two go mad; split them up to win.
 import * as THREE from 'three';
 import {boulder,rockMat,trunk,barkMat} from './rock.js';
-import {foeAnim,boneAt,BONE} from './foes.js';
+import {foeAnim,boneAt,BONE,bring} from './foes.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},rnd=(a,b)=>a+Math.random()*(b-a),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),{sin,cos,hypot,PI,min,max}=Math;
 const ROLES={throw:{n:'Метатель',s:3.2},ram:{n:'Таран',s:3.6},lift:{n:'Знахарь',s:3.0}};
 const P_UP={w:1,ax:[-2.7,-2.6],az:[-.35,.35],el:[-.4,-.4],tilt:-.32,hx:-.35,jaw:.9,club:.1},P_DN={w:1,ax:[-.45,-.5],az:[-.2,.2],el:[-.3,-.3],tilt:.55,hx:.15,jaw:.5,club:.9},
@@ -55,8 +55,8 @@ export function makeGiants(X){const {S,hero,scene,FX,fx,ISL}=X,H=(x,z)=>ISL.H(x,
   if(a.t>=a.T){z.st='walk';z.cd=(a.k==='hurl'?rnd(3.2,4.5):a.k==='stomp'?3:a.k==='bash'?2.2:2.6);z.cp=null;z.swing=0;if(a.m)a.m.visible=false}}
  function hurt(n,by,z){if(z&&z.st==='rise')n*=.4;if(z&&z.st==='act'&&z.a&&(z.a.k==='raise'||z.a.k==='mend'))z.took+=n;return n*(z&&z.role==='throw'&&z.st==='act'?1.25:1)}
  // the whole fight, every frame
- function tick(dt){const h=hero.position,c=C0(),D=hypot(h.x-c[0],h.z-c[1]);rockStep(dt);
-  if(!on&&!ended&&S.isle&&S.deed===5&&!S.giants&&!(X.hold&&X.hold())&&D<95&&!S.ev&&!S.cine&&!S.bossOn)start();
+ let asked=0,late=0;function tick(dt){if(!asked&&S.isle&&!S.giants&&(S.deed===4||S.deed===5)){asked=1;bring('giant').then(()=>late=9)}/* the fight waits for their bodies, but not for long */if(asked&&late<6)late+=dt;const h=hero.position,c=C0(),D=hypot(h.x-c[0],h.z-c[1]);rockStep(dt);
+  if(!on&&!ended&&S.isle&&S.deed===5&&!S.giants&&!(X.hold&&X.hold())&&D<95&&!S.ev&&!S.cine&&!S.bossOn&&late>=6)start();
   if(!on)return;if(D>220||!S.isle){stop();return}
   for(let i=gs.length-1;i>=0;i--){const z=gs[i];if(z.dead){if(z.log){scene.remove(z.log);z.log=null}const p=z.g.position;dead.push({role:z.role,x:p.x,q:p.z});gs.splice(i,1);const left=gs.filter(q=>!q.dead);for(const q of left)q.rage=1;if(left.length){X.banner(left.length===2?'Братья в ярости':'Последний в ярости');X.sfx('roar',.9,.5,.1)}}}
   if(!gs.length){on=false;ended=true;S.giantsOn=0;S.giants=1;for(const m of aims)m.visible=false;X.save();X.quest&&X.quest();X.banner('Сыновья Тролля мертвы');X.talk('Три великана мертвы, и камни больше не летят.','Но у них есть отец, князь. Король-Тролль узнает, кто убил его детей.')}}
