@@ -1,7 +1,7 @@
 # the warriors who serve the king: a hood, a steel mask with burning slits, black plates over cloth, leather harness, a sword on the back.
 # every plate is a body of its own on its own joint, like the armour of the king.  L is his left hand (+x), he looks along +z
 import clay;from clay import *;lib.king(1,ctypes.c_float(.0008),ctypes.c_float(.0038))
-S0=0x4b525f;S1=0x343a45;S2=0x23272f;ED=0x78828f;HO=0x333843;SC=0x3b414d;SU=0x1b1e25;PA=0x272b33;LE=0x43331f+0x000206;LD=0x1f1b19;GL=0x34c8ff;BL=0x8f98a8
+S0=0x44484f;S1=0x2f3238;S2=0x202226;ED=0x686d74;HO=0x2c2f34;SC=0x33363c;SU=0x1b1c20;PA=0x25272b;LE=0x3b3324;LD=0x1f1b19;GL=0x34c8ff;BL=0x8f98a8
 SIDE='cla ua fa ha fg pau pa2 th sh ft toe kc tas'.split()
 BN='hips spine chest neck head'.split()+[s+n for n in'LR' for s in SIDE]+'kat sc1 sc2 sd1 sd2 gun'.split();BI=clay.BI;BI.clear();BI.update({n:i for i,n in enumerate(BN)})
 J={'hips':A(0,.985,0),'spine':A(0,1.12,-.005),'chest':A(0,1.3,-.012),'neck':A(0,1.572,-.022),'head':A(0,1.64,-.005),'kat':A(-.02,1.36,-.15),'sc1':A(.05,1.555,-.115),'sc2':A(.075,1.36,-.185),'sd1':A(-.015,1.55,-.12),'sd2':A(-.03,1.41,-.185)}
@@ -111,7 +111,7 @@ def build():
     # ---- cowl: thick folds of cloth round the neck
     f=piece('cowl',1.5,.004)
     for i,(y,rx,rz,r,ti,dz) in enumerate(((1.527,.132,.118,.03,.1,.0),(1.553,.118,.106,.03,.2,.004),(1.58,.106,.096,.028,.08,.002),(1.603,.094,.09,.024,.24,.0),(1.512,.11,.118,.027,.42,.016))):
-        f.path([A(math.sin(a)*rx*(1+.03*math.sin(3*a+i*2)),y+.011*math.sin(2*a+i*1.7)-math.cos(a)*ti*.09,-.014+dz+math.cos(a)*rz*(1+.035*math.sin(2*a+i))) for a in np.linspace(0,6.2832,25)],[r*(1+.16*math.sin(3*a+i*1.3)) for a in np.linspace(0,6.2832,25)],CLOTH,SC,'neck' if i==3 else 'chest',k=.007,sz=.8)
+        f.path([A(math.sin(a)*rx*(1+.03*math.sin(3*a+i*2)),y+.011*math.sin(2*a+i*1.7)-math.cos(a)*ti*.09,-.014+dz+math.cos(a)*rz*(1+.035*math.sin(2*a+i))) for a in np.linspace(0,6.2832,25)],[r*.78*(1+.12*math.sin(3*a+i*1.3)) for a in np.linspace(0,6.2832,25)],CLOTH,SC,'neck' if i==3 else 'chest',k=.007,sz=.8)
     # two tails of the scarf fly behind him
     for nm,b,x0,dx,L,w0 in(('tailA','sc',.05,.035,.5,.052),('tailB','sd',-.015,-.03,.34,.043)):
         f=piece(nm,.85,.004);p0=J[b+'1'];pts=[];n=12

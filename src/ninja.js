@@ -6,7 +6,9 @@ import {cam} from './world.js';
 import {MeshoptDecoder} from 'meshoptimizer/decoder';
 import DATA from './foes/ninja.json';
 const {sin,cos,abs,min,max,hypot,PI,exp,sqrt,atan2,floor}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=x=>{x=cl(x);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,wr=a=>atan2(sin(a),cos(a));
-const N=DATA.names,NB=N.length,W=NB*3+1,B={};N.forEach((n,i)=>B[n]=i);const J=DATA.J,PAR=DATA.par,OFF=J.map((q,i)=>PAR[i]<0?q:q.map((x,j)=>x-J[PAR[i]][j]));
+const N=DATA.names,NB=N.length,W=NB*3+1,B={};N.forEach((n,i)=>B[n]=i);
+// the size of some parts against the clay: a smaller head in a tighter hood and flatter shoulders make him look like a man, not a toy (the first ninja of the game)
+const BS=N.map(n=>n==='head'?.9:n==='pauL'||n==='pauR'?.93:1);const J=DATA.J,PAR=DATA.par,OFF=J.map((q,i)=>PAR[i]<0?q:q.map((x,j)=>x-J[PAR[i]][j]));
 const {hips:HIP,spine:SPI,chest:CHE,neck:NEC,head:HEA,kat:KAT,sc1:SC1,sc2:SC2,sd1:SD1,sd2:SD2,gun:GUN}=B,SIDE=['L','R'].map((n,i)=>({q:i?-1:1,cla:B['cla'+n],ua:B['ua'+n],fa:B['fa'+n],ha:B['ha'+n],fg:B['fg'+n],pau:B['pau'+n],pa2:B['pa2'+n],th:B['th'+n],sh:B['sh'+n],ft:B['ft'+n],toe:B['toe'+n],kc:B['kc'+n],tas:B['tas'+n]}));
 // ---- turns in plain numbers
 const qm=(o,a,b)=>{const ax=a[0],ay=a[1],az=a[2],aw=a[3],bx=b[0],by=b[1],bz=b[2],bw=b[3];o[0]=ax*bw+aw*bx+ay*bz-az*by;o[1]=ay*bw+aw*by+az*bx-ax*bz;o[2]=az*bw+aw*bz+ax*by-ay*bx;o[3]=aw*bw-ax*bx-ay*by-az*bz;return o};
@@ -69,7 +71,7 @@ export function buildArmy(parent,cap=64,far=()=>16){
     J:bone=>J[B[bone]],
     // another crowd of the same people, with a table of its own
     twin:(p,c)=>buildArmy(p,c,far),/* the parts belong to all the crowds, so they are taken off first */drop(){for(const m of inst){if(GEO)for(const k in GEO.at)delete m.geometry.attributes[k];m.geometry.index=null;m.geometry.dispose()}tex.dispose();mat.dispose();dm.dispose()}};
-  function write(k,x,y,z,ry,s,o){const c=cos(ry),q=sin(ry);for(let i=0;i<NB;i++){const [a,b,d,w]=Q[i],j=J[i],p=P[i],u=o&&o.no&&o.no.includes(N[i])?0:1,m0=u*(1-2*(b*b+d*d)),m1=u*2*(a*b-d*w),m2=u*2*(a*d+b*w),m3=u*2*(a*b+d*w),m4=u*(1-2*(a*a+d*d)),m5=u*2*(b*d-a*w),m6=u*2*(a*d-b*w),m7=u*2*(b*d+a*w),m8=u*(1-2*(a*a+b*b)),e0=p[0]-(m0*j[0]+m1*j[1]+m2*j[2]),e1=p[1]-(m3*j[0]+m4*j[1]+m5*j[2]),e2=p[2]-(m6*j[0]+m7*j[1]+m8*j[2]),h=(k*W+i*3)*4;
+  function write(k,x,y,z,ry,s,o){const c=cos(ry),q=sin(ry);for(let i=0;i<NB;i++){const [a,b,d,w]=Q[i],j=J[i],p=P[i],u=(o&&o.no&&o.no.includes(N[i])?0:1)*BS[i],m0=u*(1-2*(b*b+d*d)),m1=u*2*(a*b-d*w),m2=u*2*(a*d+b*w),m3=u*2*(a*b+d*w),m4=u*(1-2*(a*a+d*d)),m5=u*2*(b*d-a*w),m6=u*2*(a*d-b*w),m7=u*2*(b*d+a*w),m8=u*(1-2*(a*a+b*b)),e0=p[0]-(m0*j[0]+m1*j[1]+m2*j[2]),e1=p[1]-(m3*j[0]+m4*j[1]+m5*j[2]),e2=p[2]-(m6*j[0]+m7*j[1]+m8*j[2]),h=(k*W+i*3)*4;
       buf[h]=s*(c*m0+q*m6);buf[h+1]=s*(c*m1+q*m7);buf[h+2]=s*(c*m2+q*m8);buf[h+3]=s*(c*e0+q*e2)+x;buf[h+4]=s*m3;buf[h+5]=s*m4;buf[h+6]=s*m5;buf[h+7]=s*e1+y;buf[h+8]=s*(c*m6-q*m0);buf[h+9]=s*(c*m7-q*m1);buf[h+10]=s*(c*m8-q*m2);buf[h+11]=s*(c*e2-q*e0)+z}
     const h=(k*W+NB*3)*4,t=o&&o.tint;buf[h]=t?t[0]:1;buf[h+1]=t?t[1]:1;buf[h+2]=t?t[2]:1;buf[h+3]=o&&o.glow!==undefined?o.glow:1}
   return A}
