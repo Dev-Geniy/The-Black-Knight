@@ -150,13 +150,13 @@ const wave=n=>async t=>{const N=(await t.until(()=>t.G.TALE.night,10)).N;t.S.clo
 const at_=(t,id)=>{const p=t.G.ISL.placeOf(id);return[-p.e,p.n]},two=s=>({...s,ls:{'bk-father':'1'}});
 const court=async t=>{await step(18)(t);const p=t.G.TALE.at();t.to(p,4);await t.act(/Гуннар/)},gunnar=async(t,k)=>{await court(t);const Q=()=>t.G.TALE.on.Q;for(const last of[0,1]){await t.until(()=>{t.G.tellOff();const T=t.G.TALE.on;T.cut&&T.cut();return t.S.choosing&&(last?Q().phase===3:Q().phase===2)},50);if(!last)t.G.choose(Q().L.length-1)}await t.show(1);t.G.choose(k-1)};
 // a trouble of Solvik: it begins by itself when he comes to the village
-const trouble=async t=>{await t.until(()=>t.G.TALE.on,25);await t.show()},woe=(k,name,check,o={})=>['trouble-'+({name:'names',sea:'sleepers',graves:'burial'}[k]||k),name,check,()=>king(WOE[k],{woes:woesBy(WOE[k],k),...o}),trouble,{film:1}];
+const trouble=async t=>{await t.until(()=>t.G.TALE.on,25);await t.show()},woe=(k,name,check,o={})=>['trouble-'+({name:'names',sea:'sleepers',graves:'burial'}[k]||k),name,check,()=>king(WOE[k],{woes:woesBy(WOE[k],k),...o}),trouble];
 const scout=async t=>{await step(21)(t);const q=t.G.TALE.on.Q;q.seen=[1,1,1];q.phase=1;const p=t.G.TALE.at();t.put(...p);t.S.talkOn=0};
 const khaez=hp=>async t=>{await step(43)(t);await t.until(()=>t.G.TALE.on.Q.F&&t.G.TALE.on.Q.F[0]&&t.G.TALE.on.Q.F[0].z_,20);await t.show(2.5);t.G.TALE.on.Q.F[0].z_.hp=hp};
 const dragon=async t=>{const D=t.G.DRAGON;t.G.toFire('peak');t.land();t.face(D.place().at(0,0));await t.skip(.4);await t.show(2.5);const p=D.place().at(0,12);t.put(...p);await t.until(()=>D.on||t.S.cine,14);await t.skip(.4)};
 const serpent=st=>async t=>{const P=t.G.SERP,p=st==='rim'?P.at():P.grove;t.to(p,st==='rim'?16:22);await t.skip(.4);await t.show(2.5);P.start(st);await t.skip(.4)};
 // the father: his seven gifts come one after another as his strength goes
-const ash=(n,past)=>async t=>{const A=t.G.ASH;t.to(t.G.SERP.door,8);await t.skip(.4);A.begin();t.G.tellOff();await t.until(()=>A.z,20);await t.until(()=>{if(t.film())t.skip(.1);t.S.talkOn=0;return A.st==='fight'||A.st==='gift'},30);if(n){A.z.hp=A.z.max*(1-n/7)-1;if(past)await t.until(()=>{if(A.st==='memory'||t.film())t.G.TALE.skip();return A.ph>=n&&A.st!=='memory'},40)}await t.show()};
+const ash=(n,past)=>async t=>{const A=t.G.ASH;t.to(t.G.SERP.door,8);await t.skip(.4);A.begin();t.G.tellOff();await t.until(()=>A.z,20);await t.until(()=>{if(t.film())t.skip(.1);t.S.talkOn=0;return A.st==='fight'||A.st==='gift'},30);if(n){A.z.hp=A.z.max*(1-n/7)-1;if(past)await t.until(()=>{if(t.film())t.G.TALE.skip();if(A.st==='memory'){const T=t.G.TALE.on;T&&T.step===122&&T.cut()}return A.ph>=n&&A.st!=='memory'},40)}await t.show()};
 const last=n=>async t=>{t.to(t.G.SERP.door,8);await t.skip(.4);t.G.TALE.go(n);await t.show()};
 const kneel=async t=>{await ash(0)(t);const A=t.G.ASH;await t.until(()=>A.st==='fight',10);t.G.damage(A.z,A.z.max*9,'star');await t.until(()=>A.st==='kneel',5)},final=k=>async t=>{await kneel(t);t.G.tellOff();t.G.ASH.end(k)},epilogue=k=>async t=>{await t.skip(.4);t.G.ASH.epi(k);await t.show()};
 
@@ -319,7 +319,7 @@ woe('graves','Камни у дверей','После дракона: камен
 ['Глава восьмая. Дверь под вулканом'],
 ['kings-fang','Клык змея','Взять клык-ключ у мёртвого змея',()=>king(40,{serpDead:1}),async t=>{await t.until(()=>t.G.SERP.near(),15);const n=t.G.SERP.near();t.to([n.x,n.z],6);await t.skip(.4)}],
 ['kings-door','Последняя дверь','Клык открывает дверь, за ней письмо',()=>king(40,{serpDead:1,fang:1}),async t=>{await t.until(()=>t.G.SERP.near(),15);const n=t.G.SERP.near();t.to([n.x,n.z],12);await t.skip(.4)}],
-['act8-door','Последняя дверь: прощание','Письмо Сигрид, Вельгар, Ингрид, Арне с дракончиком, Торстейн',()=>king(41,{fin:null}),async t=>{t.to(t.G.SERP.door,6);await t.until(()=>t.G.TALE.on,20);await t.show()},{film:1}],
+['act8-door','Последняя дверь: прощание','Письмо Сигрид, Вельгар, Ингрид, Арне с дракончиком, Торстейн',()=>king(41,{fin:null}),async t=>{t.to(t.G.SERP.door,6);await t.until(()=>t.G.TALE.on,20);await t.show()}],
 ['act8-floor','Чёрный пол','Те, кого он потерял, говорят по дороге к отцу',()=>king(41),last(121)],
 ['act8-morning','Воспоминание: утро до пепла','Лив, кузница, костёр, все живы',()=>king(41),async t=>{t.to(t.G.SERP.door,8);t.G.TALE.go(122);await t.show()}],
 ['kings-father','Спуск к отцу','Король Харальд ждёт, бой начинается сразу',()=>king(41),task(12)],
@@ -357,9 +357,9 @@ woe('graves','Камни у дверей','После дракона: камен
 ['boss-ash-7','Король пепла: дар дракона','Последний дар, огонь',()=>king(41),ash(6)],
 ['Финалы'],
 ['final-choice','Выбор финала','Отец на коленях, три решения',()=>king(41),kneel],
-['final-1','Финал первый','Второй глаз загорается, трон отца',()=>king(41),final(1),{film:1}],
-['final-2','Финал второй','Доспехи сняты, Сольвик отстраивается',()=>king(41),final(2),{film:1}],
-['final-3','Финал третий','Сад Сигрид на склоне вулкана',()=>king(41),final(3),{film:1}],
+['final-1','Финал первый','Второй глаз загорается, трон отца',()=>king(41),final(1)],
+['final-2','Финал второй','Доспехи сняты, Сольвик отстраивается',()=>king(41),final(2)],
+['final-3','Финал третий','Сад Сигрид на склоне вулкана',()=>king(41),final(3)],
 ['epilogue-1','Эпилог первого финала','Последние картины и слова',()=>two(king(42,{ending:1})),epilogue(1),{film:1}],
 ['epilogue-2','Эпилог второго финала','Последние картины и слова',()=>king(42,{ending:2}),epilogue(2),{film:1}],
 ['epilogue-3','Эпилог третьего финала','Последние картины и слова',()=>king(42,{ending:3}),epilogue(3),{film:1}],
