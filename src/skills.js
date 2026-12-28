@@ -59,7 +59,20 @@ export const points=tree=>tree.reduce((s,q)=>s+q.l,0);
 export const branchOf=(tree,b)=>tree.filter(q=>SKILLS[q.id].b===b);
 export const strongest=tree=>{let k='',m=0;for(const b in BRANCH){const n=points(branchOf(tree,b));if(n>m){m=n;k=b}}return k};
 // the numbers for the fight. gift: what he was born with, a random opponent has some
-export const sum=(tree,gift={})=>{const o={...gift};for(const q of tree){const s=SKILLS[q.id];if(s)o[s.k]=(o[s.k]||0)+s.v(q.l)}return o};
+// ---- the marks of a branch: a branch grown far enough gives a gift of its own, on top of its skills. [points in the branch, numbers it adds, name, what it gives]
+// So it pays to grow one or two branches deep and not only to collect skills here and there
+export const MARKS={
+ steel:[[4,{combo:.03},'Ритм','Каждый удар подряд прибавляет ещё 3% урона.'],[10,{rate:.05},'Вихрь стали','Быстрые удары скорее ещё на 5%.'],[18,{end:.15},'Мастер серий','Удар, который завершает серию, сильнее ещё на 15%.']],
+ force:[[4,{heavy:.06},'Тяжёлое плечо','Тяжёлый удар сильнее ещё на 6%.'],[10,{stagger:.12},'Звон в ушах','Враг приходит в себя после удара на 12% дольше.'],[18,{breaker:.25},'Ломатель щитов','Удары по блоку отнимают у врага ещё 25% дыхания.']],
+ stone:[[4,{hp:6},'Толстая шкура','Здоровья больше на 6.'],[10,{armor:.05},'Двойная кольчуга','Все раны слабее ещё на 5%.'],[18,{last:8},'Несгибаемый','Один раз за бой смертельный удар не убивает: остаётся ещё 8 здоровья.']],
+ wind:[[4,{sp:.04},'Попутный ветер','Ты ходишь быстрее ещё на 4%.'],[10,{breath:.12},'Глубокий вдох','Дыхание возвращается быстрее ещё на 12%.'],[18,{gust:.08},'Буря','Увернулся в последний миг: ты двигаешься и бьёшь быстрее ещё на 8%.']],
+ fire:[[4,{arrow:.08},'Меткий','Стрелы, ножи и пули ранят сильнее ещё на 8%.'],[10,{quiver:1},'Запасливый','Стрел, ножей и патронов больше ещё на 1.'],[18,{burn:.8},'Пламя в крови','Тяжёлый удар поджигает врага ещё на 0,8 с.']],
+ soul:[[4,{pow:.08},'Жар души','Полоса силы растёт быстрее ещё на 8%.'],[10,{drain:.03},'Кровь за кровь','К тебе возвращается ещё 3% нанесённого урона.'],[18,{crown:.08},'Последний король','Когда здоровья меньше трети, урон больше ещё на 8%.']]};
+// the marks a tree has earned: [branch, index, the mark]
+export const marks=tree=>{const r=[];for(const b in MARKS){const n=points(branchOf(tree,b));MARKS[b].forEach((m,i)=>{if(n>=m[0])r.push([b,i,m])})}return r};
+// the next mark of a branch: [the mark, points left], or nothing
+export const nextMark=(tree,b)=>{const n=points(branchOf(tree,b)),m=MARKS[b].find(m=>n<m[0]);return m?[m,m[0]-n]:null};
+export const sum=(tree,gift={})=>{const o={...gift};for(const q of tree){const s=SKILLS[q.id];if(s)o[s.k]=(o[s.k]||0)+s.v(q.l)}for(const [,,m] of marks(tree))for(const k in m[1])o[k]=(o[k]||0)+m[1][k];return o};
 // won: one level more, or a new place at the end of its branch
 export function learn(tree,id,from){const q=has(tree,id);if(q){q.l=Math.min(TOP,q.l+1);return q}const n={id,l:1,from};tree.push(n);return n}
 // the three that may be taken from the beaten one: the most developed, then the last ones of his strongest branch. What is already at the top is passed over
