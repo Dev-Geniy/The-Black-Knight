@@ -148,7 +148,7 @@ const step=n=>async t=>{await t.until(()=>t.G.TALE.step===n||t.G.TALE.film,25);a
 const dawn=(s,who,go,d=6)=>async t=>{const D=await t.until(()=>{const D=t.G.TALE.dawn;return D&&D.st===s&&D},25);await t.skip();if(who){const p=()=>D.men.find(o=>o.id===who).g.position;await t.wait(.3);t.to([p().x,p().z],go?2.4:d);if(go){await t.act(go);await t.show();return}}};
 const wave=n=>async t=>{const N=(await t.until(()=>t.G.TALE.night,10)).N;t.S.clock=floor(t.S.clock)+.88;if(n){N.wave=n-1;N.st='run';N.clear=1;N.wt=999;N.rest=3}else N.rest=max(N.rest||0,3);await t.show()};
 const at_=(t,id)=>{const p=t.G.ISL.placeOf(id);return[-p.e,p.n]},two=s=>({...s,ls:{'bk-father':'1'}});
-const court=async t=>{await step(18)(t);const p=t.G.TALE.at();t.to(p,4);await t.act(/Гуннар/);await t.skip(.6)},gunnar=async(t,k)=>{await court(t);t.G.choose(t.G.TALE.on.Q.L.length-1);await t.skip(.6);await t.until(()=>t.S.choosing,10);await t.show(1);t.G.choose(k-1)};
+const court=async t=>{await step(18)(t);const p=t.G.TALE.at();t.to(p,4);await t.act(/Гуннар/)},gunnar=async(t,k)=>{await court(t);const Q=()=>t.G.TALE.on.Q;for(const last of[0,1]){await t.until(()=>{t.G.tellOff();const T=t.G.TALE.on;T.cut&&T.cut();return t.S.choosing&&(last?Q().phase===3:Q().phase===2)},50);if(!last)t.G.choose(Q().L.length-1)}await t.show(1);t.G.choose(k-1)};
 // a trouble of Solvik: it begins by itself when he comes to the village
 const trouble=async t=>{await t.until(()=>t.G.TALE.on,25);await t.show()},woe=(k,name,check,o={})=>['trouble-'+({name:'names',sea:'sleepers',graves:'burial'}[k]||k),name,check,()=>king(WOE[k],{woes:woesBy(WOE[k],k),...o}),trouble,{film:1}];
 const scout=async t=>{await step(21)(t);const q=t.G.TALE.on.Q;q.seen=[1,1,1];q.phase=1;const p=t.G.TALE.at();t.put(...p);t.S.talkOn=0};
@@ -241,25 +241,25 @@ const PLACES=[
 ['act4-gunnar-absorb','Гуннар: поглотить','Что говорят люди и доспехи после этого',()=>prince(18),async t=>{await gunnar(t,1)}],
 ['act4-gunnar-drop','Гуннар: сбросить со стены','Падение и слова жителей',()=>prince(18),async t=>{await gunnar(t,2)}],
 ['act4-pyre','Костёр на троих','Факел, огонь, имена, песня Ингрид, рассвет',()=>prince(19,{gun:2}),step(19)],
-['act4-velgar','Вельгар у ворот','Незнакомец говорит о прежнем хозяине доспехов',()=>prince(19,{gun:2}),async t=>{await step(19)(t);const T=t.G.TALE;t.put(...T.at());await t.act(/факел/);t.put(...T.at());await t.act(/огонь/);await t.skip(.6);await t.until(()=>T.on.Q.v,10);t.to(T.at(),7)}],
+['act4-velgar','Вельгар у ворот','Незнакомец говорит о прежнем хозяине доспехов',()=>prince(19,{gun:2}),async t=>{await step(19)(t);const T=t.G.TALE;t.put(...T.at());await t.act(/факел/);t.put(...T.at());await t.act(/огонь/);await t.act(/рассвет/,40);await t.until(()=>T.on.Q.v,10);t.to(T.at(),7)}],
 ['Акт 5. Вторая смерть'],
 ['act5-wall','Стена ночью','Ингрид, Торстейн, тишина после боя',()=>prince(20),step(20)],
-['act5-star','Огонь за холмами','Падает огненный шар, князь уходит один',()=>prince(20),async t=>{await step(20)(t);await t.show(1);const q=t.G.TALE.on.Q;q.phase=1;q.w=3}],
+['act5-star','Огонь за холмами','Падает огненный шар, князь уходит один',()=>prince(20),async t=>{await step(20)(t);await t.show();const T=t.G.TALE.on;T.cut();t.G.tellOff();const q=T.Q;q.phase=1;q.w=3}],
 ['act5-scout','Разведка: чужой след','Три находки, которых здесь не бывает',()=>prince(21),step(21)],
 ['act5-ambush','Засада','Семь стрелков, их почти не видно',()=>prince(21),async t=>{await scout(t);await t.show()}],
-['act5-death','Смерть у обрыва','Выстрелы, граната, падение с обрыва',()=>prince(21),async t=>{await scout(t);const q=t.G.TALE.on.Q;await t.until(()=>q.phase===3||(t.G.TALE.skip(),0),20);await t.show();q.t=13}],
-['act5-cave','Пробуждение в пещере','Он встаёт без меча, красные жилы в стенах',()=>prince(22),async t=>{await t.until(()=>t.G.TALE.film,20);await t.show()},{film:1}],
+['act5-death','Смерть у обрыва','Выстрелы, граната, падение с обрыва',()=>prince(21),async t=>{await scout(t);const T=t.G.TALE.on,q=T.Q;await t.until(()=>q.phase===3||(q.phase===2&&T.cut(),0),20);await t.show();q.t=22}],
+['act5-cave','Пробуждение в пещере','Он встаёт без меча, красные жилы в стенах',()=>prince(22),async t=>{await t.until(()=>t.G.TALE.step===22,20);await t.show()}],
 ['act5-sword','Меч Ульфа','Матка слышит шаги, увести её звоном и вытянуть меч',()=>prince(23),step(23)],
 ['act5-mother','Матка Глубин','Уворот, она врезается в стену, тогда бить',()=>prince(24),step(24)],
 ['act5-hearths','Холодные очаги','Сольвик без Бранда и Эйвинда',()=>prince(25),step(25)],
-['act5-blame','Хакон спрашивает: где ты был?','Упрёк, три ответа и слова Ингрид',()=>prince(25),async t=>{await step(25)(t);const q=t.G.TALE.on.Q;q.heard[0]=q.heard[1]=1;t.G.tellOff();t.S.talkOn=0;q.w=1;await t.show()}],
+['act5-blame','Хакон спрашивает: где ты был?','Упрёк, три ответа и слова Ингрид',()=>prince(25),async t=>{await step(25)(t);const T=t.G.TALE.on,q=T.Q;T.cut();q.heard[0]=q.heard[1]=1;t.G.tellOff();t.S.talkOn=0;q.w=1;await t.show()}],
 ['Акт 6. Лига Теней'],
 ['act6-hunt','Охота в лесу','Шесть теней с огоньками, подходить со спины',()=>prince(41),step(41)],
 ['act6-camp','Лагерь у корабля','Выйти на свет к чужим',()=>prince(42),step(42)],
 ['act6-khaez','Кхаэз','Тень без следов, бить того, кто их оставляет',()=>prince(43),step(43)],
 ['act6-khaez-dark','Кхаэз: темнота','Свет гаснет, остаются следы и слух',()=>prince(43),khaez(510)],
 ['act6-khaez-last','Кхаэз: последний рывок','Самая быстрая часть поединка',()=>prince(43),khaez(225)],
-['act6-oath','Клятва Лиги','Кхаэз на коленях, решение князя',()=>prince(44),async t=>{await t.until(()=>t.G.TALE.step===44,20);await t.show()},{film:1}],
+['act6-oath','Клятва Лиги','Кхаэз на коленях, решение князя',()=>prince(44),async t=>{await t.until(()=>t.G.TALE.step===44,20);await t.show()}],
 ['act6-return','Возвращение и дары','Три ящика: оружие, броня, гранаты',()=>prince(45),step(45)],
 ['act6-guest','Гость у ворот','Вельгар называет имя',()=>prince(46),step(46)],
 ['Следы семи королей. Начало'],
