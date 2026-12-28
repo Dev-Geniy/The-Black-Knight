@@ -20,8 +20,28 @@ export function makeCast(X,A,O){const {S,hero,scene,cam}=X,H=A.H,h=hero.position
  function put(o,x,z,ry){o.g.position.set(x,H(x,z),z);o.tx=x;o.tz=z;if(ry!==undefined)o.g.rotation.y=ry;o.g.visible=true}
  function walk(o,dt,sp=1.2){const p=o.g.position,dx=o.tx-p.x,dz=o.tz-p.z,d=hypot(dx,dz);if(d>.3&&sp){let a=atan2(dx,dz);if((o.rt=(o.rt||0)-dt)>0)a+=o.rs*1.35;o.g.rotation.y+=wrap(a-o.g.rotation.y)*min(1,dt*6);const s=min(d,sp*dt),x0=p.x,z0=p.z;p.x+=sin(a)*s;p.z+=cos(a)*s;X.pl().push(p,.3);if(hypot(p.x-x0,p.z-z0)<s*.4){o.sk=(o.sk||0)+dt;if(o.sk>.3){o.sk=0;o.rs=-(o.rs||1);o.rt=.6+Math.random()*.7}}else o.sk=0}p.y=H(p.x,p.z);return d}
  const turn=(o,x,z,dt,k=5)=>{const p=o.g.position;o.g.rotation.y+=wrap(atan2(x-p.x,z-p.z)-o.g.rotation.y)*min(1,dt*k)};
+ // ---- a talk while he plays: the words go one after another, whoever speaks stops his work or walks beside him, and the player keeps his eye and his legs.
+ // then: called at once, so the next task begins under the words; wait:1 calls it after the last word. along:1 the first of them keeps up with him.
+ // What the story says next waits for its turn; what the player begins himself cuts the talk that is going on
+ let now=null,deep=0;const line=[],CALM={w:.7,ax:[-.1,-.13],az:[-.05,.06],el:[-.3,-.34],tilt:.03,hx:.04,jaw:.02,soft:1};
+ const text=l=>({t:l[0]?`${NAME[l[0]]}: «${l[1]}»`:l[1],s:1.7+l[1].length*.056});
+ const then_=q=>{const f=q.then;q.then=null;if(!f)return;deep++;try{f()}finally{deep--}};
+ function live(q){if(!deep&&!(now&&now.keep))hush();if(now||line.length){line.push(q);if(!q.wait)then_(q);return}now=q;if(!q.wait)then_(q)}
+ function fin(q){for(const o of q.cast){o.cp=null;if(o.g.visible&&!o.sit){o.tx=o.g.position.x;o.tz=o.g.position.z}}if(q.ask){choice={k:q.k,go:()=>{X.save();then_(q)},Q:{ask:q.ask}};X.offer(q.ask.t,q.ask.o.map((e,j)=>({i:(q.ask.i||['🤝','✋'])[j],n:e[0],d:e[1],f:'',k:j+1})),'tale')}else then_(q)}
+ function tick(dt){if(!now){if(line.length)now=line.shift();else return}const q=now;q.lt+=dt;if(S.talkOn&&(q.i>=0||q.late))q.lt=0;if(q.i<0&&q.late&&S.talkOn)return;if(q.i<0||q.lt>.35){q.i++;q.lt=0;if(q.i>=q.L.length){now=null;fin(q);return}q.on&&q.on(q.i);X.talk(text(q.L[q.i]))}}
+ const speaks=o=>!!now&&now.i>=0&&now.i<now.L.length&&S.talkOn&&now.L[now.i][0]===o.id,jawOf=o=>speaks(o)?.05+.16*max(0,sin(performance.now()/110))*max(0,sin(performance.now()/430+.4)):.02;
+ // the body of one who takes part. False: he is not in the talk, or he goes on with his work and only his lips move
+ function body(o,dt,busy){const q=now;if(!q||q.stay||!q.cast.includes(o)||!o.g.visible||busy&&o!==q.lead)return false;const p=o.g.position,d=dist(h,p.x,p.z);
+  if(q.along&&o===q.lead&&!o.sit&&d>2.3){const a=atan2(p.x-h.x,p.z-h.z);o.tx=h.x+sin(a)*1.6;o.tz=h.z+cos(a)*1.6;walk(o,dt,cl(d*1.5,1.6,7));o.cp=null}
+  else{if(!o.sit&&d<14)turn(o,h.x,h.z,dt,4);if(!o.sit)p.y=H(p.x,p.z);o.cp=o.sit?{...SIT,jaw:jawOf(o),hx:.02}:{...CALM,jaw:jawOf(o),hx:.04+.04*sin(performance.now()/900+p.x)}}
+  foeAnim(o,dt,d<9?{at:[h.x,h.y,h.z]}:{});O.tools(o,dt);return true}
+ const say=(...l)=>{const L=l.filter(Boolean);if(!L.length)return;if(!now&&!line.length)return X.talk(...L);const m=now&&now.words?now:line.find(q=>q.words);if(deep||now.keep){if(m)m.L.push(...L.map(t=>['',t]));else line.push({words:1,L:L.map(t=>['',t]),cast:[],i:-1,lt:0});return}hush();X.talk(...L)};
+ // the words that are left are not said, but what had to follow them follows
+ function hush(){while(now||line.length){const q=now||line.shift();now=null;q.i=q.L.length;if(q.then||q.ask)fin(q)}}
+ function quiet(){now=null;line.length=0}
  // E: pose(o,i,lt) and view(i,lt) of its own, where the words are said lying or running
- function talk(k,then,E_={}){const Q=O.talks[k];if(!Q)return then&&then();O.met.includes(k)||O.met.push(k);const L=[...Q.l,...(E_.more||[])],cast=[...new Set(L.map(q=>q[0]).filter(q=>q!=='eirik'&&q))].map(who).filter(Boolean),lead=who(E_.lead||Q.lead||k)||cast[0];let i=-1,lt=0;const me=A.me;if(!lead)return then&&then();if(!cast.includes(lead))cast.push(lead);
+ function talk(k,then,E_={}){const Q=O.talks[k];if(!Q)return then&&then();O.met.includes(k)||O.met.push(k);const L=[...Q.l,...(E_.more||[])],cast=[...new Set(L.map(q=>q[0]).filter(q=>q!=='eirik'&&q))].map(who).filter(Boolean),lead=who(E_.lead||Q.lead||k)||cast[0];let i=-1,lt=0;const me=A.me;if(!lead&&!O.live)return then&&then();if(lead&&!cast.includes(lead))cast.push(lead);
+  if(O.live)return live({k,L,cast,lead,then,wait:!!(E_.wait||Q.wait||Q.ask),ask:Q.ask,stay:E_.stay,along:E_.along||Q.along,keep:E_.keep,late:E_.late,on:E_.on,i:-1,lt:0});
   const p=lead.g.position;let a=atan2(h.x-p.x,h.z-p.z);if(!E_.stay){const d=dist(h,p.x,p.z);if(d>2.4||d<1.1){let b=null;for(let q=0;q<12;q++){const e=a+(q%2?1:-1)*ceil(q/2)*.5,f=V(p.x+sin(e)*1.75,0,p.z+cos(e)*1.75),x=f.x,z=f.z;X.pl().push(f,.4);if(hypot(f.x-x,f.z-z)<.1){b=[f.x,f.z,e];break}}if(b){h.set(b[0],H(b[0],b[1]),b[1]);a=b[2]}}
    // whoever else has a word stands behind the one he came to, out of the way of the eye
    cast.forEach((o,q)=>{if(o===lead)return;const e=a+(q%2?1:-1)*(1.75+.2*q);if(dist(o.g.position,p.x,p.z)>2.6||dist(o.g.position,h.x,h.z)<1.2||o.sit){o.was=[o.g.position.x,o.g.position.z,o.g.rotation.y];put(o,p.x+sin(e)*1.2,p.z+cos(e)*1.2)}})}hero.rotation.y=a+PI;
@@ -41,4 +61,4 @@ export function makeCast(X,A,O){const {S,hero,scene,cam}=X,H=A.H,h=hero.position
     for(const o of men)if(o!==sp&&o!==to&&(o.g.visible||o.lens)){const n=dist(o.g.position,cam.position.x,cam.position.z)<1.7;if(n||o.lens){o.g.visible=!n;o.lens=n}}O.light()},
    off(){},end(){if(i>=L.length)return;next()}});O.busy(1);for(const o of men)if(o.mk)o.mk.visible=false;next()}
  function pick(k){const q=choice;choice=null;if(!q)return;O.picked(q.k,k);const r=q.Q.ask.r&&q.Q.ask.r[k-1];if(r)X.talk(r);q.go()}
- return{men,who,add,drop,mark,put,walk,turn,talk,pick,dist}}
+ return{men,who,add,drop,mark,put,walk,turn,talk,pick,dist,tick,body,say,hush,quiet,jaw:jawOf,speaks,get talking(){return !!now||line.length>0}}}
