@@ -58,7 +58,7 @@ export const MOVES={
  uliv:{T:2.2,hit:.3,hits:[.3,.55,.8,1.05,1.3,1.55,1.8],dmg:6,reach:3.1,arc:3.2,step:1,run:2.8,guard:16,stun:.28,cost:0,ult:1},
  uolga:{T:1.6,hit:.3,hits:[.3,.48,.66,.84,1.02,1.2],dmg:7.5,guard:20,stun:.3,cost:0,gun:1,ult:1}};
 export const ULT={blade:'ublade',fire:'ufire',stone:'ustone',guard:'uguard',liv:'uliv',olga:'uolga'};
-const FRESH={dcut:1,leap:1,kick:1,twin:1,sweep:1,ram:1,scissor:1,flash:1};
+const FRESH={dcut:1,leap:1,kick:1,twin:1,sweep:1,ram:1,scissor:1,flash:1,jcut:1,ublade:1,ufire:1,ustone:1,uguard:1,uliv:1};
 export const ENDS={blade:'twin',fire:'sweep',stone:'ram',guard:'flash',liv:'scissor'};/* the heavy blow after two quick ones */
 const LIGHT=/^[lfr]\d/,GUN=k=>!!(MOVES[k]&&MOVES[k].gun),AFAR=k=>k==='shoot'||GUN(k);
 const FCH=['f1','f2','f3'],PW={blade:'lunge',fire:'ring',stone:'skin',guard:'shadow',liv:'storm',olga:'copies'},DASH={T:.3,len:4.3,from:.02,to:.25,cost:24};
