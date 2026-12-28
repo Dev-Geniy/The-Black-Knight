@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {R,V,phone,scene,sun} from './world.js';import {PLAIN} from './detail.js';import {G,crown,limbs,hang,hsh,rn,U_,dirA,sideOf,seed,growTree,SOFT,SHAPES,KINDS} from './treegen.js';
 import {U,AIR,ROCKG,wire,H,Hq,slopeAt,pathAt,ground,water,lay,wood,mossAt,INFO} from './isle.js';
+let VIL_=undefined;const vil=()=>{if(VIL_===undefined){const p=INFO.places&&INFO.places.find(q=>q.id==='village');VIL_=p?[-p.e,p.n]:null}return VIL_};
 const cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 // ---- models: every kind of tree grows in three shapes (treegen.js); GEO[k] is the first of them, GEO of bushes follow the trees
 const NEAR=[];
@@ -139,6 +140,8 @@ export class Flora{constructor(q){this.q=q;this.M=[];this.T=[];this.solo=[];[thi
     if(Math.max(Hq(cx+24,cz+24),Hq(cx,cz),Hq(cx+CS,cz),Hq(cx,cz+CS),Hq(cx+CS,cz+CS))>.3){for(let j=0;j<m;j++)for(let i=0;i<m;i++){const id=j*m+i,a=hsh(k,id,1),b=hsh(k,id,2),x=cx+(i+.12+.76*a)*s,z=cz+(j+.12+.76*b)*s,r=hsh(k,id,3),h=Hq(x,z);if(h<.35)continue;const f=wood(0,x,z),o=wood(1,x,z),w=wood(2,x,z),sw=wood(3,x,z),e=hsh(k,id,4),v=hsh(k,id,5);let t=-1,S0=1;
         if(r<f*.86){t=e<.52?0:e<.84?1:2;S0=.72+.55*v;if(h>150)S0*=1-.45*ss(150,230,h)}else if((e*7%1)<o*.62&&r>.2){t=e<.68?3:4;S0=.8+.5*v}else if(r<w*.95){t=e<.13?6:e<.80?7:5;S0=.8+.5*v}else if(r<sw*1.2){t=e<.66?9:8;S0=.75+.5*v}
         else{const sa=lay(2,x,z),as=lay(5,x,z);if(sa>.5&&h>1.7&&h<7&&r<.10&&z<500)t=5;else if(sa>.7&&h>7&&r<.022)t=10;else if(as>.5&&r<.028){t=8;S0=.8+.7*v}else if(r<.012&&h>2&&h<110&&sa+as<.2){t=e<.6?3:4}else if(sa>.7&&h>7&&r>.994)t=8}
+        /* a few more trees round Solvik, in the meadows within reach of an axe: never in the village, on its places or on the hatch of the barrow */
+        const VIL=vil();if(t<0&&VIL&&r<.075&&h>.8&&h<60){const dv=Math.hypot(x-VIL[0],z-VIL[1]);if(dv>33&&dv<88&&Math.hypot(x-VIL[0]+7.8,z-VIL[1]+45.8)>9&&!INFO.places.some(p=>p.id!=='village'&&Math.hypot(x+p.e,z-p.n)<(p.r||p.flat||10)*1.1)){t=e<.5?0:1;S0=.75+.5*v}}
         if(t<0||this.thin&&this.thin(x,z,hsh(k,id,9))||pathAt(x,z)>.16||slopeAt(x,z)>(t<3?1.15:.8))continue;T.push(x,H(x,z)-.12-slopeAt(x,z)*KIND[t].r*.8,z,S0,hsh(k,id,6)*6.283,hsh(k,id,7),t,id)}
       for(let i=0;i<9;i++){const x=cx+hsh(k,i,11)*CS,z=cz+hsh(k,i,12)*CS,r=hsh(k,i,13),h=H(x,z),sl=slopeAt(x,z),sc=lay(3,x,z),as=lay(5,x,z),sa=lay(2,x,z),sn=lay(4,x,z);if(h<-2||sl>1.6||pathAt(x,z)>.02||INFO.places.some(p=>Math.hypot(x+p.e,z-p.n)<(p.r||p.flat||10)*1.25))continue;const p=.055+.5*sc+.24*as+.10*sa*(h>6)+.25*sn+.12*ss(.3,.8,sl);if(r>p)continue;const u=hsh(k,i,14),big=u>.965?3.4:u>.86?1.9:1,q=(.55+1.5*hsh(k,i,15)**2)*big,v=hsh(k,i,16);const kind=v<.5?0:v<.78?1:as>.4?2:v<.86&&sc>.3?2:0;Q.push([kind,x,h-q*.22,z,q*(.8+.5*hsh(k,i,17)),q*(kind===2?1.9:.75+.4*hsh(k,i,18)),q*(.8+.5*hsh(k,i,19)),hsh(k,i,20)*6.283,as>.4?3:sa>.4?2:1,100+i])}}
     c={t:new Float32Array(bare(T)),r:Q.filter(q=>!this.dead.has(k*128+q[9])),k};this.cells.set(k,c);return c}
