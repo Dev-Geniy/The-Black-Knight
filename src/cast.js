@@ -31,6 +31,11 @@ export function makeCast(X,A,O){const {S,hero,scene,cam}=X,H=A.H,h=hero.position
  // What the story says next waits for its turn; what the player begins himself cuts the talk that is going on
  let now=null,deep=0;const line=[],CALM={w:.7,ax:[-.1,-.13],az:[-.05,.06],el:[-.3,-.34],tilt:.03,hx:.04,jaw:.02,soft:1};
  const text=l=>({t:l[0]?`${NAME[l[0]]}: «${l[1]}»`:l[1],s:1.7+l[1].length*.056});
+ // those who stand and listen are not statues: now and then one nods, folds his arms, rubs his hands or puts them on his belt, shifts his weight
+ const GEST=[{ax:[-.55,-.6],az:[.28,-.3],el:[-1.35,-1.3],tilt:.06},{ax:[-.1,-.1],az:[.55,-.55],el:[-1.5,-1.5],tilt:-.02},{ax:[-.65,-.6],az:[.12,-.12],el:[-1.45,-1.45],tilt:.08},{nod:1},{lean:1}];
+ function listen(o,dt,p){const t=performance.now()/1000;let c={...CALM,jaw:jawOf(o),hx:.04+.04*sin(t/.9+p.x)};if(o.gT===undefined){o.gT=2+Math.random()*6;o.gU=0}
+  if(o.gU>0){o.gU-=dt;const u=1-o.gU/2.4,k=sin(PI*Math.min(1,u))**.7,G=o.gG;if(G.nod)c.hx+=.18*k*Math.abs(sin(u*PI*3));else if(G.lean)c.tilt+=-.05*k;else{const L=(a,b)=>a.map((v,i)=>v+(b[i]-v)*k);c={...c,ax:L(c.ax,G.ax),az:L(c.az,G.az),el:L(c.el,G.el),tilt:c.tilt+(G.tilt-c.tilt)*k,w:.7+.2*k}}}
+  else if((o.gT-=dt)<=0){o.gT=4+Math.random()*7;o.gU=2.4;o.gG=GEST[Math.random()*GEST.length|0]}return c}
  const then_=q=>{const f=q.then;q.then=null;if(!f)return;deep++;try{f()}finally{deep--}};
  function live(q){if(!deep&&!(now&&now.keep))hush();if(now||line.length){line.push(q);if(!q.wait)then_(q);return}now=q;if(!q.wait)then_(q)}
  function fin(q){for(const o of q.cast){o.cp=null;if(o.g.visible&&!o.sit){o.tx=o.g.position.x;o.tz=o.g.position.z}}if(q.ask){choice={k:q.k,go:()=>{X.save();then_(q)},Q:{ask:q.ask}};X.offer(q.ask.t,q.ask.o.map((e,j)=>({i:(q.ask.i||['🤝','✋'])[j],n:e[0],d:e[1],f:'',k:j+1})),'tale')}else then_(q)}
@@ -39,7 +44,7 @@ export function makeCast(X,A,O){const {S,hero,scene,cam}=X,H=A.H,h=hero.position
  // the body of one who takes part. False: he is not in the talk, or he goes on with his work and only his lips move
  function body(o,dt,busy){const q=now;if(!q||q.stay||!q.cast.includes(o)||!o.g.visible||busy&&o!==q.lead)return false;const p=o.g.position,d=dist(h,p.x,p.z);
   if(q.along&&o===q.lead&&!o.sit&&d>2.3){const a=atan2(p.x-h.x,p.z-h.z);o.tx=h.x+sin(a)*1.6;o.tz=h.z+cos(a)*1.6;walk(o,dt,cl(d*1.5,1.6,7));o.cp=null}
-  else{if(!o.sit&&d<14)turn(o,h.x,h.z,dt,4);if(!o.sit)p.y=H(p.x,p.z);o.cp=o.sit?{...SIT,jaw:jawOf(o),hx:.02}:{...CALM,jaw:jawOf(o),hx:.04+.04*sin(performance.now()/900+p.x)}}
+  else{if(!o.sit&&d<14)turn(o,h.x,h.z,dt,4);if(!o.sit)p.y=H(p.x,p.z);o.cp=o.sit?{...SIT,jaw:jawOf(o),hx:.02}:listen(o,dt,p)}
   foeAnim(o,dt,d<9?{at:[h.x,h.y,h.z]}:{});O.tools(o,dt);return true}
  const say=(...l)=>{const L=l.filter(Boolean);if(!L.length)return;if(!now&&!line.length)return X.talk(...L);const m=now&&now.words?now:line.find(q=>q.words);if(deep||now.keep){if(m)m.L.push(...L.map(t=>['',t]));else line.push({words:1,L:L.map(t=>['',t]),cast:[],i:-1,lt:0});return}hush();X.talk(...L)};
  // the words that are left are not said, but what had to follow them follows
