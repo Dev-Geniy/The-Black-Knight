@@ -1,10 +1,10 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Окна игры без боя</title>
 <!-- the pages of the menus and the end of a battle without the game itself: for looking at them where there is no video card. ?p=legacy | over | maps -->
 <body class="inmenu"><script type="module">
-const h=await(await fetch('../game.html')).text(),D=new DOMParser().parseFromString(h,'text/html'),b=document.createElement('base');b.href='../';document.head.appendChild(b);
+const LEG=await import('./legacy.js'),{makeMenu}=await import('./kmenu.js'),h=await(await fetch('../game.html')).text(),D=new DOMParser().parseFromString(h,'text/html'),b=document.createElement('base');b.href='../';document.head.appendChild(b);
 for(const s of D.querySelectorAll('style'))document.head.appendChild(s.cloneNode(true));for(const l of D.querySelectorAll('link[rel=stylesheet]'))document.head.appendChild(l.cloneNode(true));
 for(const id of['start','over','pause'])document.body.appendChild(document.importNode(D.getElementById(id),true));
-const LEG=await import('./legacy.js'),{makeMenu}=await import('./kmenu.js').catch(e=>({}));const p=new URLSearchParams(location.search).get('p')||'legacy',$=i=>document.getElementById(i);
+const p=new URLSearchParams(location.search).get('p')||'legacy',$=i=>document.getElementById(i);
 try{localStorage.setItem('bk-legacy-look','1')}catch(e){}
 if(p==='maps'){$('start').style.display='flex';$('start').dataset.page='maps';$('legacyb').innerHTML='Наследие рода<small>⚜ 46, Оруженосец</small>';$('legacyb').classList.add('can');$('dailyb').innerHTML='Испытание дня<small>продолжить с волны 5</small>'}
 if(p==='over'){$('start').style.display='none';$('title').textContent='Зомби прорвались на базу';$('medals').textContent='☆☆☆';$('stats').innerHTML='Счёт: <b>12400</b>, до рекорда 3100<br>Карта: Каменные врата<br>Отбито волн: 11 из 30, лучший бой здесь: 14<br>Уничтожено: 214, лично героем: 97<br>Лучшее комбо: ×12<br>Заработано монет: 5120<br>Уровень героя: 14';$('overleg').innerHTML='<b>⚜ +27 славы рода</b><span class="bar_"><i style="width:62%"></i></span><small>Оруженосец, до звания «Страж ворот» ещё 31</small><small>✓ Отбей волну 8</small><small>○ Собери комбо ×18: 12 из 18</small><small>○ Поймай 3 золотых воров: 1 из 3</small><em>Выбрать дар предков: есть 46 ⚜</em>';$('retry').textContent='Повторить с волны 12';$('choice').style.display='none';$('over').style.display='flex'}
