@@ -10,7 +10,7 @@ function make(){if(el&&el.isConnected)return;if(!$('goalcss')){const s=document.
 const small=t=>{make();if(t)el.textContent=t;el.classList.toggle('on',!!t)};
 const plays=()=>{const b=$('islebig');return !!b&&b.classList.contains('on')&&b.getAnimations().some(a=>a.playState==='running')};
 // goal(text): shown once. then: what is said after it. now: a new chapter begins here, whatever was being said is over
-export function goal(text,{then,now}={}){if(text===last&&!then)return;last=text;run=null;small('');if(now){const a=$('adv');if(a)a.className=''}wait={text,then,t:0,now:!!now}}
+export function goal(text,{then,now}={}){if(text===last&&!then)return;last=text;run=null;small('');wait={text,then,t:0,now:!!now}}
 // what he lives for has ended: the small line goes away
 export function noGoal(){last=cur='';wait=run=null;if(el)small('')}
 const CH={0:'Найди следы семи королей',5:'Защити Сольвик от великанов',10:'Одолей Королеву Топи',15:'Одолей Вороньего короля',20:'Одолей Короля Песка',25:'Одолей Утонувшую королеву',30:'Спаси Сольвейг',35:'Одолей Дракона',40:'Открой дверь под вулканом',41:'Встреться с отцом',42:''};
