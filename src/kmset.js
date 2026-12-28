@@ -38,7 +38,7 @@ export function makePages(X){
       {t:'Настройки',go:'settings'},{t:'Наследие рода',go:'legacy',when:()=>!S.isle&&!(S.tut&&S.tut<99)},{t:'Награды',go:'hall'},{t:'Закончить обучение',go:X.tutQuit,when:()=>S.tut&&S.tut<99},{t:'В меню',go:leave}]},
     saves:{t:'Сохранения',sub:'Кампания и сама запоминает, где ты остановился. Здесь хранятся копии, к которым можно вернуться.',rows:saves},
     clan:{t:'Мой род',rows:()=>[{node:X.clan}]},
-    legacy:{t:'Наследие рода',rows:()=>[{node:X.legacy()}]},
+    legacy:{t:'Наследие рода',noback:1,main:()=>({t:'Готово',go:()=>X.KM().up()}),rows:()=>[{node:X.legacy()}]},
     hall:{t:'Награды',sub:'Всё, что ты заслужил во всех боях. Награда даётся один раз за бой.',rows:()=>[{node:X.hall()}]},
     settings:{t:'Настройки',first:'gfx',list:()=>[{t:'Графика',go:'gfx'},{t:'Звук',go:'sound'},{t:'Управление',go:'control'},{t:'Игра',go:'play'},{t:'Интерфейс',go:'ui'},{t:'Назад',back:1}]},
     gfx:{t:'Графика',rows:()=>[
