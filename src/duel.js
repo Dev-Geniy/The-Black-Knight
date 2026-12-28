@@ -44,14 +44,17 @@ export const MOVES={
  kick:{T:.88,hit:.38,dmg:3,reach:2.1,arc:.6,step:.7,guard:0,stun:.3,cost:13,push:2.4},
  twin:{T:1.2,hit:.48,hit2:.78,dmg:6.5,reach:2.75,arc:.85,step:1.3,guard:16,stun:.36,cost:17,push:.7},
  sweep:{T:1.18,hit:.6,dmg:11,reach:3,arc:1.5,step:.9,guard:26,stun:.42,cost:18,push:1},
- ram:{T:1.14,hit:.62,dmg:11,reach:2.15,arc:.75,step:2.4,guard:50,stun:.55,cost:18,push:2.8,big:1}};
-const FRESH={dcut:1,leap:1,kick:1,twin:1,sweep:1,ram:1};
-export const ENDS={blade:'twin',fire:'sweep',stone:'ram',guard:'twin',liv:'twin'};/* the heavy blow after two quick ones */
+ ram:{T:1.14,hit:.62,dmg:11,reach:2.15,arc:.75,step:2.4,guard:50,stun:.55,cost:18,push:2.8,big:1},
+ // the sister's end of a row: the scissors, three crossing cuts of both blades in a breath; the guard's: a cut that runs straight through him and comes out behind
+ scissor:{T:1.05,hit:.32,hits:[.32,.48,.64],dmg:6,reach:2.75,arc:1,step:1.2,guard:14,stun:.3,cost:17,push:.6},
+ flash:{T:1.1,hit:.46,dmg:16,reach:2.8,arc:.8,step:4.2,guard:40,stun:.5,cost:17,push:1.6,big:1}};
+const FRESH={dcut:1,leap:1,kick:1,twin:1,sweep:1,ram:1,scissor:1,flash:1};
+export const ENDS={blade:'twin',fire:'sweep',stone:'ram',guard:'flash',liv:'scissor'};/* the heavy blow after two quick ones */
 const LIGHT=/^[lfr]\d/,GUN=k=>!!(MOVES[k]&&MOVES[k].gun),AFAR=k=>k==='shoot'||GUN(k);
 const FCH=['f1','f2','f3'],PW={blade:'lunge',fire:'ring',stone:'skin',guard:'shadow',liv:'storm',olga:'copies'},DASH={T:.3,len:4.3,from:.02,to:.25,cost:24};
 export const LOOK=.14;// this long before the blow lands he can no longer turn after the other one
 export const attack=k=>!!MOVES[k]&&k!=='skin'&&k!=='copies'&&k!=='load';
-const POWER={lunge:1,ring:1,shadow:1,storm:1},PART={dcut:'dcut',leap:'leap',ram:'leap',twin:'end',sweep:'end',heavy:'heavy',fheavy:'heavy',aim:'heavy',fan:'end',blank:'heavy',shoot:'arrow',answer:'answer'};
+const POWER={lunge:1,ring:1,shadow:1,storm:1},PART={dcut:'dcut',leap:'leap',ram:'leap',twin:'end',sweep:'end',scissor:'end',flash:'end',heavy:'heavy',fheavy:'heavy',aim:'heavy',fan:'end',blank:'heavy',shoot:'arrow',answer:'answer'};
 export const LOCK={T:1.7,step:.13};// two blades caught in each other: how long, and what one push is worth
 export function makeFight(wa,wb,rnd=Math.random){const F={t:0,state:'fight',left:ROUND,win:-1,wins:[0,0],round:0,ev:[],arrows:[],fires:[],men:[wa,wb].map((w,i)=>{const q=typeof w==='string'?{way:w}:w,k={...NONE,...q.k},W=EVERY[q.way];return{i,way:q.way,k,id:0,saved:false,W:{...W,hp:Math.round((W.hp+k.hp)*(1+k.vit)),sp:W.sp*(1+k.sp),rate:W.rate*(1+k.rate),guard:W.guard*(1-k.guard),arrows:W.arrows+(W.gun?0:k.quiver),mag:(W.mag||0)+(W.gun?k.quiver:0)}}})};
  const say=(k,o)=>F.ev.push({k,...o});
