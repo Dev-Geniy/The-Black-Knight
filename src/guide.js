@@ -18,6 +18,8 @@ export function way(a,b,free,c=.8){const k=(i,j)=>i*4096+j,I=x=>Math.round(x/c)+
   const see=(p,r)=>{const l=Math.hypot(r[0]-p[0],r[1]-p[1]),m=Math.ceil(l/.4);for(let i=1;i<m;i++)if(!free(p[0]+(r[0]-p[0])*i/m,p[1]+(r[1]-p[1])*i/m))return false;return true};
   const O=[P[0]];let i=0;while(i<P.length-1){let j=Math.min(P.length-1,i+60);while(j>i+1&&!see(P[i],P[j]))j--;O.push(P[j]);i=j}return O}
 let path=null,last=V(1e9,0,0),aim='',t=0;const m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),e3=new THREE.Euler(),p3=V(),s3=V();
+// soft: the trail is only a breath on the ground and the small pillar is left out (the sky beam of the island stands over the goal)
+export function guideSoft(on){gold.opacity=on?.26:.92;goal.visible=!on}
 export function guideOff(el){g.visible=false;aim='';if(el&&el.style.display!=='none')el.style.display='none'}
 // to: {x,z,y,h} the goal; free: can the king stand there; floor: height of the ground
 export function guide(dt,h,to,free,floor,el){if(!to){guideOff(el);return 0}t+=dt;g.visible=true;const key=to.x.toFixed(1)+','+to.z.toFixed(1);
