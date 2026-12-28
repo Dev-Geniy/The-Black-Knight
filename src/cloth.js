@@ -2,7 +2,7 @@ import * as THREE from 'three';
 // real cloth: points joined by threads, pulled by weight, wind and the king's own motion, kept off his body
 const N=(a,b)=>Math.sin(a*1.7+b*2.3)+Math.sin(a*2.9-b*1.1)*.5;
 // hold: where the cloth is fastened. at(x,out) gives the place of a point of its upper edge (x from -1 to 1) in the space of the body
-export function makeCloth(m,nx,ny,side,body,king,hold){const g=m.geometry,rest=m.rest,W=nx+1,H=ny+1,C=W*H,P=new Float32Array(C*3),Q=new Float32Array(C*3),S=1.2,v=new THREE.Vector3(),inv=new THREE.Matrix4(),L=[],old=new THREE.Vector3(),now=new THREE.Vector3();let ready=false,T=0;
+export function makeCloth(m,nx,ny,side,body,king,hold){const g=m.geometry,rest=m.rest,W=nx+1,H=ny+1,C=W*H,P=new Float32Array(C*3),Q=new Float32Array(C*3),S=hold.s||1.2,v=new THREE.Vector3(),inv=new THREE.Matrix4(),L=[],old=new THREE.Vector3(),now=new THREE.Vector3();let ready=false,T=0;
   const pin=(i,o)=>hold.at((i%W)/nx*2-1,i%W,o);
   // where the top edge is held: along the shoulders, or the belt
   const len=(a,b)=>Math.hypot(rest[a*3]-rest[b*3],rest[a*3+1]-rest[b*3+1])*S;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const a=j*W+i;if(i<nx)L.push([a,a+1,len(a,a+1),.75]);if(j<ny)L.push([a,a+W,len(a,a+W),1]);if(i<nx&&j<ny){L.push([a,a+W+1,len(a,a+W+1),.35]);L.push([a+1,a+W,len(a+1,a+W),.35])}if(j<ny-1)L.push([a,a+2*W,len(a,a+2*W),.12])}
@@ -17,7 +17,7 @@ export function makeCloth(m,nx,ny,side,body,king,hold){const g=m.geometry,rest=m
     for(let q=0;q<n;q++){T+=h;for(let i=0;i<W;i++){pin(i,v).applyMatrix4(M);v.toArray(P,i*3);v.toArray(Q,i*3)}
       for(let i=W;i<C;i++){const a=i*3,u=(i%W)*.55,j=(i/W|0)*.35,gust=.55+.45*Math.sin(T*.7),b=N(T*2.1+u,j)*gust;for(let k=0;k<3;k++){const p=P[a+k],e=(p-Q[a+k])*damp;Q[a+k]=p;P[a+k]=p+e+(k===1?-6.4+Math.sin(T*5.2-(i/W|0)*.55+u)*Math.min(2.2,app*.55):(k?wz:wx)*(.7+b*.9))*h2}}
       for(let r=0;r<4;r++)for(let c=0;c<L.length;c++){const l=L[c],a=l[0]*3,b=l[1]*3,x=P[b]-P[a],y=P[b+1]-P[a+1],z=P[b+2]-P[a+2],D=Math.sqrt(x*x+y*y+z*z)||1e-5,pa=l[0]<W,pb=l[1]<W;if(pa&&pb)continue;let k=(D-l[2])/D*l[3];if(l[3]<.2&&D<l[2])k*=.5;const ka=pa?0:pb?1:.5,kb=1-ka;P[a]+=x*k*ka;P[a+1]+=y*k*ka;P[a+2]+=z*k*ka;P[b]-=x*k*kb;P[b+1]-=y*k*kb;P[b+2]-=z*k*kb}
-      for(let i=W;i<C;i++){const a=i*3;v.fromArray(P,a).applyMatrix4(inv);const x=v.x,y=v.y;let hit=false;
+      for(let i=W;i<C;i++){const a=i*3;v.fromArray(P,a).applyMatrix4(inv);const x=v.x,y=v.y;let hit=false;if(hold.lim){/* another body, its own measure */const l=hold.lim(x,y,legAt);if(side<0?v.z>l:v.z<l){v.z=l;hit=true}if(hold.far&&(side<0?v.z<l-hold.far:v.z>l+hold.far)){v.z=side<0?l-hold.far:l+hold.far;hit=true}const r=rest[i*3];if(Math.abs(x-r)>hold.w){v.x=x>r?r+hold.w:r-hold.w;hit=true}}else 
         if(side<0){let lim=1;if(y>1.2){const e=1-(x/.235)**2-((y-1.42)/.24)**2;lim=e>0?-.02-.168*Math.sqrt(e):-.02}else if(y>.8)lim=Math.abs(x)<.29?-.275:-.12;else if(y>-.1&&Math.abs(x)<.36)lim=-.115+Math.min(0,legAt(x,Math.max(0,y)));if(v.z>lim){v.z=lim;hit=true}
           // the gun lies on top of the cloth
           if(y>.92&&v.z<-.285){v.z=-.285;hit=true}}
