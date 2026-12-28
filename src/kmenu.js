@@ -1,5 +1,5 @@
 // The pause menu and the settings: a war banner that hangs over the picture. One pennant shows where you are, a light plate shows what is chosen.
-import {makeFlag,velvet} from './kmflag.js';
+import {makeFlag,velvet} from './kmflag.js';import {CSS as LEGCSS} from './legacy.js';
 // The pages are plain lists of rows given by the game, see kmset.js; this file only draws them and walks between them.
 const CSS=`
 .km{position:fixed;inset:0;z-index:30;display:none;color:var(--bone);font:400 18px/1.35 Philosopher,Georgia,serif;user-select:none;-webkit-user-select:none;text-align:left;
@@ -72,7 +72,7 @@ const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L1
 CREST='<svg class="km-crest" viewBox="0 0 74 46" aria-hidden="true"><path d="M7 30L1 6l12 12L17 2l9 15L37 0l11 17 9-15 4 16L73 6l-6 24zM8 34h58v4H8zM12 41h50v4H12z"/></svg>';
 export function makeMenu(root,X){
   // X: pages (name -> page), sound(kind), onClose(), touch
-  const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);root.className='km';document.documentElement.style.setProperty('--velvet',`url(${velvet()})`);root.setAttribute('role','dialog');root.setAttribute('aria-label','Меню');
+  const st=document.createElement('style');st.textContent=CSS+LEGCSS;document.head.appendChild(st);root.className='km';document.documentElement.style.setProperty('--velvet',`url(${velvet()})`);root.setAttribute('role','dialog');root.setAttribute('aria-label','Меню');
   root.innerHTML=`<div class="km-shade"></div><nav class="km-ban"><div class="km-cloth"><i></i></div><div class="km-rod"></div>${CREST}<h1></h1><p class="km-where"></p><div class="km-list"></div></nav><section class="km-sheet"><h2></h2><p></p><div class="km-rows"></div><div class="km-foot"></div></section>`;
   const q=s=>root.querySelector(s),wind=makeFlag(q('.km-cloth'),q('.km-ban')),list=q('.km-list'),rows=q('.km-rows'),foot=q('.km-foot'),wide=()=>innerWidth>=640;
   let stack=[],lit=null,kb=false,live=[],covered=null;const mem={},at={};
