@@ -68,7 +68,7 @@ export function makeFighters(X){let crowd=null;const CR=()=>crowd=crowd||X.army.
  const begin=()=>{if(crowd)crowd.begin()},end=()=>{if(crowd)crowd.end()};
  // before and after the control skeleton
  const pre=m=>{if(m.kind==='liv')m.she.pre()};
- function after(m,dt,spd){const k=m.k;if(m.kind==='guard'){bare(k,false);m.guard.draw()}else if(m.kind==='liv'){m.she.step(dt,m.f,{speed:spd,look:null});if(m.tL)m.tL.on(m.she.O.P,LADY.B)}}
+ function after(m,dt,spd){const k=m.k;/* a body of another hero this fighter wore before never stays inside the new one, whatever way he was changed */if(m.she&&m.kind!=='liv'&&!m.she.O.off)m.she.set(false);if(m.gun&&m.kind!=='olga'&&m.gun.O&&!m.gun.O.off)m.gun.show(false);if(m.kind==='guard'){bare(k,false);m.guard.draw()}else if(m.kind==='liv'){m.she.step(dt,m.f,{speed:spd,look:null});if(m.tL)m.tL.on(m.she.O.P,LADY.B)}}
  // ---- the queen. q: what the rules say, foe: the other one; film: he is led by a scene: {spd, cheer, down}
  function queen(m,q,dt,film,foe){const G=m.gun,p=m.g.position;m.k.g.visible=false;const down=film&&film.down>0,dash=!film&&q&&q.act==='dash',gone=dash&&q.at<.24;if(gone!==!!m.gone){m.gone=gone;smoke(p,12,0x4a2430);G.show(!gone);if(!gone){G.swirl.start(()=>{});m.sashO.reset()}}else if(!gone)G.show(m.g.visible);
   if(gone){m.px2=p.x;return}let to=null;G.load=q&&q.act==='load'?1:0;G.aim=0;G.pose=null;G.sink+=((down?.30:q&&q.stun>0?.06:0)-G.sink)*min(1,dt*6);
