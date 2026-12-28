@@ -329,6 +329,12 @@ export function zombieModel(type,t,big){const b=newBody(type),g=new THREE.Group(
 // what a move lasts
 export const ACTS={leap:.66,charge:1.9,smash:1.25,roar:1.1,cast:.9,back:.42,block:1.1,phase:.95};
 // one enemy, one moment
+// a death that is seen: the knees go, the hands go out to catch him, the body tips forward over the knees, and he lies face down.
+// t is the time since the blow. Call it every frame instead of picking a pose; it gives true once he is lying
+export function slump(o,t){const sm=k=>{k=k<0?0:k>1?1:k;return k*k*(3-2*k)},g=o.g;if(g.rotation.order!=='YXZ')g.rotation.order='YXZ';
+  if(t<.42){const k=sm(t/.42);o.cp={w:k,kneel:k*.9,ax:[-.35-.4*k,-.2-.5*k],az:[-.35,.4],el:[-.5,-.35],tilt:.15+.3*k,hx:.25+.35*k,jaw:.55};g.rotation.x=0;return false}
+  if(t<1.2){const k=sm((t-.42)/.78);o.cp={w:1,kneel:1,ax:[-.75-.6*k,-.7-.65*k],az:[-.3,.3],el:[-.35+.2*k,-.3+.2*k],tilt:.45+.25*k,hx:.6-.3*k,jaw:.5};g.rotation.x=1.2*k*k;return false}
+  if(!o.lain){o.lain=1;g.rotation.x=0;const a=g.rotation.y;g.position.x+=Math.sin(a)*.38;g.position.z+=Math.cos(a)*.38;o.cp={prone:{u:0}}}return true}
 export function foeAnim(z,dt,o){if(z.rg)return;const b=z.b,e=z.own[0].emissive,c=z.own[1].color,h=b.hit;b.dt=dt;h[0]=e.r*2.2;h[1]=e.g*2.2;h[2]=e.b*2.2;b.tint[0]=c.r;b.tint[1]=c.g;b.tint[2]=c.b;if(z.act&&(z.act.t+=dt)>=z.act.T){z.act=null}
   z.fk=(z.fk||0)-dt;if(z.kx||z.kz){const q=1-Math.exp(-dt*15),p=z.g.position;p.x+=z.kx*q;p.z+=z.kz*q;z.kx*=1-q;z.kz*=1-q;if(abs(z.kx)+abs(z.kz)<.004)z.kx=z.kz=0}const a=z.act,u=a?a.t/a.T:0;b.burn=a&&a.k==='phase'?sm(1-abs(u*2-1))*.95:0;z.ly=a&&a.k==='leap'&&u>.24?sin((u-.24)/.76*PI)*(a.h||.9):a&&a.k==='back'?sin(u*PI)*.35:0;/* those behind the back of the camera or far away move a few times less often: nobody can see it, and the time goes to the picture */if(b.sk>0&&!z.act&&!z.dead){b.sk--;b.dts=(b.dts||0)+dt;return}if(b.dts){dt+=b.dts;b.dts=0;b.dt=dt}if(b.at!==undefined)b.sk=shot-b.at>1?3:b.far>900?1:0;const y=z.g.position.y;z.g.position.y=y+z.ly;pose(z,dt,o);z.g.position.y=y}
 // a fallen one: true when nothing is left of it

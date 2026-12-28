@@ -2,7 +2,7 @@
 // Solvik and forge spears; in the evening he sits with those who are left; at night one stands on guard and the others sleep.
 // The palisade is a real wall: the dead beat on it, walk along it and look for a hole. It would have held.
 import * as THREE from 'three';
-import {foeAnim,boneAt,palmAt,BONE} from './foes.js';
+import {foeAnim,boneAt,palmAt,BONE,slump} from './foes.js';
 import * as HM from './hammer.js';
 import {palisade,gate} from './fort.js';
 import {makeBetrayal} from './betray.js';
@@ -133,7 +133,7 @@ export function makeDays(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
  // ================= everyone, every frame
  function idle(o,dt,sp=1.1){o.cp=null;if((o.wait-=dt)<=0){o.wait=rnd(4,10);const b=o.spot||P('fire');o.tx=b[0]+rnd(-2.6,2.6);o.tz=b[1]+rnd(-2.6,2.6)}const d=walk(o,dt,sp);if(d<.5&&dist(h,o.g.position.x,o.g.position.z)<5)turn(o,h.x,h.z,dt,3)}
  function sit(){const f=P('fire'),L=men.filter(o=>o.id!=='gunnar'||D.d<3);eve=1;L.forEach((o,i)=>{const in_=i<7,a=in_?i/7*2*PI+.3:(i-7)/max(1,L.length-7)*2*PI+.75,r=in_?2.45:4.3;put(o,f[0]+sin(a)*r,f[1]+cos(a)*r,a+PI);o.sit=in_||i%2===0;if(o.id==='arne'||o.id==='solveig'||o.id==='halli')o.sit=1});if(D.d===3){const q=who('gunnar'),[x,z]=at(A0+.3,R-2.4);if(q)put(q,x,z,A0)}}
- function people(dt){for(const o of men){if(cine_&&A.now()&&A.now().men.includes(o))continue;if(o.dead_){o.dt_+=dt;if(o.dt_>1&&!o.lain){o.lain=1;o.cp={prone:{u:0}}}o.g.position.y=H(o.g.position.x,o.g.position.z)+(o.lain?.04:0);foeAnim(o,dt,{});if(o.sp_)o.sp_.visible=false;continue}if(!o.g.visible){tools(o,dt);mark(o,0);continue}
+ function people(dt){for(const o of men){if(cine_&&A.now()&&A.now().men.includes(o))continue;if(o.dead_){o.dt_+=dt;if(!o.lain)slump(o,o.dt_);o.g.position.y=H(o.g.position.x,o.g.position.z)+(o.lain?.04:0);foeAnim(o,dt,{});if(o.sp_)o.sp_.visible=false;continue}if(!o.g.visible){tools(o,dt);mark(o,0);continue}
    if(st!=='break'&&CAST.body(o,dt)){mark(o,0);continue}
    if(st==='break')runStep(o,dt);else if(st==='night'){if(o.safe)idle(o,dt);else fight(o,dt)}else if(st==='watch'){if(o.id==='gunnar'){const [x,z]=at(A0+PI+.22,R-3.2);if(dist(o.g.position,x,z)>.7){o.tx=x;o.tz=z;walk(o,dt,1.6)}else o.g.rotation.y+=wrap(A0+PI+.5*sin(T*.4)-o.g.rotation.y)*min(1,dt*2);o.cp=HM.hold(o.hd,dt,{ready:0,sp:o.b.v||0,ph:o.b.ph})}}
    else if(o.job);else if(o.mourn){o.cp=o.mourn>1?{...KN,jaw:CAST.jaw(o),hx:.45+.04*sin(T*.8+o.tx)}:{...KN,kneel:0,w:.7,ax:[-.2,-.2],el:[-.4,-.4],tilt:.1,hx:.34+.04*sin(T*.7+o.tx)};o.g.position.y=H(o.g.position.x,o.g.position.z)}else if(o.id==='ulf'&&(st==='wood'))ulfWork(o,dt);else if(o.sit){o.cp={...SIT,jaw:CAST.jaw(o),hx:.06+.05*sin(T*.7+o.tx),tilt:.14+.03*sin(T*.9+o.tz)};o.g.position.y=H(o.g.position.x,o.g.position.z)-.02}else if(eve){o.cp=null;if(o.ax&&o.hd)o.cp=HM.hold(o.hd,dt,{ready:0,sp:0,ph:0})}
@@ -178,7 +178,7 @@ export function makeDays(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
  function bell(){for(let i=0;i<4;i++)X.after(i*.65,()=>X.sfx('clang',.9-i*.1,.32,.1))}
  function close(){if(ended)return;S.heavy=0;S.hush=0;A.stabbed(0);end();S.days={done:1,prom:D.prom,son:D.son||0};A.crawl();X.save()}
  // ---- they run for the cellar; Frida goes the other way
- function runStep(o,dt){if(o.gone)return;const p=o.g.position;if(o.id==='frida'&&t>6){const f=foes().sort((a,b)=>dist(p,a.g.position.x,a.g.position.z)-dist(p,b.g.position.x,b.g.position.z))[0],q=who('halli');giveSpear('frida');if(!prog.fr){prog.fr=1;X.talk(NIGHT.frida)}if(q&&dist(p,q.g.position.x,q.g.position.z)>2.2){o.tx=q.g.position.x;o.tz=q.g.position.z;walk(o,dt,3.6);o.cp=null}else if(f){turn(o,f.g.position.x,f.g.position.z,dt);o.cp=SPEAR}if(t>12)o.hp=min(o.hp,1);if(t>17)die(o);if(o.dead_)X.banner('Фрида погибла');return}
+ function runStep(o,dt){if(o.gone)return;const p=o.g.position;if(o.id==='frida'&&t>6){const f=foes().sort((a,b)=>dist(p,a.g.position.x,a.g.position.z)-dist(p,b.g.position.x,b.g.position.z))[0],q=who('halli');giveSpear('frida');if(!prog.fr){prog.fr=1;X.talk(NIGHT.frida)}if(q&&dist(p,q.g.position.x,q.g.position.z)>2.2){o.tx=q.g.position.x;o.tz=q.g.position.z;walk(o,dt,3.6);o.cp=null}else if(f){turn(o,f.g.position.x,f.g.position.z,dt);o.cp=SPEAR}if(t>12)o.hp=min(o.hp,1);if(t>17&&f&&!o.dead_){f.man=o;f.wn=6}if(t>34)die(o);if(o.dead_)X.banner('Фрида погибла');return}
   if(o.id==='ulf'){/* he holds the gate for a few breaths */turn(o,...at(A0,R+6),dt,6);o.cp={w:1,ax:[-1.2,-1.25],az:[-1.05,1.05],el:[-.25,-.25],tilt:.02+.05*sin(T*7),hx:-.12,jaw:.5};if(t>5.5){die(o);X.banner('Ульф погиб')}return}
   if(fighter(o))return fight(o,dt);const d=door(4,.7);o.tx=d[0];o.tz=d[1];o.cp=null;if(walk(o,dt,o.id==='tora'?1.9:o.id==='arne'||o.id==='solveig'?3.3:2.9)<1){o.gone=1;o.g.visible=false;X.sfx('door',.25,1,.1)}}
  // ================= what K does here

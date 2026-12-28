@@ -49,11 +49,14 @@ export function makeNight(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P,VC,fig,drop
  // a blow of the dead lands on a living one
  function struck(z,o){const n=o.nt;if(!live(o)||n.go)return;const p=o.g.position,q=z.g.position,d=hypot(p.x-q.x,p.z-q.z)||1;n.hp-=z.type==='brute'?2:1;n.hurt=.5;o.hit=.12;n.kx=(p.x-q.x)/d*2.6;n.kz=(p.z-q.z)/d*2.6;X.sfx('hit',cl(.6-dist(o,hero.position.x,hero.position.z)/60),.7,.1);for(let i=0;i<5;i++)fx.push({o:X.puff(V(p.x,p.y+1.1,p.z),0x5a0c08,rnd(.1,.24),.8),t:rnd(.25,.5),s:.3,mat:1,v:V(rnd(-1,1),rnd(.3,1.6),rnd(-1,1))});
   if(n.kin&&N.vox<=0){N.vox=6;X.talk(n.k==='liv'?VOX[random()<.5?0:3]:VOX[1+(random()*2|0)])}if(n.hp<=0)die(o,z)}
- function die(o,z){const n=o.nt;n.dead=1;o.cp=FALL;o.fall=0;N.bodies.push(o);X.sfx('hit',.7,.55,.1);const f=FATE[n.k];X.banner(f?f[2]:{asne:'Мать погибла',liv:'Лив погибла'}[n.k]||'');if(f)X.talk(f[3]);if(n.kin&&!kin().length&&N.st!=='blow')loss()}
+ function die(o,z){const n=o.nt;n.dead=1;o.cp=FALL;o.fall=0;N.bodies.push(o);X.sfx('hit',.7,.55,.1);const f=FATE[n.k];X.banner(f?f[2]:{asne:'Мать погибла',liv:'Лив погибла'}[n.k]||'');if(f)X.talk(f[3]);if(n.kin&&!kin().length&&N.st!=='blow')toLoss()}
+ // when his own are gone, the silence waits for the rest of those whose hour has come: a dead man goes to each of them and strikes them down where he can see it
+ const fated=()=>Object.keys(FATE).map(who).filter(live);function toLoss(){if(N.st==='loss')return;if(!fated().length)return loss();if(!N.pend){N.pend=1;N.pw=0;N.ps=0}}
  // ---- those who stay at their place: Leif rings while he can, Tord keeps his door shut with his back
  function posts(dt){const F=foes();jarl.cp={w:.7,ax:[-.15,-.2],az:[-.05,.06],el:[-.3,-.3],tilt:-.02,hx:.02+.06*sin(N.t*.5),jaw:.02,soft:1};jarl.g.position.y=H(jarl.g.position.x,jarl.g.position.z);A.anim(jarl,dt);if(!N.jarl&&N.wave===1&&N.wt>5&&!S.talkOn){N.jarl=1;X.talk('Ярл Гуннар стоит на своём пороге с пустыми руками. Мёртвые проходят мимо него.')}
   const l=who('leif');if(live(l)){if((N.bell-=dt)<=0){N.bell=1.5;const d=dist(l,hero.position.x,hero.position.z);X.sfx('clang',cl(.75-d/90,.2,.7),.32,.1)}const k=sin(N.bell/1.5*PI*2);l.g.rotation.y=.9;l.cp={w:1,ax:[-2.2-.5*k,-2.3-.5*k],az:[.1,-.1],el:[-.5+.3*k,-.5+.3*k],tilt:.12-.14*k,hx:-.2,jaw:.15};A.anim(l,dt)}
   const m=who('tord');if(live(m)){m.g.rotation.y=-.75;m.cp=m.nt.hurt>.2?HIT:{w:1,ax:[-.35,-.35],az:[-.95,.95],el:[-.15,-.15],tilt:-.1,hx:.05,jaw:.2+.1*sin(N.t*7)};A.anim(m,dt)}
+  if(N.pend&&N.st!=='loss'){N.pw+=dt;const L=fated();for(const o of L){o.nt.doom=1;o.nt.hp=min(o.nt.hp,1)}if(!L.length){if(!N.lw){N.lw=1;X.after(1.6,loss)}}else{if(!foes().length&&(N.ps-=dt)<=0){N.ps=8;const o=L[0],an=atan2(o.g.position.x-c[0],o.g.position.z-c[1]);spawn('walk',an,24)}if(N.pw>60)for(const o of L)die(o)}}
   // nobody can be saved for ever: the dead find each of them in his hour
   for(const k in FATE){const o=who(k),[w_,s_]=FATE[k];if(live(o)&&!o.nt.doom&&(N.wave>w_||N.wave===w_&&N.wt>s_)&&!A.busy()&&!S.talkOn){o.nt.doom=1;o.nt.hp=min(o.nt.hp,2)}if(live(o)&&o.nt.doom){const z=F.sort((a,b)=>dist(o,a.g.position.x,a.g.position.z)-dist(o,b.g.position.x,b.g.position.z))[0];if(z&&!z.exec){z.man=o;z.wn=1}}}}
  // ---- how it begins: the bell, the hills on fire with torches. Mother and sister run home by themselves, he may already go where he wants
@@ -79,7 +82,7 @@ export function makeNight(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P,VC,fig,drop
     if(!b0&&!N.low&&hypot(h.x-q.x,h.z-q.z)<3.6){b0=1;N.low=1;N.lx.copy(h);S.hp=1;X.sfx('hit',1,.45,.05);X.thud(1,38);X.shake(1);X.banner('Удар сбивает его в грязь')}
     if(a){a.g.rotation.y=an+PI;a.cp=COVER;A.anim(a,dt)}if(l){l.g.rotation.y=an+PI;l.cp=a?CLING:COVER;A.anim(l,dt)}
     if(!b1&&t>1.75){b1=1;X.sfx('hit',.9,.45,.05);X.thud(1,40);X.shake(.9);S.hush=1;const b=A.black();b.style.opacity=1;setTimeout(()=>{b.style.transition='opacity 1.4s';b.style.opacity=0;setTimeout(()=>b.remove(),1500)},140);for(const o of[a,l])if(o&&!o.nt.dead){o.nt.dead=1;o.nt.held=0;o.cp=FALL;o.fall=0;N.bodies.push(o)}}
-    if(t>2.7){A.unscene(cn);z.cine=0;z.hp=0;X.gone(z);loss()}}})}
+    if(t>2.7){A.unscene(cn);z.cine=0;z.hp=0;X.gone(z);toLoss()}}})}
  // ---- silence. The dead have gone on. He gets up and goes to them, slowly; then the smith comes for him
  function loss(){if(N.st==='loss')return;N.st='loss';N.wt=0;S.hush=1;for(const z of foes())X.gone(z);N.exec=null;const B=N.bodies.filter(o=>o.nt.kin),b=B[B.length-1]||who('asne')||A.me,p=b.g.position.clone(),h=hero.position,toy=A.toy(),u=smith;N.spot=[p.x,p.z];
   if(toy){const x=p.x+.85,z=p.z+.45;toy.position.set(x,H(x,z)+.06,z);toy.rotation.set(.1,1.1,1.35);toy.visible=true}
@@ -122,7 +125,7 @@ export function makeNight(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P,VC,fig,drop
   for(const z of F)z.keep=12;if(!A.busy()){people(dt);posts(dt)}
   if(N.st==='run'){if(!F.length&&N.wave>=0&&!N.clear){N.clear=1;N.rest=N.wave<2?8:6;const k=kin();for(const o of men)if(live(o)&&o.nt.hp<99)o.nt.hp=min(o.nt.max,o.nt.hp+2);X.banner(k.length?N.wave<2?'Волна отбита. Мать и Лив живы':'Тишина. Слишком долгая':'Волна отбита');if(k.length>1)X.talk(['Лив выглядывает из-за матери: «Они ушли?»','Асне гладит её по голове и смотрит на холмы: «Рядом со мной, Лив».','На холмах снова загораются факелы. Их больше, чем было.'][N.wave])}
    else if((N.rest-=dt)<=0&&(!F.length||N.wt>(N.wave<0?0:WAVES[N.wave].T))){if(N.wave+1<WAVES.length){wave(N.wave+1);N.rest=3;N.clear=0}else executioner()}}
-  if(N.st==='exec'){const z=N.exec,k=kin();if(!k.length)loss();else if(z&&!z.dead){const d=min(...k.map(o=>dist(o,z.g.position.x,z.g.position.z)));if(d<2.9||N.wt>40)blow()}else blow()}
+  if(N.st==='exec'){const z=N.exec,k=kin();if(!k.length)toLoss();else if(z&&!z.dead){const d=min(...k.map(o=>dist(o,z.g.position.x,z.g.position.z)));if(d<2.9||N.wt>40)blow()}else blow()}
   // they come after him while he runs to the cliff
   if(N.st==='flee'&&F.length<5&&N.wt>2){N.wt=0;const a=atan2(h.x-c[0],h.z-c[1])+PI+rnd(-.7,.7),r=rnd(14,20),m=X.foe(random()<.3?'run':'walk',h.x+sin(a)*r,h.z+cos(a)*r,{now:1,keep:12});m.night=1;m.prey=X.prey}
   if(S.hush&&(N.beat=(N.beat||0)-dt)<=0){N.beat=.95;X.beep(52,.18,'sine',.35,.6);setTimeout(()=>X.beep(46,.16,'sine',.28,.6),180)}}
