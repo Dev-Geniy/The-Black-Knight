@@ -2,6 +2,7 @@
 // and a talk: the picture is on the one who speaks, a press goes to the next words. Both the day before the Night of Ash and the three days after it use it.
 import * as THREE from 'three';
 import {zombieModel,foeAnim,boneAt,BONE} from './foes.js';
+import {way} from './guide.js';
 const {sin,cos,atan2,hypot,PI,min,max,ceil}=Math,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},wrap=a=>atan2(sin(a),cos(a));
 export const NAME={ulf:'Ульф',gunnar:'Гуннар',torstein:'Торстейн',tora:'Тора',hakon:'Хакон',arne:'Арне',solveig:'Сольвейг',astrid:'Астрид',kari:'Кари',brand:'Бранд',ingrid:'Ингрид',eyvind:'Эйвинд',signe:'Сигне',bjorn:'Бьорн',halli:'Халли',frida:'Фрида',eirik:'Эйрик',asne:'Асне',liv:'Лив',sven:'Свен',orm:'Орм',tord:'Торд',leif:'Лейф',vigi:'Вигги',roald:'Роальд'};
 export const SIZE={ulf:1.09,gunnar:1.07,torstein:.97,tora:.92,hakon:1.05,arne:.72,solveig:.7,astrid:.95,kari:.96,brand:1.1,ingrid:.97,eyvind:1.02,signe:.96,bjorn:.99,halli:.94,frida:.97,asne:.97,liv:.66,sven:1.01,orm:1.03,tord:1.06,leif:.98,vigi:1.06,roald:1.02};
@@ -18,7 +19,11 @@ export function makeCast(X,A,O){const {S,hero,scene,cam}=X,H=A.H,h=hero.position
  function drop(o){scene.remove(o.g);for(const q of[o.sp_,o.ax,o.mk,o.lg])if(q)scene.remove(q);o.own.forEach(m=>m.dispose());const i=men.indexOf(o);if(i>=0)men.splice(i,1);A.leave(o)}
  function mark(o,on,dt=0){T+=dt;if(on&&!o.mk){o.mk=new THREE.Sprite(new THREE.SpriteMaterial({map:markTex(),depthWrite:false,transparent:true,fog:false}));o.mk.scale.setScalar(.46);scene.add(o.mk)}if(o.mk){o.mk.visible=!!on&&o.g.visible&&!O.hidden();const p=o.g.position;o.mk.position.set(p.x,p.y+(o.sit?1.35:1.95)*o.g.scale.x+.28+.04*sin(performance.now()/385+p.x),p.z)}}
  function put(o,x,z,ry){o.g.position.set(x,H(x,z),z);o.tx=x;o.tz=z;if(ry!==undefined)o.g.rotation.y=ry;o.g.visible=true}
- function walk(o,dt,sp=1.2){const p=o.g.position,dx=o.tx-p.x,dz=o.tz-p.z,d=hypot(dx,dz);if(d>.3&&sp){let a=atan2(dx,dz);if((o.rt=(o.rt||0)-dt)>0)a+=o.rs*1.35;o.g.rotation.y+=wrap(a-o.g.rotation.y)*min(1,dt*6);const s=min(d,sp*dt),x0=p.x,z0=p.z;p.x+=sin(a)*s;p.z+=cos(a)*s;X.pl().push(p,.3);if(hypot(p.x-x0,p.z-z0)<s*.4){o.sk=(o.sk||0)+dt;if(o.sk>.3){o.sk=0;o.rs=-(o.rs||1);o.rt=.6+Math.random()*.7}}else o.sk=0}p.y=H(p.x,p.z);return d}
+ // the way round the houses: worked out once for each goal (again when he is stuck), then he walks from bend to bend
+ const Q={x:0,z:0},free=(x,z)=>{Q.x=x;Q.z=z;return !X.pl().push(Q,.32)};
+ function bend(o,p){const n=performance.now();if((o.wtx===undefined||hypot(o.tx-o.wtx,o.tz-o.wtz)>1.5||o.lost)&&n-(o.wn||0)>900){o.wtx=o.tx;o.wtz=o.tz;o.wn=n;o.lost=0;o.way=hypot(o.tx-p.x,o.tz-p.z)>2.5?way(p,{x:o.tx,z:o.tz},free,.7):null;o.wi=1}
+  const W=o.way;if(!W)return null;while(o.wi<W.length-1&&hypot(W[o.wi][0]-p.x,W[o.wi][1]-p.z)<.7)o.wi++;return W[o.wi]}
+ function walk(o,dt,sp=1.2){const p=o.g.position,d=hypot(o.tx-p.x,o.tz-p.z),b=d>.3&&sp?bend(o,p):null,dx=(b?b[0]:o.tx)-p.x,dz=(b?b[1]:o.tz)-p.z;if(d>.3&&sp){let a=atan2(dx,dz);if((o.rt=(o.rt||0)-dt)>0)a+=o.rs*1.35;o.g.rotation.y+=wrap(a-o.g.rotation.y)*min(1,dt*6);const s=min(d,sp*dt),x0=p.x,z0=p.z;p.x+=sin(a)*s;p.z+=cos(a)*s;X.pl().push(p,.3);if(hypot(p.x-x0,p.z-z0)<s*.4){o.sk=(o.sk||0)+dt;if(o.sk>.3){o.sk=0;o.rs=-(o.rs||1);o.rt=.6+Math.random()*.7;o.lost=1}}else o.sk=0}p.y=H(p.x,p.z);return d}
  const turn=(o,x,z,dt,k=5)=>{const p=o.g.position;o.g.rotation.y+=wrap(atan2(x-p.x,z-p.z)-o.g.rotation.y)*min(1,dt*k)};
  // ---- a talk while he plays: the words go one after another, whoever speaks stops his work or walks beside him, and the player keeps his eye and his legs.
  // then: called at once, so the next task begins under the words; wait:1 calls it after the last word. along:1 the first of them keeps up with him.
