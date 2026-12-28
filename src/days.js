@@ -90,7 +90,7 @@ export function makeDays(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
  function ulfWork(o,dt){const p=o.g.position;o.cp=null;if(o.got){o.tx=PO[0]+1.2;o.tz=PO[1]+1.6;const d=walk(o,dt,2.7);o.cp=CARRY;if(d<1){D.w+=1;o.got=0;o.lg.visible=false;X.thud(.3,70);wordAt()}return}
   if(!alive(o.tr)){if(D.w>=NEED[D.d]&&st==='wood')return idle(o,dt);const near=target||h;o.tr=freeTree({x:near.x,z:near.z},target);if(!o.tr)return idle(o,dt);o.ut=0}
   const q=o.tr,a=atan2(p.x-q.x,p.z-q.z);o.tx=q.x+sin(a)*1.25;o.tz=q.z+cos(a)*1.25;if(dist(p,q.x,q.z)>1.75){walk(o,dt,2.7);o.cp=HM.hold(o.hd,dt,{ready:0,sp:o.b.v||0,ph:o.b.ph});return}
-  turn(o,q.x,q.z,dt,8);o.cp=HM.hold(o.hd,dt,{ready:1,sp:0,ph:0});o.ut=(o.ut||0)-dt;if(o.ut<=0){o.ut=1.75;const B=HM.strike(o.hd,(o.k_=!o.k_)?'side':'back');o.hitAt=B.T*B.hit}if(o.hitAt>0&&(o.hitAt-=dt)<=0){const e=treeAt(p,2.6);if(e)chop(p,e,'ulf')}}
+  turn(o,q.x,q.z,dt,8);o.cp=HM.hold(o.hd,dt,{ready:1,sp:0,ph:0});o.ut=(o.ut||0)-dt;if(o.ut<=0){o.ut=1.75;const B=HM.strike(o.hd,(o.k_=!o.k_)?'chop':'chopb');o.hitAt=B.T*B.hit}if(o.hitAt>0&&(o.hitAt-=dt)<=0){const e=treeAt(p,2.6);if(e)chop(p,e,'ulf')}}
  function wordAt(){const L=WORK[D.d]||[],k=(prog.said=(prog.said||0));if(k<L.length&&!S.talkOn){prog.said++;X.talk(...L[k])}}
  // ---- the stakes
  const open=()=>PLAN[D.d].filter(i=>!sec[i].up),mine=()=>{let b=0,bd=5.2;for(const i of PLAN[D.d].concat(dark()||st==='build'?sec.filter(s=>s.i&&(s.up?s.hp<.93:s.bits)).map(s=>s.i):[])){const s=sec[i];if(s.up&&s.hp>.93)continue;for(const q of[-.42,-.2,0,.2,.42]){const [x,z]=at(mid(i)+q*W,R),d=dist(h,x,z);if(d<bd){bd=d;b=i}}}return b};
@@ -195,8 +195,8 @@ export function makeDays(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
   if(st==='gate'){const p=at(A0,R-1);return L(p,5,D.w>=4?'Повесить ворота: 4 дерева':'Нужно 4 дерева',()=>{if(D.w<4){X.banner('Не хватает дерева');return}D.w-=4;D.gate=1;hang();gt.userData.a=0;X.thud(1,40);foley('creak',.7);X.sfx('door',.8,.6,.05);X.talk(...NIGHT.gate);X.after(1.5,()=>st==='gate'&&next())})}
   if(st==='watch'&&sent&&!rung)return L(loc(7,-3),4,'Бить в колокол',ring);
   if(st==='build'||dark()||st==='wood'){const i=mine();if(i&&!carry&&(st!=='wood')){const s=sec[i];if(!foes().some(z=>dist(z.g.position,h.x,h.z)<3))return L([h.x,h.z],3,s.up?'Чинить частокол':`Вбить бревно в частокол: ${s.k||0} из 3 (готовых брёвен: ${floor(D.w)})`,()=>A.swing('over'))}}
-  if(st==='wood'&&saw&&!carry&&dist(h,...TR)<3)return L(TR,3,`Тесать бревно: ${saw.k} из 3`,()=>A.swing('side'));
-  if(st==='wood'&&!carry&&hasAxe()){const e=treeAt(h,2.6);if(e)return L([e.x,e.z],3.4,'Рубить',()=>A.swing('side'))}
+  if(st==='wood'&&saw&&!carry&&dist(h,...TR)<3)return L(TR,3,`Тесать бревно: ${saw.k} из 3`,()=>A.swing('over'));
+  if(st==='wood'&&!carry&&hasAxe()){const e=treeAt(h,2.6);if(e)return L([e.x,e.z],3.4,'Рубить',()=>A.swing('chop'))}
   return null}
  function arm(o){D.arms.push(o.id);giveSpear(o.id);X.talk(GIVE[o.id]);X.sfx('sword',.3,1.3,.1);X.save();if(!Object.keys(GIVE).some(k=>!D.arms.includes(k)&&who(k)&&GIVE[k]&&k!=='halli'))X.after(3.4,()=>st==='arm'&&next())}
  function ring(){if(rung)return;rung=1;bell();X.talk(NIGHT.rung);X.after(1.8,()=>st==='watch'&&next())}
@@ -204,7 +204,7 @@ export function makeDays(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
  function blow(){if(st==='wood'&&saw&&dist(h,...TR)<3)return hew();if(st==='wood'){const e=treeAt(h,2.9);if(e&&!hasAxe()){X.banner(D.axe?'Возьми топор: клавиша T':'Сначала скуй себе топор у наковальни');return false}if(e){chop(h,e,'me');X.shake(.2);S.stop=max(S.stop||0,.04);return true}}if(st==='build'||dark()){const i=mine();if(i&&!prog.wait&&!foes().some(z=>dist(z.g.position,h.x,h.z)<2.6))return drive(i)}return false}
  // where he turns while he swings
  function face(){if(st==='wood'&&saw&&dist(h,...TR)<3)return TR;if(st==='wood'&&hasAxe()){const e=treeAt(h,2.9);if(e)return[e.x,e.z]}if(st==='build'||dark()){const i=mine();if(i&&!foes().some(z=>dist(z.g.position,h.x,h.z)<2.6)){const a=mid(i)+cl(wrap(atan2(h.x-c[0],h.z-c[1])-mid(i)),-W/2,W/2);return at(a,R)}}return null}
- const blowName=()=>face()?(st==='wood'?((prog.sw=!prog.sw)?'side':'back'):'over'):null;
+ const blowName=()=>face()?(st==='wood'&&!(saw&&dist(h,...TR)<3)?((prog.sw=!prog.sw)?'chop':'chopb'):'over'):null;
  // the hero's own axe: he forges the head on the anvil, then cuts a handle from a block at the pile and wedges the head on.
  // After that he carries both and picks one with T: the hammer to drive stakes and to fight, the axe to fell and hew
  const hasAxe=()=>!!D.axe&&D.tool!=='hammer',making=()=>st==='wood'&&!D.axe&&!prog.cry;
