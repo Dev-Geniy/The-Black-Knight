@@ -64,7 +64,7 @@ export function makeScope(X){const {S,sfx,beep}=X;let on=false,el,cv,c,W=0,HH=0,
    const s=X.stick(),kx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+s.x,ky=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+s.y,ac=1500;if(mode==='seek'){vx+=kx*ac*dt;vy+=ky*ac*dt}vx*=Math.exp(-dt*3.4);vy*=Math.exp(-dt*3.4);cx+=vx*dt;cy+=vy*dt;clampSky();
    if(cur&&mode!=='told'){const k=1-Math.exp(-dt*4);if(!drag){cx+=(cur.x-cx)*k;cy+=(cur.y-cy)*k}}
    wx=sin(t*.7)*1.6+sin(t*1.9)*.5;wy=cos(t*.6)*1.4;cx+=wx*dt;cy+=wy*dt;
-   if(mode==='seek'){for(const q of signs){const d=hypot(q.x-cx,q.y-cy),k=cl(1-(d-70)/230);q.glow+=(k-q.glow)*min(1,dt*4);if(d<115&&hypot(vx,vy)<220&&!(q.k==='moon'&&X.mute()))q.see+=dt;else q.see=max(0,q.see-dt*2);if(q.k==='moon'&&d<130&&X.mute())say2('Луна молчит','Перед вожаком судьбу волны не выбрать. Спроси другое созвездие');if(q.see>.55){lockOn(q);break}}}
+   if(mode==='seek'){for(const q of signs){const d=hypot(q.x-cx,q.y-cy),k=cl(1-(d-70)/230);q.glow+=(k-q.glow)*min(1,dt*4);if(d<115&&hypot(vx,vy)<220&&!(q.k==='moon'&&X.mute()))q.see+=dt;else q.see=max(0,q.see-dt*2);if(q.k==='moon'&&d<130&&X.mute())say2('Луна молчит',X.mute());if(q.see>.55){lockOn(q);break}}}
    else for(const q of signs)q.glow+=((q===cur?1:0)-q.glow)*min(1,dt*3);
    const SP=X.level()?.5:.56,L=path.length-1;if(mode==='hint'&&mt>.9+L*SP+.75){mode='draw';mt=0;at=-1;say2(cur.q.n,X.touch()?'Веди пальцем от крайней звезды к следующей':'Соедини звёзды мышью: от крайней к следующей')}
    if(mode==='lost'&&mt>1.1){mode='hint';mt=.5;at=-1;say2(cur.q.n,'Смотри ещё раз')}
