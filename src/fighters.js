@@ -5,9 +5,22 @@ import {makeShade} from './possess.js';
 import {LADY} from './lady.js';
 import {makeGunner} from './olga.js';
 import {QPOSE,QST,SC} from './consort.js';
-import {CAPE,TAB,paintCrest,makeSash} from './crest.js';
+import {CAPE,TAB,paintCrest,crestMap} from './crest.js';
 const {sin,cos,atan2,hypot,PI,min,max,abs,random}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=x=>{x=cl(x);return x*x*(3-2*x)},V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),QT=()=>new THREE.Quaternion(),wrap=a=>atan2(sin(a),cos(a));
 const UP=V(0,1,0),M4=new THREE.Matrix4();
+// ---- the mark of the fighter on his own clothes, not on a cloth of the king: a round plate of dark leather with the crest painted on it.
+// spots: [x,y,z,ry,size] in the frame of the bone it rides on (z looks forward); one plate for every spot
+// ---- Liv carries her mark as a tattoo in black ink over the whole bare thigh (the right one: the left wears the net of straps).
+// A curved patch rides the thigh, from the hip to above the knee, on its outer front side
+function tattoo(){const g=new THREE.CylinderGeometry(.108,.088,.26,20,1,true,-1.2,2.4),m=new THREE.MeshStandardMaterial({color:0x070707,roughness:.62,metalness:0,transparent:true,opacity:.88,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}),o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=2;
+ const Y=V(),Z=V(),X_=V(),M=new THREE.Matrix4();
+ return{o,set(L){m.alphaMap=L.crest?crestMap(L.crest):null;o.visible=!!L.crest;m.needsUpdate=true},
+  on(P,B){const hp=P[B.thR],kn=P[B.shR],o2=P[B.thL];if(!hp||!kn)return;Y.subVectors(hp,kn);const l=Y.length();Y.normalize();Z.subVectors(hp,o2);Z.addScaledVector(Y,-Z.dot(Y)).normalize();/* a little to the front of the outer side */X_.crossVectors(Y,Z);Z.addScaledVector(X_,-.45).normalize();X_.crossVectors(Y,Z);M.makeBasis(X_,Y,Z);o.quaternion.setFromRotationMatrix(M);o.position.copy(kn).addScaledVector(Y,l*.56);o.scale.set(1,l/.41,1)}}}
+function badges(spots,gold){const F=new THREE.Group(),plate=gold?new THREE.MeshStandardMaterial({color:0xb08a3a,roughness:.32,metalness:.95,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({color:0x17120e,roughness:.7,metalness:.25,side:THREE.DoubleSide}),rim=new THREE.MeshStandardMaterial({color:0x9a7a3a,roughness:.35,metalness:.85}),
+  paint=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.55,metalness:.3,transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2});
+ for(const [x,y,z,ry,r] of spots){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;const a=new THREE.Mesh(new THREE.CircleGeometry(r,24),plate),b=new THREE.Mesh(new THREE.TorusGeometry(r,r*.09,5,24),rim),c=new THREE.Mesh(new THREE.PlaneGeometry(r*1.5,r*1.5),paint);c.position.z=.003;b.position.z=.002;for(const o of[a,b,c]){o.frustumCulled=false;g.add(o)}F.add(g)}
+ if(gold){/* a pendant: a ring to hang it by and a thin chain up to the neck */const b=new THREE.Mesh(new THREE.TorusGeometry(.009,.0022,5,12),rim),c=new THREE.Mesh(new THREE.CylinderGeometry(.0014,.0014,.13,4),rim);const [x,y,z]=spots[0],r=spots[0][4];b.position.set(x,y+r+.008,z);c.position.set(x,y+r+.07,z-.012);c.rotation.x=-.2;for(const o of[b,c]){o.frustumCulled=false;F.add(o)}}
+ return{g:F,set(L){paint.color.set(gold?0xffe6a0:L.hex||0xd8b060);paint.metalness=gold?1:.3;paint.roughness=gold?.25:.55;paint.alphaMap=L.crest?crestMap(L.crest):null;paint.opacity=L.crest?1:0;paint.needsUpdate=true},on(P,Q){F.position.copy(P);F.quaternion.copy(Q)}}}
 // the queen has no blade to hide behind: she covers herself with the arms
 QPOSE.ward=[[.075,.085,.255,-.55,.83,.08,-.42,-.10,.90,.85,-.60,-.10],[.090,.040,.300,-.40,.90,.10,-.42,-.10,.90,.85,-.60,-.10]];QST.ward={h:.1,y:.1,t:-.05,l:-.05,k:0,f:[[.10,-.12,.30,0],[.07,.12,.08,0]]};
 
@@ -45,22 +58,22 @@ export function makeFighters(X){let crowd=null;const CR=()=>crowd=crowd||X.army.
  const bare=(k,cloth)=>{k.mesh.visible=k.fingers.visible=k.head.visible=false;k.cape.visible=k.hips.visible=cloth;if(k.links)k.links.mesh.visible=false},full=k=>{k.mesh.visible=k.fingers.visible=k.head.visible=k.cape.visible=k.hips.visible=true};
  // who he is from now on. L: {crest: the path of his mark or '', hex: the colour, color}
  function dress(m,kind,L){const k=m.k;if(m.kind==='liv'&&kind!=='liv')m.she.set(false);if(m.kind==='olga'&&kind!=='olga')m.gun.show(false);if(m.twin)for(const G of m.twin)G.show(false);if(m.guard)m.guard.sw.visible=false;m.kind=kind;m.g.visible=true;m.was='';full(k);
-  if(kind==='guard'){m.guard=m.guard||makeGuard({crowd:CR},m);m.guard.tint(L.hex)}
-  if(kind==='liv'){if(!m.she){m.she=makeShade({king:k,rig:m.rig,far:()=>[8,16]})}if(!m.sashL)m.sashL=makeSash(m.she.O,LADY.B,LADY.J,k,{s:1.12,y:.035,back:.135,front:.125,bx:.165,w:[.52,.19],l:[.80,.62]});m.she.set(true);m.sashL.reset();X.cloth(k,m.sashL);paint(m.sashL,L)}
-  if(kind==='olga'){m.gun=m.gun||makeGunner(X.scene);if(!m.sashO)m.sashO=makeSash(m.gun.O,LADY.B,LADY.J,k,{s:SC,y:.05,back:.15,front:.135,bx:.165,bell:.12,w:[.50,.17],l:[.88,.70]});m.gun.wear(X.look(m.i));m.gun.show(true);m.gun.M.do('clasp',9);m.sashO.reset();X.cloth(k,m.sashO);paint(m.sashO,L);k.g.visible=false}else k.g.visible=true;
+  if(kind==='guard'){m.guard=m.guard||makeGuard({crowd:CR},m);m.guard.tint(L.hex);/* the guard wears no cloth of the king: his mark is a plate on the back of the sash knot */if(!m.bG){m.bG=badges([[0,1.32,-.19,PI,.085]]);m.g.add(m.bG.g)}m.bG.set(L)}if(m.bG)m.bG.g.visible=kind==='guard';
+  if(kind==='liv'){if(!m.she){m.she=makeShade({king:k,rig:m.rig,far:()=>[8,16]})}/* her mark is a tattoo on the bare thigh */if(!m.tL){m.tL=tattoo();m.she.O.g.add(m.tL.o)}m.she.set(true);m.tL.set(L)}
+  if(kind==='olga'){m.gun=m.gun||makeGunner(X.scene);/* hers: a gold pendant on her breast, the crest in gold alone */if(!m.bO){m.bO=badges([[0,.0,.128,0,.04]],true);m.gun.O.g.add(m.bO.g)}m.gun.wear(X.look(m.i));m.gun.show(true);m.gun.M.do('clasp',9);m.bO.set(L);k.g.visible=false}else k.g.visible=true;
   paint({cape:k.cape,tab:k.tab},L)}
  const paint=(o,L)=>{if(!L.crest&&!o.cape.material.userData.crest)return;paintCrest(o.cape.material,CAPE,L.crest,L.hex);paintCrest(o.tab.material,TAB,L.crest,L.hex)};
  // a new round, a new place: nothing is dragged after
- const still=m=>{if(m.sashL)m.sashL.reset();if(m.sashO)m.sashO.reset();if(m.gun&&m.kind==='olga'){m.gun.pose=null;m.gun.sink=0;m.gun.load=0;m.gun.aim=0}if(m.twin)for(const G of m.twin)G.show(false)};
+ const still=m=>{if(m.gun&&m.kind==='olga'){m.gun.pose=null;m.gun.sink=0;m.gun.load=0;m.gun.aim=0}if(m.twin)for(const G of m.twin)G.show(false)};
  const begin=()=>{if(crowd)crowd.begin()},end=()=>{if(crowd)crowd.end()};
  // before and after the control skeleton
  const pre=m=>{if(m.kind==='liv')m.she.pre()};
- function after(m,dt,spd){const k=m.k;if(m.kind==='guard'){bare(k,true);m.guard.draw()}else if(m.kind==='liv'){m.she.step(dt,m.f,{speed:spd,look:null});if(m.g.visible)m.sashL.step(dt)}}
+ function after(m,dt,spd){const k=m.k;if(m.kind==='guard'){bare(k,false);m.guard.draw()}else if(m.kind==='liv'){m.she.step(dt,m.f,{speed:spd,look:null});if(m.tL)m.tL.on(m.she.O.P,LADY.B)}}
  // ---- the queen. q: what the rules say, foe: the other one; film: he is led by a scene: {spd, cheer, down}
  function queen(m,q,dt,film,foe){const G=m.gun,p=m.g.position;m.k.g.visible=false;const down=film&&film.down>0,dash=!film&&q&&q.act==='dash',gone=dash&&q.at<.24;if(gone!==!!m.gone){m.gone=gone;smoke(p,12,0x4a2430);G.show(!gone);if(!gone){G.swirl.start(()=>{});m.sashO.reset()}}else if(!gone)G.show(m.g.visible);
   if(gone){m.px2=p.x;return}let to=null;G.load=q&&q.act==='load'?1:0;G.aim=0;G.pose=null;G.sink+=((down?.30:q&&q.stun>0?.06:0)-G.sink)*min(1,dt*6);
   if(down)G.pose='curtsey';else if(film&&film.cheer)G.pose='heart';else if(q&&!film){G.pose=q.block?'ward':null;if(!q.block&&!G.load){to=v.set(foe.x,1.45,foe.z);G.aim=1}}
-  G.draw(dt,p.x,p.y,p.z,m.g.rotation.y,to,null,!!film&&!film.spd);if(q&&q.stun>0&&!film){const s=sm(q.stun/.25);G.O.g.rotation.x=-.16*s;G.O.g.rotation.z=.07*s}if(down){G.O.g.rotation.x=.16*min(1,G.sink/.3)}m.sashO.step(dt);
+  G.draw(dt,p.x,p.y,p.z,m.g.rotation.y,to,null,!!film&&!film.spd);if(q&&q.stun>0&&!film){const s=sm(q.stun/.25);G.O.g.rotation.x=-.16*s;G.O.g.rotation.z=.07*s}if(down){G.O.g.rotation.x=.16*min(1,G.sink/.3)}if(m.bO)m.bO.on(G.O.P[LADY.B.chest],G.O.Q[LADY.B.chest]);
   // her two copies
   const on=q&&q.twins>0&&!film;if(on&&!m.twin)m.twin=[makeGunner(X.scene),makeGunner(X.scene)];if(m.twin)m.twin.forEach((T,i)=>{const s=(i?1:-1)*1.7,y=m.g.rotation.y,x=p.x+cos(y)*s,z=p.z-sin(y)*s;if(on&&T.O.off){T.wear(X.look(m.i));T.show(true);smoke({x,z},9,0x6a5030)}else if(!on&&!T.O.off){smoke(T.at,9,0x6a5030);T.show(false)}if(on){T.aim=1;T.draw(dt,x,0,z,atan2(foe.x-x,foe.z-z),w.set(foe.x,1.4,foe.z),null,false)}})}
  // where a shot comes from
