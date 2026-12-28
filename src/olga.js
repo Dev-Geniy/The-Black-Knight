@@ -19,11 +19,11 @@ export const Q={WALK:2.4,SEE:36,MAG:6,GAP:.46,LOAD:1.5,DMG:115,MDMG:54,THRU:[1,.
  MGAP:1.15,MPOW:1};
 
 // ===== one body with a revolver. draw(): where it stands and what it does; everything else, the gait, the arm, the skirt, it knows by itself
-function makeGunner(scene){
+export function makeGunner(scene){
   const o={far:99,sit:false,look:null,own:true,walk:0,swing:[0,0],sway:0,dy:0,dz:0,step:i=>gait[i]},gait=[[0,0,0,0],[0,0,0,0]],lk=[0,0],bag=['clasp','rest','hip','heart'];
   const O=makeBody(scene,{scale:SC,kit:QKIT,far:()=>[7,15],hung:()=>{O.write(M.pose(0,o));O.gown.step(0,0)}}),M=makeStand(O,{pose:QPOSE,st:QST,long:{heart:7,hip:8},hail:'clasp',bag,first:'clasp',shut:QSHUT,lid:.13,drop:.009}),gun=revolver(),swirl=makeSwirl(O.g);
   gripOf(gun.g);O.bones[B.swR].add(gun.g);gun.g.visible=false;O.fin[0]=O.fin[1]=.68;O.hang();O.off=true;
-  let ph=0,sp=0,lx=0,lz=0,first=true,wore='';const G={O,M,at:V(),ry:0,kick:0,pit:0,foe:null,aim:0,load:0,shots:Q.MAG,cd:0,gun,swirl,
+  let ph=0,sp=0,lx=0,lz=0,first=true,wore='';const G={O,M,o,pose:null,sink:0,at:V(),ry:0,kick:0,pit:0,foe:null,aim:0,load:0,shots:Q.MAG,cd:0,gun,swirl,
     get ready(){return O.ready},
     wear(l){const k=JSON.stringify(l);if(k===wore||!O.gown)return;wore=k;O.gown.wear(l)},
     show(v){if(v===!O.off)return;O.off=!v;if(v){first=true;if(O.g.parent!==scene)scene.add(O.g)}},
@@ -35,8 +35,8 @@ function makeGunner(scene){
       const c=cos(ry),s=sin(ry),l=hypot(vx,vz),fz=l>1e-4?(vx*s+vz*c)/l:1,fx=l>1e-4?(vx*c-vz*s)/l:0,LEN=mix(1.02,1.44,cl((sp-1)/1.4));if(l>1e-4){G.fz=mix(G.fz??1,fz,min(1,dt*10));G.fx=mix(G.fx??0,fx,min(1,dt*10))}
       const k=cl(sp/.5);o.walk+=(k-o.walk)*(1-exp(-dt*8));if(o.walk<.004)o.walk=0;ph=(ph+sp*dt/SC/LEN)%1;
       for(let i=0;i<2;i++){const u=(ph+i*.5)%1,A=.29*LEN*cl(sp/1.05,.35,1),q=gait[i],e=u<.6?1-2*u/.6:2*sm((u-.6)/.4)-1,w=u<.6?0:(u-.6)/.4;q[0]=max(-.03,.026+.02*sin(PI*w)+(i?-1:1)*A*e*(G.fx||0)*.6);q[1]=A*e*(G.fz??1);q[2]=sin(PI*w);q[3]=(u<.6?.55*sm((u/.6-.72)/.28):.55*(1-sm(w*1.6)))*max(0,G.fz??1)}
-      const arm=to||G.aim>0||G.load>0;o.sway=.74*sin(2*PI*(ph-.05));o.tw=(arm?.03:.105)*cos(2*PI*ph);o.swing[0]=-.088*cos(2*PI*ph)-.018;o.swing[1]=(arm?0:.080)*cos(2*PI*ph)-.018;o.dy=-.008*o.walk*(1-cos(4*PI*ph));
-      const name=G.load>0?'low':to||G.aim>0?'aim':sp>.35?'walk':quiet?null:'low';if(name){if(M.name!==name)M.do(name,99)}else if(['aim','low','walk'].includes(M.name))M.do(pick(bag),rnd(7,11));
+      const arm=to||G.aim>0||G.load>0;o.sway=.74*sin(2*PI*(ph-.05));o.tw=(arm?.03:.105)*cos(2*PI*ph);o.swing[0]=-.088*cos(2*PI*ph)-.018;o.swing[1]=(arm?0:.080)*cos(2*PI*ph)-.018;o.dy=-.008*o.walk*(1-cos(4*PI*ph))-G.sink;
+      const name=G.pose||(G.load>0?'low':to||G.aim>0?'aim':sp>.35?'walk':quiet?null:'low');if(name){if(M.name!==name)M.do(name,99)}else if(['aim','low','walk','ward','curtsey'].includes(M.name))M.do(pick(bag),rnd(7,11));
       gun.g.visible=!!(name&&name!=='walk')||G.aim>-3;
       o.look=null;if(to){const a=wr(atan2(to.x-x,to.z-z)-ry),d=hypot(to.x-x,to.z-z);G.pit+=(cl(atan2(y+1.40*SC-to.y,d),-.7,1.1)-G.pit)*min(1,dt*14);if(abs(a)<1.7){lk[0]=cl(a,-1.25,1.25);lk[1]=cl(atan2(y+1.62*SC-to.y,d),-.4,.6);o.look=lk}}else{G.pit*=exp(-dt*3);if(look!==null&&look!==undefined){lk[0]=cl(look,-1.1,1.1);lk[1]=.03;o.look=lk}}
       swirl.step(dt);O.g.position.set(x,y,z);O.g.rotation.set(0,ry,0);O.lod();M.mind(dt,o);

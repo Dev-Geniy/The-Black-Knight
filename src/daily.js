@@ -14,7 +14,6 @@ export const done=(key=today())=>load().last===key;
 // the trial was held: answers the days in a row, or 0 when it was already held today
 export function win(key=today()){const o=load();if(o.last===key)return 0;const y=today(Date.parse(key+'T12:00:00Z')-864e5);o.streak=o.last===y?(o.streak||0)+1:1;o.last=key;o.best=Math.max(o.best||0,o.streak);put(o);return o.streak}
 
-// ===== the duel of the day on the Arena (career.js): the same bot, hands and arena for everyone that day; a win gives extra experience once a day
-export function duelOf(key=today()){const r=seed('duel'+key),ways=['blade','fire','stone'],ar=['moss','forge','snow','temple'],lvl=(r>>>4)%3?'even':'hard';return{key,way:ways[r%3],lvl,arena:ar[(r>>>7)%4],xp:lvl==='hard'?200:140}}
+// ===== the duel of the day on the Arena (career.js): the same stranger for everyone that day; the first win gives two skills instead of one
 export const duelDone=(key=today())=>load().dl===key;
 export function duelWin(key=today()){const o=load();if(o.dl===key)return false;o.dl=key;o.dn=(o.dn||0)+1;put(o);return true}
