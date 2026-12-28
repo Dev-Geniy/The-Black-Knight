@@ -28,7 +28,7 @@ export function makeCast(X,A,O){const {S,hero,scene,cam}=X,H=A.H,h=hero.position
  const then_=q=>{const f=q.then;q.then=null;if(!f)return;deep++;try{f()}finally{deep--}};
  function live(q){if(!deep&&!(now&&now.keep))hush();if(now||line.length){line.push(q);if(!q.wait)then_(q);return}now=q;if(!q.wait)then_(q)}
  function fin(q){for(const o of q.cast){o.cp=null;if(o.g.visible&&!o.sit){o.tx=o.g.position.x;o.tz=o.g.position.z}}if(q.ask){choice={k:q.k,go:()=>{X.save();then_(q)},Q:{ask:q.ask}};X.offer(q.ask.t,q.ask.o.map((e,j)=>({i:(q.ask.i||['🤝','✋'])[j],n:e[0],d:e[1],f:'',k:j+1})),'tale')}else then_(q)}
- function tick(dt){if(!now){if(line.length)now=line.shift();else return}const q=now;q.lt+=dt;q.step&&q.step(dt,max(0,q.i));if(now!==q)return;if(S.talkOn&&(q.i>=0||q.late))q.lt=0;if(q.i<0&&q.late&&S.talkOn)return;if(q.i<0||q.lt>.35){q.i++;q.lt=0;if(q.i>=q.L.length){now=null;fin(q);return}q.on&&q.on(q.i);X.talk(text(q.L[q.i]))}}
+ function tick(dt){if(!now){if(line.length)now=line.shift();else return}const q=now;/* a talk the story waits on holds the king where he stands; it lets go by itself half a second after the ticks stop */if(q.lock&&q.i<q.L.length&&!(S.fightT>0))S.talkLock=performance.now()+500;/* never while something hunts him */q.lt+=dt;q.step&&q.step(dt,max(0,q.i));if(now!==q)return;if(S.talkOn&&(q.i>=0||q.late))q.lt=0;if(q.i<0&&q.late&&S.talkOn)return;if(q.i<0||q.lt>.35){q.i++;q.lt=0;if(q.i>=q.L.length){now=null;fin(q);return}q.on&&q.on(q.i);X.talk(text(q.L[q.i]))}}
  const speaks=o=>!!now&&now.i>=0&&now.i<now.L.length&&S.talkOn&&now.L[now.i][0]===o.id,jawOf=o=>speaks(o)?.05+.16*max(0,sin(performance.now()/110))*max(0,sin(performance.now()/430+.4)):.02;
  // the body of one who takes part. False: he is not in the talk, or he goes on with his work and only his lips move
  function body(o,dt,busy){const q=now;if(!q||q.stay||!q.cast.includes(o)||!o.g.visible||busy&&o!==q.lead)return false;const p=o.g.position,d=dist(h,p.x,p.z);
@@ -37,10 +37,12 @@ export function makeCast(X,A,O){const {S,hero,scene,cam}=X,H=A.H,h=hero.position
   foeAnim(o,dt,d<9?{at:[h.x,h.y,h.z]}:{});O.tools(o,dt);return true}
  const say=(...l)=>{const L=l.filter(Boolean);if(!L.length)return;if(!now&&!line.length)return X.talk(...L);const m=now&&now.words?now:line.find(q=>q.words);if(deep||now.keep){if(m)m.L.push(...L.map(t=>['',t]));else line.push({words:1,L:L.map(t=>['',t]),cast:[],i:-1,lt:0});return}hush();X.talk(...L)};
  // the words that are left are not said, but what had to follow them follows
- function hush(){while(now||line.length){const q=now||line.shift();now=null;q.i=q.L.length;if(q.then||q.ask)fin(q)}}
- function quiet(){now=null;line.length=0}
+ function hush(){S.talkLock=0;while(now||line.length){const q=now||line.shift();now=null;q.i=q.L.length;if(q.then||q.ask)fin(q)}}
+ function quiet(){now=null;line.length=0;S.talkLock=0}
  // E: pose(o,i,lt) and view(i,lt) of its own, where the words are said lying or running
  function talk(k,then,E_={}){const Q=O.talks[k];if(!Q)return then&&then();O.met.includes(k)||O.met.push(k);const L=[...Q.l,...(E_.more||[])],cast=[...new Set(L.map(q=>q[0]).filter(q=>q!=='eirik'&&q))].map(who).filter(Boolean),lead=who(E_.lead||Q.lead||k)||cast[0];if(lead&&!cast.includes(lead))cast.push(lead);
-  live({k,L,cast,lead,then,wait:!!(E_.wait||Q.wait||Q.ask),ask:Q.ask,stay:E_.stay,along:E_.along||Q.along,keep:E_.keep,late:E_.late,on:E_.on,step:E_.step,i:-1,lt:0});}
+  const W=!!(E_.wait||Q.wait||Q.ask),along=E_.along||Q.along;
+  // control: 'locked' the king stands and listens (what the story waits on), 'free' he goes on; unsaid, a talk the story waits on is locked unless its speaker walks with him
+  live({k,L,cast,lead,then,wait:W,lock:(E_.control||Q.control||(W&&!along?'locked':'free'))==='locked',ask:Q.ask,stay:E_.stay,along:E_.along||Q.along,keep:E_.keep,late:E_.late,on:E_.on,step:E_.step,i:-1,lt:0});}
  function pick(k){const q=choice;choice=null;if(!q)return;O.picked(q.k,k);const r=q.Q.ask.r&&q.Q.ask.r[k-1];if(r)X.talk(r);q.go()}
  return{men,who,add,drop,mark,put,walk,turn,talk,pick,dist,tick,body,say,hush,quiet,jaw:jawOf,speaks,/* something important has to follow these words */get waits(){return !!now&&!!(now.then||now.ask)},get talking(){return !!now||line.length>0}}}
