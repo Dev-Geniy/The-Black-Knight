@@ -10,12 +10,13 @@ def visage(f,o,hair=BROWN,cut='short',beard='',brow=1.,jw=1.,nose=1.,eye=0x4a5a5
     f.cap(P(0,.026,.084),P(0,-.014,.1),.0088*h*nose**.5,.0105*h*nose**.5,S,T,'head',k=.014);hd(P(0,-.019,.102+.004*(nose-1)),r(.0125*nose,.0105*nose,.0115*nose),S,T,k=.008)
     for s in(-1,1):
         hd(P(s*.0125*nose,-.024,.092),r(.0068*nose,.0062,.008),S,T,k=.005);f.cut('ell',P(s*.0062*nose,-.0305,.099),r(.0034,.003,.0045),k=.003)
-        hd(P(s*.043,-.02,.062),r(.027,.022,.027),S,T,k=.026);hd(P(s*.036*jw**.5,-.05,.055),r(.0245,.03,.0255),S,T,k=.032)
+        hd(P(s*.044,-.013,.062),r(.026,.019,.026),S,T,k=.024);hd(P(s*.035*jw**.5,-.048,.052),r(.0215-.002*fem,.026,.0225-.002*fem),S,T,k=.03)
         f.cut('ell',P(s*.0305,.0045,.0945),r(.0185,.0115,.0165),k=.012*h)
         b=big;hd(P(s*.0305,.0035,.0775),r(.0138*b,.0132*b,.0132*b),HORN,0xe6e0d4,layer='eye',k=0)
         if blind:hd(P(s*.0305,.0025,.0762+.0132*b),r(.0066*b,.0066*b,.0024),HORN,0xc8ccd0,layer='iris',k=0)
         else:hd(P(s*.0302,.0028,.0762+.0132*b),r(.0066*b,.0066*b,.0024),HORN,eye,layer='iris',k=0);hd(P(s*.0301,.0028,.0779+.0132*b),r(.0033*b,.0033*b,.0015),HORN,0x0c0a08,layer='pupil',k=0)
         lid=[P(s*.0145,.0035,.087),P(s*.022,.0098*b,.0896),P(s*.032,.0112*b,.09),P(s*.041,.0088*b,.0855),P(s*.0475,.002,.0785)];f.path(lid,[.0032*h,.004*h,.0042*h,.004*h,.0032*h],S,dk if not fem else 0x6a4436,'head',layer='lid',k=.003)
+        if fem:f.path([P(s*.016,.006,.0885),P(s*.026,.0125*b,.0912),P(s*.037,.0128*b,.0905),P(s*.0485,.0062,.0815)],[.0009*h,.0014*h,.0014*h,.0019*h],HAIR,0x3a2a20,'head',layer='lash',k=.002)
         f.path([P(s*.0145,.002,.0868),P(s*.024,-.0075*b,.0882),P(s*.036,-.0078*b,.086),P(s*.0475,.001,.078)],[.003*h]*4,S,T,'head',layer='lid2',k=.004)
         w=.0052*brow*(.62 if fem else 1);f.path([P(s*.013,.0235,.0915),P(s*.027,.029+.003*fem,.0915),P(s*.042,.0275+.002*fem,.0845),P(s*.053,.019,.074)],[w*h,w*1.12*h,w*.9*h,w*.35*h],S,hair if beard!='w' else GREY,'head',layer='brow',k=.004)
         hd(P(s*.0775,.0,-.008),r(.0088,.0265,.0175),S,T,R=rot(0,s*.35,s*-.12),k=.01);f.cut('ell',P(s*.0855,.002,.0),r(.0055,.0145,.008),k=.005)
@@ -24,7 +25,7 @@ def visage(f,o,hair=BROWN,cut='short',beard='',brow=1.,jw=1.,nose=1.,eye=0x4a5a5
             f.cap(P(s*.02,-.013,.091),P(s*.044,-.0145,.08),.0042,.0028,S,dk,'head',layer='bag',k=.006)
     if old:
         for i in range(3):f.path([P((j-2)*.016,.047+i*.012-.0012*(j-2)**2,.0815-.0034*(j-2)**2-i*.0065) for j in range(5)],[.001,.0022,.0024,.0022,.001],S,dk,'head',layer='wr',k=.003)
-    lc=(0xa8604e if fem else 0x9a6452) if not old else 0x966a5c;q=lips
+    lc=(0xa45e50 if fem else 0x96645a) if not old else 0x966a5c;q=lips*.86
     f.path([P(-.0255,-.0588,.0785),P(-.010,-.0553,.0895),P(0,-.0568,.0915),P(.010,-.0553,.0895),P(.0255,-.0588,.0785)],[.0014*h,.0032*q*h,.003*q*h,.0032*q*h,.0014*h],S,lc,'head',layer='lip',k=.003)
     f.path([P(-.0225,-.0607,.079),P(-.008,-.0642,.0885),P(.008,-.0642,.0885),P(.0225,-.0607,.079)],[.0016*h,.0039*q*h,.0039*q*h,.0016*h],S,lc,'jaw',layer='lip2',k=.003);f.spot(P(0,-.0605,.092),.016*h,0x5a2c24,.35,.6,.2)
     if fem:
@@ -133,60 +134,95 @@ PALE,FAIR,WARM,TAN,OLD=dict(tone=0xd0a68c,dark=0xa87a66),dict(tone=0xc49878,dark
 def woman(seed,**q):d=dict(arm=.72,w=.86,sh=.84,b=.68,leg=.92,feet=.88,hands=.86,head=.95);d.update(q);f,o=body(seed,**d);return f,o
 def fur_vest(f,col):
     wear(f,['spine','chest'],.034,WOOL,col,'vest');f.cut('ell',(0,1.4,.17),(.062,.4,.12),layer='vest',k=.01);f.cut('ell',(0,1.56,.03),(.085,.09,.09),layer='vest',k=.01)
+# ---- the furs of the north: tufts of pelt laid round the neck and shoulders, on the tops of the boots, a short mantle on the back
+def _tone(col,d):
+    r,g,b=(col>>16)&255,(col>>8)&255,col&255;f=lambda v:max(0,min(255,int(v*(1+d))));return (f(r)<<16)|(f(g)<<8)|f(b)
+def fur_collar(f,col,s=1.,y=1.462,open_=.42,back=1.):
+    "a ring of pelt round the neck, thick at the back, open at the throat: a soft core and clumps of hair lying outwards and down"
+    R=np.random.RandomState(col%997+int(s*100))
+    for ring_,(rx,rz,yy,sz) in enumerate(((.17*s,.13*s,y,1.),(.138*s,.108*s,y+.032*s,.82))):
+        n=20
+        for i in range(n):
+            a=i/n*6.2832
+            if abs(math.atan2(math.sin(a),math.cos(a)))<open_*(1.15 if ring_ else 1):continue
+            bk=1+.32*back*max(0,-math.cos(a));x=math.sin(a)*rx;z=math.cos(a)*rz-.02
+            q=R.uniform(.9,1.1)*s*sz*bk;f.ell((x,yy+R.uniform(-.01,.01)*s,z),(.048*q,.038*q,.044*q),HAIR,_tone(col,R.uniform(-.12,.1)),'chest',R=rot(R.uniform(-.3,.3),a,R.uniform(-.25,.25)),layer='fur'+str(ring_),k=.024)
+    for i in range(34):
+        a=i/34*6.2832+R.uniform(-.07,.07)
+        if abs(math.atan2(math.sin(a),math.cos(a)))<open_*.95:continue
+        bk=1+.32*back*max(0,-math.cos(a));x=math.sin(a)*.19*s;z=math.cos(a)*.148*s-.02
+        o_=A(math.sin(a)*.8,-.6-R.uniform(0,.3),math.cos(a)*.65);o_=o_/np.linalg.norm(o_);ln=R.uniform(.028,.04)*s*bk
+        f.ell(A(x,y-.012*s,z)+o_*ln*.6,(.02*s*bk,ln,.014*s),HAIR,_tone(col,R.uniform(-.2,.14)),'chest',R=axis(o_)@rot(0,R.uniform(-.4,.4),0),layer='clump'+str(i%3),k=.014)
+def fur_mantle(f,col,s=1.,y1=1.08):
+    "a short mantle of pelt on the back and the shoulders, its edge ragged"
+    shoulders(f,col,mat=WOOL,y=y1+.28,layer='mantle',t=.03);R=np.random.RandomState(col%991+7)
+    for i in range(15):
+        a=(i-7)/7*1.9;x=math.sin(a)*.19*s;z=-.02-math.cos(a)*.13*s;f.ell((x,y1+.26+R.uniform(-.02,.02),z*1.05),(.045,.06,.04),WOOL,_tone(col,R.uniform(-.12,.12)),'chest',layer='mantle2',k=.02)
+    fur_collar(f,col,s*1.02)
+def fur_boots(f,o,col):
+    "pelt wrapped over the tops of the boots, its hair hanging over the leather"
+    R=np.random.RandomState(col%983+3)
+    for n in'LR':
+        c=f.J['sh'+n]+A(0,-.17,0);lg=o.leg
+        for i in range(10):
+            a=i/10*6.2832;f.ell(c+A(math.sin(a)*.058*lg,R.uniform(-.01,.01),math.cos(a)*.062*lg),(.03,.034,.027),HAIR,_tone(col,R.uniform(-.12,.1)),'sh'+n,layer='bfur'+n,k=.016)
+        for i in range(12):
+            a=i/12*6.2832+R.uniform(-.1,.1);d=A(math.sin(a)*.45,-1,math.cos(a)*.45);d=d/np.linalg.norm(d);ln=R.uniform(.024,.034)
+            f.ell(c+A(math.sin(a)*.07*lg,-.01,math.cos(a)*.074*lg)+d*ln*.6,(.016,ln,.011),HAIR,_tone(col,R.uniform(-.2,.14)),'sh'+n,R=axis(d),layer='btuft'+n,k=.01)
 # ---- men
 def eirik():
     f,o=body(31,**FAIR,w=.98,arm=1.12,grip=1,leg=1.02,head=.98);dressed(f,o,0xa8997c,0x4c443c,belt=0x4a2e1a,tunic=.74);apron(f,0x4e3018,y0=.52,bib=1,mat=LEATHER,r0=.285,rt=.172)
-    visage(f,o,SAND,'messy','stub',brow=1.05,jw=.96,eye=0x4a7488);knife(f,.13);return f
+    visage(f,o,SAND,'messy','stub',brow=1.05,jw=.96,eye=0x4a7488);knife(f,.13);fur_boots(f,o,0x6a5038);return f
 def ulf():
     f,o=body(32,**TAN,w=1.2,arm=1.4,belly=.05,leg=1.12,b=1.2,hands=1.12);dressed(f,o,0x6a5e50,0x3a3430,tunic=.72,sleeve=.4);apron(f,0x382314,y0=.42,bib=1,mat=LEATHER,r0=.35,rt=.212)
-    visage(f,o,GREY,'ring','round',brow=1.4,jw=1.12,nose=1.25,old=1,eye=0x4a4038);pouch(f,-.16);return f
+    visage(f,o,GREY,'ring','round',brow=1.4,jw=1.12,nose=1.25,old=1,eye=0x4a4038);pouch(f,-.16);fur_collar(f,0x3a2c20,1.12);fur_boots(f,o,0x3a2c20);return f
 def eyvind():
-    f,o=body(33,**TAN,w=.98,arm=1.);dressed(f,o,0x3a5a70,0x5a5044,tunic=.7,boots=0x2a221c);visage(f,o,BLOND,'mane','full',brow=1.1,eye=0x5a8298);f.path([(-.17,1.5,.02),(-.05,1.3,.13),(.12,1.08,.12)],[.018]*3,LCLOTH,0xa89a78,'chest',layer='rope',k=.006,b1='spine',ya=1.2,yb=1.08);knife(f,-.13);return f
+    f,o=body(33,**TAN,w=.98,arm=1.);dressed(f,o,0x3a5a70,0x5a5044,tunic=.7,boots=0x2a221c);visage(f,o,BLOND,'mane','full',brow=1.1,eye=0x5a8298);f.path([(-.17,1.5,.02),(-.05,1.3,.13),(.12,1.08,.12)],[.018]*3,LCLOTH,0xa89a78,'chest',layer='rope',k=.006,b1='spine',ya=1.2,yb=1.08);knife(f,-.13);fur_mantle(f,0x7a7a72);fur_boots(f,o,0x5a5048);return f
 def torstein():
-    f,o=body(34,**OLD,w=.95,arm=.92,b=.9,hd=(0,-.012,.03));dressed(f,o,0x8a7a5c,0x4a4238,tunic=.6);visage(f,o,WHITE,'ring','long',brow=1.5,jw=.98,nose=1.25,old=1,eye=0x6a8290);apron(f,0x6a4a2c,y0=.55,mat=LEATHER,r0=.285,rt=.17);pouch(f,.15,col=0x7a5430);return f
+    f,o=body(34,**OLD,w=.95,arm=.92,b=.9,hd=(0,-.012,.03));dressed(f,o,0x8a7a5c,0x4a4238,tunic=.6);visage(f,o,WHITE,'ring','long',brow=1.5,jw=.98,nose=1.25,old=1,eye=0x6a8290);apron(f,0x6a4a2c,y0=.55,mat=LEATHER,r0=.285,rt=.17);pouch(f,.15,col=0x7a5430);fur_mantle(f,0xc8c0b0,.98);fur_boots(f,o,0x8a8070);return f
 def kari():
-    f,o=body(35,**PALE,w=.88,arm=.92,b=.85,head=1.04);dressed(f,o,0x7a4030,0x4a4640,tunic=.7,sleeve=.5);apron(f,0x46301e,y0=.5,bib=1,mat=LEATHER,r0=.27,rt=.165);visage(f,o,RED,'fringe','',brow=.9,jw=.92,eye=0x5a7a4a,big=1.08);return f
+    f,o=body(35,**PALE,w=.88,arm=.92,b=.85,head=1.04);dressed(f,o,0x7a4030,0x4a4640,tunic=.7,sleeve=.5);apron(f,0x46301e,y0=.5,bib=1,mat=LEATHER,r0=.27,rt=.165);visage(f,o,RED,'fringe','',brow=.9,jw=.92,eye=0x5a7a4a,big=1.08);fur_boots(f,o,0x5a4030);return f
 def brand():
-    f,o=body(36,**WARM,w=1.16,arm=1.3,b=1.12,leg=1.1);dressed(f,o,0x7a2e22,0x40382e,tunic=.7);fur_vest(f,0x4a3626);visage(f,o,RED,'mane','braid',brow=1.35,jw=1.1,nose=1.15,eye=0x4a6a5a);f.cap((-.17,1.12,-.05),(-.2,.74,-.02),.013,.012,WOOD,0x6a4424,'pelvis',layer='axe',k=0);f.box((-.225,1.06,-.045),(.045,.045,.01),STEEL,0x9a9ea6,'pelvis',layer='axeh',r=.004,k=0);return f
+    f,o=body(36,**WARM,w=1.16,arm=1.3,b=1.12,leg=1.1);dressed(f,o,0x7a2e22,0x40382e,tunic=.7);fur_vest(f,0x4a3626);visage(f,o,RED,'mane','braid',brow=1.35,jw=1.1,nose=1.15,eye=0x4a6a5a);f.cap((-.17,1.12,-.05),(-.2,.74,-.02),.013,.012,WOOD,0x6a4424,'pelvis',layer='axe',k=0);f.box((-.225,1.06,-.045),(.045,.045,.01),STEEL,0x9a9ea6,'pelvis',layer='axeh',r=.004,k=0);fur_collar(f,0x4a3626,1.15);fur_boots(f,o,0x4a3626);return f
 def hakon():
-    f,o=body(37,**WARM,w=1.08,arm=1.08,belly=.07,b=1.05);dressed(f,o,0x5a4a34,0x3a322a,tunic=.68);apron(f,0x7a4a26,y0=.4,bib=1,mat=LEATHER,r0=.33,rt=.19);visage(f,o,DARK,'crop','must',brow=1.25,jw=1.08,nose=1.2,eye=0x3a2c20);pouch(f,.17);knife(f,-.15);return f
+    f,o=body(37,**WARM,w=1.08,arm=1.08,belly=.07,b=1.05);dressed(f,o,0x5a4a34,0x3a322a,tunic=.68);apron(f,0x7a4a26,y0=.4,bib=1,mat=LEATHER,r0=.33,rt=.19);visage(f,o,DARK,'crop','must',brow=1.25,jw=1.08,nose=1.2,eye=0x3a2c20);pouch(f,.17);knife(f,-.15);fur_collar(f,0x5a4228,1.08);fur_boots(f,o,0x5a4228);return f
 def gunnar():
-    f,o=body(38,**FAIR,w=1.08,arm=1.08,b=1.05);dressed(f,o,0x2c3a66,0x2a2a34,belt=0x2a1a10,tunic=.5,boots=0x201814,trim=0xb8903c);cloak(f,0x1c2444,fur=0x8a8078);visage(f,o,DARK,'mane','fork',brow=1.2,jw=1.04,nose=1.1,eye=0x7a8a92)
-    c=f.J['head']+A(0,.075,.01);ring(f,c+A(0,.055,-.018),.094,.107,.0075,GOLD,0xb8903c,'head',layer='crown',n=18);brooch(f,-.1,1.43,.105,s=1.4);brooch(f,.1,1.43,.105,s=1.4);f.path([(-.1,1.43,.112),(0,1.395,.135),(.1,1.43,.112)],[.0055]*3,GOLD,0xb8903c,'chest',layer='chain',k=.001);ring(f,(0,1.0,0),.172,.135,.016,LEATHER,0x3a2214,'pelvis',layer='belt2');f.ell((0,1.0,.14),(.03,.024,.01),GOLD,0xb8903c,'pelvis',layer='buckle',k=0);return f
+    f,o=body(38,**FAIR,w=1.08,arm=1.08,b=1.05);dressed(f,o,0x2c3a66,0x2a2a34,belt=0x2a1a10,tunic=.5,boots=0x201814,trim=0xb8903c);cloak(f,0x1c2444);fur_collar(f,0x8a8078,1.12,open_=.36);visage(f,o,DARK,'mane','fork',brow=1.2,jw=1.04,nose=1.1,eye=0x7a8a92)
+    c=f.J['head']+A(0,.075,.01);ring(f,c+A(0,.055,-.018),.094,.107,.0075,GOLD,0xb8903c,'head',layer='crown',n=18);brooch(f,-.1,1.43,.105,s=1.4);brooch(f,.1,1.43,.105,s=1.4);f.path([(-.1,1.43,.112),(0,1.395,.135),(.1,1.43,.112)],[.0055]*3,GOLD,0xb8903c,'chest',layer='chain',k=.001);ring(f,(0,1.0,0),.172,.135,.016,LEATHER,0x3a2214,'pelvis',layer='belt2');f.ell((0,1.0,.14),(.03,.024,.01),GOLD,0xb8903c,'pelvis',layer='buckle',k=0);fur_boots(f,o,0x8a8078);return f
 def bjorn():
-    f,o=body(39,**FAIR,w=.97,arm=.95);dressed(f,o,0x8a8468,0x5a5040,tunic=.66);fur_vest(f,0xb0a48c);v=visage(f,o,SAND,'short','goat',brow=1.,eye=0x5a6a44,nose=1.1);P,r=v;f.dome(P(0,.05,-.015),r(.098,.09,.112),.12,WOOL,0x6a5a44,'head',layer='hat',t=.014);return f
+    f,o=body(39,**FAIR,w=.97,arm=.95);dressed(f,o,0x8a8468,0x5a5040,tunic=.66);fur_vest(f,0xb0a48c);v=visage(f,o,SAND,'short','goat',brow=1.,eye=0x5a6a44,nose=1.1);P,r=v;f.dome(P(0,.05,-.015),r(.098,.09,.112),.12,WOOL,0x6a5a44,'head',layer='hat',t=.014);fur_boots(f,o,0xb0a48c);return f
 def geir():
     f,o=body(40,**TAN,w=1.,arm=1.05,b=.95);dressed(f,o,0x4a5230,0x3a3226,tunic=.62,boots=0x2c2016);P,r=visage(f,o,BROWN,'tail','full',brow=1.15,jw=1.,nose=1.05,eye=0x4a5a3a);shoulders(f,0x3c4428,y=1.33)
-    f.cap((.13,1.5,-.13),(-.1,1.02,-.14),.045,.036,LEATHER,0x4a2e1a,'chest',layer='quiver',k=0);[f.cap((.13+i*.012-.02,1.5+.0,-.13-(i%2)*.02),(.165+i*.014-.02,1.62,-.13-(i%2)*.02),.0075,.0075,WOOD,0x8a6a40,'chest',layer='arr',k=0) for i in range(4)];[f.ell((.163+i*.014-.02,1.6,-.13-(i%2)*.02),(.014,.03,.0085),LCLOTH,[0xc8c0b0,0x8a2a20][i%2],'chest',layer='fl',k=0) for i in range(4)];f.path([(.14,1.47,.05),(0,1.28,.135),(-.15,1.1,.07)],[.011]*3,LEATHER,0x3a2414,'chest',layer='strap',k=.004,b1='spine',ya=1.22,yb=1.1);return f
+    f.cap((.13,1.5,-.13),(-.1,1.02,-.14),.045,.036,LEATHER,0x4a2e1a,'chest',layer='quiver',k=0);[f.cap((.13+i*.012-.02,1.5+.0,-.13-(i%2)*.02),(.165+i*.014-.02,1.62,-.13-(i%2)*.02),.0075,.0075,WOOD,0x8a6a40,'chest',layer='arr',k=0) for i in range(4)];[f.ell((.163+i*.014-.02,1.6,-.13-(i%2)*.02),(.014,.03,.0085),LCLOTH,[0xc8c0b0,0x8a2a20][i%2],'chest',layer='fl',k=0) for i in range(4)];f.path([(.14,1.47,.05),(0,1.28,.135),(-.15,1.1,.07)],[.011]*3,LEATHER,0x3a2414,'chest',layer='strap',k=.004,b1='spine',ya=1.22,yb=1.1);fur_collar(f,0x8a8a80,1.04);fur_boots(f,o,0x6a6a60);return f
 def arne():
-    f,o=body(41,**PALE,w=.9,arm=.8,b=.72,head=1.24,hands=.95,sh=.88);dressed(f,o,0x3e6a4e,0x5a4a3a,tunic=.7);visage(f,o,DARK,'fringe','',brow=.75,jw=.86,nose=.85,big=1.18,eye=0x4a3424);return f
+    f,o=body(41,**PALE,w=.9,arm=.8,b=.72,head=1.24,hands=.95,sh=.88);dressed(f,o,0x3e6a4e,0x5a4a3a,tunic=.7);visage(f,o,DARK,'fringe','',brow=.75,jw=.86,nose=.85,big=1.18,eye=0x4a3424);fur_collar(f,0x8a6a4a,.86);return f
 def sven():
-    f,o=body(42,**FAIR,w=.94,arm=.98,b=.92);dressed(f,o,0x5a6a48,0x4a3e34,tunic=.7);visage(f,o,BLOND,'tail','stub',brow=.95,jw=.94,eye=0x5a7a5a);return f
+    f,o=body(42,**FAIR,w=.94,arm=.98,b=.92);dressed(f,o,0x5a6a48,0x4a3e34,tunic=.7);visage(f,o,BLOND,'tail','stub',brow=.95,jw=.94,eye=0x5a7a5a);fur_collar(f,0x7a5a3a);fur_boots(f,o,0x6a4a2e);return f
 def orm():
-    f,o=body(43,**WARM,w=1.1,arm=1.1,belly=.09,b=1.02);dressed(f,o,0x44586a,0x3e362e,tunic=.66);visage(f,o,BROWN,'crop','round',brow=1.1,jw=1.12,nose=1.15,eye=0x4a4a3a);pouch(f,.16);return f
+    f,o=body(43,**WARM,w=1.1,arm=1.1,belly=.09,b=1.02);dressed(f,o,0x44586a,0x3e362e,tunic=.66);visage(f,o,BROWN,'crop','round',brow=1.1,jw=1.12,nose=1.15,eye=0x4a4a3a);pouch(f,.16);fur_collar(f,0x5a5a52,1.06);fur_boots(f,o,0x4a4a42);return f
 # ---- women
 def asne():
-    f,o=woman(51,**FAIR);bust(f,o);gown(f,o,0x6a4a5a,trim=0xb09058);apron(f,0xc0b294,y0=.34,r0=.29);P,r=visage(f,o,BROWN,'bun',fem=1,brow=.95,jw=.86,nose=.92,big=1.08,lips=1.15,eye=0x4a6a50);shoulders(f,0x4a5a62,y=1.36);brooch(f,0,1.4,.125);return f
+    f,o=woman(51,**FAIR);bust(f,o);gown(f,o,0x6a4a5a,trim=0xb09058);apron(f,0xc0b294,y0=.34,r0=.29);P,r=visage(f,o,BROWN,'bun',fem=1,brow=.95,jw=.86,nose=.92,big=1.08,lips=1.15,eye=0x4a6a50);shoulders(f,0x4a5a62,y=1.36);brooch(f,0,1.4,.125);fur_collar(f,0x6a5040,.9);return f
 def liv():
-    f,o=woman(52,**PALE,head=1.22,b=.6,arm=.68);gown(f,o,0xc08a3a,y0=.24,r0=.25,sleeve=.42);visage(f,o,BLOND,'twin',fem=1,brow=.7,jw=.82,nose=.8,big=1.22,lips=1.05,eye=0x4a7a98);return f
+    f,o=woman(52,**PALE,head=1.22,b=.6,arm=.68);gown(f,o,0xc08a3a,y0=.24,r0=.25,sleeve=.42);visage(f,o,BLOND,'twin',fem=1,brow=.7,jw=.82,nose=.8,big=1.22,lips=1.05,eye=0x4a7a98);fur_collar(f,0xe0d8cc,.84);return f
 def ingrid():
     f,o=woman(53,**PALE);bust(f,o);gown(f,o,0x3a6a78,trim=0xc8b070,neck=.01);visage(f,o,BLOND,'plait',fem=1,brow=.85,jw=.83,nose=.88,big=1.14,lips=1.25,eye=0x3f7f9a)
-    apron(f,0xd8cdb4,y0=.4,r0=.28);[brooch(f,s*.085,1.4,.1) for s in(-1,1)];f.path([(-.085,1.4,.108),(0,1.355,.135),(.085,1.4,.108)],[.0055]*3,HORN,0xc85a2a,'chest',layer='beads',k=.001);return f
+    apron(f,0xd8cdb4,y0=.4,r0=.28);[brooch(f,s*.085,1.4,.1) for s in(-1,1)];f.path([(-.085,1.4,.108),(0,1.355,.135),(.085,1.4,.108)],[.0055]*3,HORN,0xc85a2a,'chest',layer='beads',k=.001);fur_collar(f,0xd8d0c0,.88);return f
 def signe():
-    f,o=woman(54,**TAN,w=.92,arm=.84);bust(f,o);gown(f,o,0x4a6068,y0=.36,r0=.26,sleeve=.4,boots=0x2a2420);P,r=visage(f,o,SAND,'under',fem=1,brow=1.05,jw=.94,nose=1.05,big=1.02,lips=1.,eye=0x5a8088);scarf(f,o,P,r,0x2e4a6a);apron(f,0x6a5a42,y0=.44,mat=LEATHER,r0=.275,bib=1);knife(f,.13);return f
+    f,o=woman(54,**TAN,w=.92,arm=.84);bust(f,o);gown(f,o,0x4a6068,y0=.36,r0=.26,sleeve=.4,boots=0x2a2420);P,r=visage(f,o,SAND,'under',fem=1,brow=1.05,jw=.94,nose=1.05,big=1.02,lips=1.,eye=0x5a8088);scarf(f,o,P,r,0x2e4a6a);apron(f,0x6a5a42,y0=.44,mat=LEATHER,r0=.275,bib=1);knife(f,.13);fur_collar(f,0x5a4a3a,.9);return f
 def tora():
-    f,o=woman(55,**OLD,w=.88,arm=.7,hd=(0,-.02,.045));gown(f,o,0x3a3444,sleeve=.56);P,r=visage(f,o,WHITE,'under',fem=1,old=1,blind=1,brow=1.1,jw=.9,nose=1.15,lips=.8);hood(f,o,P,r,0x4a4256);shoulders(f,0x4a4256,y=1.24);f.path([(-.05,1.42,.1),(0,1.3,.15),(.05,1.42,.1)],[.006]*3,BONE,0xd0c4a4,'chest',layer='beads',k=.001);f.ell((0,1.29,.155),(.018,.026,.008),BONE,0xd8ccb0,'chest',layer='amu',k=0);return f
+    f,o=woman(55,**OLD,w=.88,arm=.7,hd=(0,-.02,.045));gown(f,o,0x3a3444,sleeve=.56);P,r=visage(f,o,WHITE,'under',fem=1,old=1,blind=1,brow=1.1,jw=.9,nose=1.15,lips=.8);hood(f,o,P,r,0x4a4256);shoulders(f,0x4a4256,y=1.24);f.path([(-.05,1.42,.1),(0,1.3,.15),(.05,1.42,.1)],[.006]*3,BONE,0xd0c4a4,'chest',layer='beads',k=.001);f.ell((0,1.29,.155),(.018,.026,.008),BONE,0xd8ccb0,'chest',layer='amu',k=0);fur_collar(f,0x8a8278,.86,y=1.44);return f
 def solveig():
-    f,o=woman(56,**PALE,head=1.22,b=.6,arm=.68);gown(f,o,0x9a3228,y0=.26,r0=.25,sleeve=.44,trim=0xd8c8a0);visage(f,o,DARK,'twin',fem=1,brow=.78,jw=.83,nose=.82,big=1.22,lips=1.05,eye=0x4a3424);return f
+    f,o=woman(56,**PALE,head=1.22,b=.6,arm=.68);gown(f,o,0x9a3228,y0=.26,r0=.25,sleeve=.44,trim=0xd8c8a0);visage(f,o,DARK,'twin',fem=1,brow=.78,jw=.83,nose=.82,big=1.22,lips=1.05,eye=0x4a3424);fur_collar(f,0x2a2220,.84);return f
 def astrid():
-    f,o=woman(57,**FAIR,w=1.08,arm=.98,belly=.05,sh=.8,b=.82);bust(f,o,.01,1.15);gown(f,o,0xb07a4a,sleeve=.36,r0=.34);apron(f,0xe4dccb,y0=.24,r0=.345,bib=1);P,r=visage(f,o,RED,'under',fem=1,brow=.95,jw=1.02,nose=.98,big=1.05,lips=1.1,eye=0x5a6a3a);scarf(f,o,P,r,0xe0d6c0);[f.spot((s*.05,1.2,.14),.05,0xf4f0e6,.5,.95,1) for s in(-1,1)];return f
+    f,o=woman(57,**FAIR,w=1.08,arm=.98,belly=.05,sh=.8,b=.82);bust(f,o,.01,1.15);gown(f,o,0xb07a4a,sleeve=.36,r0=.34);apron(f,0xe4dccb,y0=.24,r0=.345,bib=1);P,r=visage(f,o,RED,'under',fem=1,brow=.95,jw=1.02,nose=.98,big=1.05,lips=1.1,eye=0x5a6a3a);scarf(f,o,P,r,0xe0d6c0);[f.spot((s*.05,1.2,.14),.05,0xf4f0e6,.5,.95,1) for s in(-1,1)];fur_collar(f,0x8a5a3a,.94);return f
 def ranveig():
     f,o=woman(58,**WARM,arm=.74);bust(f,o,0,.95);gown(f,o,0x4e5e3a,trim=0x8a7a4a);cloak(f,0x3a4a30);P,r=visage(f,o,GREY,'loose',fem=1,old=1,brow=.95,jw=.88,nose=1.05,lips=.95,eye=0x5a7a4a);shoulders(f,0x3a4a30,y=1.38)
     f.ell((-.19,.98,.03),(.05,.085,.075),LEATHER,0x6a4a2a,'pelvis',layer='bag',k=.006);f.path([(.13,1.48,.03),(0,1.28,.14),(-.17,1.05,.06)],[.01]*3,LEATHER,0x4a3018,'chest',layer='strap',k=.004,b1='spine',ya=1.22,yb=1.1)
     for i in range(6):f.cap((-.19+.02*(i-3)*.8,1.05,.05+.01*(i%2)),(-.2+.04*(i-3)*.8,1.15,.06+.02*(i%2)),.007,.003,LCLOTH,[0x6a8a3a,0x8a6a9a,0x7a9a4a][i%3],'pelvis',layer='herb',k=.002)
-    return f
+    fur_collar(f,0x6a6a5a,.9);return f
 def oddny():
-    f,o=woman(59,**FAIR,w=.84);bust(f,o,0,.92);gown(f,o,0x5a3a72,trim=0xc09a4a,sleeve=.54);visage(f,o,DARK,'plait',fem=1,brow=.9,jw=.87,nose=1.,big=1.05,lips=1.05,eye=0x4a4a5a);apron(f,0x2c2a40,y0=.3,r0=.29);shoulders(f,0x8a4a5a,y=1.37);[ring(f,(0,.36+i*.05,0),.284-i*.009,.244-i*.008,.006,LCLOTH,[0xc09a4a,0xb04a3a][i%2],'pelvis',layer='band',n=22,k=.002) for i in range(2)];return f
+    f,o=woman(59,**FAIR,w=.84);bust(f,o,0,.92);gown(f,o,0x5a3a72,trim=0xc09a4a,sleeve=.54);visage(f,o,DARK,'plait',fem=1,brow=.9,jw=.87,nose=1.,big=1.05,lips=1.05,eye=0x4a4a5a);apron(f,0x2c2a40,y0=.3,r0=.29);shoulders(f,0x8a4a5a,y=1.37);[ring(f,(0,.36+i*.05,0),.284-i*.009,.244-i*.008,.006,LCLOTH,[0xc09a4a,0xb04a3a][i%2],'pelvis',layer='band',n=22,k=.002) for i in range(2)];fur_collar(f,0x3a2a2a,.88);return f
 MEN=dict(eirik=eirik,ulf=ulf,eyvind=eyvind,torstein=torstein,kari=kari,brand=brand,hakon=hakon,gunnar=gunnar,bjorn=bjorn,geir=geir,arne=arne,sven=sven,orm=orm)
 WOMEN=dict(asne=asne,liv=liv,ingrid=ingrid,signe=signe,tora=tora,solveig=solveig,astrid=astrid,ranveig=ranveig,oddny=oddny)
 ALLP={**MEN,**WOMEN}
