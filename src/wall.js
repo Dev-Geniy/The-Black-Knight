@@ -1,6 +1,6 @@
 // ===== the Wall of the line: three rows of carved stones that climb from the floor to the vault. Every stone is a skill;
 // it wakes, tier after tier, and fills with the colour of its row. The camera goes up along it first, then the hand leads
-import * as THREE from 'three';
+import * as THREE from 'three';import {thru} from './thru.js';
 const {sin,cos,PI,max,min,random}=Math,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)};
 // three ways to grow. The first stones lie at the floor, the rarest under the vault
 export const ROWS=[{n:'Путь меча',c:0xff4a24,css:'#ff7a4a',s:'swords',x:-4.3,l:[['blade','swords'],['swing','turn'],['reach','star4'],['star','dagger'],['parry','swap'],['fury','fire'],['reap','skull']]},
@@ -27,7 +27,7 @@ export function makeWall(D){const {scene,Kit,B,C,T,Dd,planar,M,stoneTex,stoneN,r
   for(let v=0;v<N;v++)for(let u=0;u<N;u++){const i=(v*N+u),o=i*4,r=Math.hypot(u/N-.5,v/N-.5)*2,L=(.8+gr[i]*.22)*(1-.55*s1[i])*(1-.25*(s2[i]-s1[i]*s2[i]))*(r>.93?.6:1);col.data[o]=118*L;col.data[o+1]=112*L;col.data[o+2]=108*L;col.data[o+3]=255;const dx=(A(u-1,v)-A(u+1,v))*1.5,dy=(A(u,v-1)-A(u,v+1))*1.5,l=1/Math.hypot(dx,dy,1);nm.data[o]=(dx*l*.5+.5)*255;nm.data[o+1]=(.5-dy*l*.5)*255;nm.data[o+2]=l*255;nm.data[o+3]=255;const e=cl(s1[i]*1.15+s2[i]*.28);em.data[o]=em.data[o+1]=em.data[o+2]=e*255;em.data[o+3]=255}
   const tex=(im,srgb)=>{const k=document.createElement('canvas');k.width=k.height=N;k.getContext('2d').putImageData(im,0,0);const x=new THREE.CanvasTexture(k);if(srgb)x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=4;return x};
   return new THREE.MeshStandardMaterial({map:tex(col,1),normalMap:tex(nm),emissiveMap:tex(em,1),emissive:row.c,emissiveIntensity:0,roughness:.82,metalness:.05})}
- function build(){g=new THREE.Group();g.position.set(0,-300,0);scene.add(g);const std=o=>M(0xffffff,{vertexColors:true,envMapIntensity:.4,...o}),wallM=aged(std({map:stoneTex,normalMap:stoneN,roughness:.85}),0,.3,1.4),rockM=std({map:rockTex,normalMap:rockN,roughness:.95}),gold=std({map:metalTex,normalMap:metalN,roughnessMap:metalR,roughness:.5,metalness:1,envMapIntensity:1.6}),iron=std({map:metalTex,normalMap:metalN,roughness:.5,metalness:.9,envMapIntensity:1}),k={w:new Kit(),r:new Kit(),g:new Kit(),i:new Kit()};let sd=9;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ function build(){g=new THREE.Group();g.position.set(0,-300,0);scene.add(g);const std=o=>thru(M(0xffffff,{vertexColors:true,envMapIntensity:.4,...o})),wallM=aged(std({map:stoneTex,normalMap:stoneN,roughness:.85}),0,.3,1.4),rockM=std({map:rockTex,normalMap:rockN,roughness:.95}),gold=std({map:metalTex,normalMap:metalN,roughnessMap:metalR,roughness:.5,metalness:1,envMapIntensity:1.6}),iron=std({map:metalTex,normalMap:metalN,roughness:.5,metalness:.9,envMapIntensity:1}),k={w:new Kit(),r:new Kit(),g:new Kit(),i:new Kit()};let sd=9;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
   // big blocks laid in courses, every one stands a little in or out
   for(let r=0;r<17;r++){let X=-13.6+(r%2)*-.7;while(X<13.6){const w=1.3+rnd()*1.1;k.w.a(B(w-.05,.97,.8),[0x5c5a62,0x4c4a54,0x66626a][floor3(rnd)],[X+w/2,.5+r,-.42+rnd()*.09]);X+=w}}
   // two half columns with rings of gold, and the ribs that close over the rows

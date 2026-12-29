@@ -3,7 +3,7 @@ import {skyEnv} from './skyenv.js';
 import {fine,fineKey,DET,PLAIN} from './detail.js';
 import {CRISP} from './shade.js';import {Quick} from './quick.js';import {SteadyPass} from './steady.js';
 export {DET};
-import * as THREE from 'three';import {Lamp,hangLamps,share} from './lamps.js';
+import * as THREE from 'three';import {thru} from './thru.js';import {Lamp,hangLamps,share} from './lamps.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {EffectComposer} from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -202,7 +202,7 @@ const dome=mesh(new THREE.SphereGeometry(18,48,20,0,6.283,0,H),new THREE.ShaderM
 export function shield(f,near,dark,pulse=1){dome.visible=pulse>.01;shieldU.a.value=(.25+.75*f)*(near?.3:.8)*pulse;shieldU.c.value.set(0xff3a3a).lerp(new THREE.Color(dark?0xff5a2a:0x35d8ff),Math.min(1,f*1.3))}
 
 // ===== scenery
-const decoRock=M(0xffffff,{vertexColors:true,map:tx('deco',1),normalMap:tx('deco_n'),roughness:.9}),decoMetal=M(0xffffff,{vertexColors:true,map:metalTex,normalMap:metalN,roughnessMap:metalR,roughness:.8,metalness:.45});
+const decoRock=thru(M(0xffffff,{vertexColors:true,map:tx('deco',1),normalMap:tx('deco_n'),roughness:.9})),decoMetal=thru(M(0xffffff,{vertexColors:true,map:metalTex,normalMap:metalN,roughnessMap:metalR,roughness:.8,metalness:.45}));
 function inst(geo,mat,ms,p,cast=true){const o=new THREE.InstancedMesh(geo,mat,ms.length);ms.forEach((m,i)=>o.setMatrixAt(i,m));o.castShadow=cast;o.receiveShadow=cast;o.frustumCulled=false;p.add(o);return o}
 const mat4=(x,y,z,s=1,ry=0)=>new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)),V(s,s,s));
 function flat(w,d,x,z,y,m,tile,p){const g=new THREE.PlaneGeometry(w,d);g.rotateX(-H);const a=g.attributes.position,u=g.attributes.uv;for(let i=0;i<a.count;i++)u.setXY(i,(a.getX(i)+x)/tile,(a.getZ(i)+z)/tile);const o=mesh(g,m,x,y,z,p);o.castShadow=false;return o}
@@ -314,7 +314,7 @@ export function zombieModel(type,t,bighead){const q=zGeo(type,t),g0=twin(type,t,
 
 // ---- what years do to a wall: uneven tone, streaks of rain, dirt at the foot, moss where water stays
 const AGE='varying vec4 vAg;float agh(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float agn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(agh(i),agh(i+vec3(1,0,0)),f.x),mix(agh(i+vec3(0,1,0)),agh(i+vec3(1,1,0)),f.x),f.y),mix(mix(agh(i+vec3(0,0,1)),agh(i+vec3(1,0,1)),f.x),mix(agh(i+vec3(0,1,1)),agh(i+vec3(1,1,1)),f.x),f.y),f.z);}\n';
-export function aged(m,moss=0,dirt=.5,base=1){const prev=m.onBeforeCompile,key=m.customProgramCacheKey(),had=Object.prototype.hasOwnProperty.call(m,'onBeforeCompile');m.onBeforeCompile=(s,r)=>{if(had)prev.call(m,s,r);s.vertexShader='varying vec4 vAg;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 ag=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nag=instanceMatrix*ag;\n#endif\nvAg=vec4((modelMatrix*ag).xyz,ag.y);}');
+export function aged(m,moss=0,dirt=.5,base=1){thru(m);const prev=m.onBeforeCompile,key=m.customProgramCacheKey(),had=Object.prototype.hasOwnProperty.call(m,'onBeforeCompile');m.onBeforeCompile=(s,r)=>{if(had)prev.call(m,s,r);s.vertexShader='varying vec4 vAg;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 ag=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nag=instanceMatrix*ag;\n#endif\nvAg=vec4((modelMatrix*ag).xyz,ag.y);}');
   s.fragmentShader=AGE+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
 {vec3 q=vAg.xyz;vec3 gn=inverseTransformDirection(normalize(vNormal),viewMatrix);
 #if ${PLAIN}
@@ -336,7 +336,7 @@ export const MOUNT=2.975,WALLK=.862,WY=1.6;
 // cloth flags on the gates move by themselves
 export const flagT={value:0},flagTex=tx('flag',1),flagN=tx('flag_n'),dropTex=tx('drop',1),dropN=tx('drop_n');
 // cloth that the wind moves: folds bend the light too
-export function clothMat(drop,wrap){const m=M(0xffffff,{map:drop?dropTex:flagTex,normalMap:drop?dropN:flagN,side:THREE.DoubleSide,roughness:.9,alphaTest:.5,envMapIntensity:.25});if(wrap)wrap(m);const prev=m.onBeforeCompile,had=!!wrap;m.onBeforeCompile=(s,r)=>{if(had)prev.call(m,s,r);s.uniforms.ft=flagT;s.vertexShader=`uniform float ft;
+export function clothMat(drop,wrap){const m=M(0xffffff,{map:drop?dropTex:flagTex,normalMap:drop?dropN:flagN,side:THREE.DoubleSide,roughness:.9,alphaTest:.5,envMapIntensity:.25});thru(m);if(wrap)wrap(m);const prev=m.onBeforeCompile,had=!!wrap;m.onBeforeCompile=(s,r)=>{if(had)prev.call(m,s,r);s.uniforms.ft=flagT;s.vertexShader=`uniform float ft;
 float fzF(vec2 u,float t){${drop?'float k=1.-u.y;return k*(.075*sin(k*4.-t*1.9+u.x*2.)+.03*sin(k*9.-t*3.1-u.x*4.))+.030*sin(u.x*15.+k*1.5)*(.55+k*.6);':'float k=u.x;return k*(.15*sin(k*6.3-t*5.+u.y*1.3)+.055*sin(k*12.5-t*8.3-u.y*2.6))+.035*k*sin(u.y*8.+k*3.);'}}
 `+s.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
 float fT=ft+modelMatrix[3].x*1.7+modelMatrix[3].z*2.3;{float h0=fzF(uv,fT);objectNormal=normalize(vec3(-(fzF(uv+vec2(.03,0.),fT)-h0)/(.03*${drop?'.85':'1.2'}),-(fzF(uv+vec2(0.,.03),fT)-h0)/(.03*${drop?'1.7':'.8'}),1.));}`).replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -412,7 +412,7 @@ function partGeo(type,lv,big){if(type==='corner')lv=Math.min(4,lv);const key=typ
       g.a(O(.34+T0*.08),W,[0,HQTOP(lv)-.05,0],[0,0,0],[.8,1.6,.8]).a(T(2.08,.045,6,44),W,[0,y3+.46,0],[H,0,0]).a(T(R2+.4,.035,6,48),W,[0,y2+.14,0],[H,0,0])}}
   const up=g=>{if(big&&g){if(type==='corner')g.scale(1.3,WY,1.3);else g.scale(1,WY,1)}return g};if(type==='wall'){const dbl=g0=>{up(g0);const L=(big?[-3,-1,1,3]:[-1,1]).map(s=>{const q=g0.clone();q.scale(WALLK,1,1);q.translate(s*MOUNT,0,0);return q});return mergeGeometries(L)};const gl=g.geo();return pcache[key]={a:planar(dbl(a.geo())),g:gl&&dbl(gl),d:null}}
   return pcache[key]={a:(type==='corner'?cylUV:planar)(up(a.geo())),g:up(g.geo()),d:d.geo()&&planar(up(d.geo()))}}
-const blackMetal=M(0x7c7c88,{vertexColors:true,map:brickTex,normalMap:brickB,roughness:.55,metalness:.15,envMapIntensity:1.1}),leafM=aged(M(0xffffff,{vertexColors:true,map:woodTex,normalMap:woodB,roughness:.85}),0,.3),leafOwn=()=>aged(M(0xffffff,{vertexColors:true,map:woodTex,normalMap:woodB,roughness:.85}),0,.3),leafD=M(0x9a9aa4,{vertexColors:true,map:plateTex,normalMap:plateB,roughnessMap:plateR,roughness:.9,metalness:.7,envMapIntensity:.9}),ember=M(0xff3018,{emissive:0xff2410,emissiveIntensity:2.2});
+const blackMetal=thru(M(0x7c7c88,{vertexColors:true,map:brickTex,normalMap:brickB,roughness:.55,metalness:.15,envMapIntensity:1.1})),leafM=aged(M(0xffffff,{vertexColors:true,map:woodTex,normalMap:woodB,roughness:.85}),0,.3),leafOwn=()=>aged(M(0xffffff,{vertexColors:true,map:woodTex,normalMap:woodB,roughness:.85}),0,.3),leafD=thru(M(0x9a9aa4,{vertexColors:true,map:plateTex,normalMap:plateB,roughnessMap:plateR,roughness:.9,metalness:.7,envMapIntensity:.9})),ember=M(0xff3018,{emissive:0xff2410,emissiveIntensity:2.2});
 const poleG=new Kit().a(C(.035,.05,1.9,6),0x4a4038,[0,0,0]).a(SP(.075,8,6),0xe0b050,[0,.96,0]).geo();
 const leafC={};function leaf(wd,h,dark,s){const k=[wd,h,dark,s].join();if(leafC[k])return leafC[k];const q=new Kit(),c=dark?0x2c2024:0x5a3a24,e=dark?0x8a8f9c:0x6a6e78;q.a(B(wd,h,.09),c,[s*wd/2,h/2,0]);for(let i=0;i<4;i++)q.a(B(wd*.96,.08,.13),e,[s*wd/2,h*(.12+i*.25),0]).a(D(.045),0xd0a040,[s*wd*.25,h*(.12+i*.25),.07]).a(D(.045),0xd0a040,[s*wd*.75,h*(.12+i*.25),.07]);for(let i=1;i<3;i++)q.a(B(.03,h,.11),0x120c0c,[s*wd*i/3,h/2,0]);q.a(T(.09,.02,6,14),0xd0a040,[s*(wd-.12),h*.48,.09]);return leafC[k]=planar(q.geo())}
 const dropM=clothMat(true);const dropG=new THREE.PlaneGeometry(.85,1.7,8,12);dropG.translate(0,-.85,0);
@@ -428,7 +428,7 @@ const trapMat=M(0xffffff,{vertexColors:true,map:noiseTex,normalMap:gritN,roughne
 function kegKit(){const R0=y=>.46+.13*Math.sin(Math.PI*(y-.06)/1.16),k=new Kit().a(new THREE.LatheGeometry(Array.from({length:11},(_,i)=>{const y=.06+i*.116;return new THREE.Vector2(R0(y),y)}),20),0xb02418).a(C(.44,.44,.05,20),0x5a1a12,[0,1.19,0]).a(C(.09,.11,.12,10),0x3a3c44,[0,1.26,0]);for(const y of[.1,.4,.9,1.18])k.a(C(R0(y)+.028,R0(y)+.028,.085,20,),0x3c4048,[0,y,0]);for(let i=0;i<10;i++)for(const y of[.4,.9])k.a(SP(.026,6,5),0x9aa0ac,[Math.sin(i*.628)*(R0(y)+.035),y,Math.cos(i*.628)*(R0(y)+.035)]);
   for(const q of[0,Math.PI]){const s=Math.sin(q),c=Math.cos(q),P=(x,y,z)=>[x*c+z*s,y,z*c-x*s];k.a(SP(.17,12,9),0xe2d8ba,P(0,.71,.535),[0,q,0],[1,.92,.45]).a(B(.18,.1,.08),0xd4c8a6,P(0,.565,.575),[0,q,0]);for(const e of[-1,1])k.a(SP(.048,8,6),0x140606,P(e*.068,.71,.605),[0,q,0],[1,1.1,.6]).a(CP(.028,.42),0xd4c8a6,P(0,.52,.57),[0,q,e*1.0]);for(let i=0;i<3;i++)k.a(B(.012,.08,.01),0x140606,P(-.045+i*.045,.56,.618),[0,q,0])}return k}
 const kegG={};export function buildKeg(){kegG.a=kegG.a||cylUV(kegKit().geo(),.55,.8);kegG.b=kegG.b||new Kit().a(SP(.05,8,6),0xffffff,[.05,1.42,0]).a(C(.014,.014,.13,5),0xffffff,[.02,1.35,0],[0,0,-.3]).geo();const g=new THREE.Group();mesh(kegG.a,kegM,0,0,0,g);mesh(kegG.b,kegE,0,0,0,g).castShadow=false;const s=new THREE.Sprite(kegS);s.position.set(.05,1.42,0);s.scale.setScalar(.75);g.add(s);return g}
-const kegM=M(0xffffff,{vertexColors:true,map:metalTex,normalMap:metalN,roughnessMap:metalR,roughness:.85,metalness:.45,envMapIntensity:.7}),kegE=basic(new THREE.Color(3,1.3,.35)),kegS=new THREE.SpriteMaterial({map:dotTex,color:0xff8a30,transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending});
+const kegM=thru(M(0xffffff,{vertexColors:true,map:metalTex,normalMap:metalN,roughnessMap:metalR,roughness:.85,metalness:.45,envMapIntensity:.7})),kegE=basic(new THREE.Color(3,1.3,.35)),kegS=new THREE.SpriteMaterial({map:dotTex,color:0xff8a30,transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending});
 const tgeo={};const TG=[
  ()=>{const k=new Kit();for(let i=0;i<6;i++)k.a(C(.12,.15,1.9,6),i%2?0x8a6440:0xa27a50,[-1.75+i*.7,.7,0],[(i%2?1:-1)*.75,0,0]).a(K(.12,.3,6),0xc8a070,[-1.75+i*.7,1.42,(i%2?1:-1)*.72],[(i%2?1:-1)*.75,0,0]);k.a(C(.13,.13,4.1,7),0x6e4c30,[0,.75,0],[0,0,H]).a(B(4,.3,.5),0x8a9098,[0,.15,0]);for(let i=0;i<5;i++)k.a(D(.28),0x7a8088,[-1.6+i*.8,.2,.3],[i,i,0]);return k},
  ()=>kegKit(),
@@ -441,7 +441,7 @@ const tgeo={};const TG=[
  ()=>{const k=new Kit(),c=[0x767c86,0x676d76,0x858a90,0x5c626c];for(let r=0;r<5;r++)for(let i=0;i<8;i++){const w=.56,x=-1.95+i*w+(r%2?.28:0)+.02*((i*7+r*3)%5);if(x>2.05)continue;k.a(D(.36),c[(i*3+r*5)%4],[x,.18+r*.38,((i*5+r*3)%3-1)*.05],[i*1.3,r*1.7,i+r],[.98,.66,1.05-.05*r])}for(let i=0;i<7;i++)k.a(B(.6,.16,.74),c[(i*3)%4],[-1.8+i*.6,2.0,0],[0,((i*7)%5-2)*.05,((i*3)%3-1)*.04]);return k},
  // sharpened stakes that look at the enemy from both sides
  ()=>{const k=new Kit().a(C(.12,.13,4,7),0x5a4028,[0,.5,0],[0,0,H]);for(let i=0;i<11;i++){const a=(i%2?1:-1)*.92,x=-1.8+i*.36;k.a(C(.045,.085,1.9,6),i%3?0x8a6a44:0x765634,[x,.72,Math.sin(a)*.2],[a,0,0]).a(K(.05,.34,6),0xd8c8a0,[x,.72+Math.cos(a)*1.1,Math.sin(a)*1.3],[a,0,0]).a(T(.1,.025,5,10),0x8a8f98,[x,.52,0],[H,0,0])}for(const x of[-1.7,1.7])k.a(C(.08,.1,1,6),0x4a3420,[x,.45,0]);return k}];
-export function buildTrap(k,mat){tgeo[k]=tgeo[k]||TG[k]().geo();const g=new THREE.Group();mesh(tgeo[k],mat||trapMat.clone(),0,0,0,g);return g}
+export function buildTrap(k,mat){tgeo[k]=tgeo[k]||TG[k]().geo();const g=new THREE.Group();mesh(tgeo[k],mat||thru(trapMat.clone()),0,0,0,g);return g}
 
 export function armyGun(){return new Kit().a(B(.06,.1,.5),0x2a2f38,[0,0,.05]).a(C(.018,.018,.3,7),0x9aa4b4,[0,.015,.43],[H,0,0]).a(C(.028,.028,.1,9,1,true),0x5a6270,[0,.015,.6],[H,0,0]).a(C(.026,.026,.004,9),0x040404,[0,.015,.61],[H,0,0]).a(B(.045,.16,.07),0x1c2028,[0,-.11,.08],[.2,0,0]).a(B(.05,.1,.18),0x3a4250,[0,-.02,-.26]).a(B(.03,.04,.14),0x46d8ff,[0,.07,.06]).geo()}
 export const armyGunMat=trapMat;

@@ -1,5 +1,5 @@
 // ===== what stands on the island: ruins, bones, giants of stone, the castle on the shore
-import * as THREE from 'three';
+import * as THREE from 'three';import {thru} from './thru.js';
 import {propMesh,propMat} from './props.js';import {phone,quality,aged,clothMat,flagG,dropG,_bt as brickTex,brickB,V,M,Kit,B,C,SP,K,T,CP,D,planar,tx,stoneTex,stoneN,woodTex,woodB,rockTex,rockN,buildPart,toW,ROT,YD0 as YD,basic,dotTex,metalTex,metalN,sheet,weaveTex,weaveN} from './world.js';
 import {makeVillage} from './village.js';
 import {H,atmo,INFO,U,water} from './isle.js';
@@ -13,7 +13,7 @@ class Set_{constructor(){this.k={};this.p={};this.c=[]}
   // a sculpted thing: kind, place, turn, height, colour; a flag on a pole or a hanging banner
   prop(n,x,y,z,t=0,h=1,col=0xffffff){(this.p[n]=this.p[n]||[]).push([x,y,z,t,h,col]);return this}
   flag(x,y,z,t=0,k=1){this.c.push([0,x,y,z,t,k]);return this}drop(x,y,z,t=0,k=1){this.c.push([1,x,y,z,t,k]);return this}
- a(m,...q){(this.k[m]=this.k[m]||new Kit()).a(...q);return this}group(){const g=new THREE.Group();for(const m in this.k){let q=this.k[m].geo();if(MAT[m].sc)planar(q,MAT[m].sc);const o=new THREE.Mesh(q,MAT[m]);o.castShadow=m!=='fire'&&m!=='dark';o.receiveShadow=true;g.add(o)}for(const n in this.p)g.add(propMesh(n,this.p[n],/stone|tomb/.test(n)?PS:PM));for(const [d,x,y,z,t,k] of this.c){const o=new THREE.Mesh(d?dropG:flagG,d?DM:FM);o.position.set(x,y,z);o.rotation.y=t;o.scale.setScalar(k);o.castShadow=true;g.add(o)}return g}}
+ a(m,...q){(this.k[m]=this.k[m]||new Kit()).a(...q);return this}group(){const g=new THREE.Group();for(const m in this.k){let q=this.k[m].geo();if(MAT[m].sc)planar(q,MAT[m].sc);const o=new THREE.Mesh(q,thru(MAT[m]));o.castShadow=m!=='fire'&&m!=='dark';o.receiveShadow=true;g.add(o)}for(const n in this.p)g.add(propMesh(n,this.p[n],/stone|tomb/.test(n)?PS:PM));for(const [d,x,y,z,t,k] of this.c){const o=new THREE.Mesh(d?dropG:flagG,d?DM:FM);o.position.set(x,y,z);o.rotation.y=t;o.scale.setScalar(k);o.castShadow=true;g.add(o)}return g}}
 // a round wall with a broken upper edge
 function ring(R0,R1,h,n,rag,sd,door){const g=new THREE.CylinderGeometry(R1,R0,h,n,Math.max(2,Math.round(h/1.1)),true),i=new THREE.CylinderGeometry(R1-.7,R0-.7,h,n,Math.max(2,Math.round(h/1.1)),true);i.scale(-1,1,1);for(const q of[g,i]){const p=q.attributes.position;for(let k=0;k<p.count;k++){const a=Math.atan2(p.getX(k),p.getZ(k)),s=((a+6.2832)%6.2832)/6.2832*n,t=p.getY(k)/h+.5;const top=h*(1-rag*hsh(Math.round(s)%n,sd,7)-(rag>.2?.35*Math.max(0,Math.sin(a+sd)):0));p.setY(k,Math.min(t*h,top))}q.computeVertexNormals()}return[g,i]}
 const skull=(s,m,x,y,z,r,k=1)=>{s.prop(hsh(Math.round(x*7),Math.round(z*7),3)>.62&&m!=='stone'?'skullx':m==='stone'?'horned':'skull',x,y-.52*k,z,r,1.06*k,m==='stone'?0x8f9384:[0xffffff,0xe2d6be,0xcfc0a4][Math.abs(Math.round(x*3+z*5))%3])};

@@ -1,6 +1,6 @@
 // ===== the castle of the king in its true size: a walled base with four round towers, a gatehouse with a balcony over it,
 // a great hall on the terrace, the high tower and a chapel that leans on the back wall. Front looks to z+. One unit is one metre
-import * as THREE from 'three';
+import * as THREE from 'three';import {thru} from './thru.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {V,M,Kit,B,C,SP,K,T,O,D,basic,planar,aged,clothMat,flagG,dropG,brickTex,brickB,stoneTex,stoneN,woodTex,woodB,metalTex,metalN,metalR,weaveTex,weaveN,dotTex,tx,mesh,sheet,flameM} from './world.js';
 const H=Math.PI/2,P2=Math.PI*2;
@@ -47,7 +47,7 @@ const STONE=mk(.3,{map:brickTex,normalMap:brickB,roughness:.93,envMapIntensity:.
  WARM=new THREE.MeshBasicMaterial({vertexColors:true}),INN=new THREE.MeshBasicMaterial({vertexColors:true,map:brickTex,side:THREE.DoubleSide}),INNW=new THREE.MeshBasicMaterial({vertexColors:true,map:woodTex,side:THREE.DoubleSide}),CLOTH=M(0xffffff,{vertexColors:true,map:weaveTex,normalMap:weaveN,roughness:1,envMapIntensity:.1}),FM=clothMat(false),DM=clothMat(true);
 IRON.userData.k=.5;CLOTH.userData.k=1.2;
 const GOLD=M(0xffffff,{vertexColors:true,map:metalTex,normalMap:metalN,roughness:.34,metalness:.95,envMapIntensity:1.3});
-const MATS={bone:BONE,stone:STONE,dstone:DSTONE,trim:TRIM,slate:SLATE,wood:WOOD,iron:IRON,plast:PLAST,glass:GLASS,lit:LIT,dark:DARK,gold:GOLD,warm:WARM,inn:INN,innw:INNW,cloth:CLOTH},FLAT=new Set(['lit','dark','warm','inn','innw','cloth']);
+const MATS={bone:BONE,stone:STONE,dstone:DSTONE,trim:TRIM,slate:SLATE,wood:WOOD,iron:IRON,plast:PLAST,glass:GLASS,lit:LIT,dark:DARK,gold:GOLD,warm:WARM,inn:INN,innw:INNW,cloth:CLOTH};for(const k in MATS)thru(MATS[k]);const FLAT=new Set(['lit','dark','warm','inn','innw','cloth']);
 // all fires of a castle are one mesh, their light rings another one
 const FIRE=new THREE.ShaderMaterial({uniforms:{t:flameM.uniforms.t},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:'attribute vec4 c;varying vec2 u;varying float h;void main(){u=uv;h=c.x*1.7+c.z*2.3;float s=c.w*length(modelMatrix[0].xyz);vec4 q=viewMatrix*(modelMatrix*vec4(c.xyz,1.)+vec4(0.,position.y*s,0.,0.));q.x+=position.x*s;gl_Position=projectionMatrix*q;}',fragmentShader:flameM.fragmentShader});
 const HALOS=[0xffa050,0xff6a30].map(c=>new THREE.ShaderMaterial({uniforms:{t:flameM.uniforms.t,m:{value:dotTex},k:{value:new THREE.Color(c)}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:'uniform float t;attribute vec4 c;varying vec2 u;void main(){u=uv;float s=c.w*3.8*length(modelMatrix[0].xyz)*(1.+.08*sin(t*11.+c.x*3.)+.05*sin(t*23.+c.z));vec4 q=viewMatrix*(modelMatrix*vec4(c.xyz,1.)+vec4(0.,.35*c.w,0.,0.));q.xy+=position.xy*s;gl_Position=projectionMatrix*q;}',fragmentShader:'uniform sampler2D m;uniform vec3 k;varying vec2 u;void main(){float d=max(0.,1.-length(u-.5)*2.);gl_FragColor=vec4(k*.4*d*d,1.);\n#include <colorspace_fragment>\n}'}));

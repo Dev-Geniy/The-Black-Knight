@@ -1,6 +1,6 @@
 // ===== the yard of the castle: the barracks with the commander who hires men, two places for siege catapults, four small ones of the castle itself
 // with their guards on the terrace, and what the king can do under the stairs. One unit is one metre, the castle stands in the middle
-import * as THREE from 'three';
+import * as THREE from 'three';import {thru} from './thru.js';
 import {Kit,B,C,SP,K,T,O,D,H,M,basic,planar,mesh,yard,PROPS,woodTex,woodB,metalTex,metalN,stoneTex,stoneN,flameM} from './world.js';
 import {CASTLE} from './keep.js';
 import {zombieModel,foeAnim,dressOne,boneAt,BONE} from './foes.js';
@@ -15,8 +15,8 @@ for(const x of[-1.65,0,1.65]){const [a,b]=loc(x,0);PROPS.push({x:a,z:b,r:1.6})}P
 const plot=YCAT.map(([x,z])=>{const q={x,z,r:-9};PROPS.push(q);return q});
 const COST=[220,340,560],NAMES=['Катапульта','Тяжёлая катапульта','Огненный град'],SAY=['огненный камень через стену','камень тяжелее, взрыв шире','три камня за один залп'];
 const POW=[{n:130,r:3.4,s:2.1,shots:1},{n:290,r:4.2,s:2.7,shots:1},{n:210,r:3.9,s:2.3,shots:3}],RATE=5.2,NEAR=19,FAR=74;
-const woodM=M(0xffffff,{vertexColors:true,map:woodTex,normalMap:woodB,roughness:.85,envMapIntensity:.3}),ironM=M(0xffffff,{vertexColors:true,map:metalTex,normalMap:metalN,roughness:.45,metalness:.8,envMapIntensity:1}),stoneM=M(0xffffff,{vertexColors:true,map:stoneTex,normalMap:stoneN,roughness:.9,envMapIntensity:.4}),hotM=basic(new THREE.Color(2.4,.62,.14));
-const wallM=M(0xffffff,{vertexColors:true,map:stoneTex,normalMap:stoneN,roughness:.95,envMapIntensity:.6});wallM.color.setRGB(2.1,2.05,2);
+const woodM=thru(M(0xffffff,{vertexColors:true,map:woodTex,normalMap:woodB,roughness:.85,envMapIntensity:.3})),ironM=thru(M(0xffffff,{vertexColors:true,map:metalTex,normalMap:metalN,roughness:.45,metalness:.8,envMapIntensity:1})),stoneM=thru(M(0xffffff,{vertexColors:true,map:stoneTex,normalMap:stoneN,roughness:.9,envMapIntensity:.4})),hotM=basic(new THREE.Color(2.4,.62,.14));
+const wallM=thru(M(0xffffff,{vertexColors:true,map:stoneTex,normalMap:stoneN,roughness:.95,envMapIntensity:.6}));wallM.color.setRGB(2.1,2.05,2);
 const lay=(k,m,p)=>{const o=mesh(planar(k.geo(),.6),m,0,0,0,p);o.castShadow=o.receiveShadow=true;return o};
 // ---- a catapult in the manner of the castle: black iron, a dragon at the brow, gold where the castle has gold
 const LOOK=lv=>lv<2?{w:0x6a4a2e,i:0x5a606c,g:0x8a7040}:lv<4?{w:0x54382a,i:0x4a4e5a,g:0xa87c3a}:{w:0x33221c,i:0x33363f,g:0xd2a044};
