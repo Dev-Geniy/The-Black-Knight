@@ -158,7 +158,10 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   if(m.leap){const t=m.leap.t;if(t>.18&&t<.62)p.y+=.55*sin((t-.18)/.44*PI)}
   if(m.merc==='spear'&&m.arm!=='axe'){const c=randi(m,dt);o.cp=ease(m,life(m,c,dt),dt,m.thr||m.stab||m.leap?18:9)}
   else{const c=HM.hold(m.hd,dt,{ready:m.run<.4,sp:m.run*3.6,ph:o.b.ph});if(m.merc==='shield'&&c.hold)c.hold.a=m.run>.5?[-.2,1.3,.36]:[-.24,1.16,.3];if(m.merc==='axe'&&m.st==='back'&&c.hold)c.hold.a=[-.2,1.25,.32];if(c.hold&&c.hold.a){const P=m.cs||(m.cs={}),q=P.sa||(P.sa=c.hold.a.slice()),k=min(1,dt*8);for(let i=0;i<3;i++)q[i]+=(c.hold.a[i]-q[i])*k;c.hold={...c.hold,a:q.slice()}}o.cp=life(m,c,dt)}
-  foeAnim(o,dt,{});
+  // a blow that lands on her shakes her body; she turns her head to the foe she watches
+  o.hit=max(0,(o.hit||0)-dt);if(m.lh!==undefined&&m.hp<m.lh-.5)o.hit=.14;m.lh=m.hp;
+  {let b=null,bd=14;for(const z of foes()){const q=z.g.position,d=hypot(q.x-m.x,q.z-m.z);if(d<bd){bd=d;b=q}}const L=m.lk||(m.lk=[m.x+sin(m.ry)*5,p.y,m.z+cos(m.ry)*5]),T=b?[b.x,b.y,b.z]:[m.x+sin(m.ry)*5,p.y,m.z+cos(m.ry)*5],k=min(1,dt*5);for(let i=0;i<3;i++)L[i]+=(T[i]-L[i])*k}
+  foeAnim(o,dt,{at:m.lk});
   m.dt=dt;if(m.merc==='spear')randiGear(m,o,p);
   else{const a=palmAt(o,BONE.HAR,v);HM.place(m.W,m.hd,p,m.ry,o.g.scale.x,a);if(m.merc==='shield'){w.set(0,1,0).applyQuaternion(m.W.quaternion);m.W.position.copy(a).addScaledVector(w,-.09)}}
   if(m.Bs){const want=m.st==='back'&&m.hp>0?1:0;m.bsb=(m.bsb||0)+(want-(m.bsb||0))*min(1,dt*5);const k=m.bsb*m.bsb*(3-2*m.bsb);const A_=palmAt(o,BONE.HAL,V()).add(V(sin(m.ry)*.18,.05,cos(m.ry)*.18)),c=boneAt(o,BONE.CHE,V()).add(boneDir(o,BONE.CHE,0,-.06,-.24,V()).multiplyScalar(o.g.scale.x)),n=boneDir(o,BONE.CHE,0,0,-1,V());m.Bs.position.lerpVectors(c,A_,k);m.Bs.lookAt(m.Bs.position.clone().add(n));const qa=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,m.ry,0));m.Bs.quaternion.slerp(qa,k);m.Bs.visible=m.hp>0||m.fall<.2}
