@@ -8,5 +8,5 @@ export function node(list,day={},car=null){const o=load(),ids=Object.keys(list),
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   let h=`<p class="km-hall-top"><b>${got} из ${ids.length}</b> наград получено${day.best?`. Испытание дня: лучшая серия ${day.best} ${day.best%10===1&&day.best%100!==11?'день':day.best%10>=2&&day.best%10<=4&&(day.best%100<12||day.best%100>14)?'дня':'дней'} подряд`:''}</p>${car?`<p class="km-hall-top">Карьера на Арене: <b>${esc(car.name)}</b>, ${esc(car.title.toLowerCase())}, уровень ${car.lvl}, побед ${car.w}, поражений ${car.l}${car.best>1?`, лучшая серия ${car.best}`:''}</p>`:''}<ul>`;
   for(const i of ids){const [t,n]=list[i],[name,how]=String(t).split(/:\s*/),k=o[i]||0;
-    h+=`<li class="${k?'on':''}"><span class="m">${k?'🏆':'🔒'}</span><span class="t"><b>${esc(name)}</b>${how?`<small>${esc(how)}</small>`:''}</span><span class="n">${k?(k>1?`×${k}`:'есть'):`+${n} 🪙`}</span></li>`}
+    h+=`<li class="${k?'on':''}"><span class="m">${k?'🏆':'🔒'}</span><span class="t"><b>${esc(name)}</b>${how?`<small>${esc(how)}</small>`:''}</span><span class="n">${k?(k>1?`×${k}`:'есть'):n?`+${n} 🪙`:'сундук'}</span></li>`}
   d.innerHTML=h+'</ul>';return d}
