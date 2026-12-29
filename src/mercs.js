@@ -135,19 +135,48 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   if(!m.inHand)return{w:1,tilt:.03,tz:.05,hold:{a:null,b:[.24,1.0,.05],d:[0,1,0],w:.3}};
   if(run>.55)return{w:1,tilt:.08,hold:{a:null,b:[.2,1.02,.1],d:[0,.15,1],w:.85}};
   if(run>.08)return{w:1,tilt:.03,hold:{a:null,b:[.21,1.08,.12],d:[0,1,.35],w:.8}};
+  if(m.rest)return stance(m,dt);m.sn=null;
   return{w:1,tilt:.02,tz:.07,lift:[0,.025,.05],hold:{a:null,b:[.22,1.07,.1],d:[0,1,.04],w:.85}}}
  // what she carries: the spear in the right hand, the little axe hanging in the left, the spears left on her back across the sling
  const q0=new THREE.Quaternion(),Y=V(0,1,0);
  function randiGear(m,o,p){const sc=o.g.scale.x,dead=m.hp<=0;q0.identity();
   if(m.arm==='axe'){m.Sp.visible=false;const a=palmAt(o,BONE.HAR,v);m.Ax.visible=!dead;m.Ax.scale.setScalar(1);HM.place(m.Ax,m.hd,p,m.ry,sc,a)}
   else{m.Sp.visible=m.inHand&&!dead;if(m.Sp.visible){const a=palmAt(o,BONE.HAR,v),T=m.thr,run=m.run;
-    if(T&&T.t<.52)w.set(sin(m.ry),.25,cos(m.ry));else if(m.stab)w.set(sin(m.ry),.05,cos(m.ry));else if(m.leap)w.set(sin(m.ry)*.45,-.9,cos(m.ry)*.45);else{const f=run>.55?1:run>.08?.35:.04;w.set(sin(m.ry)*f,run>.55?.15:1,cos(m.ry)*f)}
+    if(T&&T.t<.52)w.set(sin(m.ry),.25,cos(m.ry));else if(m.stab)w.set(sin(m.ry),.05,cos(m.ry));else if(m.leap)w.set(sin(m.ry)*.45,-.9,cos(m.ry)*.45);else if(m.rest&&m.cp0&&m.cp0.hold&&m.cp0.hold.d){const d=m.cp0.hold.d,c=cos(m.ry),n=sin(m.ry);w.set(d[0]*c+d[2]*n,d[1],-d[0]*n+d[2]*c)}else{const f=run>.55?1:run>.08?.35:.04;w.set(sin(m.ry)*f,run>.55?.15:1,cos(m.ry)*f)}
     q0.setFromUnitVectors(Y,w.normalize());if(m.spOk)m.Sp.quaternion.slerp(q0,min(1,(1/60)*(m.thr||m.stab||m.leap?22:12)*60*(m.dt||1/60)));else{m.Sp.quaternion.copy(q0);m.spOk=1}m.Sp.position.copy(a);m.Sp.scale.setScalar(sc)}else m.spOk=0
    // the axe hangs from the left hand, its head down
    const b=palmAt(o,BONE.HAL,V());m.Ax.visible=!dead;m.Ax.quaternion.setFromAxisAngle(V(1,0,0),PI);q0.setFromAxisAngle(Y,m.ry);m.Ax.quaternion.premultiply(q0);m.Ax.position.copy(b).add(V(0,.1*sc,0));m.Ax.scale.setScalar(sc*.8)}
   const c=boneAt(o,BONE.CHE,V()),dir=boneDir(o,BONE.CHE,.54,.84,0,V()).normalize();
   m.Bk.forEach((J,i)=>{J.visible=!dead&&i<m.back;if(!J.visible)return;const off=boneDir(o,BONE.CHE,-.02-.025*i,-.05,-.17-.03*i,V()).multiplyScalar(sc);J.quaternion.setFromUnitVectors(Y,dir);J.position.copy(c).add(off).addScaledVector(dir,-.15*sc);J.scale.setScalar(sc)})}
  // ---- the pose: walking or standing with the weapon ready, the blows of the hammer rig; Randi's own throw; Hild's shield on the left forearm
+ // ---- at rest each woman has her own ways of standing, like the warrior woman by the throne: they take turns, the weight goes from one leg to
+ // the other, the eyes wander; when a foe comes in sight or she has to move, the stance lets go. A stance gives the pose (the hands in the
+ // measures of her body, x to her right, y up, z forward; d where the weapon points; g how far the hand holds from the end of the weapon)
+ // and where she looks: f(t) with t the seconds since it began
+ const STANCE={
+  spear:{
+   staff:{T:[6,10],f:t=>({tilt:.02,tz:.07,lift:[0,.025,.05],hold:{a:null,b:[.22,1.07,.1],d:[0,1,.04],w:.85}})},
+   lean:{T:[5,8],f:t=>({tilt:.07,tz:-.06,ty:.12,lift:[1,.035,-.05],hold:{a:[.05,1.24,.27],b:[.13,1.33,.25],d:[0,1,.03],w:1}})},
+   yoke:{T:[5,8],f:t=>({tilt:-.03,tz:.04+.02*sin(t*1.1),hx:-.05,hold:{a:[-.3,1.5,-.05],b:[.3,1.5,-.05],d:[-1,0,-.05],w:1}})},
+   scan:{T:[4,6],look:t=>[.5*sin(t*.5),-.06],f:t=>({tilt:-.04,tz:.05,hx:-.08,hold:{a:[-.05,1.63,.14],b:[.22,1.07,.1],d:[0,1,.04],w:.9}})},
+   twirl:{T:[1.6,1.6],f:t=>{const a=sm(cl(t/1.4))*PI*4;return{tilt:.03,ty:-.1,hold:{a:null,b:[.24,1.22,.27],d:[0,cos(a),sin(a)],w:1}}}}},
+  axe:{
+   carry:{T:[6,10],f:t=>({tilt:.02,tz:-.06,lift:[1,.02,.04],hold:{a:null,b:[.2,1.25,.17],d:[-.2,.62,-.76],g:.18,w:1}})},
+   rest:{T:[6,9],f:t=>({tilt:.08,ty:.08,tz:.05,hold:{a:[-.03,1.07,.33],b:[.06,1.05,.33],d:[0,-1,.04],g:0,w:1}})},
+   stretch:{T:[3,3],f:t=>{const u=sin(cl(t/3)*PI);return{tilt:-.05*u,hx:-.25*u+.15*sin(t*2.2)*u,ty:.3*sin(t*2.1)*u,hold:{a:[-.06,1.55+.05*u,-.08],b:[.24,1.0,.08],d:[0,-1,.12],g:.1,w:1}}}},
+   swing:{T:[3.2,3.2],f:t=>{const s=sin(t*2.6);return{ty:-.35*s,tilt:.06,tz:.04*s,hold:{a:null,b:[.18+.12*s,1.02,.26],d:[.75*s,-.25,1],g:.12,w:1}}}}},
+  shield:{
+   guard:{T:[6,10],f:t=>({tilt:.05,tz:.03,hold:{a:[-.2,1.24,.33],b:[.25,1.04,.2],d:[0,.3,1],g:.09,w:1}})},
+   rest:{T:[6,9],f:t=>({tilt:.0,tz:-.07,lift:[1,.025,.04],hold:{a:[-.26,.9,.2],b:[.24,1.0,.07],d:[0,-1,.1],g:.09,w:1}})},
+   salute:{T:[2.6,2.6],f:t=>{const u=sin(cl(t/2.6)*PI);return{tilt:-.03*u,hx:-.05,hold:{a:[-.22,1.12,.28],b:[.06+.16*(1-u),1.15+.37*u,.22],d:[0,.25+.75*u,1-.95*u],g:.09,w:1}}}},
+   tap:{T:[3,3],f:t=>{const k=max(0,sin(t*7));return{tilt:.04,hold:{a:[-.2,1.2,.32],b:[.1-.08*k,1.2,.28+.04*k],d:[-.6,.5,.6],g:.09,w:1}}}}}};
+ const sm=x=>x*x*(3-2*x);
+ function stance(m,dt){const L=STANCE[m.merc];if(!m.sn||(m.sT-=dt)<=0){const ks=Object.keys(L).filter(k=>k!==m.sn);const k=m.sn?ks[(random()*ks.length)|0]:Object.keys(L)[0],S_=L[k];m.sn=k;m.sT=S_.T[0]+random()*(S_.T[1]-S_.T[0]);m.st0=0}m.st0+=dt;const S_=L[m.sn];const c=S_.f(m.st0);c.w=1;if(S_.look){const q=S_.look(m.st0);m.sl=[m.x+sin(m.ry+q[0])*6,X.gy(m.x,m.z)+q[1]*6,m.z+cos(m.ry+q[0])*6]}else m.sl=null;return c}
+ // she is at rest when nobody is near, she is not walking and not busy
+ const atRest=m=>m.hp>0&&m.run<.12&&m.st!=='back'&&!(m.thr||m.stab||m.leap||m.draw||m.pick||m.spin||m.hit||m.hd&&m.hd.b)&&!foes().some(z=>hypot(z.g.position.x-m.x,z.g.position.z-m.z)<11);
+ // the weapon where a stance puts it: in the hand, along d turned with her body, held g from its end; it turns there smoothly
+ const qT=new THREE.Quaternion();
+ function holdAt(W,a,d,g,m,sc,k){const c=cos(m.ry),n=sin(m.ry);w.set(d[0]*c+d[2]*n,d[1],-d[0]*n+d[2]*c).normalize();qT.setFromUnitVectors(V(0,1,0),w);W.quaternion.slerp(qT,k);w.set(0,1,0).applyQuaternion(W.quaternion);W.position.copy(a).addScaledVector(w,-g*sc)}
  // a pose does not jump from one shape to the next: every number of it is drawn towards the new value, fast in a blow, softer at rest
  const NUM=['tilt','ty','tz','tx','hx','y','step'];
  function ease(m,c,dt,k){const P=m.cs||(m.cs={}),a=min(1,dt*k),o={...c};for(const n of NUM){P[n]=(P[n]??0)+((c[n]||0)-(P[n]??0))*a;o[n]=P[n]}
@@ -159,14 +188,17 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
  function pose(m,dt){const o=m.o,p=o.g.position;p.set(m.x,X.gy(m.x,m.z),m.z);o.g.rotation.y=m.ry;o.b.ph=(o.b.ph||0)+dt*m.run*1.6;
   if(m.merc==='axe'&&m.hd.b&&m.hd.b.n==='over'&&m.hit&&m.hit.fin){const u=m.hd.b.u;if(u>.25&&u<.7)p.y+=.4*sin((u-.25)/.45*PI)}
   if(m.leap){const t=m.leap.t;if(t>.18&&t<.62)p.y+=.55*sin((t-.18)/.44*PI)}
-  if(m.merc==='spear'&&m.arm!=='axe'){const c=randi(m,dt);o.cp=ease(m,life(m,c,dt),dt,m.thr||m.stab||m.leap?18:9)}
-  else{const c=HM.hold(m.hd,dt,{ready:m.run<.4,sp:m.run*3.6,ph:o.b.ph});if(m.merc==='shield'&&c.hold)c.hold.a=m.run>.5?[-.2,1.3,.36]:[-.24,1.16,.3];if(m.merc==='axe'&&m.st==='back'&&c.hold)c.hold.a=[-.2,1.25,.32];if(c.hold&&c.hold.a){const P=m.cs||(m.cs={}),q=P.sa||(P.sa=c.hold.a.slice()),k=min(1,dt*8);for(let i=0;i<3;i++)q[i]+=(c.hold.a[i]-q[i])*k;c.hold={...c.hold,a:q.slice()}}o.cp=life(m,c,dt)}
+  m.rest=atRest(m);
+  if(m.merc==='spear'&&m.arm!=='axe'){const c=randi(m,dt);m.cp0=c;o.cp=ease(m,life(m,c,dt),dt,m.thr||m.stab||m.leap?18:m.rest?5:9)}
+  else if(m.rest&&m.merc!=='spear'){const c=stance(m,dt);m.cp0=c;o.cp=ease(m,life(m,c,dt),dt,5);m.hd.r=0}
+  else{m.sn=null;m.cp0=null;const c=HM.hold(m.hd,dt,{ready:m.run<.4,sp:m.run*3.6,ph:o.b.ph});if(m.merc==='shield'&&c.hold)c.hold.a=m.run>.5?[-.2,1.3,.36]:[-.24,1.16,.3];if(m.merc==='axe'&&m.st==='back'&&c.hold)c.hold.a=[-.2,1.25,.32];if(c.hold&&c.hold.a){const P=m.cs||(m.cs={}),q=P.sa||(P.sa=c.hold.a.slice()),k=min(1,dt*8);for(let i=0;i<3;i++)q[i]+=(c.hold.a[i]-q[i])*k;c.hold={...c.hold,a:q.slice()}}o.cp=life(m,c,dt)}
   // a blow that lands on her shakes her body; she turns her head to the foe she watches
   o.hit=max(0,(o.hit||0)-dt);if(m.lh!==undefined&&m.hp<m.lh-.5)o.hit=.14;m.lh=m.hp;
-  {let b=null,bd=14;for(const z of foes()){const q=z.g.position,d=hypot(q.x-m.x,q.z-m.z);if(d<bd){bd=d;b=q}}const L=m.lk||(m.lk=[m.x+sin(m.ry)*5,p.y,m.z+cos(m.ry)*5]),T=b?[b.x,b.y,b.z]:[m.x+sin(m.ry)*5,p.y,m.z+cos(m.ry)*5],k=min(1,dt*5);for(let i=0;i<3;i++)L[i]+=(T[i]-L[i])*k}
+  {let b=null,bd=14;for(const z of foes()){const q=z.g.position,d=hypot(q.x-m.x,q.z-m.z);if(d<bd){bd=d;b=q}}const L=m.lk||(m.lk=[m.x+sin(m.ry)*5,p.y,m.z+cos(m.ry)*5]),T=b?[b.x,b.y,b.z]:m.sl&&m.rest?m.sl:[m.x+sin(m.ry)*5,p.y,m.z+cos(m.ry)*5],k=min(1,dt*5);for(let i=0;i<3;i++)L[i]+=(T[i]-L[i])*k}
   m.ad=(m.ad||0)+dt;const far=hypot(cam.position.x-m.x,cam.position.z-m.z)>26;if(!far||(m.af=!m.af)){foeAnim(o,m.ad,{at:m.lk});m.ad=0}
   m.dt=dt;if(m.merc==='spear')randiGear(m,o,p);
-  else{const a=palmAt(o,BONE.HAR,v);HM.place(m.W,m.hd,p,m.ry,o.g.scale.x,a);if(m.merc==='shield'){w.set(0,1,0).applyQuaternion(m.W.quaternion);m.W.position.copy(a).addScaledVector(w,-.09)}}
+  else if(m.rest&&m.cp0&&m.cp0.hold){const a=palmAt(o,BONE.HAR,v),h=m.cp0.hold;holdAt(m.W,a,h.d,h.g??.1,m,o.g.scale.x,min(1,dt*6));m.wr=1}
+  else{const a=palmAt(o,BONE.HAR,v);const q_=m.wr?m.W.quaternion.clone():null;HM.place(m.W,m.hd,p,m.ry,o.g.scale.x,a);if(q_){const t_=m.W.quaternion.clone();m.W.quaternion.copy(q_).slerp(t_,min(1,dt*8));if(q_.angleTo(t_)<.05)m.wr=0;w.set(0,1,0).applyQuaternion(m.W.quaternion);m.W.position.copy(a).addScaledVector(w,-HM.LEN*(m.hd.P?m.hd.P.s:.5)*o.g.scale.x)}if(m.merc==='shield'){w.set(0,1,0).applyQuaternion(m.W.quaternion);m.W.position.copy(a).addScaledVector(w,-.09)}}
   if(m.Bs){const want=m.st==='back'&&m.hp>0?1:0;m.bsb=(m.bsb||0)+(want-(m.bsb||0))*min(1,dt*5);const k=m.bsb*m.bsb*(3-2*m.bsb);const A_=palmAt(o,BONE.HAL,V()).add(V(sin(m.ry)*.18,.05,cos(m.ry)*.18)),c=boneAt(o,BONE.CHE,V()).add(boneDir(o,BONE.CHE,0,-.06,-.24,V()).multiplyScalar(o.g.scale.x)),n=boneDir(o,BONE.CHE,0,0,-1,V());m.Bs.position.lerpVectors(c,A_,k);m.Bs.lookAt(m.Bs.position.clone().add(n));const qa=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,m.ry,0));m.Bs.quaternion.slerp(qa,k);m.Bs.visible=m.hp>0||m.fall<.2}
   if(m.Sh){const a=palmAt(o,BONE.HAL,w),b=(m.sb=max(0,(m.sb||0)-dt))>0?sin(m.sb/.35*PI):0;m.Sh.position.copy(a).add(V(sin(m.ry)*(.1+.35*b),0,cos(m.ry)*(.1+.35*b)));m.Sh.rotation.set(0,m.ry,0)}}
  function step(dt){flyStep(dt);for(let i=troops.length-1;i>=0;i--){const m=troops[i];if(!m.merc)continue;
