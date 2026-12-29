@@ -4,3 +4,4 @@ __pycache__/
 *.so
 src/foes/*.npz
 src/foes/[hk]_*.png
+src/foes/raw/
