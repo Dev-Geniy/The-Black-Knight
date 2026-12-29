@@ -102,7 +102,7 @@ for(const k of['m_axe','m_shield','m_spear']){LIVE.add(k);LOOK[k]={glow:1,env:.5
 // Randi walks like a dancer: a longer, lighter step, the feet set on one line, the hips swing, the arms move little
 // Sigrun walks heavy and sure: a wide base, the shoulders roll with the step, the weight comes down
 // Hild walks slow and steady behind her shield: short steps, a wide base, the arms held
-GAIT.m_shield={st:.9,cr:.05,ln:.06,arm:.18,lift:.08,roll:.04,up:.02,wide:.03};GAIT.m_axe={st:.96,cr:.04,ln:.08,arm:.3,lift:.1,roll:.05,up:.03,wide:.02};GAIT.m_spear={st:1.02,cr:.02,ln:.05,arm:.24,lift:.09,roll:.09,up:.024,wide:-.028}
+GAIT.m_shield={st:.92,cr:.045,ln:.06,arm:.24,lift:.085,roll:.085,up:.02,wide:-.006};GAIT.m_axe={st:.98,cr:.04,ln:.08,arm:.34,lift:.1,roll:.095,up:.03,wide:-.012};GAIT.m_spear={st:1.04,cr:.02,ln:.05,arm:.3,lift:.09,roll:.13,up:.024,wide:-.03}
 let hOf=flat;export const groundIs=f=>hOf=f;
 // ---- the working body: turns of the bones here, then all of them are carried over in one go
 const Q=Array.from({length:NB},()=>[0,0,0,1]),QW=Array.from({length:NB},()=>[0,0,0,1]),PW=Array.from({length:NB},()=>[0,0,0]),SETQ=new Array(NB).fill(null),SETP=new Array(NB).fill(null),RT={y:0,x:0,z:0,sx:1,sy:1};
@@ -212,9 +212,18 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n;let G=GAIT[n];const p=z.
     {const jolt=min(1,abs(b.sx)*1.6+abs(b.sz)*1.2);if(jolt>.02){for(const i of[0,1]){az[i]+=(i?1:-1)*.75*jolt;el[i]-=.45*jolt;ax[i]+=.25*jolt}hx+=b.sx*.7;jaw=max(jaw,.3+.5*jolt)}}
     const cp=z.cp;if(cp){// held, on its knees, run through: the scene says how
       const w=cp.w??1,m=(a,q)=>lerp(a,q||0,w);if(cp.ax){ax=ax.map((q,i)=>m(q,cp.ax[i]));ay=ay.map((q,i)=>m(q,cp.ay?cp.ay[i]:0));az=az.map((q,i)=>m(q,cp.az?cp.az[i]:0));el=el.map((q,i)=>m(q,cp.el[i]))}tilt=m(tilt,cp.tilt);tx=m(tx,cp.tx);ty=m(ty,cp.ty);tz=m(tz,cp.tz);hx=m(hx,cp.hx);jaw=m(jaw,cp.jaw);lung=0;if(cp.hold){tilt+=lean+go*G.ln*.5;RT.y+=cp.y||0;if(cp.step){step=0;lung=cp.step*(cp.step>0?.3:.6)}}else{RT.x*=1-w;RT.y=cp.seat?lerp(RT.y,-(H-.14)*cp.seat,w):cp.kneel?lerp(RT.y,-(H-k.l1-.07)*cp.kneel,w):m(RT.y,cp.y)}}
+    // where a blow landed (z.hz: p 0 head, 1 chest, 2 belly, 3 arm, 4 leg; s the side): a spring kicked by the blow, and that part answers.
+    // The head snaps back and away, the chest is pushed back, the belly folds the body over it, the arm is flung out and back, the leg gives at the knee
+    b.hzH=null;b.hzF=null;b.hzY=0;if(z.hz){const Hz=z.hz,h=min(dt,.033);if(z.hit>(b.hzt||0)+.02){b.hzk=Hz.p;b.hzs=Hz.s;b.hzv=(b.hzv||0)+(Hz.f||1)*10}b.hzt=z.hit;b.hzv=(b.hzv||0)+(-165*(b.hza||0)-15*(b.hzv||0))*h;b.hza=cl((b.hza||0)+b.hzv*h,-.7,.9);const a=b.hza,q=b.hzs||1,i=q>0?1:0;
+      if(abs(a)>.004){if(b.hzk===0){hx-=1.35*a;b.hzY=q*-1.1*a;tz+=q*.25*a;jaw=max(jaw,.5*a);tilt-=.18*a}
+        else if(b.hzk===1){tilt-=.55*a;RT.z-=.16*a;ty+=q*.35*a;b.hzH=[2,q*.02*a,.05*a,-.12*a];hx+=.3*a}
+        else if(b.hzk===2){tilt+=1.05*a;cr+=.14*a;hx+=.55*a;RT.z-=.1*a;b.hzH=[2,0,-.1*a,-.1*a];jaw=max(jaw,.6*a)}
+        else if(b.hzk===3){ty-=q*.75*a;tz+=q*.2*a;az[i]+=q*1.3*a;ax[i]+=.7*a;b.hzH=[i,q*.18*a,.04*a,-.16*a];hx-=.25*a}
+        else{cr+=.2*a;tz-=q*.42*a;tilt+=.2*a;RT.x+=q*.06*a;b.hzF=[i,a]}}}
+    if(n[0]==='m'&&n[1]==='_'){const fs=max(0,-cos(2*(ph-1.85)))**4*go;RT.x*=1.55;RT.y-=.012*fs*(1-run*.6);hx+=(.05*fs+.02*cos(2*ph)*go)*(1-run*.5)-RL*.04*go+.008*sin(t*3.3)*sin(t*.9);tz-=RL*G.roll*.35*go;ty-=SW*.07*go*(1+run)}
     RT.z+=lung*.55;tilt-=b.sx*.55;tz+=b.sz*.6-b.tw*.35*go;
     E(PEL,tilt*(fly?1:.35),b.tw*.3+SW*.11*go*(run?1.3:1),RL*G.roll*.6*go+tz*.3+b.sd2*-.08*go);E(SPI,tilt*.35+br+tx,ty*.4+b.tw*.4+(b.sy||0)*.4-SW*.08*go,-RL*G.roll*.55*go+tz*.4);E(CHE,tilt*.3-b.sx*.5+tx+.03*cos(2*(ph-1.4))*go,ty*.6+b.tw*.5+(b.sy||0)*.6-SW*.12*go,-RL*G.roll*.35*go+tz*.4);
-    const hl=b.look-ty*.7;E(NEC,-tilt*(fly?.6:.45)+hx*.4+b.lookY*.4+b.sx*.6,hl*.45+((b.sh||0)-(b.sy||0))*.8,sin(t*.71)*.05*(n==='walk'?2.2:1)+b.sz*.4);E(HEA,-tilt*(fly?.5:.4)+hx*.6+b.lookY*.6+b.sx*.5+.03*sin(t*2.3),hl*.55,(n==='walk'?.22*sin(t*.53)+.1:.05*sin(t*.8))+b.sz*.5);b.jaw+=(jaw-b.jaw)*min(1,dt*16);E(JAW,cl(b.jaw,0,1.1)*.55);
+    const hl=b.look-ty*.7+(b.hzY||0);E(NEC,-tilt*(fly?.6:.45)+hx*.4+b.lookY*.4+b.sx*.6,hl*.45+((b.sh||0)-(b.sy||0))*.8,sin(t*.71)*.05*(n==='walk'?2.2:1)+b.sz*.4);E(HEA,-tilt*(fly?.5:.4)+hx*.6+b.lookY*.6+b.sx*.5+.03*sin(t*2.3),hl*.55,(n==='walk'?.22*sin(t*.53)+.1:.05*sin(t*.8))+b.sz*.5);b.jaw+=(jaw-b.jaw)*min(1,dt*16);E(JAW,cl(b.jaw,0,1.1)*.55);
     for(const i of[0,1]){const q=i?1:-1,U=i?UAR:UAL,F=i?FAR:FAL;E(U,ax[i]+b.sx*.4,ay[i],az[i]+q*(.16+(big?.13:0)));E(F,el[i],0,0);const wr=i&&cp&&cp.wr;E(i?HAR:HAL,-.15-.2*up+.3*dn+(wr?wr[0]:0),wr?wr[1]:0,wr?wr[2]:0)}
     // things in the hands and on the back
     if(n==='shaman'){SETQ[E0]=qe([0,0,0,1],-.06+(.1*sin(t*1.3))*(1-go)+.2*sin(ph+.6)*go+(ak==='cast'?-.25:0),0,-.05)}
@@ -235,7 +244,7 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n;let G=GAIT[n];const p=z.
     carry(k);
     if(cp&&cp.grab){const c0=cos(yaw),s0=sin(yaw),w=cp.gw??1;for(const i of[0,1]){const g=cp.grab,dx=g.x-p.x,dz=g.z-p.z,q=i?1:-1,U=i?UAR:UAL,F=i?FAR:FAL,D=i?HAR:HAL,o=PW[D].slice(),x=(dx*c0-dz*s0)/s+q*.055,y=(g.y-p.y)/s+(i?.05:-.04),zz=(dx*s0+dz*c0)/s;reach(k,U,F,D,k.a1,k.a2,lerp(o[0],x,w),lerp(o[1],y,w),lerp(o[2],zz,w),q*.9,-.55,-.2);fr(QW[D],-q*.45,.75,.5,0,.3,1);after(k,D)}}
     // a long tool in the hands: a and b are the places on it, d is where it points
-    if(cp&&cp.hold){const g=cp.hold,w=g.w??1,D=g.d;for(const i of[0,1]){const T=i?g.b:g.a;if(!T)continue;const q=i?1:-1,U=i?UAR:UAL,F=i?FAR:FAL,A=i?HAR:HAL,o=PW[A].slice(),s0=PW[U],l=1/(hypot(T[0]-s0[0],T[1]-s0[1],T[2]-s0[2])||1),tx_=T[0]-(T[0]-s0[0])*l*.055,ty_=T[1]-(T[1]-s0[1])*l*.055,tz_=T[2]-(T[2]-s0[2])*l*.055;reach(k,U,F,A,k.a1,k.a2,lerp(o[0],tx_,w),lerp(o[1],ty_,w),lerp(o[2],tz_,w),q*.8,-.75,-.25);
+    if(cp&&cp.hold){const g=cp.hold,w=g.w??1,D=g.d;for(const i of[0,1]){const T=i?g.b:g.a;if(!T)continue;const q=i?1:-1,U=i?UAR:UAL,F=i?FAR:FAL,A=i?HAR:HAL,o=PW[A].slice(),s0=PW[U],l=1/(hypot(T[0]-s0[0],T[1]-s0[1],T[2]-s0[2])||1),tx_=T[0]-(T[0]-s0[0])*l*.055,ty_=T[1]-(T[1]-s0[1])*l*.055,tz_=T[2]-(T[2]-s0[2])*l*.055;let hx0=0,hy0=0,hz0=0;if(n[0]==='m'&&n[1]==='_'&&go>.02){const two=g.a&&g.b,run_=G.duty&&go>.3?rk:0,am=(two?.028:.06+.05*run_)*go;hz0=(two?-SW:q*SW)*am;hy0=.012*cos(2*ph)*go+(two?0:.02*abs(SW)*go*run_);hx0=two?0:-q*.012*SW*go}if(b.hzH&&(b.hzH[0]===i||b.hzH[0]===2)){hx0+=b.hzH[1];hy0+=b.hzH[2];hz0+=b.hzH[3]}reach(k,U,F,A,k.a1,k.a2,lerp(o[0],tx_+hx0,w),lerp(o[1],ty_+hy0,w),lerp(o[2],tz_+hz0,w),q*.8,-.75,-.25);
       let hx_=PW[A][0]-PW[F][0],hy_=PW[A][1]-PW[F][1],hz_=PW[A][2]-PW[F][2];const e=(hx_*D[0]+hy_*D[1]+hz_*D[2])*.85;hx_-=D[0]*e;hy_-=D[1]*e;hz_-=D[2]*e;const m=1/(hypot(hx_,hy_,hz_)||1);if(w>.5)fr(QW[A],hx_*m,hy_*m,hz_*m,D[0],D[1],D[2]);after(k,A)}}
     // the feet stay where they were put; the ground may rise and fall under them
     if(!gh)for(const i of[0,1]){const TH=i?THR:THL,SK=i?SHR:SHL,FT=i?FTR:FTL,q=i?1:-1,u=(b.ph+(i?.5:0))%1,du=G.duty?lerp(.6,G.duty,go):.62,L=min(st*du*.5,.52)*go;let fx=k.J[FT][0]+q*(G.wide||0),fy=ank,fz=k.J[FT][2],pit=0;
@@ -245,6 +254,7 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n;let G=GAIT[n];const p=z.
         if(hOf!==flat){const c0=cos(yaw),s0=sin(yaw),X=p.x+(fx*c0+fz*s0)*s,Z=p.z+(-fx*s0+fz*c0)*s;fy+=cl((hOf(X,Z)-(p.y-(z.hy||0)-(z.alt||0)))/s,-.32,.4)*(1-cl((z.hy||0)*2))}}
       // a step into the blow: the left foot goes ahead, the right one stays and lifts its heel
       if(cp&&cp.hold&&!gh){const e=1-go,sp=cp.step||0,r=cp.soft?1:.55;fx+=q*.045*e*r;fz+=(i?-.1:.09)*e*r;if(sp>0){if(!i){fz+=.24*sp*e;fy+=.05*sin(cl(sp)*PI)*e}else pit+=.45*sp*e}}
+      if(b.hzF&&b.hzF[0]===i){const a=b.hzF[1];fz+=.1*a;fy+=.05*max(0,a);pit-=.5*a}
       if(cp&&cp.lift&&cp.lift[0]===i){const w=cp.w??1;fy+=cp.lift[1]*w;fz+=cp.lift[2]*w;pit-=.25*cp.lift[1]*w}
       if(cp&&cp.seat){/* sat on the ground: the hips down, the knees up, the feet flat before him */const se=cp.seat,A=PW[TH],L=k.l1+k.l2;fx=lerp(fx,A[0]+q*.15,se);fy=lerp(fy,.07,se);fz=lerp(fz,A[2]+L*.74,se);pit=lerp(pit,-.15,se)}
       if(cp&&(cp.hang||cp.kneel)){const h=cp.hang||0,kn=cp.kneel||0,A=PW[TH],L=k.l1+k.l2,sw=(cp.kick||0)*sin(t*(cp.kf||9)+(i?2.6:0));if(h){fx=lerp(fx,A[0]+q*.03,h);fy=lerp(fy,A[1]-L*(.965-.09*abs(sw)),h);fz=lerp(fz,A[2]-.05+.3*sw,h);pit=lerp(pit,.95,h)}if(kn){fx=lerp(fx,A[0]+q*.05,kn);fy=lerp(fy,.1,kn);fz=lerp(fz,A[2]-k.l2*.97,kn);pit=lerp(pit,1.35,kn)}}
