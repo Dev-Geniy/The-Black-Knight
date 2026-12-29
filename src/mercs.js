@@ -28,18 +28,18 @@ export function shieldMesh(c=0x8a1e1e){const g=new THREE.Group(),w=mt('sw'+c,c,{
  for(let i=0;i<12;i++){const a=i/12*PI*2,r=new THREE.Mesh(new THREE.SphereGeometry(.012,6,4),ir);r.position.set(cos(a)*.35,sin(a)*.35,.02);g.add(r)}g.traverse(o=>o.castShadow=true);return g}
 export function javelinMesh(){const g=new THREE.Group(),s=new THREE.Mesh(new THREE.CylinderGeometry(.011,.013,1.5,6),mt('shaft',0x8a6a40,{roughness:.8})),t=new THREE.Mesh(new THREE.ConeGeometry(.022,.17,6),mt('steel',0xc8ccd4,{metalness:.9,roughness:.28}));s.position.y=.75;t.position.y=1.58;
  const wr=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.16,6),mt('grip',0x3a2414,{roughness:.8}));wr.position.y=.62;g.add(s,t,wr);g.traverse(o=>o.castShadow=true);return g}
-// ---- a figure for the barracks: she stands with her weapons at her side, the body takes its rest pose
-export function mercFigure(k){const K=KINDS.find(q=>q.k===k);const o=zombieModel(K.body,null,false),g=new THREE.Group();g.add(o.g);o.cp={w:1,ax:[-.15,-.15],az:[.1,.1],el:[-.25,-.25],tilt:.04,hx:.04};
- const W=k==='axe'?axeMesh():k==='shield'?swordMesh():javelinMesh();g.add(W);let S=null;if(k==='shield'){S=shieldMesh();g.add(S)}
- g.tick=dt=>{foeAnim(o,dt,{});g.updateMatrixWorld(true);const p=g.worldToLocal(palmAt(o,BONE.HAR,V()));W.position.copy(p);if(k==='spear'){W.position.y-=.62;W.rotation.set(0,0,.04)}else if(k==='axe'){W.rotation.set(PI,0,-.12);W.position.y+=.1}else{W.rotation.set(PI,0,-.08);W.position.y+=.06}if(S){const q=g.worldToLocal(palmAt(o,BONE.HAL,V()));S.position.copy(q);S.position.x-=.06;S.position.z+=.08;S.rotation.set(0,-.35,0)}};
- g.tick(.016);return g}
+// ---- a figure for the barracks: twelve pictures of her round about (rendered from the sculpture, tx/merc_*.webp); the one that faces the
+// camera is shown as the stand turns, so she turns on the stand like the weapons do
+export function mercFigure(k){const img=(window.TX||{})['merc_'+k],t=new THREE.Texture(img||undefined);if(img){t.image=img;t.needsUpdate=true}t.colorSpace=THREE.SRGBColorSpace;t.repeat.set(1/12,1);t.anisotropy=4;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1.8),new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.04,side:THREE.DoubleSide,depthWrite:true,fog:false}));m.position.y=.9;const g=new THREE.Group();g.add(m);
+ g.tick=()=>{const sp=g.parent&&g.parent.parent;const a=sp?sp.rotation.y:0;m.rotation.y=-a;const f=((Math.round(-a/(2*PI)*12)%12)+12)%12;t.offset.x=f/12};return g}
 // X: scene, troops, zombies, near(x,z,r), chest(z), damage(z,n), hp(n), dmg(), sides(), YO, ROT, toW, puff, burst(p,c,n,sp,sz), sfx, fx, shake(k), S
 export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
  const count=()=>troops.filter(m=>m.merc&&m.hp>0).length,cost=k=>{const K=KINDS.find(q=>q.k===k);return Math.round((K.base+40*count())/5)*5};
  const foes=()=>X.zombies.filter(z=>!z.dead&&z.type!=='gold');
  const post=m=>{const V0=m.merc==='shield'?11.4:m.merc==='axe'?12.6:10.2;return X.toW(m.side,m.off,V0+X.YO)},out=m=>X.ROT[m.side];
  function hire(k){if(count()>=MAXM)return'full';const K=KINDS.find(q=>q.k===k);const open=X.sides(),n=s=>troops.filter(m=>m.merc&&m.hp>0&&m.side===s).length,s=[...open].sort((a,b)=>n(a)-n(b))[0],same=troops.filter(m=>m.merc===k&&m.side===s&&m.hp>0).length;
-  const off=k==='shield'?(same?(same%2?1:-1)*1.6:0):(same%2?1:-1)*(k==='axe'?2.4:1.6)*(1+(same>>1)*.8);const [x,z]=X.toW(s,off*.4,6+X.YO);
+  const off=k==='shield'?(same?(same%2?1:-1)*1.6:0):(same%2?1:-1)*(k==='axe'?2.4:1.6)*(1+(same>>1)*.8);/* she comes out of the gate of her side, not through the wall */const [x,z]=X.toW(s,off*.25,8.7+X.YO);
   const o=zombieModel(K.body,null,false);o.g.position.set(x,X.gy(x,z),z);scene.add(o.g);const hp=X.hp(130*K.hp);
   const m={unit:true,merc:k,o,x,z,ry:X.ROT[s],side:s,off,hp,max:hp,cd:rnd(.2,.6),t:0,run:0,aim:0,fall:0,st:'go',hd:HM.makeHammer(),tt:0,bash:rnd(2,5),ki:0};o.cp=null;
   if(k==='axe'){m.W=axeMesh();scene.add(m.W)}else if(k==='shield'){m.W=swordMesh();m.Sh=shieldMesh();scene.add(m.W,m.Sh)}else{m.W=javelinMesh();scene.add(m.W)}
@@ -67,21 +67,22 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   if(close&&!m.thr){const q=close.g.position,dx=m.x-q.x,dz=m.z-q.z,d=hypot(dx,dz)||1,[px,pz]=post(m);const tx=m.x+dx/d*3,tz=m.z+dz/d*3;go(m,hypot(tx-px,tz-pz)<7?tx:px,hypot(tx-px,tz-pz)<7?tz:pz,4.4,dt);return}
   const f=prey(m,15);if(f&&!m.thr){const q=f.g.position,d=hypot(q.x-m.x,q.z-m.z);if(d>15)go(m,q.x,q.z,3.4,dt);else{face(m,q.x,q.z,dt);m.run+=(0-m.run)*min(1,dt*8);if(m.cd<=0){m.thr={t:0,f}}}}
   else if(!m.thr){const [x,z]=post(m);if(go(m,x,z,3,dt)<.3)face(m,...X.toW(m.side,m.off,40+X.YO),dt,3)}
-  if(m.thr){const T=m.thr;T.t+=dt;if(!T.f.dead)face(m,T.f.g.position.x,T.f.g.position.z,dt,12);if(T.t>=.52&&!T.out){T.out=1;const D0=X.dmg(),fin=T.f.hp<D0*3.2;throwAt(m,T.f,D0*(fin?3.6:2.8),fin);X.sfx('swish',.3,1.3,.1)}if(T.t>.9){m.thr=null;m.cd=1.25}}}
+  if(m.thr){const T=m.thr;T.t+=dt;if(!T.f.dead)face(m,T.f.g.position.x,T.f.g.position.z,dt,12);if(T.t>=.52&&!T.out){T.out=1;const D0=X.dmg(),fin=T.f.hp<D0*3.4;throwAt(m,T.f,D0*(fin?4.6:3.4),fin);X.sfx('swish',.3,1.3,.1)}if(T.t>.9){m.thr=null;m.cd=.6}}}
  function throwAt(m,f,n,fin){const a=palmAt(m.o,BONE.HAR,V()),to=X.chest(f),J=javelinMesh();scene.add(J);const d=a.distanceTo(to);fly.push({J,a,to,f,n,fin,t:0,T:max(.22,d/24),arc:.08*d})}
  function flyStep(dt){for(let i=fly.length-1;i>=0;i--){const q=fly[i];q.t+=dt;if(!q.f.dead)q.to.lerp(X.chest(q.f),min(1,dt*6));const k=min(1,q.t/q.T);v.lerpVectors(q.a,q.to,k);v.y+=sin(k*PI)*q.arc;w.lerpVectors(q.a,q.to,min(1,k+.03));w.y+=sin(min(1,k+.03)*PI)*q.arc;q.J.position.copy(v);q.J.quaternion.setFromUnitVectors(V(0,1,0),w.sub(v).normalize());q.J.position.addScaledVector(w,-.9);
    if(k>=1){scene.remove(q.J);fly.splice(i,1);if(!q.f.dead){X.damage(q.f,q.n);spark(q.to.clone(),q.fin?0xff3020:0xffd080,q.fin?22:9);if(q.fin){X.burst(q.to.clone(),0xa00808,18,4,.5);X.shake(.12)}X.sfx('hit',.25,1.1,.1)}}}}
  // ---- the pose: walking or standing with the weapon ready, the blows of the hammer rig; Randi's own throw; Hild's shield on the left forearm
- function pose(m,dt){const o=m.o,p=o.g.position;p.set(m.x,X.gy(m.x,m.z),m.z);o.g.rotation.y=m.ry;if(!o.b.v)o.b.v=0;o.b.v=m.run*3.6;o.b.ph=(o.b.ph||0)+dt*m.run*1.6;
+ function pose(m,dt){const o=m.o,p=o.g.position;p.set(m.x,X.gy(m.x,m.z),m.z);o.g.rotation.y=m.ry;o.b.ph=(o.b.ph||0)+dt*m.run*1.6;
   if(m.merc==='spear'){if(m.thr){const k=cl(m.thr.t/.52),r=m.thr.t>.52?cl((m.thr.t-.52)/.18):0;o.cp={w:1,tilt:.1-.25*r,hx:.05,hold:{a:[-.28,1.45,.42],b:r?[.16,1.5-.1*r,.2+.35*r]:[.22,1.6+.12*k,-.12-.18*k],d:[0,.25,1],w:1}}}else o.cp={w:1,tilt:.04,hold:{a:null,b:[.2,1.05,.12],d:[0,1,.08],w:.8}}}
-  else{const c=HM.hold(m.hd,dt,{ready:m.run<.4,sp:m.run*3.6,ph:o.b.ph});if(m.merc==='shield'){if(c.hold)c.hold.a=null;c.ax=[-.9,c.ax?.[1]??0]}o.cp=c}
+  else{const c=HM.hold(m.hd,dt,{ready:m.run<.4,sp:m.run*3.6,ph:o.b.ph});if(m.merc==='shield'&&c.hold)c.hold.a=[-.24,1.16,.3];o.cp=c}
   foeAnim(o,dt,{});
   if(m.merc==='spear'){if(!m.thr||m.thr.t<.52){const a=palmAt(o,BONE.HAR,v);m.W.visible=true;m.W.position.copy(a);if(m.thr){m.W.quaternion.setFromUnitVectors(V(0,1,0),V(sin(m.ry),.3,cos(m.ry)).normalize());m.W.position.addScaledVector(V(sin(m.ry),.3,cos(m.ry)).normalize(),-.75)}else{m.W.rotation.set(.12,m.ry,0);m.W.position.y-=.62}}else m.W.visible=false}
-  else HM.place(m.W,m.hd,p,m.ry,o.g.scale.x,palmAt(o,BONE.HAR,v));
+  else{const a=palmAt(o,BONE.HAR,v);HM.place(m.W,m.hd,p,m.ry,o.g.scale.x,a);if(m.merc==='shield'){w.set(0,1,0).applyQuaternion(m.W.quaternion);m.W.position.copy(a).addScaledVector(w,-.09)}}
   if(m.Sh){const a=palmAt(o,BONE.HAL,w),b=(m.sb=max(0,(m.sb||0)-dt))>0?sin(m.sb/.35*PI):0;m.Sh.position.copy(a).add(V(sin(m.ry)*(.1+.35*b),0,cos(m.ry)*(.1+.35*b)));m.Sh.rotation.set(0,m.ry,0)}}
  function step(dt){flyStep(dt);for(let i=troops.length-1;i>=0;i--){const m=troops[i];if(!m.merc)continue;
    if(m.hp<=0){m.fall+=dt;if(!m.dead_){m.dead_=1;if(m.W)m.W.visible=m.merc!=='spear';if(m.hd)m.hd.b=null}slump(m.o,m.fall);foeAnim(m.o,dt,{});if(m.Sh){m.Sh.position.y=max(X.gy(m.x,m.z)+.05,m.Sh.position.y-dt*2)}if(m.fall>7){scene.remove(m.o.g);if(m.W)scene.remove(m.W);if(m.Sh)scene.remove(m.Sh);troops.splice(i,1)}continue}
    if(!X.S.active)m.hp=min(m.max,m.hp+m.max*.05*dt);
    if(m.merc==='axe')axe(m,dt);else if(m.merc==='shield')shield(m,dt);else spear(m,dt);pose(m,dt)}}
  function clear(){for(let i=troops.length-1;i>=0;i--){const m=troops[i];if(!m.merc)continue;scene.remove(m.o.g);if(m.W)scene.remove(m.W);if(m.Sh)scene.remove(m.Sh);troops.splice(i,1)}for(const q of fly)scene.remove(q.J);fly=[]}
- return{hire,step,clear,cost,count,max:MAXM}}
+ const bodies=()=>{const L=[];for(const m of troops)if(m.merc)L.push(m.o);return L};
+ return{hire,step,clear,cost,count,bodies,any:()=>troops.some(m=>m.merc),max:MAXM}}

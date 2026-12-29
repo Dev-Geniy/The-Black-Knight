@@ -92,6 +92,8 @@ const GR={},RUN={st:2.15,cr:.05,ln:.3,arm:.85,lift:.27,roll:.03,up:-.12,duty:.38
 const LIVE=new Set(['folk','folkw']);
 // the named people: a man, a woman, a child and an old one do not walk alike
 for(const [l,g] of[['eirik ulf eyvind kari brand hakon gunnar bjorn geir sven orm','folk'],['asne ingrid signe astrid ranveig oddny','folkw'],['liv solveig arne',{st:.8,cr:0,ln:.07,arm:.5,lift:.13,roll:.05,up:.03}],['torstein velgar',{st:.66,cr:.035,ln:.14,arm:.2,lift:.05,roll:.06,up:-.12}],['tora',{st:.52,cr:.03,ln:.13,arm:.14,lift:.045,roll:.06,up:-.1}]])for(const n of l.split(' ')){const k='p_'+n;LIVE.add(k);LOOK[k]={glow:1,env:.55};GAIT[k]=typeof g==='string'?GAIT[g]:g}
+// the hired women of the castle: a warrior's stride, longer and firmer than a village woman's
+for(const k of['m_axe','m_shield','m_spear']){LIVE.add(k);LOOK[k]={glow:1,env:.6};GAIT[k]={st:.98,cr:.03,ln:.07,arm:.32,lift:.1,roll:.045,up:.02}}
 let hOf=flat;export const groundIs=f=>hOf=f;
 // ---- the working body: turns of the bones here, then all of them are carried over in one go
 const Q=Array.from({length:NB},()=>[0,0,0,1]),QW=Array.from({length:NB},()=>[0,0,0,1]),PW=Array.from({length:NB},()=>[0,0,0]),SETQ=new Array(NB).fill(null),SETP=new Array(NB).fill(null),RT={y:0,x:0,z:0,sx:1,sy:1};
