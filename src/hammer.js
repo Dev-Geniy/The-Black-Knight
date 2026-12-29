@@ -27,6 +27,8 @@ export const BLOWS={
 const mix=(a,b,k)=>{const o={};for(const q in b){const x=a[q]??0,y=b[q];o[q]=Array.isArray(y)?y.map((v,i)=>lp(x[i],v,k)):typeof y==='number'?lp(x,y,k):y}return o};
 const EASE={in:k=>k*k*(.6+.4*k),out:k=>1-(1-k)*(1-k),sm,lin:k=>k};
 export function at(blow,u){const L=BLOWS[blow].k;let i=1;while(i<L.length-1&&u>L[i][0])i++;const a=L[i-1],b=L[i],k=cl((u-a[0])/(b[0]-a[0]));return mix(a[1],b[1],EASE[b[2]||'sm'](k))}
+// the plane a slanting blow really goes through: its normal, worked out once from where the head is just before it lands. The edge of an axe has to lead, not its butt
+const normal=n=>{const b=BLOWS[n];if(b.n3)return b.n3;const hd=u=>{const p=at(n,u),d=N3(p.D);return[0,1,2].map(i=>p.B[i]+d[i]*LEN*(1-p.s))},p=hd(b.hit-.05),q=hd(b.hit),v=N3(q.map((x,i)=>x-p[i])),d=N3(at(n,b.hit).D);return b.n3=N3([d[1]*v[2]-d[2]*v[1],d[2]*v[0]-d[0]*v[2],d[0]*v[1]-d[1]*v[0]])};
 // ---- the state of the hammer in someone's hands
 export function makeHammer(){return{w:0,b:null,P:null,sh:0,ring:0}}
 // h: state, dt, o: {ready 0..1: he means to use it, sp: how fast he walks, ph: phase of the step}. Gives a pose for foes.js
@@ -53,7 +55,7 @@ export function hammerMesh(){const g=new THREE.Group(),wood=new THREE.MeshStanda
 const X=new THREE.Vector3(),Y=new THREE.Vector3(),Zv=new THREE.Vector3(),M4=new THREE.Matrix4();
 // puts the thing where the hands hold it. p, yaw, s: the body in the world
 export function place(m,h,p,yaw,s=1,hand=null){if(!h.D)return;const c=cos(yaw),n=sin(yaw),W=(o,v)=>o.set(v[0]*c+v[2]*n,v[1],-v[0]*n+v[2]*c);W(Y,h.D);// the face looks where the blow goes: in the plane of the swing
- const bl=h.b&&BLOWS[h.b.n],pl=bl&&bl.N==='y'?1:0;h.pl=(h.pl||0)+(pl-(h.pl||0))*.25;W(X,[1-h.pl,h.pl*(bl&&bl.flip?-1:1),0]);Zv.crossVectors(X,Y).normalize();X.crossVectors(Y,Zv).normalize();M4.makeBasis(X,Y,Zv);m.quaternion.setFromRotationMatrix(M4);m.scale.setScalar(s);
+ const bl=h.b&&BLOWS[h.b.n],pl=bl&&bl.N==='y'?1:0;h.pl=(h.pl||0)+(pl-(h.pl||0))*.25;if(pl)h.nn=normal(h.b.n);const nn=h.nn||[0,-1,0],kp=h.pl;W(X,[1-kp+nn[0]*kp,nn[1]*kp,nn[2]*kp]);Zv.crossVectors(X,Y).normalize();X.crossVectors(Y,Zv).normalize();M4.makeBasis(X,Y,Zv);m.quaternion.setFromRotationMatrix(M4);m.scale.setScalar(s);
  // it hangs in the right palm: hand is where that palm really is now
  if(hand)m.position.copy(hand).addScaledVector(Y,-LEN*h.P.s*s);else{W(Zv,h.B);m.position.set(p.x+Zv.x*s,p.y+Zv.y*s,p.z+Zv.z*s)}}
 export const headAt=(m,o)=>m.localToWorld(o.set(0,LEN-.055,.15));

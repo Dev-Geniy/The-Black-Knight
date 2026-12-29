@@ -9,7 +9,7 @@ let hg,O,D,P,SL;export let INFO;
 async function raw(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())}
 const mirror=(a,n)=>{for(let j=0;j<n;j++){const o=j*n;for(let i=1,k=n-1;i<k;i++,k--){const t=a[o+i];a[o+i]=a[o+k];a[o+k]=t}}};
 // ---- light and air, shared by everything on the island
-export const U={uSun:{value:V(.4,.6,.5)},uSunC:{value:new THREE.Color()},uHor:{value:new THREE.Color()},uZen:{value:new THREE.Color()},uGlow:{value:new THREE.Color()},uNight:{value:0},uT:{value:0},uFog:{value:1/1700},uMoon:{value:V(0,1,0)},uKing:{value:V(0,0,0)},uEye:{value:V(0,0,0)},uWind:{value:1},
+export const U={uSun:{value:V(.4,.6,.5)},uSunC:{value:new THREE.Color()},uHor:{value:new THREE.Color()},uZen:{value:new THREE.Color()},uGlow:{value:new THREE.Color()},uNight:{value:0},uT:{value:0},uFog:{value:1/1700},uMoon:{value:V(0,1,0)},uKing:{value:V(0,0,0)},/* burnt strips (scorch.js): from, to; how much of the grass is gone */uBurn:{value:[0,1,2,3].map(()=>new THREE.Vector4())},uBurnK:{value:new THREE.Vector4()},uEye:{value:V(0,0,0)},uWind:{value:1},
   tA:{value:null},tN:{value:null},tO1:{value:null},tO2:{value:null},tG:{value:null},tH:{value:null},tW:{value:null},tL:{value:null},tB:{value:null}};
 export const AIR=`uniform vec3 uSun,uSunC,uHor,uZen,uGlow;uniform float uT,uFog,uNight;
 vec3 skyc(vec3 d){float h=max(d.y,0.),s=max(dot(d,uSun),0.);vec3 c=mix(uZen,uHor,pow(1.-h,4.2));return c+uGlow*(pow(s,5.)*.34*pow(1.-h,2.)+pow(s,40.)*.4);}
