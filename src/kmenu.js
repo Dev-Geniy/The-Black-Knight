@@ -55,8 +55,10 @@ const CSS=`
 .km kbd{display:inline-block;min-width:34px;padding:3px 9px;font:700 15px/1.3 Philosopher,serif;text-align:center;color:var(--ink);background:var(--bone);border-radius:2px;box-shadow:0 2px 0 #8d8470}
 .km #netbox{padding:0 14px;width:auto}.km #netbox label{display:block;margin:0 0 14px;color:var(--mut);font-size:16px}.km #netbox input{display:block;width:100%;max-width:340px!important;margin:5px 0 0!important;padding:11px 12px;font:400 18px Philosopher,serif;color:var(--bone);background:#0a0b0e;border:1px solid var(--line);border-radius:0;user-select:text;-webkit-user-select:text}
 .km #men p{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;font-size:19px}.km .hues button{width:42px;height:42px;border:2px solid #000!important;border-radius:50%!important}.km .hues button.sel{box-shadow:0 0 0 3px var(--bone)!important}
+/* the bars and the words of a scene step aside too: the scene waits behind the menu */
+body.kmon>#cinebars{visibility:hidden}
 body.kmon.inmenu #start>div{visibility:hidden!important}
-body.cine>#pause.km:not(#_):not(#_){opacity:1!important;pointer-events:auto!important}
+body.cine>#pause.km.km:not(#_):not(#_):not(#_){opacity:1!important;pointer-events:auto!important}
 body.nosubs #sub,body.notips #isletip{display:none!important}
 /* nothing but the picture stands behind the banner */
 body.kmon>:is(#hud,#mini,#top,#next,#boss,#combo,#msg,#banner,#toast,#cross,#ammo,#quest,#tut,#gps,#hint,#panel,#islehud,#isleact,#isletip,#islebig,#adv,#sub,#buffs,#team,#tags,#feed,#modes,#pick,#mark,#pops,#finmk,#filmskip,#epilog,.zone,.round){visibility:hidden!important}
