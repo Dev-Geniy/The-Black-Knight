@@ -1,5 +1,5 @@
 // ===== the palisade that fourteen people raised in Solvik: sharpened trunks, a walk along the top, a gate that hangs on one rope
-import * as THREE from 'three';import {thru} from './thru.js';
+import * as THREE from 'three';import {thru} from './thru.js';import {WALLS} from './gps.js';
 import {Kit,B,C,K,T,planar,woodTex,woodB} from './world.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),{sin,cos,PI,hypot,max}=Math;
 let wm=null;const wood=()=>wm||(wm=thru(new THREE.MeshStandardMaterial({vertexColors:true,map:woodTex,normalMap:woodB,roughness:.95,envMapIntensity:.3})));
@@ -10,7 +10,7 @@ export function palisade(P,H,o={}){const h=o.h||3.4,side=o.side||1,k=new Kit();l
   for(let i=0;i<n;i++){const t=(i+.5)/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,r=.165+rn()*.035,hh=h+(rn()-.5)*.4,y=H(x,z)-.35,c=TONE[rn()*4|0],l=[(rn()-.5)*.05,rn()*6,(rn()-.5)*.05];k.a(C(r*.94,r*1.06,hh,9),c,[x,y+hh/2,z],l);k.a(K(r*.95,.5,9),0xc9a374,[x+l[2]*-hh*.5,y+hh+.24,z+l[0]*hh*.5],l)}
   const mx=(x0+x1)/2,mz=(z0+z1)/2,y=H(mx,mz),pit=Math.atan2(H(x1,z1)-H(x0,z0),L);for(const [d,yy,w] of[[.27,.9,.1],[.27,h-1.0,.1]])k.a(C(w,w,L+.2,8),0x6a4c30,[mx+nx*d,y+yy,mz+nz*d],[PI/2,0,-a]);
   if(o.walk!==0){for(let j=-1;j<=1;j++)k.a(B(.34,.07,L+.05),TONE[(q+j+4)%4],[mx+nx*(.62+j*.36+.1),y+h-1.35,mz+nz*(.62+j*.36+.1)],[0,a,0]);for(const t of[.08,.92]){const x=x0+(x1-x0)*t+nx*1.1,z=z0+(z1-z0)*t+nz*1.1,yy=H(x,z);k.a(C(.08,.09,h-1.2,7),0x6a4c30,[x,yy+(h-1.4)/2,z])}}}
- const m=new THREE.Mesh(planar(k.geo(),.7),wood());m.castShadow=m.receiveShadow=true;return m}
+ const m=new THREE.Mesh(planar(k.geo(),.7),wood());m.castShadow=m.receiveShadow=true;m.userData.line=P;WALLS.add(m);return m}
 // two leaves on posts, a beam across, a rope over the beam to a net of stones
 export function gate(w=4.4,h=3.7){const g=new THREE.Group(),k=new Kit();for(const q of[-1,1]){k.a(C(.26,.3,h+1.5,10),0x6e4f32,[q*(w/2+.2),(h+1.5)/2-.3,0]);k.a(K(.27,.5,10),0xc9a374,[q*(w/2+.2),h+1.42,0]);k.a(C(.09,.09,2.6,7),0x6e4f32,[q*(w/2+.2),1.0,-1.0],[-.72,0,0])}k.a(C(.17,.17,w+1.5,9),0x7c5a38,[0,h+.55,0],[0,0,PI/2]);const f=new THREE.Mesh(planar(k.geo(),.7),wood());f.castShadow=f.receiveShadow=true;g.add(f);
  const leaves=[-1,1].map(q=>{const L=new THREE.Group(),n=6,kk=new Kit();for(let i=0;i<n;i++){const r=w/2/n/2;kk.a(C(r*.96,r*1.02,h-.15+(i%2)*.12,8),TONE[(i+1+(q>0?2:0))%4],[-q*(i+.5)*w/2/n,h/2,0]).a(K(r*.95,.32,8),0xc9a374,[-q*(i+.5)*w/2/n,h+.1+(i%2)*.06,0])}for(const y of[.7,h-.7])kk.a(B(w/2-.05,.2,.12),0x5a4028,[-q*w/4,y,-.2]);kk.a(B(.14,h*.92,.1),0x5a4028,[-q*w/4,h/2,-.22],[0,0,q*.62]);const m=new THREE.Mesh(planar(kk.geo(),.7),wood());m.castShadow=m.receiveShadow=true;L.add(m);L.position.set(q*w/2,0,0);g.add(L);return L});
