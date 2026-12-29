@@ -87,7 +87,7 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
     const near=foes().filter(z=>hypot(z.g.position.x-m.x,z.g.position.z-m.z)<2.7);if(m.bash<=0&&near.length){m.bash=7;m.sb=.35;const p=V(m.x+sin(m.ry)*.8,X.gy(m.x,m.z)+1.1,m.z+cos(m.ry)*.8);for(const z of near){if(z.type!=='boss')z.stun=max(z.stun||0,1.3);const e=z.g.position,dd=hypot(e.x-m.x,e.z-m.z)||1;e.x+=(e.x-m.x)/dd*.9;e.z+=(e.z-m.z)/dd*.9;X.damage(z,X.dmg()*1.2)}
      // the blow of the shield calls them onto her: for a while they want nobody else
      for(const z of foes()){const e=z.g.position;if(hypot(e.x-m.x,e.z-m.z)<7.5){z.tb=m;z.tt=performance.now()+6000}}X.burst(p,0xffe0a0,24,4,.45);X.sfx('gate',.3,1.6,.1);X.shake(.15)}
-    else if(m.cd<=0&&!m.hd.b){const D0=X.dmg(),fin=f.hp<D0*2;if(fin){m.sb=.35;if(f.type!=='boss')f.stun=max(f.stun||0,.8)}const B=HM.strike(m.hd,fin?'over':['side','back'][m.ki=(m.ki+1)%2]);m.cd=B.T+.25;m.hit={t:B.T*B.hit,f,n:D0*(fin?2.6:1.6),fin}}}}
+    else if(m.cd<=0&&!m.hd.b){const D0=X.dmg(),fin=f.hp<D0*2;if(fin){m.sb=.35;if(f.type!=='boss')f.stun=max(f.stun||0,.8)}const B=HM.strike(m.hd,fin?'over':['side','back','chop'][m.ki=(m.ki+1)%3]);m.cd=B.T+.25;m.hit={t:B.T*B.hit,f,n:D0*(fin?2.6:1.6),fin}}}}
   else{const [x,z]=post(m);if(go(m,x,z,2.6,dt)<.3)face(m,...X.toW(m.side,m.off,40+X.YO),dt,3)}
   if(m.hit&&(m.hit.t-=dt)<=0){const h=m.hit;m.hit=null;const p=V(m.x+sin(m.ry)*1,X.gy(m.x,m.z)+1.1,m.z+cos(m.ry)*1);if(hurtAround(m,1.9,.35,h.n,h.f)){spark(p,0xfff0c0,h.fin?20:8);X.sfx('sword',.3,h.fin?.8:1.2,.1);if(h.fin)X.burst(p,0xa00808,16,4,.5)}}}
  // Randi: throw from afar; draw the next spear from the back; stab one who comes close, or step away; when no spear is left, the axe;
@@ -99,7 +99,7 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   if(m.stab){const T=m.stab;T.t+=dt;if(!T.f.dead)face(m,T.f.g.position.x,T.f.g.position.z,dt,12);if(T.t>=.27&&!T.done){T.done=1;const p=V(m.x+sin(m.ry)*1.5,X.gy(m.x,m.z)+1.1,m.z+cos(m.ry)*1.5);if(hurtAround(m,2.3,.55,T.n,T.f)){spark(p,0xffd080,9);X.sfx('hit',.3,1.2,.1)}else X.sfx('swish',.22,1.3,.1)}if(T.t>.5){m.stab=null;m.cd=.35}return}
   if(m.leap){const T=m.leap;T.t+=dt;if(!T.f.dead&&T.t<.4){const q=T.f.g.position;face(m,q.x,q.z,dt,12);const d=hypot(q.x-m.x,q.z-m.z);if(d>1.1&&T.t>.15){const k=min(d-1.1,dt*5.5);m.x+=(q.x-m.x)/d*k;m.z+=(q.z-m.z)/d*k}}
    if(T.t>=.6&&!T.done){T.done=1;const p=V(m.x+sin(m.ry)*1.1,X.gy(m.x,m.z)+.4,m.z+cos(m.ry)*1.1);if(!T.f.dead)X.damage(T.f,T.n);hurtAround(m,1.6,.3,T.n*.3,null);X.burst(p,0xa00808,22,4.5,.6);spark(p,0xff4020,20);X.sfx('hit',.4,.6,.1);X.shake(.22)}if(T.t>.95){m.leap=null;m.cd=.5}return}
-  if(m.thr){const T=m.thr;T.t+=dt;if(!T.f.dead)face(m,T.f.g.position.x,T.f.g.position.z,dt,12);if(T.t>=.52&&!T.out){T.out=1;m.inHand=false;const D0=X.dmg(),fin=T.f.hp<D0*3.4;throwAt(m,T.f,D0*(fin?4.6:3.4),fin);X.sfx('swish',.32,1.1,.1)}if(T.t>.85){m.thr=null;m.cd=.55;if(!m.inHand&&m.back>0)m.draw={t:0};else if(!m.inHand){m.arm='axe';m.W=m.Ax}}return}
+  if(m.thr){const T=m.thr;T.t+=dt;if(!T.f.dead)face(m,T.f.g.position.x,T.f.g.position.z,dt,12);if(T.t>=T.R&&!T.out){T.out=1;m.inHand=false;const D0=X.dmg(),fin=T.f.hp<D0*3.4;throwAt(m,T.f,D0*(fin?4.6:3.4)*(T.k==='jump'?1.15:1),fin);X.sfx('swish',.32,T.k==='low'?1.3:1.05,.1)}if(T.t>T.R+.33){m.thr=null;m.cd=.55;if(!m.inHand&&m.back>0)m.draw={t:0};else if(!m.inHand){m.arm='axe';m.W=m.Ax}}return}
   // no spear left: the little axe, face to face
   if(m.arm==='axe'){const f=prey(m,8);if(f){const q=f.g.position,d=hypot(q.x-m.x,q.z-m.z);if(d>1.45&&!m.hd.b)go(m,q.x,q.z,4.2,dt);else{face(m,q.x,q.z,dt);m.run+=(0-m.run)*min(1,dt*8);if(m.cd<=0&&!m.hd.b){const D0=X.dmg(),fin=f.hp<D0*3;const B=HM.strike(m.hd,fin?'over':['side','chop'][m.ki=(m.ki+1)%2]);m.cd=B.T+.3;m.hit={t:B.T*B.hit,f,n:D0*(fin?3.4:2.2),fin}}}}
    if(m.hit&&(m.hit.t-=dt)<=0){const h=m.hit;m.hit=null;const p=V(m.x+sin(m.ry)*1,X.gy(m.x,m.z)+1.1,m.z+cos(m.ry)*1);if(hurtAround(m,1.9,.3,h.n,h.f)){spark(p,0xff6040,h.fin?20:8);X.sfx('hit',.3,h.fin?.7:1,.1)}else X.sfx('swish',.2,1.1,.1)}
@@ -110,7 +110,7 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
    if(close.hp<D0*2.8&&m.cd<=0){m.leap={t:0,f:close,n:D0*5};return}
    if(dd<1.8||hypot(m.x-px,m.z-pz)>6.5){face(m,q.x,q.z,dt);m.run+=(0-m.run)*min(1,dt*8);if(m.cd<=0)m.stab={t:0,f:close,n:D0*2.2};return}
    const dx=m.x-q.x,dz=m.z-q.z,d=dd||1,tx=m.x+dx/d*3,tz=m.z+dz/d*3;go(m,hypot(tx-px,tz-pz)<7?tx:px,hypot(tx-px,tz-pz)<7?tz:pz,4.4,dt);return}
-  const f=prey(m,15);if(f){const q=f.g.position,d=hypot(q.x-m.x,q.z-m.z);if(d>15)go(m,q.x,q.z,3.4,dt);else{face(m,q.x,q.z,dt);m.run+=(0-m.run)*min(1,dt*8);if(m.cd<=0)m.thr={t:0,f}}}
+  const f=prey(m,15);if(f){const q=f.g.position,d=hypot(q.x-m.x,q.z-m.z);if(d>15)go(m,q.x,q.z,3.4,dt);else{face(m,q.x,q.z,dt);m.run+=(0-m.run)*min(1,dt*8);if(m.cd<=0){const D0=X.dmg(),k=f.hp<D0*3.4||(m.tk=(m.tk||0)+1)%4===3?'jump':m.tk%3===1?'low':'over';m.thr={t:0,f,k,R:k==='jump'?.6:k==='low'?.4:.52}}}}
   else if(!gather(m,dt)){const [x,z]=post(m);if(go(m,x,z,3,dt)<.3)face(m,...X.toW(m.side,m.off,40+X.YO),dt,3)}}
  // the spears that fell near her ground: she walks to the nearest and stoops for it
  function gather(m,dt){if(m.back>=2&&m.inHand)return false;if(nearFoe(m,7))return false;const [px,pz]=post(m);let b=null,bd=1e9;for(const L of lost){if(hypot(L.x-px,L.z-pz)>16)continue;const d=hypot(L.x-m.x,L.z-m.z);if(d<bd){bd=d;b=L}}if(!b)return false;if(go(m,b.x,b.z,3.6,dt)<.75){face(m,b.x,b.z,dt);m.pick={t:0,L:b}}return true}
@@ -124,8 +124,9 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
  // shoulder back and lifts the spear over it, the left arm points at the foe, then the trunk turns through, the left foot steps and the arm whips
  // forward. The stab: pull back, then drive with a step. The leap: down into a crouch, up with the spear overhead, point down
  function randi(m,dt){const run=m.run,T=m.thr,S_=m.stab,L=m.leap,D=m.draw,P=m.pick,sm=x=>x*x*(3-2*x);
-  if(T){const k=sm(cl(T.t/.5)),r=T.t>.5?sm(cl((T.t-.5)/.16)):0,e=T.t>.66?cl((T.t-.66)/.2):0;
-   return{w:1,tilt:-.1*k+.34*r-.12*e,ty:.55*k-.95*r+.3*e,tz:-.05*k,hx:.05,step:r*(1-.4*e),soft:1,hold:{a:[-.26+.1*r,1.38+.06*k-.2*r,.5-.2*r],b:[.2-.06*r,1.6+.1*k-.12*r,-.08-.26*k+.8*r],d:[0,.22+.1*k-.3*r,1],w:1}}}
+  // three ways of throwing: over the shoulder; low from the side, quick, crouched; a leap with the throw at the top of it, for the strongest one
+  if(T){const u=T.t*.52/T.R,k=sm(cl(u/.5)),r=u>.5?sm(cl((u-.5)/.16)):0,e=u>.66?cl((u-.66)/.2):0,lo=T.k==='low'?1:0,jp=T.k==='jump'?1:0;
+   return{w:1,y:-.14*lo*(k-e*.5)+.0,tilt:-.1*k+.34*r-.12*e+.1*lo*k+.08*jp*r,ty:(.55*k-.95*r+.3*e)*(1+.35*lo),tz:-.05*k-.08*lo*k,hx:.05,step:r*(1-.4*e)*(jp?.4:1),soft:1,lift:jp?[1,.12*k*(1-e),-.08]:undefined,hold:{a:[-.26+.1*r,1.38+.06*k-.2*r-.15*lo,.5-.2*r],b:[.2-.06*r+.16*lo*(1-r),1.6+.1*k-.12*r-.38*lo,-.08-.26*k+.8*r],d:[0,.22+.1*k-.3*r-.2*lo,1],w:1}}}
   if(S_){const k=S_.t<.2?sm(S_.t/.2):1,r=S_.t>.2?sm(cl((S_.t-.2)/.1)):0,e=S_.t>.33?cl((S_.t-.33)/.17):0;
    return{w:1,tilt:.08+.22*r-.15*e,ty:.35*k-.55*r+.2*e,step:r*(1-.5*e),hold:{a:[-.05,1.1+.02*r,.22+.45*r-.2*e],b:[.18,1.08,-.18*k+.58*r-.2*e],d:[0,.04,1],w:1}}}
   if(L){const t=L.t,c=t<.18?sm(t/.18):t<.4?1-sm((t-.18)/.22):t>.6?cl((t-.6)/.15)*(1-cl((t-.8)/.15)):0,up=t>.6?1-sm(cl((t-.6)/.08)):sm(cl((t-.18)/.25)),dn=t>.6?1:0;
@@ -142,7 +143,7 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
  function randiGear(m,o,p){const sc=o.g.scale.x,dead=m.hp<=0;q0.identity();
   if(m.arm==='axe'){m.Sp.visible=false;const a=palmAt(o,BONE.HAR,v);m.Ax.visible=!dead;m.Ax.scale.setScalar(1);HM.place(m.Ax,m.hd,p,m.ry,sc,a)}
   else{m.Sp.visible=m.inHand&&!dead;if(m.Sp.visible){const a=palmAt(o,BONE.HAR,v),T=m.thr,run=m.run;
-    if(T&&T.t<.52)w.set(sin(m.ry),.25,cos(m.ry));else if(m.stab)w.set(sin(m.ry),.05,cos(m.ry));else if(m.leap)w.set(sin(m.ry)*.45,-.9,cos(m.ry)*.45);else if(m.rest&&m.cp0&&m.cp0.hold&&m.cp0.hold.d){const d=m.cp0.hold.d,c=cos(m.ry),n=sin(m.ry);w.set(d[0]*c+d[2]*n,d[1],-d[0]*n+d[2]*c)}else{const f=run>.55?1:run>.08?.35:.04;w.set(sin(m.ry)*f,run>.55?.15:1,cos(m.ry)*f)}
+    if(T&&T.t<T.R)w.set(sin(m.ry),.25,cos(m.ry));else if(m.stab)w.set(sin(m.ry),.05,cos(m.ry));else if(m.leap)w.set(sin(m.ry)*.45,-.9,cos(m.ry)*.45);else if(m.rest&&m.cp0&&m.cp0.hold&&m.cp0.hold.d){const d=m.cp0.hold.d,c=cos(m.ry),n=sin(m.ry);w.set(d[0]*c+d[2]*n,d[1],-d[0]*n+d[2]*c)}else{const f=run>.55?1:run>.08?.35:.04;w.set(sin(m.ry)*f,run>.55?.15:1,cos(m.ry)*f)}
     q0.setFromUnitVectors(Y,w.normalize());if(m.spOk)m.Sp.quaternion.slerp(q0,min(1,(1/60)*(m.thr||m.stab||m.leap?22:12)*60*(m.dt||1/60)));else{m.Sp.quaternion.copy(q0);m.spOk=1}m.Sp.position.copy(a);m.Sp.scale.setScalar(sc)}else m.spOk=0
    // the axe hangs from the left hand, its head down
    const b=palmAt(o,BONE.HAL,V());m.Ax.visible=!dead;m.Ax.quaternion.setFromAxisAngle(V(1,0,0),PI);q0.setFromAxisAngle(Y,m.ry);m.Ax.quaternion.premultiply(q0);m.Ax.position.copy(b).add(V(0,.1*sc,0));m.Ax.scale.setScalar(sc*.8)}
@@ -187,6 +188,7 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   if(!busy){c.tilt=(c.tilt||0)+.014*sin(t*1.55)*still;c.tz=(c.tz||0)+.03*sin(t*.42)*still;c.hx=(c.hx||0)+.03*sin(t*.31+1)*still}c.tz=(c.tz||0)-cl(m.yr*.035*m.run,-.12,.12);return c}
  function pose(m,dt){const o=m.o,p=o.g.position;p.set(m.x,X.gy(m.x,m.z),m.z);o.g.rotation.y=m.ry;o.b.ph=(o.b.ph||0)+dt*m.run*1.6;
   if(m.merc==='axe'&&m.hd.b&&m.hd.b.n==='over'&&m.hit&&m.hit.fin){const u=m.hd.b.u;if(u>.25&&u<.7)p.y+=.4*sin((u-.25)/.45*PI)}
+  if(m.thr&&m.thr.k==='jump'){const T=m.thr,a=T.R*.55,b=T.R+.18;if(T.t>a&&T.t<b)p.y+=.42*sin((T.t-a)/(b-a)*PI)}
   if(m.leap){const t=m.leap.t;if(t>.18&&t<.62)p.y+=.55*sin((t-.18)/.44*PI)}
   m.rest=atRest(m);
   if(m.merc==='spear'&&m.arm!=='axe'){const c=randi(m,dt);m.cp0=c;o.cp=ease(m,life(m,c,dt),dt,m.thr||m.stab||m.leap?18:m.rest?5:9)}
