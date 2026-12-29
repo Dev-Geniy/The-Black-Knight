@@ -228,10 +228,17 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   const L=c.lift||[0,0,0];P.lf=P.lf||[0,0,0];for(const i of[1,2])P.lf[i]+=(L[i]-P.lf[i])*a;o.lift=[L[0],P.lf[1],P.lf[2]];
   if(c.hold){const h={...c.hold};for(const n of['a','b','d']){const T=c.hold[n];if(!T){P[n]=null;continue}const q=P[n]||(P[n]=T.slice());for(let i=0;i<3;i++)q[i]+=(T[i]-q[i])*a;h[n]=q.slice()}P.hw=(P.hw??h.w??1)+((h.w??1)-(P.hw??1))*a;h.w=P.hw;o.hold=h}return o}
  // alive at rest: the breath lifts the chest, the weight drifts from foot to foot; in a turn the body leans into it
+ const GUARD={axe:{f:1.5,a:.018,d:.04,t:.06,e:.03},shield:{f:2.3,a:.012,d:.05,t:.08,e:.018},spear:{f:2.7,a:.02,d:.03,t:.04,e:.022}};
  function blendCp(c,p,k){if(!c||!p)return c;const o={...c};for(const n of NUM){if(typeof c[n]==='number'||typeof p[n]==='number')o[n]=(c[n]||0)+((p[n]||0)-(c[n]||0))*k}
   if(c.hold&&p.hold){const h={...c.hold};for(const n of['a','b','d']){const A=c.hold[n],B=p.hold[n];if(A&&B)h[n]=A.map((x,i)=>x+(B[i]-x)*k)}o.hold=h}return o}
  function life(m,c,dt){const t=performance.now()/1000+(m.off||0)*3.1,still=1-cl(m.run*4),busy=m.thr||m.stab||m.leap||m.draw||m.pick||m.hd&&m.hd.b;const dy=wrap(m.ry-(m.pry??m.ry))/max(dt,1e-3);m.pry=m.ry;m.yr=(m.yr||0)+(dy-(m.yr||0))*min(1,dt*6);
-  if(!busy){c.tilt=(c.tilt||0)+.014*sin(t*1.55)*still;c.tz=(c.tz||0)+(.045*sin(t*.42)+.015*sin(t*1.1+2))*still;c.hx=(c.hx||0)+(.03*sin(t*.31+1)+.02*sin(t*.73))*still;c.ty=(c.ty||0)+.04*sin(t*.27+.5)*still}c.tz=(c.tz||0)-cl(m.yr*.035*m.run,-.12,.12);return c}
+  if(!busy){c.tilt=(c.tilt||0)+.014*sin(t*1.55)*still;c.tz=(c.tz||0)+(.045*sin(t*.42)+.015*sin(t*1.1+2))*still;c.hx=(c.hx||0)+(.03*sin(t*.31+1)+.02*sin(t*.73))*still;c.ty=(c.ty||0)+.04*sin(t*.27+.5)*still}c.tz=(c.tz||0)-cl(m.yr*.035*m.run,-.12,.12);
+  // between blows, a foe close: she does not stand stiff. Springy knees, the weight shifting, the blade never quite still, and after a few blows the breath comes hard
+  // (each in her own way: Sigrun slow and heavy with the axe head drawing a small figure of eight, Hild short and tight behind the shield, Randi light on her toes)
+  const b_=!!busy;if(b_&&!m.wb)m.fat=min(1,(m.fat||0)+.2);m.wb=b_;m.fat=max(0,(m.fat||0)-dt*.05);const F=m.fat;
+  if(!busy&&!m.rest&&m.hp>0&&m.run<.3&&nearFoe(m,6.5)){const G_=GUARD[m.merc]||GUARD.axe,k=m.gk=min(1,(m.gk||0)+dt*3),w_=t*G_.f*PI*2;
+   c.y=(c.y||0)+(-G_.d+G_.a*sin(w_))*k;c.tz=(c.tz||0)+.05*sin(t*.7+m.off)*k;c.hx=(c.hx||0)+(.03*sin(t*1.3)-.04)*k;c.tilt=(c.tilt||0)+(G_.t+.025*F*sin(t*2.8))*k;c.jaw=max(c.jaw||0,(.06+.22*F*abs(sin(t*2.8)))*k);
+   if(c.hold&&c.hold.b){const h={...c.hold},m8=G_.e;h.b=[c.hold.b[0]+m8*sin(t*1.6)*k,c.hold.b[1]+m8*.8*sin(t*3.2)*k+G_.a*.5*sin(w_)*k,c.hold.b[2]+m8*.6*cos(t*1.6)*k];if(c.hold.d)h.d=[c.hold.d[0]+.06*sin(t*1.1)*k,c.hold.d[1],c.hold.d[2]];c.hold=h}}else m.gk=max(0,(m.gk||0)-dt*3);return c}
  function pose(m,dt){const o=m.o,p=o.g.position;p.set(m.x,X.gy(m.x,m.z),m.z);o.g.rotation.y=m.ry;o.b.ph=(o.b.ph||0)+dt*m.run*1.6;
   if(m.merc==='axe'&&m.hd.b&&m.hd.b.n==='gover'&&m.hit&&m.hit.fin){const u=m.hd.b.u;if(u>.3&&u<.58)p.y+=.36*sin((u-.3)/.28*PI)}
   if(m.thr&&m.thr.k==='jump'){const T=m.thr,a=T.R*.55,b=T.R+.18;if(T.t>a&&T.t<b)p.y+=.42*sin((T.t-a)/(b-a)*PI)}
