@@ -11,7 +11,7 @@ import {flameG,flameM} from './world.js';
 import {trunk as barkTrunk,barkMat} from './rock.js';
 import {goal,noGoal} from './goal.js';
 import {foley} from './foley.js';
-import {makeCast,NAME,SIT} from './cast.js';
+import {makeCast,NAME,SIT} from './cast.js';import {makeWork} from './work.js';
 import {TALKS,WORK,NIGHT,GIVE,PLACE,EVE} from './daytalk.js';import {N as NARR} from './narr.js';import {heed} from './live.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),{sin,cos,atan2,hypot,PI,min,max,abs,floor,round,random}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 // ---- the ring: a gate towards the hills and fifteen lengths of stakes
@@ -86,6 +86,10 @@ export function makeDays(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
  function shoulder(o,m){boneAt(o,BONE.CHE,v);const a=o.g.rotation.y,s=o.g.scale.x;m.position.set(v.x+cos(a)*-.2*s,v.y+.3*s,v.z-sin(a)*-.2*s);m.rotation.set(0,0,0);m.quaternion.setFromEuler(new THREE.Euler(PI/2-.12,a,0,'YXZ'))}
  const giveSpear=k=>{const o=who(k);if(o&&!o.sp_){o.sp_=spearMesh();scene.add(o.sp_)}},giveAxe=k=>{const o=who(k);if(o&&!o.ax){o.ax=k==='ulf'&&st==='night'?HM.hammerMesh():axeMesh();o.hd=HM.makeHammer();scene.add(o.ax)}};
  LIVE().forEach((k,i)=>{const [x,z]=k==='ulf'?P('forge').map((q,j)=>q+(j?1.8:2)):door(HOME[k],1.6+(i%3)*.8,(i%5-2)*.8);add(k,x,z)});giveAxe('ulf');giveAxe('gunnar');for(const k of D.arms)giveSpear(k);
+ // by day those who do not stand guard do their own work in the village: Astrid kneads, Hakon scrapes a hide, Brand splits wood, Kari works the bellows, Tora listens at her door. Nobody wanders about without a cause
+ const BANK=(()=>{const BA=4.97;let r=60;for(;r<150;r+=.5){const [x,z]=loc(sin(BA)*r,cos(BA)*r);if(X.ISL.water(x,z)>H(x,z))break}return(d,o=0)=>loc(sin(BA)*(r+d)+cos(BA)*o,cos(BA)*(r+d)-sin(BA)*o)})();
+ const WK=makeWork({X,g,who,H,loc,bank:BANK,HOME:{bjorn:()=>{const e=PI+.16,p=loc(6.4,41);return[p[0]+sin(e)*6.4+1.8,p[1]+cos(e)*6.4]}}}),JOBOK=new Set(['torstein','hakon','astrid','sven','brand','kari','tora']),DAYST=new Set(['kari','forge','arm','wood','build','gate','folk']);
+ const dayJob=o=>JOBOK.has(o.id)&&DAYST.has(st)&&!dark()&&!fighter(o)&&!o.job&&!o.mourn&&!o.seat&&!o.sit&&!(st==='folk'&&prog.dusk)&&WK.has(o.id);
  // ================= the work of the day
  const F=X.fl;let trees=[],tT=0;
  function findTrees(){trees=[];const cx=floor(c[0]/48+64),cz=floor(c[1]/48+64),dir=WAY[D.d];for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const k=(cx+i)*256+cz+j,a=F().cell(k).t;for(let q=0;q<a.length;q+=8){if(a[q+6]>8)continue;const id=k*128+a[q+7],d=hypot(a[q]-c[0],a[q+2]-c[1]);if(d<29||d>105||F().dead.has(id)||abs(a[q+1]-H(...c))>9)continue;trees.push({id,x:a[q],y:a[q+1],z:a[q+2],q:d+28*abs(wrap(atan2(a[q]-c[0],a[q+2]-c[1])-dir))})}}trees.sort((a,b)=>a.q-b.q)}
@@ -161,13 +165,14 @@ export function makeDays(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
    if(st!=='break'&&CAST.body(o,dt)){mark(o,0);continue}
    if(st==='break')runStep(o,dt);else if(st==='night'){if(o.safe)idle(o,dt);else fight(o,dt)}else if(st==='watch'){if(o.id==='gunnar'){const [x,z]=at(A0+PI+.22,R-3.2);if(dist(o.g.position,x,z)>.7){o.tx=x;o.tz=z;walk(o,dt,1.6)}else o.g.rotation.y+=wrap(A0+PI+.5*sin(T*.4)-o.g.rotation.y)*min(1,dt*2);o.cp=HM.hold(o.hd,dt,{ready:0,sp:o.b.v||0,ph:o.b.ph})}}
    else if(o.job);else if(o.mourn){o.cp=o.mourn>1?{...KN,jaw:CAST.jaw(o),hx:.45+.04*sin(T*.8+o.tx)}:{...KN,kneel:0,w:.7,ax:[-.2,-.2],el:[-.4,-.4],tilt:.1,hx:.34+.04*sin(T*.7+o.tx)};o.g.position.y=H(o.g.position.x,o.g.position.z)}else if(o.id==='ulf'&&(st==='wood'))ulfWork(o,dt);else if(o.seat&&!o.sit&&!o.stood)seatStep(o,dt);else if(o.sit){o.cp={...SIT,jaw:CAST.jaw(o),hx:.06+.05*sin(T*.7+o.tx),tilt:.14+.03*sin(T*.9+o.tz)};o.g.position.y=H(o.g.position.x,o.g.position.z)-.02}else if(eve){o.cp=null;if(o.ax&&o.hd)o.cp=HM.hold(o.hd,dt,{ready:0,sp:0,ph:0})}
-   else{if(o.id==='ulf'&&st==='build'&&!o.spot)o.spot=at(mid(PLAN[D.d][0]),R-4);idle(o,dt);if(o.ax&&o.hd)o.cp=HM.hold(o.hd,dt,{ready:0,sp:o.b.v||0,ph:o.b.ph});else if(o.sp_)o.cp=SPEAR}
-   o.fear=st==='break'&&!fighter(o)?1:0;foeAnim(o,dt,{});tools(o,dt);mark(o,wants(o.id))}
+   else if(dayJob(o)&&WK.step(o,dt,{walk,turn,busy:!!S.talkOn}))o.wk=1;
+   else{WK.hide(o.id);if(o.id==='ulf'&&st==='build'&&!o.spot)o.spot=at(mid(PLAN[D.d][0]),R-4);idle(o,dt);if(o.ax&&o.hd)o.cp=HM.hold(o.hd,dt,{ready:0,sp:o.b.v||0,ph:o.b.ph});else if(o.sp_)o.cp=SPEAR}
+   o.fear=st==='break'&&!fighter(o)?1:0;foeAnim(o,dt,{});if(o.wk){WK.late(o);o.wk=0}tools(o,dt);mark(o,wants(o.id))}
   for(const s of sec)if(s.m){if(s.want!==undefined&&s.y!==s.want)s.y+=(s.want-s.y)*min(1,dt*9);s.jit-=dt;const j=s.jit>0?s.jit*.12:0;s.m.position.set(rnd(-j,j),s.y-(s.up?(1-s.hp)*.45:0),rnd(-j,j))}pileUp()}
  // ---- who still waits for a word today
  const pend=()=>ASK[D.d].filter(k=>!D.met.includes(k)&&who(k)),wants=k=>!dark()&&(st==='folk'||st==='build'||st==='wood')&&pend().includes(k)||st==='arm'&&GIVE[k]&&!D.arms.includes(k);
  // ================= the stages
- function go(n){if(ended)return;D.s=n;const L=STAGES[D.d];if(n>=L.length){D.d++;D.s=0;D.w=floor(D.w);falls=0;return go(0)}st=L[n];t=0;if(prog.bm){scene.remove(prog.bm);S.heavy=0}prog={};target=null;sent=0;rung=0;eve=0;over=0;dn=0;if(carry){scene.remove(carry.m);carry=null;S.heavy=0}if(log_){scene.remove(log_.m);log_=null}if(saw){scene.remove(saw.m);saw=null}for(const o of men){o.job=0;o.sit=0;o.seat=null;o.stood=0;o.cp=null;o.safe=0;o.gone=0;if(o.lg)o.lg.visible=false;o.got=0;o.tr=null;o.spot=HOME[o.id]===undefined?null:door(HOME[o.id],2.2);if(!dark())o.g.visible=true}keep();X.save();if(dark()&&st!=='watch')toBeds();ON[st]();X.quest()}
+ function go(n){if(ended)return;D.s=n;const L=STAGES[D.d];if(n>=L.length){D.d++;D.s=0;D.w=floor(D.w);falls=0;return go(0)}st=L[n];t=0;if(prog.bm){scene.remove(prog.bm);S.heavy=0}prog={};target=null;sent=0;rung=0;eve=0;over=0;dn=0;if(carry){scene.remove(carry.m);carry=null;S.heavy=0}if(log_){scene.remove(log_.m);log_=null}if(saw){scene.remove(saw.m);saw=null}for(const o of men){if(o.ax&&o.id!=='ulf'&&o.id!=='gunnar'&&D.arms.includes(o.id)){o.ax.parent?.remove(o.ax);o.ax=null}o.job=0;o.sit=0;o.seat=null;o.stood=0;o.cp=null;o.safe=0;o.gone=0;if(o.lg)o.lg.visible=false;o.got=0;o.tr=null;o.spot=HOME[o.id]===undefined?null:door(HOME[o.id],2.2);if(!dark())o.g.visible=true}keep();X.save();if(dark()&&st!=='watch')toBeds();ON[st]();X.quest()}
  const next=()=>go(D.s+1);
  const ON={
   dawn(){home();if(D.d===1){/* the grey morning: those who are left stand and kneel in the yard, smoke goes up from the roofs */['ingrid','tora','gunnar','torstein','kari','brand','hakon','arne','solveig','eyvind','signe','bjorn','astrid'].forEach((k,i)=>{const o=who(k),a=i/13*2*PI,r=k==='tora'?1.9:3.6+.8*sin(a*5);if(!o)return;put(o,...loc(sin(a)*r+1,cos(a)*r+2),a+PI);o.mourn=k==='tora'||k==='astrid'||k==='signe'?2:k==='gunnar'?0:1});const u=who('ulf'),[x,z]=P('forge');put(u,...(a=>[h.x+cos(a)*1.8+sin(a)*1.1,h.z-sin(a)*1.8+cos(a)*1.1])(S.camYaw),S.camYaw+PI);X.talk(NARR.ashes[0]);talk('ulf1',()=>{goal('Построй частокол вокруг Сольвика');next()},{late:1})}else{X.banner('День третий');say(...NIGHT.day3);next()}},
@@ -239,7 +244,7 @@ export function makeDays(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
  // the iron on the anvil becomes the head of a spear, or on the first morning the head of his axe
  function forged(ok){if(!ok)return;if(making()){prog.ah=(prog.ah||0)+1;if(prog.ah>=5&&!prog.head){prog.head=1;X.banner('Обух и лезвие готовы. Теперь рукоять: выстругай её из чурбака у штабеля');X.quest()}return}prog.good++;if(prog.good%3===0){prog.n++;X.banner(`Наконечников готово: ${prog.n} из 3`);if(prog.n>=3)X.after(.8,()=>st==='forge'&&next())}}
  // ================= every frame of the game
- function step(dt){if(ended)return;T+=dt;CAST.tick(dt);if(prog.dim){prog.dim(dt);if(ended)return}const pl=cine_;t+=pl?0:dt;S.wood=round(D.w);sun(dt);gateStep(dt);people(dt);crewWork(pl?0:dt);if(!pl)light();for(const o of TOR)if(!pl)o.f.visible=(dark()&&!prog.dawn||!!eve)&&(st!=='watch'||!!o.lit);
+ function step(dt){if(ended)return;T+=dt;CAST.tick(dt);if(prog.dim){prog.dim(dt);if(ended)return}const pl=cine_;t+=pl?0:dt;S.wood=round(D.w);sun(dt);WK.tick(dt,!dark(),0);gateStep(dt);people(dt);crewWork(pl?0:dt);if(!pl)light();for(const o of TOR)if(!pl)o.f.visible=(dark()&&!prog.dawn||!!eve)&&(st!=='watch'||!!o.lit);
   if(dn>0){S.dash=0;S.slash=0;h.x=lx.x;h.z=lx.z;h.y=H(h.x,h.z);if((dn-=dt)<=0){dn=0;S.hp=X.maxHp()*.6;for(const o of men)o.help=0;for(const z of foes()){const q=z.g.position,d=dist(q,h.x,h.z)||1;if(d<3.4){q.x+=(q.x-h.x)/d*1.1;q.z+=(q.z-h.z)/d*1.1;z.stun=max(z.stun||0,.9)}}}else{const o=who('gunnar');if(o&&o.g.visible)o.help=1;const u=who('ulf');if(u&&u.g.visible&&!u.dead_&&!(o&&o.g.visible))u.help=1}}
   if(carry&&!pl)haul(dt);barUp();if(pl)return;for(const z of foes())z.keep=12;
   if(st==='oath')oathStep(dt);if(st==='back'){backStep(dt);if(ended)return}
