@@ -5,7 +5,7 @@ const M='img/menu/',S='#start#start#start',plate=(n,w=15)=>`1px solid transparen
 // for the other sheets of styles: a plate of iron, a hot one, a crimson one, the ribbon
 export const IRON=plate('iron'),HOT=plate('iron-h'),RED=plate('red'),RIBBON=RIB(),RIBBONH=RIB('ribbon-h');
 const ARCH='polygon(10.6% 68.6%,10.6% 44.7%,10.8% 41.4%,11.4% 38.1%,12.3% 34.8%,13.6% 31.5%,15.3% 28.2%,17.5% 24.9%,20.2% 21.6%,23.6% 18.3%,27.7% 15%,32.8% 11.7%,39.5% 8.4%,49.4% 5.2%,50.6% 5.2%,60.5% 8.4%,67.2% 11.7%,72.3% 15%,76.4% 18.3%,79.8% 21.6%,82.5% 24.9%,84.7% 28.2%,86.4% 31.5%,87.7% 34.8%,88.6% 38.1%,89.2% 41.4%,89.4% 44.7%,89.4% 68.6%)';
-const CSS=`
+export const CSS=`
 /* the title screen: the ribbon to play, beside it bare words to go on */
 .playrow{display:flex;align-items:center;gap:10px 26px;max-width:100%}.playrow .big{flex:none}.home .playrow{margin-top:4px}
 ${S} .home button.big{min-height:66px;padding:9px 60px 9px 48px!important;font:400 29px/1 Forum,serif!important;color:#fff1d2!important;background:none!important;border:${RIBBON};border-radius:0!important;clip-path:none!important;box-shadow:none!important;filter:drop-shadow(0 6px 10px #000b)}
