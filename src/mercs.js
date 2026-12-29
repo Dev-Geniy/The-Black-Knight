@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import {zombieModel,foeAnim,palmAt,boneAt,boneDir,BONE,slump} from './foes.js';
 import * as HM from './hammer.js';
 import {axeMesh} from './days.js';
-import {cam} from './world.js';
+import {cam,woodTex,woodB,metalTex,metalN,metalR} from './world.js';
 const {sin,cos,atan2,hypot,PI,min,max,abs,random}=Math,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 // what the barracks offer. hp: against a ninja who goes out on the road; base: the price of the first one
 export const KINDS=[
@@ -18,7 +18,10 @@ export const KINDS=[
  {k:'spear',body:'m_spear',n:'Ранди, метательница копий',tag:'дальний бой',hp:1,base:140,d:'Держится за спинами подруг и метает копья: одно в руке, два за спиной. Урон и жизни как у ниндзя. Подошедшего вплотную колет копьём, без копий рубится топориком, а после боя собирает брошенные копья. Добивание: прыжок и удар копьём сверху.'}];
 const MAXM=9;
 // ---- what they hold
-const MAT={};const mt=(k,c,o={})=>MAT[k]||(MAT[k]=new THREE.MeshStandardMaterial({color:c,roughness:.6,...o}));
+// wood shows its grain, iron and steel their scratches and wear: the textures of the world, shared
+const WOODK=new Set(['ash','haft','plank','plank2','star','shaft']),IRONK=new Set(['steel','blade','iron','fuller','brass']);
+const TEXK=k=>WOODK.has(k)?{map:woodTex,normalMap:woodB,normalScale:new THREE.Vector2(.8,.8)}:IRONK.has(k)?{map:metalTex,normalMap:metalN,roughnessMap:metalR,normalScale:new THREE.Vector2(.5,.5)}:{};
+const MAT={};const mt=(k,c,o={})=>MAT[k]||(MAT[k]=new THREE.MeshStandardMaterial({color:c,roughness:.6,...TEXK(k),...o}));
 export function swordMesh(){const g=new THREE.Group(),st=mt('steel',0xc8ccd4,{metalness:.9,roughness:.28}),dk=mt('grip',0x3a2414,{roughness:.8}),br=mt('brass',0xc09a4a,{metalness:.9,roughness:.35});
  const grip=new THREE.Mesh(new THREE.CylinderGeometry(.016,.018,.17,8),dk);grip.position.y=.09;const pom=new THREE.Mesh(new THREE.SphereGeometry(.026,10,8),br);pom.position.y=0;const gd=new THREE.Mesh(new THREE.BoxGeometry(.2,.026,.04),br);gd.position.y=.185;
  const sh=new THREE.Shape();sh.moveTo(-.028,0);sh.lineTo(-.024,.62);sh.lineTo(0,.7);sh.lineTo(.024,.62);sh.lineTo(.028,0);const bl=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.008,bevelEnabled:true,bevelThickness:.004,bevelSize:.006,bevelSegments:1}),st);bl.position.set(0,.2,-.004);
