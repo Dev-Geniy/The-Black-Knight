@@ -93,4 +93,6 @@ export function wildTree(n,way,R=Math.random){const w={};for(const b in BRANCH)w
 export function wildFoe(he,R=Math.random){const pickOf=l=>l[R()*l.length|0],kind=pickOf(['king','king','guard','guard','liv','olga']),way=pickOf(HEROES[kind].ways),f=HEROES[kind].f,p=points(he.tree),w=he.w||0,n=Math.max(3,Math.round(p*(.72+R()*.5)+R()*2.4)),gift={};for(const [k,,m] of GIFTS)gift[k]=+((R()*2-1)*m).toFixed(3);
  const s=w*.9+R()*5,lvl=s<4?'easy':s<13?'even':s<26?'hard':R()<.5?'hard':'mad';let color=R()*8|0;if(color===he.color)color=(color+1+(R()*6|0))%8;
  return{name:`${pickOf(f?HER:HIS)} ${pickOf(f?F_:M_)}`,hero:kind,way,color,crest:R()*8|0,tree:wildTree(n,way,R),gift,lvl}}
+// a name by chance, not longer than n letters
+export function anyName(f,n=99,R=Math.random){const p=l=>l[R()*l.length|0];for(let i=0;i<60;i++){const a=`${p(f?HER:HIS)} ${p(f?F_:M_)}`;if(a.length<=n)return a}return p(f?HER:HIS)}
 export const wayName=way=>EVERY[way].n;
