@@ -12,7 +12,7 @@ import {trunk as barkTrunk,barkMat} from './rock.js';
 import {goal,noGoal} from './goal.js';
 import {foley} from './foley.js';
 import {makeCast,NAME,SIT} from './cast.js';import {makeWork} from './work.js';
-import {TALKS,WORK,NIGHT,GIVE,PLACE,EVE} from './daytalk.js';import {N as NARR} from './narr.js';import {heed} from './live.js';
+import {TALKS,WORK,NIGHT,GIVE,PLACE,EVE,BARK,WALL} from './daytalk.js';import {N as NARR} from './narr.js';import {heed} from './live.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),{sin,cos,atan2,hypot,PI,min,max,abs,floor,round,random}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 // ---- the ring: a gate towards the hills and fifteen lengths of stakes
 export const R=25,A0=2.885,N=15,GW=.11,W=(2*PI-2*GW)/N;
@@ -43,7 +43,11 @@ export function makeDays(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
  function splinters(p,n=8){for(let i=0;i<n;i++)fx.push({o:X.puff(V(p.x+rnd(-.5,.5),p.y+rnd(.6,2),p.z+rnd(-.5,.5)),i%2?0xc89a62:0x7a5c3e,rnd(.05,.14),.95),t:rnd(.35,.8),s:.1,mat:1,v:V(rnd(-2,2),rnd(1,3.4),rnd(-2,2))})}
  // a length of the wall falls: the hole is as wide as the length, a few trunks lie where they fell
  function broke(i){const s=sec[i];s.hp=0;s.up=0;unbox(i);if(s.m){g.remove(s.m);s.m.geometry.dispose();s.m=null}if(!s.bits){s.bits=new THREE.Group();for(let k=0;k<7;k++){const q=pos(mid(i)+(k/6-.5)*W*.8,R-rnd(-.9,1.6),.14),m=new THREE.Mesh(logG,logs);m.position.copy(q);m.rotation.set(PI/2,0,rnd(0,6.28));m.castShadow=true;s.bits.add(m)}g.add(s.bits)}const p=pos(mid(i),R);splinters(p,26);foley('treefall',.8);X.sfx('door',.8,.5,.05);X.thud(1,38);X.shake(dist(h,p.x,p.z)<20?.7:.25);X.banner('Частокол пробит!')}
- function mend(i,k){const s=sec[i];if(!s.m){if(s.bits){g.remove(s.bits);s.bits=null}raise(i)}s.hp=min(1,s.hp+k);if(s.hp>.3){s.up=1;boxes(i)}keep()}
+ function mend(i,k){const s=sec[i],was=s.up;if(!s.m){if(s.bits){g.remove(s.bits);s.bits=null}raise(i)}s.hp=min(1,s.hp+k);if(s.hp>.3){s.up=1;boxes(i)}keep();if(!was&&s.up&&st==='build')X.after(.8,wallSay)}
+ // the stakes stand: one of the village says what it means. Who is no longer alive says nothing
+ function wallSay(){const L=WALL[D.d]||[];D.ws=D.ws||{};let k=D.ws[D.d]||0;while(k<L.length&&!(who(L[k][0])&&!who(L[k][0]).dead_))k++;if(k>=L.length||S.talkOn)return;D.ws[D.d]=k+1;X.talk(`${NAME[L[k][0]]}: «${L[k][1]}»`)}
+ // a word in passing to the one who comes near: one a day for each, only by day and not in the middle of a talk
+ let barkT=0;function bark(o){if(dark()||S.talkOn||cine_||T<barkT||!BARK[o.id]||o.seat||wants(o.id))return;if(dist(h,o.g.position.x,o.g.position.z)>2.8)return;D.bk=D.bk||{};const key=D.d+o.id;if(D.bk[key])return;const q=BARK[o.id][D.d];if(!q)return;D.bk[key]=1;barkT=T+18;X.talk(`${NAME[o.id]}: «${q}»`)}
  const keep=()=>{S.days=D;D.hp=sec.map(s=>s.up?+s.hp.toFixed(2):0)};
  function hurt(i,n){const s=sec[i];if(!i||!s.up)return;s.jit=.3;const q=s.i;s.hp-=n;if(over)s.hp=max(.14,s.hp);const p=pos(mid(q),R);X.sfx('hit',cl(.7-dist(h,p.x,p.z)/50,.06,.6),.45,.12);if(s.hp<=0)broke(i);else if(s.hp<.4&&!s.told){s.told=1;X.banner('Колья трещат! Чини частокол')}}
  function hang(){if(gt)return;gt=gate();const [x,z]=at(A0,R);gt.position.set(x,H(x,z)-.05,z);gt.rotation.y=A0+PI;g.add(gt);gt.userData.a=D.gate?1.6:0}
@@ -167,7 +171,7 @@ export function makeDays(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
    else if(o.job);else if(o.mourn){o.cp=o.mourn>1?{...KN,jaw:CAST.jaw(o),hx:.45+.04*sin(T*.8+o.tx)}:{...KN,kneel:0,w:.7,ax:[-.2,-.2],el:[-.4,-.4],tilt:.1,hx:.34+.04*sin(T*.7+o.tx)};o.g.position.y=H(o.g.position.x,o.g.position.z)}else if(o.id==='ulf'&&(st==='wood'))ulfWork(o,dt);else if(o.seat&&!o.sit&&!o.stood)seatStep(o,dt);else if(o.sit){o.cp={...SIT,jaw:CAST.jaw(o),hx:.06+.05*sin(T*.7+o.tx),tilt:.14+.03*sin(T*.9+o.tz)};o.g.position.y=H(o.g.position.x,o.g.position.z)-.02}else if(eve){o.cp=null;if(o.ax&&o.hd)o.cp=HM.hold(o.hd,dt,{ready:0,sp:0,ph:0})}
    else if(dayJob(o)&&WK.step(o,dt,{walk,turn,busy:!!S.talkOn}))o.wk=1;
    else{WK.hide(o.id);if(o.id==='ulf'&&st==='build'&&!o.spot)o.spot=at(mid(PLAN[D.d][0]),R-4);idle(o,dt);if(o.ax&&o.hd)o.cp=HM.hold(o.hd,dt,{ready:0,sp:o.b.v||0,ph:o.b.ph});else if(o.sp_)o.cp=SPEAR}
-   o.fear=st==='break'&&!fighter(o)?1:0;foeAnim(o,dt,{});if(o.wk){WK.late(o);o.wk=0}tools(o,dt);mark(o,wants(o.id))}
+   o.fear=st==='break'&&!fighter(o)?1:0;bark(o);foeAnim(o,dt,{});if(o.wk){WK.late(o);o.wk=0}tools(o,dt);mark(o,wants(o.id))}
   for(const s of sec)if(s.m){if(s.want!==undefined&&s.y!==s.want)s.y+=(s.want-s.y)*min(1,dt*9);s.jit-=dt;const j=s.jit>0?s.jit*.12:0;s.m.position.set(rnd(-j,j),s.y-(s.up?(1-s.hp)*.45:0),rnd(-j,j))}pileUp()}
  // ---- who still waits for a word today
  const pend=()=>ASK[D.d].filter(k=>!D.met.includes(k)&&who(k)),wants=k=>!dark()&&(st==='folk'||st==='build'||st==='wood')&&pend().includes(k)||st==='arm'&&GIVE[k]&&!D.arms.includes(k);
