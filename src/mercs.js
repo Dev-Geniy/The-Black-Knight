@@ -228,6 +228,8 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   const L=c.lift||[0,0,0];P.lf=P.lf||[0,0,0];for(const i of[1,2])P.lf[i]+=(L[i]-P.lf[i])*a;o.lift=[L[0],P.lf[1],P.lf[2]];
   if(c.hold){const h={...c.hold};for(const n of['a','b','d']){const T=c.hold[n];if(!T){P[n]=null;continue}const q=P[n]||(P[n]=T.slice());for(let i=0;i<3;i++)q[i]+=(T[i]-q[i])*a;h[n]=q.slice()}P.hw=(P.hw??h.w??1)+((h.w??1)-(P.hw??1))*a;h.w=P.hw;o.hold=h}return o}
  // alive at rest: the breath lifts the chest, the weight drifts from foot to foot; in a turn the body leans into it
+ function blendCp(c,p,k){if(!c||!p)return c;const o={...c};for(const n of NUM){if(typeof c[n]==='number'||typeof p[n]==='number')o[n]=(c[n]||0)+((p[n]||0)-(c[n]||0))*k}
+  if(c.hold&&p.hold){const h={...c.hold};for(const n of['a','b','d']){const A=c.hold[n],B=p.hold[n];if(A&&B)h[n]=A.map((x,i)=>x+(B[i]-x)*k)}o.hold=h}return o}
  function life(m,c,dt){const t=performance.now()/1000+(m.off||0)*3.1,still=1-cl(m.run*4),busy=m.thr||m.stab||m.leap||m.draw||m.pick||m.hd&&m.hd.b;const dy=wrap(m.ry-(m.pry??m.ry))/max(dt,1e-3);m.pry=m.ry;m.yr=(m.yr||0)+(dy-(m.yr||0))*min(1,dt*6);
   if(!busy){c.tilt=(c.tilt||0)+.014*sin(t*1.55)*still;c.tz=(c.tz||0)+(.045*sin(t*.42)+.015*sin(t*1.1+2))*still;c.hx=(c.hx||0)+(.03*sin(t*.31+1)+.02*sin(t*.73))*still;c.ty=(c.ty||0)+.04*sin(t*.27+.5)*still}c.tz=(c.tz||0)-cl(m.yr*.035*m.run,-.12,.12);return c}
  function pose(m,dt){const o=m.o,p=o.g.position;p.set(m.x,X.gy(m.x,m.z),m.z);o.g.rotation.y=m.ry;o.b.ph=(o.b.ph||0)+dt*m.run*1.6;
@@ -238,6 +240,8 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   if(m.merc==='spear'&&m.arm!=='axe'){const c=randi(m,dt);m.cp0=c;o.cp=ease(m,life(m,c,dt),dt,m.thr||m.stab||m.leap||m.dodge?18:m.rest?5:9)}
   else if(m.rest&&m.merc!=='spear'){const c=stance(m,dt);m.cp0=c;o.cp=ease(m,life(m,c,dt),dt,5);m.hd.r=0}
   else{m.sn=null;m.cp0=null;const c=HM.hold(m.hd,dt,{ready:m.run<.4,sp:m.run*3.6,ph:o.b.ph});if(m.merc==='shield'&&c.hold){c.hold.a=m.hd.b?c.sa:m.run>.5?[-.2,1.3,.36]:[-.24,1.16,.3];if(m.blk>0){m.blk-=dt;const u=1-m.blk/.34,e=sin(cl(u)*PI)*(1-.5*u),a=c.hold.a;c.hold.a=[a[0]+.03*e,a[1]+.06*e,a[2]-.16*e];c.tilt=(c.tilt||0)-.14*e;c.y=(c.y||0)-.06*e;c.step=(c.step||0)-.35*e;c.hx=(c.hx||0)+.12*e}}if(m.merc==='axe'&&m.st==='back'&&c.hold)c.hold.a=[-.2,1.25,.32];if(c.hold&&c.hold.a){const P=m.cs||(m.cs={}),q=P.sa||(P.sa=c.hold.a.slice()),k=min(1,dt*8);for(let i=0;i<3;i++)q[i]+=(c.hold.a[i]-q[i])*k;c.hold={...c.hold,a:q.slice()}}o.cp=life(m,c,dt)}
+  // when what drives the pose changes (rest, fight, the spear's own moves) the body does not jump to the new pose: for a quarter of a second it goes over from the old one
+  {const br=m.merc==='spear'&&m.arm!=='axe'?'r':m.rest&&m.merc!=='spear'?'s':'h';if(m.br&&br!==m.br&&m.lc){m.pc=m.lc;m.bx=1;if(br==='s'||br==='r')m.cs=null}m.br=br;if(m.bx>0&&m.pc){m.bx=max(0,m.bx-dt*4);o.cp=blendCp(o.cp,m.pc,m.bx*m.bx*(3-2*m.bx))}m.lc=o.cp}
   if(m.ld>0&&o.cp){m.ld-=dt;const u=1-m.ld/.34,e=sin(cl(u)*PI)*(1-.35*u);o.cp={...o.cp,y:(o.cp.y||0)-.16*e,tilt:(o.cp.tilt||0)+.14*e,hx:(o.cp.hx||0)+.1*e}}
   // a blow that lands on her shakes her body; she turns her head to the foe she watches
   o.hit=max(0,(o.hit||0)-dt);if(m.lh!==undefined&&m.hp<m.lh-.5&&m.hp>0){o.hit=.14;let b=null,bz=null,bd=3.2;for(const z of foes()){const q=z.g.position,d=hypot(q.x-m.x,q.z-m.z);if(d<bd){bd=d;b=q;bz=z}}
