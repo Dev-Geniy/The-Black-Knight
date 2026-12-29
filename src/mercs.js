@@ -12,7 +12,7 @@ const {sin,cos,atan2,hypot,PI,min,max,abs,random}=Math,V=(x=0,y=0,z=0)=>new THRE
 // what the barracks offer. hp: against a ninja who goes out on the road; base: the price of the first one
 export const KINDS=[
  {k:'ninja',n:'Стрелок-ниндзя',tag:'стена',d:'Стоит на стене и стреляет сверху во всех, кто подходит к замку. Врагу его не достать.'},
- {k:'axe',body:'m_axe',n:'Сигрун, воительница с топором',tag:'ближний бой',hp:1.45,base:150,d:'Бьётся лицом к лицу: широкими ударами топора рубит нескольких врагов сразу, много физического урона. Жизней чуть больше, чем у ниндзя. Тяжело раненая отходит к стене отдышаться и возвращается в бой. Добивание: удар сверху с размаху.'},
+ {k:'axe',body:'m_axe',n:'Сигрун, воительница с топором',tag:'ближний бой',hp:1.45,base:150,d:'Бьётся лицом к лицу большим двусторонним топором: широкими ударами рубит нескольких врагов сразу, много физического урона. Жизней чуть больше, чем у ниндзя. Тяжело раненая снимает щит со спины и отходит под стену отдышаться, потом возвращается в бой. Добивание: прыжок и удар топором сверху.'},
  {k:'shield',body:'m_shield',n:'Хильд, щитоносица',tag:'танк',hp:3.4,base:180,d:'Держит ворота. Мечом бьёт слабее ниндзя, зато очень живучая и сама понемногу залечивает раны. Удар щитом оглушает врагов рядом и заставляет их бить её, а не остальных.'},
  {k:'spear',body:'m_spear',n:'Ранди, метательница копий',tag:'дальний бой',hp:1,base:140,d:'Держится за спинами подруг и метает копья: одно в руке, два за спиной. Урон и жизни как у ниндзя. Подошедшего вплотную колет копьём, без копий рубится топориком, а после боя собирает брошенные копья. Добивание: прыжок и удар копьём сверху.'}];
 const MAXM=9;
@@ -29,6 +29,12 @@ export function shieldMesh(c=0x8a1e1e){const g=new THREE.Group(),w=mt('sw'+c,c,{
  for(let i=0;i<12;i++){const a=i/12*PI*2,r=new THREE.Mesh(new THREE.SphereGeometry(.012,6,4),ir);r.position.set(cos(a)*.35,sin(a)*.35,.02);g.add(r)}g.traverse(o=>o.castShadow=true);return g}
 export function javelinMesh(){const g=new THREE.Group(),s=new THREE.Mesh(new THREE.CylinderGeometry(.011,.013,1.5,6),mt('shaft',0x8a6a40,{roughness:.8})),t=new THREE.Mesh(new THREE.ConeGeometry(.022,.17,6),mt('steel',0xc8ccd4,{metalness:.9,roughness:.28}));s.position.y=.75;t.position.y=1.58;
  const wr=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.16,6),mt('grip',0x3a2414,{roughness:.8}));wr.position.y=.62;g.add(s,t,wr);g.traverse(o=>o.castShadow=true);return g}
+// Sigrun's great axe: a long haft that reaches below the hand that holds its end, two broad blades back to back
+export function greatAxeMesh(){const g=new THREE.Group(),L=HM.LEN,w=mt('haft',0x6b4526,{roughness:.85}),ir=mt('blade',0xa8aeb8,{metalness:.88,roughness:.3}),dk=mt('grip',0x3a2414,{roughness:.8}),bk=mt('iron',0x6a6e76,{metalness:.85,roughness:.4});
+ const h=new THREE.Mesh(new THREE.CylinderGeometry(.02,.025,L+.42,8),w);h.position.y=(L+.42)/2-.32;g.add(h);for(const y of[-.1,.25])g.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(.027,.027,.14,8),dk),{position:V(0,y,0)}));
+ const s=new THREE.Shape();s.moveTo(.03,-.06);s.quadraticCurveTo(.12,-.09,.24,-.2);s.quadraticCurveTo(.3,0,.24,.2);s.quadraticCurveTo(.12,.09,.03,.06);s.lineTo(.03,-.06);
+ for(const q of[1,-1]){const b=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.016,bevelEnabled:true,bevelSize:.008,bevelThickness:.01,bevelSegments:2}),ir);b.rotation.y=q>0?-PI/2:PI/2;b.position.set(q>0?.008:-.008,L-.05,0);g.add(b)}
+ const c=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.16,8),bk);c.position.y=L-.05;const tp=new THREE.Mesh(new THREE.ConeGeometry(.025,.1,6),bk);tp.position.y=L+.08;g.add(c,tp);g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 // a war spear: the origin is where the hand holds it, a third of the way up; the shaft goes down 0.8 and up 1.15, a long leaf of iron on top
 export function spearMesh(){const g=new THREE.Group(),wd=mt('ash',0x7a5a36,{roughness:.78}),st=mt('steel',0xc8ccd4,{metalness:.9,roughness:.28}),dk=mt('grip',0x3a2414,{roughness:.8}),ir=mt('iron',0x6a6e76,{metalness:.85,roughness:.4});
  const s=new THREE.Mesh(new THREE.CylinderGeometry(.012,.014,1.95,7),wd);s.position.y=.175;const wr=new THREE.Mesh(new THREE.CylinderGeometry(.017,.017,.2,7),dk);
@@ -49,7 +55,7 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   const off=k==='shield'?(same?(same%2?1:-1)*1.6:0):(same%2?1:-1)*(k==='axe'?2.4:1.6)*(1+(same>>1)*.8);/* she comes out of the gate of her side, not through the wall */const [x,z]=X.toW(s,off*.25,8.7+X.YO);
   const o=zombieModel(K.body,null,false);o.g.position.set(x,X.gy(x,z),z);scene.add(o.g);const hp=X.hp(130*K.hp);
   const m={unit:true,merc:k,o,x,z,ry:X.ROT[s],side:s,off,hp,max:hp,cd:rnd(.2,.6),t:0,run:0,aim:0,fall:0,st:'go',hd:HM.makeHammer(),tt:0,bash:rnd(2,5),ki:0};o.cp=null;
-  if(k==='axe'){m.W=axeMesh();scene.add(m.W)}else if(k==='shield'){m.W=swordMesh();m.Sh=shieldMesh();scene.add(m.W,m.Sh)}else{m.Sp=spearMesh();m.Ax=axeMesh();m.Bk=[spearMesh(),spearMesh()];m.W=m.Sp;m.inHand=true;m.back=2;m.arm='spear';scene.add(m.Sp,m.Ax,...m.Bk)}
+  if(k==='axe'){m.W=greatAxeMesh();m.Bs=shieldMesh(0x5a3a24);m.Bs.scale.setScalar(.85);scene.add(m.W,m.Bs)}else if(k==='shield'){m.W=swordMesh();m.Sh=shieldMesh();scene.add(m.W,m.Sh)}else{m.Sp=spearMesh();m.Ax=axeMesh();m.Bk=[spearMesh(),spearMesh()];m.W=m.Sp;m.inHand=true;m.back=2;m.arm='spear';scene.add(m.Sp,m.Ax,...m.Bk)}
   troops.push(m);X.burst(V(x,X.gy(x,z)+1,z),0xffc070,16,3,.5);return m}
  // ---- one step of the walk: she turns to where she goes and runs, the legs follow the speed
  function go(m,tx,tz,sp,dt){const dx=tx-m.x,dz=tz-m.z,d=hypot(dx,dz);if(d<.12){m.run+=(0-m.run)*min(1,dt*8);return d}const k=min(d,sp*dt);m.x+=dx/d*k;m.z+=dz/d*k;m.ry+=wrap(atan2(dx,dz)-m.ry)*min(1,dt*8);m.run+=(min(1,sp/3.6)-m.run)*min(1,dt*8);return d}
@@ -129,17 +135,19 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   m.Bk.forEach((J,i)=>{J.visible=!dead&&i<m.back;if(!J.visible)return;const off=boneDir(o,BONE.CHE,-.02-.025*i,-.05,-.17-.03*i,V()).multiplyScalar(sc);J.quaternion.setFromUnitVectors(Y,dir);J.position.copy(c).add(off).addScaledVector(dir,-.15*sc);J.scale.setScalar(sc)})}
  // ---- the pose: walking or standing with the weapon ready, the blows of the hammer rig; Randi's own throw; Hild's shield on the left forearm
  function pose(m,dt){const o=m.o,p=o.g.position;p.set(m.x,X.gy(m.x,m.z),m.z);o.g.rotation.y=m.ry;o.b.ph=(o.b.ph||0)+dt*m.run*1.6;
+  if(m.merc==='axe'&&m.hd.b&&m.hd.b.n==='over'&&m.hit&&m.hit.fin){const u=m.hd.b.u;if(u>.25&&u<.7)p.y+=.4*sin((u-.25)/.45*PI)}
   if(m.leap){const t=m.leap.t;if(t>.18&&t<.62)p.y+=.55*sin((t-.18)/.44*PI)}
   if(m.merc==='spear'&&m.arm!=='axe')o.cp=randi(m,dt);
-  else{const c=HM.hold(m.hd,dt,{ready:m.run<.4,sp:m.run*3.6,ph:o.b.ph});if(m.merc==='shield'&&c.hold)c.hold.a=[-.24,1.16,.3];o.cp=c}
+  else{const c=HM.hold(m.hd,dt,{ready:m.run<.4,sp:m.run*3.6,ph:o.b.ph});if(m.merc==='shield'&&c.hold)c.hold.a=[-.24,1.16,.3];if(m.merc==='axe'&&m.st==='back'&&c.hold)c.hold.a=[-.2,1.25,.32];o.cp=c}
   foeAnim(o,dt,{});
   if(m.merc==='spear')randiGear(m,o,p);
   else{const a=palmAt(o,BONE.HAR,v);HM.place(m.W,m.hd,p,m.ry,o.g.scale.x,a);if(m.merc==='shield'){w.set(0,1,0).applyQuaternion(m.W.quaternion);m.W.position.copy(a).addScaledVector(w,-.09)}}
+  if(m.Bs){const back=m.st==='back'&&m.hp>0;if(back){const a=palmAt(o,BONE.HAL,w);m.Bs.position.copy(a).add(V(sin(m.ry)*.18,.05,cos(m.ry)*.18));m.Bs.rotation.set(0,m.ry,0)}else{const c=boneAt(o,BONE.CHE,V()),off=boneDir(o,BONE.CHE,0,-.06,-.24,V()).multiplyScalar(o.g.scale.x),n=boneDir(o,BONE.CHE,0,0,-1,V());m.Bs.position.copy(c).add(off);m.Bs.lookAt(m.Bs.position.clone().add(n))}m.Bs.visible=m.hp>0||m.fall<.2}
   if(m.Sh){const a=palmAt(o,BONE.HAL,w),b=(m.sb=max(0,(m.sb||0)-dt))>0?sin(m.sb/.35*PI):0;m.Sh.position.copy(a).add(V(sin(m.ry)*(.1+.35*b),0,cos(m.ry)*(.1+.35*b)));m.Sh.rotation.set(0,m.ry,0)}}
  function step(dt){flyStep(dt);for(let i=troops.length-1;i>=0;i--){const m=troops[i];if(!m.merc)continue;
-   if(m.hp<=0){m.fall+=dt;if(!m.dead_){m.dead_=1;if(m.W)m.W.visible=m.merc!=='spear';if(m.merc==='spear'){m.Sp.visible=m.Ax.visible=false;m.Bk.forEach(J=>J.visible=false)}if(m.hd)m.hd.b=null}slump(m.o,m.fall);foeAnim(m.o,dt,{});if(m.Sh){m.Sh.position.y=max(X.gy(m.x,m.z)+.05,m.Sh.position.y-dt*2)}if(m.fall>7){scene.remove(m.o.g);if(m.W)scene.remove(m.W);if(m.Sp)scene.remove(m.Sp,m.Ax,...m.Bk);if(m.Sh)scene.remove(m.Sh);troops.splice(i,1)}continue}
+   if(m.hp<=0){m.fall+=dt;if(!m.dead_){m.dead_=1;if(m.W)m.W.visible=m.merc!=='spear';if(m.merc==='spear'){m.Sp.visible=m.Ax.visible=false;m.Bk.forEach(J=>J.visible=false)}if(m.hd)m.hd.b=null}slump(m.o,m.fall);foeAnim(m.o,dt,{});if(m.Sh){m.Sh.position.y=max(X.gy(m.x,m.z)+.05,m.Sh.position.y-dt*2)}if(m.fall>7){scene.remove(m.o.g);if(m.W)scene.remove(m.W);if(m.Bs)scene.remove(m.Bs);if(m.Sp)scene.remove(m.Sp,m.Ax,...m.Bk);if(m.Sh)scene.remove(m.Sh);troops.splice(i,1)}continue}
    if(!X.S.active)m.hp=min(m.max,m.hp+m.max*.05*dt);
    if(m.merc==='axe')axe(m,dt);else if(m.merc==='shield')shield(m,dt);else spear(m,dt);pose(m,dt)}}
- function clear(){for(let i=troops.length-1;i>=0;i--){const m=troops[i];if(!m.merc)continue;scene.remove(m.o.g);if(m.W)scene.remove(m.W);if(m.Sp)scene.remove(m.Sp,m.Ax,...m.Bk);if(m.Sh)scene.remove(m.Sh);troops.splice(i,1)}for(const q of fly)scene.remove(q.J);fly=[];for(const L of lost)scene.remove(L.mesh);lost=[]}
+ function clear(){for(let i=troops.length-1;i>=0;i--){const m=troops[i];if(!m.merc)continue;scene.remove(m.o.g);if(m.W)scene.remove(m.W);if(m.Bs)scene.remove(m.Bs);if(m.Sp)scene.remove(m.Sp,m.Ax,...m.Bk);if(m.Sh)scene.remove(m.Sh);troops.splice(i,1)}for(const q of fly)scene.remove(q.J);fly=[];for(const L of lost)scene.remove(L.mesh);lost=[]}
  const bodies=()=>{const L=[];for(const m of troops)if(m.merc)L.push(m.o);return L};
  return{hire,step,clear,cost,count,bodies,any:()=>troops.some(m=>m.merc),max:MAXM}}

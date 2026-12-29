@@ -95,7 +95,8 @@ for(const [l,g] of[['eirik ulf eyvind kari brand hakon gunnar bjorn geir sven or
 // the hired women of the castle: a warrior's stride, longer and firmer than a village woman's
 for(const k of['m_axe','m_shield','m_spear']){LIVE.add(k);LOOK[k]={glow:1,env:.6};GAIT[k]={st:.98,cr:.03,ln:.07,arm:.32,lift:.1,roll:.045,up:.02}}
 // Randi walks like a dancer: a longer, lighter step, the feet set on one line, the hips swing, the arms move little
-GAIT.m_spear={st:1.02,cr:.02,ln:.05,arm:.24,lift:.09,roll:.09,up:.024,wide:-.028}
+// Sigrun walks heavy and sure: a wide base, the shoulders roll with the step, the weight comes down
+GAIT.m_axe={st:.96,cr:.04,ln:.08,arm:.3,lift:.1,roll:.05,up:.03,wide:.02};GAIT.m_spear={st:1.02,cr:.02,ln:.05,arm:.24,lift:.09,roll:.09,up:.024,wide:-.028}
 let hOf=flat;export const groundIs=f=>hOf=f;
 // ---- the working body: turns of the bones here, then all of them are carried over in one go
 const Q=Array.from({length:NB},()=>[0,0,0,1]),QW=Array.from({length:NB},()=>[0,0,0,1]),PW=Array.from({length:NB},()=>[0,0,0]),SETQ=new Array(NB).fill(null),SETP=new Array(NB).fill(null),RT={y:0,x:0,z:0,sx:1,sy:1};

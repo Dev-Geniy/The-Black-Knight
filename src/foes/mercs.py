@@ -44,17 +44,51 @@ def pauldron(f,n,col,mat=LEATHER,rows=3):
     "plates over the shoulder, one over the other"
     J=f.J;s=-1 if n=='L' else 1;c=J['ua'+n]+A(0,.035,0)
     for i in range(rows):f.ell(c+A(s*.012*i,-.035*i,0),(.075-.006*i,.03,.07-.005*i),mat,col,'ua'+n,R=rot(0,0,s*(.35+.12*i)),layer='pd'+n+str(i),k=.006)
-# ---- Sigrun with the axe: she meets them face to face. Hard leather, a bearskin over one shoulder, woad on the face, a long red braid
+# ---- Sigrun with the axe: she meets them face to face. Tall and strong, long legs; a fitted coat of hard leather laced in front and crossed
+# with straps, plates over both shoulders, tight leggings and boots up the thigh with straps round them, plates on the knees; long red hair
+# loose down her back; the great axe and the round shield are held in the game
 def m_axe():
-    f,o=woman(71,**FAIR,w=.9,arm=.84,b=.66,leg=1.02,sh=.88,head=.97);bust(f,o,.005,.9);J=f.J
-    wear(f,['pelvis','thL','thR','shL','shR'],.009,LCLOTH,0x3a2e28,'pants',k=.035);f.cut('box',(0,1.2,0),(.4,.2,.3),layer='pants',k=.004)
-    wear(f,['spine','chest'],.01,LCLOTH,0x5a2a22,'shirt');f.cut('ell',(0,1.57,.04),(.08,.09,.08),layer='shirt',k=.005)
-    for n in'LR':wear(f,['ua'+n],.009,LCLOTH,0x5a2a22,'sl'+n);d=f.D['ua'+n];hem(f,'sl'+n,J['ua'+n]+d*.16,-d,.003,10)
-    cuirass(f,0x4a3020);pauldron(f,'R',0x3e2818);fur_collar(f,0x4a3626,.95,open_=.5);fur_mantle(f,0x4a3626,.9)
-    for n in'LR':bracer(f,n,0x3a2616);wear(f,['sh'+n,'ft'+n],.013,LEATHER,0x2e2016,'boot'+n);hem(f,'boot'+n,J['sh'+n]+A(0,-.2,0),(0,-1,0),.004,6)
-    fur_boots(f,o,0x4a3626);strips(f,0x3a2618,n=13,y1=.7,stud=0xb0a070)
-    ring(f,(0,1.035,0),.15,.118,.016,LEATHER,0x2a1a10,'pelvis');f.ell((0,1.035,.128),(.03,.026,.01),GOLD,0xb08a3a,'pelvis',layer='buckle',k=0);knife(f,-.14);pouch(f,.15,col=0x3a2616)
-    P,r=visage(f,o,RED,'plait',fem=1,brow=1.0,jw=.9,nose=.95,big=1.06,lips=1.0,eye=0x4a7a5a);warpaint(f,o,P)
+    f,o=woman(71,**FAIR,w=.9,arm=.88,b=.64,leg=1.08,sh=.93,head=.95,feet=.88);J=f.J;S,T=o.mat,o.tone
+    bust(f,o,.004,.98)
+    for q in(-1,1):
+        n='L' if q<0 else 'R';f.ell((q*.11,.9,.0),(.058,.1,.085),S,T,'pelvis',k=.05);f.ell(J['th'+n]+A(q*.028,-.1,0),(.072,.15,.074),S,T,'th'+n,k=.04)
+        f.ell(J['ua'+n]+A(q*.02,-.05,0),(.05,.07,.05),S,T,'ua'+n,k=.03)
+    # tight leggings of dark leather from the waist into the boots
+    wear(f,['pelvis','thL','thR','shL','shR'],.008,LEATHER,0x2e2420,'pants',k=.03);f.cut('box',(0,1.2,0),(.4,.2,.3),layer='pants',k=.004)
+    # the coat: hard leather shaped to the body from the hips to the breast, open at the neck, laced up the front, a seam down each side
+    wear(f,['pelvis','spine','chest'],.016,LEATHER,0x5a3826,'coat',k=.03);f.cut('ell',(0,1.6,.06),(.11,.15,.1),layer='coat',k=.01);f.cut('box',(0,1.68,0),(.4,.12,.3),layer='coat',k=.01);f.cut('box',(0,.78,0),(.4,.1,.3),layer='coat',k=.006)
+    for i in range(9):y=1.02+i*.045;f.cap((-.022,y,.152-.012*(y>1.26)),(.022,y+.025,.152-.012*(y>1.26)),.003,.003,LEATHER,0x1a120a,'spine' if y<1.2 else 'chest',layer='lace',k=.002)
+    for q in(-1,1):f.path([(q*.13,1.4,.05),(q*.15,1.2,.07),(q*.145,1.0,.06)],[.005]*3,LEATHER,0x3a2214,'chest',layer='seam',k=.002,b1='spine',ya=1.2,yb=1.05)
+    # straps across the coat: from each shoulder to the other hip, buckled where they cross the belly
+    for q in(-1,1):f.path([(q*.12,1.45,.06),(q*.06,1.33,.16),(-q*.06,1.13,.135),(-q*.14,1.0,.07)],[.012]*4,LEATHER,0x2a1a10,'chest',layer='strap',k=.004,b1='spine',ya=1.22,yb=1.08)
+    f.box((0,1.215,.142),(.022,.02,.006),STEEL,0xa8aeb8,'spine',layer='buckle',r=.003,k=0)
+    # plates over both shoulders, three each; a broad belt with a buckle, a knife on the right hip, short panels of leather before and behind
+    for n in'LR':pauldron(f,n,0x4a2e1e,rows=3)
+    ring(f,(0,.99,.005),.165,.128,.019,LEATHER,0x2a1a10,'pelvis',layer='belt',n=20,tilt=-.04);f.box((0,.99,.135),(.03,.026,.006),STEEL,0xa8aeb8,'pelvis',layer='buckle',r=.004,k=0)
+    knife(f,.15);pouch(f,-.15,col=0x3a2616)
+    for z,s_ in((.14,1),(-.13,-1)):
+        for x in(-.06,.06):f.path([(x,.97,z),(x*1.15,.86,z+s_*.025),(x*1.25,.76,z+s_*.03)],[.03,.032,.03],LEATHER,0x4a2e1e,'pelvis',layer='tasset',k=.004,sz=.25,b1='skirt',ya=.95,yb=.74)
+    # bracers that reach over the back of the hand
+    for n in'LR':bracer(f,n,0x3a2616)
+    # boots up the thigh with straps round them, a plate on each knee
+    for n in'LR':
+        q=-1 if n=='L' else 1;sh=J['sh'+n]
+        wear(f,['sh'+n,'ft'+n],.016,LEATHER,0x3a2618,'boot',k=.03);wear(f,['th'+n],.014,LEATHER,0x3a2618,'boot',k=.03)
+        f.cut('box',(sh[0],.95,sh[2]),(.15,.2,.2),layer='boot',k=.01)
+        for y in(.2,.32,.44,.62,.72):ring(f,(sh[0]*(1 if y<.55 else 1.02),y,sh[2]+.01),.06+.012*(y>.55),.064+.012*(y>.55),.008,LEATHER,0x1e140c,'sh'+n if y<.52 else 'th'+n,layer='bstrap',n=16)
+        f.ell(sh+A(0,.02,.07),(.052,.06,.024),STEEL,0x8a8e96,'sh'+n,layer='knee',k=.008);f.ell(sh+A(0,.02,.09),(.018,.022,.008),STEEL,0xa8aeb8,'sh'+n,layer='knee',k=.004)
+        ft=J['ft'+n];f.box(ft+A(q*.006,-.085,.035),(.04,.008,.1),LEATHER,0x1e140c,'ft'+n,layer='sole',r=.012,k=.006);f.ell(ft+A(q*.004,-.05,.08),(.042,.035,.06),LEATHER,0x3a2618,'ft'+n,layer='boot',k=.02)
+    # the sling of the shield on her back: a strap from the left shoulder down to the right hip, a ring behind
+    f.path([(-.12,1.44,-.08),(.0,1.28,-.15),(.12,1.1,-.13),(.15,1.0,-.03)],[.011]*4,LEATHER,0x2a1a10,'chest',layer='sling',k=.004,b1='spine',ya=1.2,yb=1.06)
+    ring(f,(0,1.28,-.16),.025,.02,.006,STEEL,0x8a8e96,'chest',layer='loop',n=10)
+    # the face: a strong chin, high cheeks, eyes narrowed; woad on it; long red hair loose down the back and a lock over the left shoulder
+    hair=0x8a3a1a
+    P,r=visage(f,o,hair,'part',fem=1,brow=1.0,jw=.92,nose=.94,big=.98,lips=1.0,eye=0x5a6a4a)
+    for i in range(11):
+        a=(i-5)*.18;x=math.sin(a)*.09;f.path([P(x,.02,-.085),P(x*1.2,-.12,-.11),A(x*1.45,1.36,-.135-.008*abs(i-5)),A(x*1.5,1.16,-.13),A(x*1.4,1.04,-.12)],[.024,.023,.021,.016,.004],HAIR,_tone(hair,.08*math.sin(i*2.3)),'neck',layer='hair'+str(i%2),k=.012,sx=1.4,b1='chest',ya=1.52,yb=1.38)
+    f.path([P(-.07,-.02,.0),P(-.09,-.13,.03),A(-.1,1.4,.09),A(-.085,1.28,.125)],[.02,.019,.016,.004],HAIR,hair,'neck',layer='lock',k=.01,b1='chest',ya=1.5,yb=1.4)
+    f.path([P(.07,-.02,.0),P(.09,-.12,-.01),A(.11,1.42,-.04),A(.1,1.32,-.06)],[.019,.018,.014,.004],HAIR,hair,'neck',layer='lock',k=.01,b1='chest',ya=1.5,yb=1.4)
+    f.path([P(-.065,.07,.04),P(-.03,.04,.085),P(.0,-.0,.098)],[.008,.007,.004],HAIR,hair,'head',layer='lock',k=.006)
     return f
 # ---- Hild with sword and shield: she holds the gate. A helmet with a red crest, a coat of scales, plates on the shins
 def m_shield():
