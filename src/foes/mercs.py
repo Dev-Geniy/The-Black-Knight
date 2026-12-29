@@ -1,5 +1,6 @@
 # ===== the hired women of the castle: each wears what her way of fighting asks for. The weapons are not on the body: she holds them in the game
 from people import *
+from people import _tone
 def bracer(f,n,col,mat=LEATHER,studs=0xa8a8a8):
     "a leather bracer on the forearm, laced, with a row of studs"
     wear(f,['fa'+n],.012,mat,col,'br'+n,k=.02);d=f.D.get('fa'+n,f.D['ua'+n]);J=f.J
@@ -71,21 +72,75 @@ def m_shield():
     for i in range(7):a=(i-3)*.4;x=math.sin(a)*.2;z=-.075-math.cos(a)*.075;f.path([(x*.8,1.44,z*.85),(x*1.05,1.1,z*1.12),(x*1.2,.8,z*1.3)],[.03,.034,.034],LCLOTH,0x6a1818,'chest',layer='cloak',k=.03,sz=.42)
     P,r=visage(f,o,BLOND,'loose',fem=1,brow=.9,jw=.88,nose=.92,big=1.08,lips=1.05,eye=0x4a6a8a);helm(f,o,P,r,crest=0xa02020,cheek=1)
     return f
-# ---- Randi with the spears: she throws from behind the others. Light leather, horns on the helmet, wraps on the shins, a quiver of javelins on the back
+# ---- Randi with the spears: she throws from behind the others. Long legs, a lean tanned body, a pelt over the bare shoulders, a horned helmet,
+# a leather top and a short loincloth on a broad belt, the shins bound in wraps up to the knee; the spears and the little axe are held in the game
 def m_spear():
-    f,o=woman(73,**TAN,w=.86,arm=.8,b=.64,leg=1.04,sh=.86,head=.97);bust(f,o,0,.9);J=f.J
-    wear(f,['pelvis','thL','thR','shL','shR'],.009,LCLOTH,0x4a4030,'pants',k=.035);f.cut('box',(0,1.2,0),(.4,.2,.3),layer='pants',k=.004)
-    wear(f,['spine','chest'],.01,LCLOTH,0x6a5a3a,'shirt');f.cut('ell',(0,1.57,.04),(.08,.09,.08),layer='shirt',k=.005)
-    cuirass(f,0x6a4a2a);fur_collar(f,0x8a7a62,.92,open_=.45)
-    for n in'LR':bracer(f,n,0x5a3a20,studs=0);wraps(f,n,0xb0a080);wear(f,['ft'+n],.012,LEATHER,0x3a2a1a,'boot'+n)
-    # the flap of leather in front and behind, over the trousers
-    f.path([(0,1.0,.13),(0,.82,.16),(0,.62,.15)],[.06,.065,.06],LEATHER,0x5a3a20,'pelvis',layer='flap',k=.006,sz=.25,b1='skirt',ya=.95,yb=.62)
-    f.path([(0,1.0,-.12),(0,.82,-.15),(0,.64,-.14)],[.06,.065,.06],LEATHER,0x5a3a20,'pelvis',layer='flap',k=.006,sz=.25,b1='skirt',ya=.95,yb=.62)
-    ring(f,(0,1.035,0),.15,.118,.014,LEATHER,0x3a2214,'pelvis');f.ell((0,1.035,.125),(.026,.024,.01),BONE,0xd8ccb0,'pelvis',layer='buckle',k=0);knife(f,.14)
-    # the quiver: a long case of leather slung across the back, five javelin shafts in it
-    f.cap((.16,1.55,-.15),(-.12,.98,-.16),.05,.042,LEATHER,0x4a2e18,'chest',layer='quiver',k=0)
-    for i in range(5):x=.15+i*.014-.03;f.cap((x,1.5,-.15-(i%2)*.02),(x+.05,1.86,-.15-(i%2)*.02),.008,.008,WOOD,0x8a6a40,'chest',layer='jav',k=0);f.cap((x+.05,1.86,-.15-(i%2)*.02),(x+.058,1.94,-.15-(i%2)*.02),.012,.001,STEEL,0xb0b6be,'chest',layer='tip',k=0)
-    f.path([(.14,1.47,.06),(0,1.28,.14),(-.16,1.04,.06)],[.012]*3,LEATHER,0x3a2214,'chest',layer='strap',k=.004,b1='spine',ya=1.22,yb=1.1)
-    P,r=visage(f,o,DARK,'twin',fem=1,brow=.95,jw=.86,nose=.95,big=1.08,lips=1.05,eye=0x5a4a2a);helm(f,o,P,r,col=0x7a7a7a,horns=0xd8ccb0)
+    f,o=woman(73,tone=0xa8714c,dark=0x80503a,w=.83,arm=.76,b=.6,leg=1.07,sh=.88,head=.94,feet=.86);J=f.J;S,T=o.mat,o.tone
+    bust(f,o,.006,1.04)
+    # the shape of her: hips wider than the waist, a firm seat, long thighs that narrow to the knee, the line of the belly
+    for q in(-1,1):
+        f.ell((q*.112,.9,.0),(.06,.1,.085),S,T,'pelvis',k=.05);f.ell((q*.082,.9,-.072),(.07,.08,.06),S,T,'pelvis',k=.04)
+        f.ell(J['th'+('L' if q<0 else 'R')]+A(q*.03,-.1,.0),(.07,.15,.072),S,T,'th'+('L' if q<0 else 'R'),k=.04)
+        f.ell((q*.042,1.12,.084),(.03,.07,.02),S,T,'spine',k=.02,b1='pelvis',ya=1.02,yb=1.12)
+    f.cut('ell',(0,1.16,.112),(.009,.12,.012),k=.006)
+    f.cut('ell',(0,1.04,.108),(.006,.007,.006),k=.003)
+    # the top: two cups of hard leather tooled with knots, a band under them, straps over the shoulders and round the back
+    col=0x5a3a22
+    for q in(-1,1):
+        f.ell((q*.067,1.313,.093),(.062,.06,.05),LEATHER,col,'chest',layer='bra',k=.008);f.cut('box',(q*.067,1.22,.12),(.08,.05,.06),layer='bra',k=.006)
+        f.tor((q*.068,1.318,.142),.024,.0028,GOLD,0xa8844a,'chest',R=rot(1.35,0,0),layer='knot',k=.001);f.ell((q*.068,1.318,.145),(.007,.007,.004),GOLD,0xb89050,'chest',layer='knot',k=0)
+        f.path([(q*.07,1.355,.12),(q*.085,1.44,.06),(q*.09,1.46,-.02),(q*.08,1.36,-.1)],[.009]*4,LEATHER,col,'chest',layer='strap',k=.003)
+    ring(f,(0,1.258,.0),.128,.112,.011,LEATHER,col,'chest',layer='band',n=18)
+    f.box((0,1.3,.128),(.012,.03,.008),LEATHER,col,'chest',layer='bra',r=.004,k=.002)
+    # the pelt on the shoulders, over the bare skin, thick behind and on the points of the shoulders
+    fur_collar(f,0x7a6650,1.1,open_=.62,back=1.3)
+    for q in(-1,1):
+        n='L' if q<0 else 'R';c=J['ua'+n]+A(-q*.02,.045,-.01)
+        for i in range(7):a=i/7*6.28;f.ell(c+A(math.cos(a)*.04,.01*math.sin(a*2),math.sin(a)*.045),(.034,.03,.032),HAIR,_tone(0x7a6650,.08*math.sin(i*1.7)),'ua'+n,layer='pfur',k=.016)
+    # the belt: broad leather sitting low on the hips, a square buckle; under it a band of cloth; the loincloth before and behind, ragged at the end
+    ring(f,(0,.985,.005),.168,.13,.02,LEATHER,0x3a2414,'pelvis',layer='belt',n=20,tilt=-.05)
+    f.box((0,.99,.137),(.032,.026,.006),GOLD,0x9a8050,'pelvis',layer='buckle',r=.004,k=0);f.box((0,.99,.142),(.022,.016,.004),LEATHER,0x3a2414,'pelvis',layer='buckle',r=.003,k=0)
+    for i in range(10):a=i/10*6.2832+.3;f.ell((math.sin(a)*.17,.985,math.cos(a)*.132+.005),(.006,.006,.006),STEEL,0x8a8070,'pelvis',layer='bstud',k=0)
+    wear(f,['pelvis'],.007,LEATHER,0x4a3020,'brief',k=.02);f.cut('box',(0,1.12,0),(.4,.14,.3),layer='brief',k=.004);f.cut('box',(0,.8,0),(.4,.07,.3),layer='brief',k=.004)
+    for z,s_ in((.14,1),(-.13,-1)):
+        f.path([(0,.975,z),(0,.88,z+s_*.022),(0,.78,z+s_*.028),(0,.68,z+s_*.022)],[.07,.058,.045,.03],LEATHER,0x6a4a2e,'pelvis',layer='loin',k=.005,sz=.16,b1='skirt',ya=.95,yb=.66)
+    hem(f,'loin',(0,.7,0),(0,1,0),.025,8)
+    # a band round the left upper arm, a laced bracer on the right forearm and a plainer one on the left
+    ring(f,J['uaR']+f.D['uaR']*.15,.05,.05,.008,LEATHER,0x3a2414,'uaR',layer='arm',n=14)
+    bracer(f,'R',0x5a3a20,studs=0xa89878);bracer(f,'L',0x5a3a20,studs=0)
+    # bare thighs with a strap high on each; the shins bound from the ankle to over the knee in wraps of cloth, crossed with thongs; a plate on the left knee
+    for n in'LR':
+        q=-1 if n=='L' else 1;th=J['th'+n]
+        ring(f,th+A(q*.012,-.14,.0),.078,.08,.007,LEATHER,0x3a2414,'th'+n,layer='garter',n=16)
+        sh=J['sh'+n]
+        wear(f,['sh'+n],.02,LCLOTH,0x8a7a60,'shin',k=.03);f.cut('box',(sh[0],.66,sh[2]),(.2,.1,.2),layer='shin',k=.01)
+        for i in range(12):
+            y=.13+i*.043;r_=.056+.014*min(1,(y-.13)/.22)
+            ring(f,(sh[0],y,sh[2]+.006),r_,r_*1.06,.0105,LCLOTH,_tone(0x9a8a70,.07*(-1)**i),'sh'+n if y<.5 else 'th'+n,layer='wrap'+str(i%2),n=18,tilt=.13*(-1)**i)
+        for i in range(4):
+            y0=.14+i*.11;f.path([(sh[0]-.055,y0,sh[2]+.035),(sh[0],y0+.055,sh[2]+.062),(sh[0]+.055,y0+.11,sh[2]+.035)],[.005]*3,LEATHER,0x3a2414,'sh'+n,layer='thong',k=.002)
+            f.path([(sh[0]+.055,y0,sh[2]+.035),(sh[0],y0+.055,sh[2]+.062),(sh[0]-.055,y0+.11,sh[2]+.035)],[.005]*3,LEATHER,0x3a2414,'sh'+n,layer='thong',k=.002)
+        wear(f,['ft'+n],.02,LEATHER,0x3a2818,'boot',k=.03);ft=J['ft'+n];f.box(ft+A(q*.006,-.085,.035),(.04,.008,.1),LEATHER,0x24180e,'ft'+n,layer='sole',r=.012,k=.006)
+        f.ell(ft+A(q*.004,-.05,.08),(.042,.035,.06),LEATHER,0x3a2818,'ft'+n,layer='toe',k=.02);ring(f,ft+A(0,.02,-.005),.05,.056,.01,HAIR,0x6a5642,'ft'+n,layer='bfur',n=14)
+    f.ell(J['shL']+A(0,.03,.07),(.05,.065,.022),STEEL,0x7a7468,'shL',layer='kneep',k=.008);f.ell(J['shL']+A(0,.03,.088),(.02,.03,.008),STEEL,0x9a9488,'shL',layer='kneep',k=.004)
+    # the sling on the back that holds the spare spears: a strap from the right shoulder to the left hip, two leather loops
+    f.path([(.12,1.44,.07),(.02,1.3,.15),(-.1,1.12,.13),(-.16,1.0,.02)],[.011]*4,LEATHER,0x3a2414,'chest',layer='sling',k=.004,b1='spine',ya=1.2,yb=1.06)
+    f.path([(.12,1.44,-.08),(.0,1.3,-.15),(-.12,1.12,-.13),(-.16,1.0,-.02)],[.011]*4,LEATHER,0x3a2414,'chest',layer='sling',k=.004,b1='spine',ya=1.2,yb=1.06)
+    for y,x in((1.36,.06),(1.08,-.12)):ring(f,(x,y,-.155),.03,.022,.008,LEATHER,0x4a2e18,'chest' if y>1.2 else 'spine',layer='loop',n=10)
+    # the face: high cheeks, a straight nose, full lips, long lashes; long dark hair from under the helmet down the back, a lock over the right shoulder
+    hair=0x3a2214
+    P,r=visage(f,o,hair,'part',fem=1,brow=.9,jw=.84,nose=.9,big=1.0,lips=1.08,eye=0x5a6a3a)
+    for i in range(9):
+        a=(i-4)*.2;x=math.sin(a)*.085;f.path([P(x,.0,-.08),P(x*1.15,-.12,-.1),A(x*1.4,1.36,-.13-.01*abs(i-4)),A(x*1.5,1.2,-.12)],[.024,.022,.02,.006],HAIR,_tone(hair,.07*math.sin(i*2.1)),'neck',layer='hair'+str(i%2),k=.012,sx=1.4,b1='chest',ya=1.52,yb=1.4)
+    f.path([P(.07,-.02,.0),P(.09,-.13,.03),A(.1,1.4,.09),A(.085,1.3,.12)],[.02,.019,.016,.005],HAIR,hair,'neck',layer='lock',k=.01,b1='chest',ya=1.5,yb=1.4)
+    f.path([P(-.07,-.02,.0),P(-.09,-.12,-.01),A(-.11,1.42,-.04),A(-.1,1.34,-.06)],[.019,.018,.014,.005],HAIR,hair,'neck',layer='lock',k=.01,b1='chest',ya=1.5,yb=1.4)
+    # the helmet: a round cap with a nasal and a rim of iron, two long horns that go out and turn up
+    hy=.034;f.dome(P(0,hy,-.018),r(.104,.1,.116),-.004,STEEL,0x6e6a64,'head',layer='helm',t=.014);ring(f,P(0,hy,-.016),.104*o.head,.118*o.head,.01,STEEL,0x4e4a44,'head',layer='rim',n=24)
+    for a in(-.9,0,.9):f.path([P(math.sin(a)*.104,hy+.005,math.cos(a)*.116-.018),P(math.sin(a)*.075,hy+.075,math.cos(a)*.085-.018),P(0,hy+.1,-.018)],[.006,.006,.006],STEEL,0x4e4a44,'head',layer='band',k=.003)
+    f.box(P(0,hy-.016,.116),(.0065,.022,.004),STEEL,0x6e6a64,'head',layer='nasal',r=.003,k=.002)
+    for q in(-1,1):
+        pts=[P(q*(.095+.15*math.sin(t*1.5)**1.2*(1-.35*t)),hy+.04+.25*t*t+.06*t,.0+.04*t) for t in np.linspace(0,1,9)]
+        f.path(pts,[.03*(1-t)**.8+.002 for t in np.linspace(0,1,9)],HORN,0xd8ccb0,'head',layer='horn',k=.008)
+        f.ell(P(q*.098,hy+.045,.0),(.022,.028,.028),STEEL,0x4e4a44,'head',layer='hbase',k=.004)
     return f
 MERCS=dict(m_axe=m_axe,m_shield=m_shield,m_spear=m_spear)

@@ -1,10 +1,11 @@
 // ===== the hired women of the castle. Each has a place of her own before the walls and a way of fighting that fits what she carries;
 // none of them runs off down the road to the portal. Sigrun with the axe goes face to face and cuts into a crowd, and when she is badly hurt
 // she falls back under the wall to get her breath; Hild with the sword and shield stands before the gate, calls them onto herself with a blow
-// of the shield and heals her own wounds slowly; Randi stays behind the others and throws javelins, and steps back when one comes too near.
+// of the shield and heals her own wounds slowly; Randi stays behind the others and throws spears: one in the hand, two on her back; when they are gone she fights with her little axe and
+// afterwards gathers the spears where they fell. Too near, she stabs; a foe nearly dead she finishes with a leap and a blow from above.
 // They live among the troops of the castle (the enemy hunts them like any warrior), but they move and fight here
 import * as THREE from 'three';
-import {zombieModel,foeAnim,palmAt,BONE,slump} from './foes.js';
+import {zombieModel,foeAnim,palmAt,boneAt,boneDir,BONE,slump} from './foes.js';
 import * as HM from './hammer.js';
 import {axeMesh} from './days.js';
 const {sin,cos,atan2,hypot,PI,min,max,abs,random}=Math,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
@@ -13,7 +14,7 @@ export const KINDS=[
  {k:'ninja',n:'Стрелок-ниндзя',tag:'стена',d:'Стоит на стене и стреляет сверху во всех, кто подходит к замку. Врагу его не достать.'},
  {k:'axe',body:'m_axe',n:'Сигрун, воительница с топором',tag:'ближний бой',hp:1.45,base:150,d:'Бьётся лицом к лицу: широкими ударами топора рубит нескольких врагов сразу, много физического урона. Жизней чуть больше, чем у ниндзя. Тяжело раненая отходит к стене отдышаться и возвращается в бой. Добивание: удар сверху с размаху.'},
  {k:'shield',body:'m_shield',n:'Хильд, щитоносица',tag:'танк',hp:3.4,base:180,d:'Держит ворота. Мечом бьёт слабее ниндзя, зато очень живучая и сама понемногу залечивает раны. Удар щитом оглушает врагов рядом и заставляет их бить её, а не остальных.'},
- {k:'spear',body:'m_spear',n:'Ранди, метательница копий',tag:'дальний бой',hp:1,base:140,d:'Держится за спинами подруг и метает дротики издалека. Урон и жизни как у ниндзя. Если враг подошёл слишком близко, отступает. Добивание: дротик насквозь.'}];
+ {k:'spear',body:'m_spear',n:'Ранди, метательница копий',tag:'дальний бой',hp:1,base:140,d:'Держится за спинами подруг и метает копья: одно в руке, два за спиной. Урон и жизни как у ниндзя. Подошедшего вплотную колет копьём, без копий рубится топориком, а после боя собирает брошенные копья. Добивание: прыжок и удар копьём сверху.'}];
 const MAXM=9;
 // ---- what they hold
 const MAT={};const mt=(k,c,o={})=>MAT[k]||(MAT[k]=new THREE.MeshStandardMaterial({color:c,roughness:.6,...o}));
@@ -28,6 +29,12 @@ export function shieldMesh(c=0x8a1e1e){const g=new THREE.Group(),w=mt('sw'+c,c,{
  for(let i=0;i<12;i++){const a=i/12*PI*2,r=new THREE.Mesh(new THREE.SphereGeometry(.012,6,4),ir);r.position.set(cos(a)*.35,sin(a)*.35,.02);g.add(r)}g.traverse(o=>o.castShadow=true);return g}
 export function javelinMesh(){const g=new THREE.Group(),s=new THREE.Mesh(new THREE.CylinderGeometry(.011,.013,1.5,6),mt('shaft',0x8a6a40,{roughness:.8})),t=new THREE.Mesh(new THREE.ConeGeometry(.022,.17,6),mt('steel',0xc8ccd4,{metalness:.9,roughness:.28}));s.position.y=.75;t.position.y=1.58;
  const wr=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.16,6),mt('grip',0x3a2414,{roughness:.8}));wr.position.y=.62;g.add(s,t,wr);g.traverse(o=>o.castShadow=true);return g}
+// a war spear: the origin is where the hand holds it, a third of the way up; the shaft goes down 0.8 and up 1.15, a long leaf of iron on top
+export function spearMesh(){const g=new THREE.Group(),wd=mt('ash',0x7a5a36,{roughness:.78}),st=mt('steel',0xc8ccd4,{metalness:.9,roughness:.28}),dk=mt('grip',0x3a2414,{roughness:.8}),ir=mt('iron',0x6a6e76,{metalness:.85,roughness:.4});
+ const s=new THREE.Mesh(new THREE.CylinderGeometry(.012,.014,1.95,7),wd);s.position.y=.175;const wr=new THREE.Mesh(new THREE.CylinderGeometry(.017,.017,.2,7),dk);
+ const lf=new THREE.Shape();lf.moveTo(0,0);lf.quadraticCurveTo(.034,.07,.03,.12);lf.quadraticCurveTo(.022,.21,0,.3);lf.quadraticCurveTo(-.022,.21,-.03,.12);lf.quadraticCurveTo(-.034,.07,0,0);
+ const hd=new THREE.Mesh(new THREE.ExtrudeGeometry(lf,{depth:.006,bevelEnabled:true,bevelThickness:.004,bevelSize:.006,bevelSegments:1}),st);hd.position.set(0,1.2,-.003);const so=new THREE.Mesh(new THREE.CylinderGeometry(.016,.014,.08,7),ir);so.position.y=1.18;const ft=new THREE.Mesh(new THREE.ConeGeometry(.016,.07,7),ir);ft.position.y=-.82;ft.rotation.x=PI;
+ g.add(s,wr,hd,so,ft);g.traverse(o=>o.castShadow=true);return g}
 // ---- a figure for the barracks: twelve pictures of her round about (rendered from the sculpture, tx/merc_*.webp); the one that faces the
 // camera is shown as the stand turns, so she turns on the stand like the weapons do
 export function mercFigure(k){const img=(window.TX||{})['merc_'+k],t=new THREE.Texture(img||undefined);if(img){t.image=img;t.needsUpdate=true}t.colorSpace=THREE.SRGBColorSpace;t.repeat.set(1/12,1);t.anisotropy=4;
@@ -42,7 +49,7 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   const off=k==='shield'?(same?(same%2?1:-1)*1.6:0):(same%2?1:-1)*(k==='axe'?2.4:1.6)*(1+(same>>1)*.8);/* she comes out of the gate of her side, not through the wall */const [x,z]=X.toW(s,off*.25,8.7+X.YO);
   const o=zombieModel(K.body,null,false);o.g.position.set(x,X.gy(x,z),z);scene.add(o.g);const hp=X.hp(130*K.hp);
   const m={unit:true,merc:k,o,x,z,ry:X.ROT[s],side:s,off,hp,max:hp,cd:rnd(.2,.6),t:0,run:0,aim:0,fall:0,st:'go',hd:HM.makeHammer(),tt:0,bash:rnd(2,5),ki:0};o.cp=null;
-  if(k==='axe'){m.W=axeMesh();scene.add(m.W)}else if(k==='shield'){m.W=swordMesh();m.Sh=shieldMesh();scene.add(m.W,m.Sh)}else{m.W=javelinMesh();scene.add(m.W)}
+  if(k==='axe'){m.W=axeMesh();scene.add(m.W)}else if(k==='shield'){m.W=swordMesh();m.Sh=shieldMesh();scene.add(m.W,m.Sh)}else{m.Sp=spearMesh();m.Ax=axeMesh();m.Bk=[spearMesh(),spearMesh()];m.W=m.Sp;m.inHand=true;m.back=2;m.arm='spear';scene.add(m.Sp,m.Ax,...m.Bk)}
   troops.push(m);X.burst(V(x,X.gy(x,z)+1,z),0xffc070,16,3,.5);return m}
  // ---- one step of the walk: she turns to where she goes and runs, the legs follow the speed
  function go(m,tx,tz,sp,dt){const dx=tx-m.x,dz=tz-m.z,d=hypot(dx,dz);if(d<.12){m.run+=(0-m.run)*min(1,dt*8);return d}const k=min(d,sp*dt);m.x+=dx/d*k;m.z+=dz/d*k;m.ry+=wrap(atan2(dx,dz)-m.ry)*min(1,dt*8);m.run+=(min(1,sp/3.6)-m.run)*min(1,dt*8);return d}
@@ -63,26 +70,76 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
     else if(m.cd<=0&&!m.hd.b){const D0=X.dmg(),fin=f.hp<D0*2;const B=HM.strike(m.hd,fin?'over':['side','back'][m.ki=(m.ki+1)%2]);m.cd=B.T+.25;m.hit={t:B.T*B.hit,f,n:D0*(fin?2.6:1.6),fin}}}}
   else{const [x,z]=post(m);if(go(m,x,z,2.6,dt)<.3)face(m,...X.toW(m.side,m.off,40+X.YO),dt,3)}
   if(m.hit&&(m.hit.t-=dt)<=0){const h=m.hit;m.hit=null;const p=V(m.x+sin(m.ry)*1,X.gy(m.x,m.z)+1.1,m.z+cos(m.ry)*1);if(hurtAround(m,1.9,.35,h.n,h.f)){spark(p,0xfff0c0,h.fin?20:8);X.sfx('sword',.3,h.fin?.8:1.2,.1);if(h.fin)X.burst(p,0xa00808,16,4,.5)}}}
- function spear(m,dt){m.cd-=dt;let close=null;for(const z of foes()){const q=z.g.position;if(hypot(q.x-m.x,q.z-m.z)<3.2){close=z;break}}
-  if(close&&!m.thr){const q=close.g.position,dx=m.x-q.x,dz=m.z-q.z,d=hypot(dx,dz)||1,[px,pz]=post(m);const tx=m.x+dx/d*3,tz=m.z+dz/d*3;go(m,hypot(tx-px,tz-pz)<7?tx:px,hypot(tx-px,tz-pz)<7?tz:pz,4.4,dt);return}
-  const f=prey(m,15);if(f&&!m.thr){const q=f.g.position,d=hypot(q.x-m.x,q.z-m.z);if(d>15)go(m,q.x,q.z,3.4,dt);else{face(m,q.x,q.z,dt);m.run+=(0-m.run)*min(1,dt*8);if(m.cd<=0){m.thr={t:0,f}}}}
-  else if(!m.thr){const [x,z]=post(m);if(go(m,x,z,3,dt)<.3)face(m,...X.toW(m.side,m.off,40+X.YO),dt,3)}
-  if(m.thr){const T=m.thr;T.t+=dt;if(!T.f.dead)face(m,T.f.g.position.x,T.f.g.position.z,dt,12);if(T.t>=.52&&!T.out){T.out=1;const D0=X.dmg(),fin=T.f.hp<D0*3.4;throwAt(m,T.f,D0*(fin?4.6:3.4),fin);X.sfx('swish',.3,1.3,.1)}if(T.t>.9){m.thr=null;m.cd=.6}}}
- function throwAt(m,f,n,fin){const a=palmAt(m.o,BONE.HAR,V()),to=X.chest(f),J=javelinMesh();scene.add(J);const d=a.distanceTo(to);fly.push({J,a,to,f,n,fin,t:0,T:max(.22,d/24),arc:.08*d})}
- function flyStep(dt){for(let i=fly.length-1;i>=0;i--){const q=fly[i];q.t+=dt;if(!q.f.dead)q.to.lerp(X.chest(q.f),min(1,dt*6));const k=min(1,q.t/q.T);v.lerpVectors(q.a,q.to,k);v.y+=sin(k*PI)*q.arc;w.lerpVectors(q.a,q.to,min(1,k+.03));w.y+=sin(min(1,k+.03)*PI)*q.arc;q.J.position.copy(v);q.J.quaternion.setFromUnitVectors(V(0,1,0),w.sub(v).normalize());q.J.position.addScaledVector(w,-.9);
-   if(k>=1){scene.remove(q.J);fly.splice(i,1);if(!q.f.dead){X.damage(q.f,q.n);spark(q.to.clone(),q.fin?0xff3020:0xffd080,q.fin?22:9);if(q.fin){X.burst(q.to.clone(),0xa00808,18,4,.5);X.shake(.12)}X.sfx('hit',.25,1.1,.1)}}}}
+ // Randi: throw from afar; draw the next spear from the back; stab one who comes close, or step away; when no spear is left, the axe;
+ // between fights she goes to pick up her spears where they fell
+ let lost=[];const nearFoe=(m,r)=>{let b=null,bd=r;for(const z of foes()){const q=z.g.position,d=hypot(q.x-m.x,q.z-m.z);if(d<bd){bd=d;b=z}}return b};
+ function spear(m,dt){m.cd-=dt;
+  if(m.draw){const D=m.draw;D.t+=dt;if(D.t>=.26&&!D.got){D.got=1;m.back--;m.inHand=true}if(D.t>.5)m.draw=null;return}
+  if(m.pick){const P=m.pick;P.t+=dt;if(P.t>=.32&&!P.got){P.got=1;scene.remove(P.L.mesh);lost=lost.filter(q=>q!==P.L);if(!m.inHand){m.inHand=true;m.arm='spear';m.W=m.Sp;m.hd.b=null}else m.back=min(2,m.back+1)}if(P.t>.6)m.pick=null;return}
+  if(m.stab){const T=m.stab;T.t+=dt;if(!T.f.dead)face(m,T.f.g.position.x,T.f.g.position.z,dt,12);if(T.t>=.27&&!T.done){T.done=1;const p=V(m.x+sin(m.ry)*1.5,X.gy(m.x,m.z)+1.1,m.z+cos(m.ry)*1.5);if(hurtAround(m,2.3,.55,T.n,T.f)){spark(p,0xffd080,9);X.sfx('hit',.3,1.2,.1)}else X.sfx('swish',.22,1.3,.1)}if(T.t>.5){m.stab=null;m.cd=.35}return}
+  if(m.leap){const T=m.leap;T.t+=dt;if(!T.f.dead&&T.t<.4){const q=T.f.g.position;face(m,q.x,q.z,dt,12);const d=hypot(q.x-m.x,q.z-m.z);if(d>1.1&&T.t>.15){const k=min(d-1.1,dt*5.5);m.x+=(q.x-m.x)/d*k;m.z+=(q.z-m.z)/d*k}}
+   if(T.t>=.6&&!T.done){T.done=1;const p=V(m.x+sin(m.ry)*1.1,X.gy(m.x,m.z)+.4,m.z+cos(m.ry)*1.1);if(!T.f.dead)X.damage(T.f,T.n);hurtAround(m,1.6,.3,T.n*.3,null);X.burst(p,0xa00808,22,4.5,.6);spark(p,0xff4020,20);X.sfx('hit',.4,.6,.1);X.shake(.22)}if(T.t>.95){m.leap=null;m.cd=.5}return}
+  if(m.thr){const T=m.thr;T.t+=dt;if(!T.f.dead)face(m,T.f.g.position.x,T.f.g.position.z,dt,12);if(T.t>=.52&&!T.out){T.out=1;m.inHand=false;const D0=X.dmg(),fin=T.f.hp<D0*3.4;throwAt(m,T.f,D0*(fin?4.6:3.4),fin);X.sfx('swish',.32,1.1,.1)}if(T.t>.85){m.thr=null;m.cd=.55;if(!m.inHand&&m.back>0)m.draw={t:0};else if(!m.inHand){m.arm='axe';m.W=m.Ax}}return}
+  // no spear left: the little axe, face to face
+  if(m.arm==='axe'){const f=prey(m,8);if(f){const q=f.g.position,d=hypot(q.x-m.x,q.z-m.z);if(d>1.45&&!m.hd.b)go(m,q.x,q.z,4.2,dt);else{face(m,q.x,q.z,dt);m.run+=(0-m.run)*min(1,dt*8);if(m.cd<=0&&!m.hd.b){const D0=X.dmg(),fin=f.hp<D0*3;const B=HM.strike(m.hd,fin?'over':['side','chop'][m.ki=(m.ki+1)%2]);m.cd=B.T+.3;m.hit={t:B.T*B.hit,f,n:D0*(fin?3.4:2.2),fin}}}}
+   if(m.hit&&(m.hit.t-=dt)<=0){const h=m.hit;m.hit=null;const p=V(m.x+sin(m.ry)*1,X.gy(m.x,m.z)+1.1,m.z+cos(m.ry)*1);if(hurtAround(m,1.9,.3,h.n,h.f)){spark(p,0xff6040,h.fin?20:8);X.sfx('hit',.3,h.fin?.7:1,.1)}else X.sfx('swish',.2,1.1,.1)}
+   if(!f&&!m.hd.b&&!gather(m,dt)){const [x,z]=post(m);if(go(m,x,z,3,dt)<.3)face(m,...X.toW(m.side,m.off,40+X.YO),dt,3)}return}
+  const close=nearFoe(m,3.2);
+  if(close){const q=close.g.position,dd=hypot(q.x-m.x,q.z-m.z),D0=X.dmg(),[px,pz]=post(m);
+   // nearly dead: a leap and a blow from above
+   if(close.hp<D0*2.8&&m.cd<=0){m.leap={t:0,f:close,n:D0*5};return}
+   if(dd<1.8||hypot(m.x-px,m.z-pz)>6.5){face(m,q.x,q.z,dt);m.run+=(0-m.run)*min(1,dt*8);if(m.cd<=0)m.stab={t:0,f:close,n:D0*2.2};return}
+   const dx=m.x-q.x,dz=m.z-q.z,d=dd||1,tx=m.x+dx/d*3,tz=m.z+dz/d*3;go(m,hypot(tx-px,tz-pz)<7?tx:px,hypot(tx-px,tz-pz)<7?tz:pz,4.4,dt);return}
+  const f=prey(m,15);if(f){const q=f.g.position,d=hypot(q.x-m.x,q.z-m.z);if(d>15)go(m,q.x,q.z,3.4,dt);else{face(m,q.x,q.z,dt);m.run+=(0-m.run)*min(1,dt*8);if(m.cd<=0)m.thr={t:0,f}}}
+  else if(!gather(m,dt)){const [x,z]=post(m);if(go(m,x,z,3,dt)<.3)face(m,...X.toW(m.side,m.off,40+X.YO),dt,3)}}
+ // the spears that fell near her ground: she walks to the nearest and stoops for it
+ function gather(m,dt){if(m.back>=2&&m.inHand)return false;if(nearFoe(m,7))return false;const [px,pz]=post(m);let b=null,bd=1e9;for(const L of lost){if(hypot(L.x-px,L.z-pz)>16)continue;const d=hypot(L.x-m.x,L.z-m.z);if(d<bd){bd=d;b=L}}if(!b)return false;if(go(m,b.x,b.z,3.6,dt)<.75){face(m,b.x,b.z,dt);m.pick={t:0,L:b}}return true}
+ // a spear sticks in the ground where it came down: leaning, the head in the earth
+ function plant(J,x,z,yaw){const y=X.gy(x,z),a=.35+random()*.25,h=V(sin(yaw)*sin(a),-cos(a),cos(yaw)*sin(a));J.quaternion.setFromUnitVectors(V(0,1,0),h);J.position.set(x,y,z).addScaledVector(h,-1.3);lost.push({mesh:J,x,z})}
+ function throwAt(m,f,n,fin){const a=palmAt(m.o,BONE.HAR,V()),to=X.chest(f),J=spearMesh();scene.add(J);const d=a.distanceTo(to);fly.push({J,a,to,f,n,fin,t:0,T:max(.24,d/22),arc:.1*d,yaw:m.ry})}
+ function flyStep(dt){for(let i=fly.length-1;i>=0;i--){const q=fly[i];q.t+=dt;if(!q.f.dead)q.to.lerp(X.chest(q.f),min(1,dt*6));const k=min(1,q.t/q.T);v.lerpVectors(q.a,q.to,k);v.y+=sin(k*PI)*q.arc;w.lerpVectors(q.a,q.to,min(1,k+.03));w.y+=sin(min(1,k+.03)*PI)*q.arc;q.J.position.copy(v);q.J.quaternion.setFromUnitVectors(V(0,1,0),w.sub(v).normalize());q.J.position.addScaledVector(w,-1.3);
+   if(k>=1){fly.splice(i,1);const e=q.to;plant(q.J,e.x+sin(q.yaw)*(q.fin?2.2:.7),e.z+cos(q.yaw)*(q.fin?2.2:.7),q.yaw);if(!q.f.dead){X.damage(q.f,q.n);if(q.fin)for(const z of foes())if(z!==q.f&&hypot(z.g.position.x-e.x-sin(q.yaw)*1.2,z.g.position.z-e.z-cos(q.yaw)*1.2)<1.2)X.damage(z,q.n*.5);spark(q.to.clone(),q.fin?0xff3020:0xffd080,q.fin?22:9);if(q.fin){X.burst(q.to.clone(),0xa00808,18,4,.5);X.shake(.12)}X.sfx('hit',.25,1.1,.1)}}}}
+ // ---- how Randi stands and moves. Standing: the spear upright at her right side like a staff, the weight on the right leg, the left knee
+ // eased and the hip cocked; walking: the spear sloped forward; running: held low and level by the middle. The throw: she turns the right
+ // shoulder back and lifts the spear over it, the left arm points at the foe, then the trunk turns through, the left foot steps and the arm whips
+ // forward. The stab: pull back, then drive with a step. The leap: down into a crouch, up with the spear overhead, point down
+ function randi(m,dt){const run=m.run,T=m.thr,S_=m.stab,L=m.leap,D=m.draw,P=m.pick,sm=x=>x*x*(3-2*x);
+  if(T){const k=sm(cl(T.t/.5)),r=T.t>.5?sm(cl((T.t-.5)/.16)):0,e=T.t>.66?cl((T.t-.66)/.2):0;
+   return{w:1,tilt:-.1*k+.34*r-.12*e,ty:.55*k-.95*r+.3*e,tz:-.05*k,hx:.05,step:r*(1-.4*e),soft:1,hold:{a:[-.26+.1*r,1.38+.06*k-.2*r,.5-.2*r],b:[.2-.06*r,1.6+.1*k-.12*r,-.08-.26*k+.8*r],d:[0,.22+.1*k-.3*r,1],w:1}}}
+  if(S_){const k=S_.t<.2?sm(S_.t/.2):1,r=S_.t>.2?sm(cl((S_.t-.2)/.1)):0,e=S_.t>.33?cl((S_.t-.33)/.17):0;
+   return{w:1,tilt:.08+.22*r-.15*e,ty:.35*k-.55*r+.2*e,step:r*(1-.5*e),hold:{a:[-.05,1.1+.02*r,.22+.45*r-.2*e],b:[.18,1.08,-.18*k+.58*r-.2*e],d:[0,.04,1],w:1}}}
+  if(L){const t=L.t,c=t<.18?sm(t/.18):t<.4?1-sm((t-.18)/.22):t>.6?cl((t-.6)/.15)*(1-cl((t-.8)/.15)):0,up=t>.6?1-sm(cl((t-.6)/.08)):sm(cl((t-.18)/.25)),dn=t>.6?1:0;
+   return{w:1,y:-.32*c,tilt:.2*c+.25*dn-.1*up,hold:{a:[-.05,1.45+.35*up,.3],b:[.14,1.55+.45*up-.55*dn,.25+.25*dn],d:[0,-.9,.45],w:1}}}
+  if(D){const k=sin(cl(D.t/.5)*PI);return{w:1,ty:.25*k,tilt:-.04*k,hold:{a:null,b:[.2+.02*k,1.15+.6*k,.12-.35*k],d:[0,1,.1-.6*k],w:1}}}
+  if(P){const k=sin(cl(P.t/.6)*PI);return{w:1,y:-.42*k,tilt:.5*k,hold:{a:null,b:[.2,1.05-.55*k,.12+.3*k],d:[0,1,.1],w:.9}}}
+  if(!m.inHand)return{w:1,tilt:.03,tz:.05,hold:{a:null,b:[.24,1.0,.05],d:[0,1,0],w:.3}};
+  if(run>.55)return{w:1,tilt:.08,hold:{a:null,b:[.2,1.02,.1],d:[0,.15,1],w:.85}};
+  if(run>.08)return{w:1,tilt:.03,hold:{a:null,b:[.21,1.08,.12],d:[0,1,.35],w:.8}};
+  return{w:1,tilt:.02,tz:.07,lift:[0,.025,.05],hold:{a:null,b:[.22,1.07,.1],d:[0,1,.04],w:.85}}}
+ // what she carries: the spear in the right hand, the little axe hanging in the left, the spears left on her back across the sling
+ const q0=new THREE.Quaternion(),Y=V(0,1,0);
+ function randiGear(m,o,p){const sc=o.g.scale.x,dead=m.hp<=0;
+  if(m.arm==='axe'){m.Sp.visible=false;const a=palmAt(o,BONE.HAR,v);m.Ax.visible=!dead;m.Ax.scale.setScalar(1);HM.place(m.Ax,m.hd,p,m.ry,sc,a)}
+  else{m.Sp.visible=m.inHand&&!dead;if(m.Sp.visible){const a=palmAt(o,BONE.HAR,v),T=m.thr,run=m.run;
+    if(T&&T.t<.52)w.set(sin(m.ry),.25,cos(m.ry));else if(m.stab)w.set(sin(m.ry),.05,cos(m.ry));else if(m.leap)w.set(sin(m.ry)*.45,-.9,cos(m.ry)*.45);else{const f=run>.55?1:run>.08?.35:.04;w.set(sin(m.ry)*f,run>.55?.15:1,cos(m.ry)*f)}
+    m.Sp.quaternion.setFromUnitVectors(Y,w.normalize());m.Sp.position.copy(a);m.Sp.scale.setScalar(sc)}
+   // the axe hangs from the left hand, its head down
+   const b=palmAt(o,BONE.HAL,V());m.Ax.visible=!dead;m.Ax.quaternion.setFromAxisAngle(V(1,0,0),PI);q0.setFromAxisAngle(Y,m.ry);m.Ax.quaternion.premultiply(q0);m.Ax.position.copy(b).add(V(0,.1*sc,0));m.Ax.scale.setScalar(sc*.8)}
+  const c=boneAt(o,BONE.CHE,V()),dir=boneDir(o,BONE.CHE,.54,.84,0,V()).normalize();
+  m.Bk.forEach((J,i)=>{J.visible=!dead&&i<m.back;if(!J.visible)return;const off=boneDir(o,BONE.CHE,-.02-.025*i,-.05,-.17-.03*i,V()).multiplyScalar(sc);J.quaternion.setFromUnitVectors(Y,dir);J.position.copy(c).add(off).addScaledVector(dir,-.15*sc);J.scale.setScalar(sc)})}
  // ---- the pose: walking or standing with the weapon ready, the blows of the hammer rig; Randi's own throw; Hild's shield on the left forearm
  function pose(m,dt){const o=m.o,p=o.g.position;p.set(m.x,X.gy(m.x,m.z),m.z);o.g.rotation.y=m.ry;o.b.ph=(o.b.ph||0)+dt*m.run*1.6;
-  if(m.merc==='spear'){if(m.thr){const k=cl(m.thr.t/.52),r=m.thr.t>.52?cl((m.thr.t-.52)/.18):0;o.cp={w:1,tilt:.1-.25*r,hx:.05,hold:{a:[-.28,1.45,.42],b:r?[.16,1.5-.1*r,.2+.35*r]:[.22,1.6+.12*k,-.12-.18*k],d:[0,.25,1],w:1}}}else o.cp={w:1,tilt:.04,hold:{a:null,b:[.2,1.05,.12],d:[0,1,.08],w:.8}}}
+  if(m.leap){const t=m.leap.t;if(t>.18&&t<.62)p.y+=.55*sin((t-.18)/.44*PI)}
+  if(m.merc==='spear'&&m.arm!=='axe')o.cp=randi(m,dt);
   else{const c=HM.hold(m.hd,dt,{ready:m.run<.4,sp:m.run*3.6,ph:o.b.ph});if(m.merc==='shield'&&c.hold)c.hold.a=[-.24,1.16,.3];o.cp=c}
   foeAnim(o,dt,{});
-  if(m.merc==='spear'){if(!m.thr||m.thr.t<.52){const a=palmAt(o,BONE.HAR,v);m.W.visible=true;m.W.position.copy(a);if(m.thr){m.W.quaternion.setFromUnitVectors(V(0,1,0),V(sin(m.ry),.3,cos(m.ry)).normalize());m.W.position.addScaledVector(V(sin(m.ry),.3,cos(m.ry)).normalize(),-.75)}else{m.W.rotation.set(.12,m.ry,0);m.W.position.y-=.62}}else m.W.visible=false}
+  if(m.merc==='spear')randiGear(m,o,p);
   else{const a=palmAt(o,BONE.HAR,v);HM.place(m.W,m.hd,p,m.ry,o.g.scale.x,a);if(m.merc==='shield'){w.set(0,1,0).applyQuaternion(m.W.quaternion);m.W.position.copy(a).addScaledVector(w,-.09)}}
   if(m.Sh){const a=palmAt(o,BONE.HAL,w),b=(m.sb=max(0,(m.sb||0)-dt))>0?sin(m.sb/.35*PI):0;m.Sh.position.copy(a).add(V(sin(m.ry)*(.1+.35*b),0,cos(m.ry)*(.1+.35*b)));m.Sh.rotation.set(0,m.ry,0)}}
  function step(dt){flyStep(dt);for(let i=troops.length-1;i>=0;i--){const m=troops[i];if(!m.merc)continue;
-   if(m.hp<=0){m.fall+=dt;if(!m.dead_){m.dead_=1;if(m.W)m.W.visible=m.merc!=='spear';if(m.hd)m.hd.b=null}slump(m.o,m.fall);foeAnim(m.o,dt,{});if(m.Sh){m.Sh.position.y=max(X.gy(m.x,m.z)+.05,m.Sh.position.y-dt*2)}if(m.fall>7){scene.remove(m.o.g);if(m.W)scene.remove(m.W);if(m.Sh)scene.remove(m.Sh);troops.splice(i,1)}continue}
+   if(m.hp<=0){m.fall+=dt;if(!m.dead_){m.dead_=1;if(m.W)m.W.visible=m.merc!=='spear';if(m.merc==='spear'){m.Sp.visible=m.Ax.visible=false;m.Bk.forEach(J=>J.visible=false)}if(m.hd)m.hd.b=null}slump(m.o,m.fall);foeAnim(m.o,dt,{});if(m.Sh){m.Sh.position.y=max(X.gy(m.x,m.z)+.05,m.Sh.position.y-dt*2)}if(m.fall>7){scene.remove(m.o.g);if(m.W)scene.remove(m.W);if(m.Sp)scene.remove(m.Sp,m.Ax,...m.Bk);if(m.Sh)scene.remove(m.Sh);troops.splice(i,1)}continue}
    if(!X.S.active)m.hp=min(m.max,m.hp+m.max*.05*dt);
    if(m.merc==='axe')axe(m,dt);else if(m.merc==='shield')shield(m,dt);else spear(m,dt);pose(m,dt)}}
- function clear(){for(let i=troops.length-1;i>=0;i--){const m=troops[i];if(!m.merc)continue;scene.remove(m.o.g);if(m.W)scene.remove(m.W);if(m.Sh)scene.remove(m.Sh);troops.splice(i,1)}for(const q of fly)scene.remove(q.J);fly=[]}
+ function clear(){for(let i=troops.length-1;i>=0;i--){const m=troops[i];if(!m.merc)continue;scene.remove(m.o.g);if(m.W)scene.remove(m.W);if(m.Sp)scene.remove(m.Sp,m.Ax,...m.Bk);if(m.Sh)scene.remove(m.Sh);troops.splice(i,1)}for(const q of fly)scene.remove(q.J);fly=[];for(const L of lost)scene.remove(L.mesh);lost=[]}
  const bodies=()=>{const L=[];for(const m of troops)if(m.merc)L.push(m.o);return L};
  return{hire,step,clear,cost,count,bodies,any:()=>troops.some(m=>m.merc),max:MAXM}}

@@ -15,7 +15,10 @@ def arms(f,k):
         c=hL+A(.04,-.08,.13);n=A(-.3,0,1);n=n/np.linalg.norm(n);f.cap(c-n*.016,c+n*.016,.29,.29,LCLOTH,0x7a1a16,'haL',layer='sh',k=0);f.ell(c+n*.03,(.07,.07,.045),STEEL,0x8a8e96,'haL',layer='boss',k=0);f.tor(c+n*.012,.29,.013,STEEL,0x6a6e76,'haL',R=axis(n),layer='rim',k=0)
         for q in range(4):a=q*math.pi/2+.4;u=np.cross(n,A(0,1,0));u=u/np.linalg.norm(u);v=np.cross(u,n);f.cap(c+n*.02,c+n*.02+(u*math.cos(a)+v*math.sin(a))*.27,.012,.012,LCLOTH,0xd8c8a0,'haL',layer='paint',k=0)
     if k=='m_spear':
-        top=A(hR[0]+.02,2.05,hR[2]+.04);bot=A(hR[0]+.02,.02,hR[2]+.04);f.cap(bot,top,.012,.012,WOOD,0x8a6a40,'haR',layer='w1',k=0);f.cap(top,top+A(0,.18,0),.024,.002,STEEL,0xc8ccd4,'haR',layer='w2',k=0,sz=.4)
+        bot=A(hR[0]+.03,.02,hR[2]+.05);top=A(hR[0]+.03,2.02,hR[2]+.05);f.cap(bot,top,.013,.012,WOOD,0x7a5a36,'haR',layer='w1',k=0)
+        f.cap(top,top+A(0,.05,0),.016,.016,STEEL,0x8a8e96,'haR',layer='w2',k=0);f.ell(top+A(0,.16,0),(.03,.13,.008),STEEL,0xc8ccd4,'haR',layer='w2',k=.002)
+        f.cap(hR+A(.03,-.06,.05),hR+A(.03,.08,.05),.017,.017,LEATHER,0x3a2414,'haR',layer='w3',k=0)
+        hb=hL+A(-.01,-.02,.03);f.cap(hb+A(0,.06,0),hb+A(0,-.36,.02),.013,.015,WOOD,0x6b4526,'haL',layer='w4',k=0);f.box(hb+A(0,-.33,.07),(.012,.05,.07),STEEL,0xa8aeb8,'haL',layer='w5',r=.004,k=0)
 def strip(n,out,N=12,W=200,H=360):
     f=MERCS[n]();arms(f,n);e=Fig(9);e.ell((40,0,40),(.01,.01,.01),SKIN,0,'pelvis');ims=[]
     for i in range(N):
