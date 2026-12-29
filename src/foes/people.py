@@ -1,35 +1,83 @@
 # ===== the named people of Solvik: every one has a face, hair, height and clothes of their own
 from man import *
 BLOND,RED,BROWN,DARK,GREY,WHITE,SAND=0xb08a4a,0x8a3c18,0x4e301a,0x1e1510,0x7e7a74,0xc4beb2,0x8a6a40
-def visage(f,o,hair=BROWN,cut='short',beard='',brow=1.,jw=1.,nose=1.,eye=0x4a5a5e,big=1.,lips=1.,old=0,fem=0,blind=0,k=1.):
+# ---- a woman's face made the way the warrior woman by the throne has hers (lady.py), in the measures of these bodies; Z: what makes it her own
+LIVZ=dict(chin=(-.0915,.0685,.0132,.0108,.0118),jaw=1,cheek=1,full=1,nose=1,tip=0,lip=1,lips=0x8a3a3a,iris=0x3c4c54,brow=0x2e1c13,arch=0,soft=0,smile=0,open=1,lift=0,paint=0,lid=0x8a5a4a,blush=0xb8604a,width=1)
+def livface(f,o,P0,r0,Z0):
+    Z=dict(LIVZ);Z.update(Z0);S=o.mat;T=o.tone;g=o.head*1.05;c=f.J['head']+A(0,.08,.012);W=Z['width']
+    Q=lambda x,y,z:c+A(x*W,y,z)*g;sc=lambda *v:tuple(q*g for q in v)
+    e=lambda p,rr,b='head',R=None,k=.02,**q:f.ell(p,sc(*rr),S,T,b,R=R,k=k*g,**q);cp=lambda a,b,r1,r2,k=.012,bn='head',col=T,**q:f.cap(a,b,r1*g,r2*g,S,col,bn,k=k*g,**q)
+    e(Q(0,.034,-.016),(.0705*W,.084,.092),k=.03);e(Q(0,.010,.018),(.0590*W,.076,.063),k=.03);e(Q(0,.046,.04),(.049*W,.036,.036),k=.03)# skull, face, forehead
+    e(Q(0,-.060,.030),(.036*W,.037,.039),b='jaw',k=.026,layer='jaw');e(Q(0,Z['chin'][0],Z['chin'][1]),Z['chin'][2:],b='jaw',k=.022,layer='jaw')# jaw, chin
+    for s in(-1,1):
+        cp(Q(s*.0440,-.040,.002),Q(s*.0110,-.0875,.0555),.0140*Z['jaw'],.0104*Z['jaw'],k=.034,bn='jaw',layer='jaw')# the line of the jaw
+        cp(Q(s*.0365,-.013,.0590),Q(s*.0555,-.002,.022),.0125*Z['cheek'],.0115*Z['cheek'],k=.028)# cheekbone
+        e(Q(s*.0245,-.044,.050),(.0172*Z['full'],.028,.0172*Z['full']),k=.028);e(Q(s*.0475,-.022,.012),(.0115,.032,.032),k=.025)
+        cp(Q(s*.012,.0205,.0805),Q(s*.048,.0245,.059),.0068,.0060,k=.014)# brow
+        f.cut('ell',Q(s*.0315,.0088,.094),sc(.0180,.0080,.0165),k=.010*g)# socket
+        e(Q(s*.0735,-.004,-.006),(.0075,.0265,.0165),R=rot(0,s*.38,s*-.12),k=.008);f.cut('ell',Q(s*.081,-.001,.0),sc(.0045,.0145,.0075),k=.004*g)# ear
+        f.spot(Q(s*.044,-.02,.066),.022*g,Z['blush'],.16,.5,.5);f.spot(Q(s*.036,-.004,.08),.008*g,0x7a4a3c,.08,.5,.3)
+        if Z['paint']:f.spot(Q(s*.0335,.0165,.082),.0135*g,0x1c0f0c,.6,.5,.3)
+    # nose
+    e(Q(0,-.040,.066),(.0195,.024,.0195),k=.016);cp(Q(0,.019,.0785),Q(0,-.0275,.0975),.0049*Z['nose'],.0054*Z['nose'],k=.011);e(Q(0,-.0322+Z['tip'],.0985),(.0067*Z['nose'],.0062*Z['nose'],.0074),k=.006)
+    for s in(-1,1):
+        e(Q(s*.0078,-.0345,.0905),(.0050,.0049,.0063),k=.005);f.cut('ell',Q(s*.0050,-.0402,.0945),sc(.0026,.0022,.0040),k=.002*g);f.spot(Q(s*.0050,-.0392,.0945),.0045*g,0x2a100c,.85,.7,.1)
+    # mouth: the mound, the furrow, two lips and the line between them, laid on the curve of the face
+    e(Q(0,-.0635,.0675),(.0240,.0185,.0165),k=.016);f.cut('cap',Q(-.009,-.0818,.0925),Q(.009,-.0818,.0925),.004*g,.004*g,k=.012*g)
+    xs=np.linspace(-1,1,17);zf=lambda x:.0845-.0075*x*x
+    up=[Q(x*.0192,-.0624+Z['smile']*x*x+.0036*math.cos(x*1.57)-.0014*math.exp(-(x/.14)**2),zf(x)) for x in xs];lo=[Q(x*.0175,-.0652+Z['smile']*x*x-.0048*math.cos(x*1.57),zf(x)-.0006) for x in xs];seam=[Q(x*.0192,-.0640+Z['smile']*x*x+.0006*math.cos(x*4.7),zf(x)+.0012) for x in xs]
+    f.path(up,[(.0006+.0019*Z['lip']*(1-abs(x)**2.0))*g for x in xs],S,Z['lips'],'head',layer='lip',k=.0024*g);f.path(lo,[(.0006+.0029*Z['lip']*(1-abs(x)**2.0))*g for x in xs],S,Z['lips'],'jaw',layer='lip2',k=.0024*g)
+    f.path([q-A(0,0,.0012*g) for q in seam],[(.0006+.0014*(1-abs(x)**3))*g for x in xs],S,_tone(Z['lips'],-.45),'head',layer='lip',k=.0008*g)
+    # eyes: the ball, the iris, the pupil, a light lid over each, lashes that sweep out at the corner
+    R_=.0137
+    for s in(-1,1):
+        o_=Q(s*.0312,.0035,.0735);Rl=rot(0,s*.12,s*.16)
+        f.ell(o_,sc(R_,R_,R_),HORN,0xe8e2da,'head',layer='eye',k=0);f.ell(o_+A(0,0,R_*.80*g),sc(.0066,.0066,.0038),HORN,Z['iris'],'head',layer='iris',k=0);f.ell(o_+A(0,0,R_*.93*g),sc(.0031,.0031,.0022),HORN,0x040303,'head',layer='pupil',k=0)
+        f.cut('ell',o_+Rl@A(s*.0005,.0022,R_*1.02)*g,sc(.0166,.0073*Z['open'],.0125),R=Rl,k=.0008*g)
+        rl=R_+.0021;Rd=rot(-.03,0,s*.16);f.dome(o_,sc(rl,rl,rl),.0031*g,S,Z['lid'],'head',R=Rd,t=.0011*g,layer='lid',k=0)
+        l=[o_+Rd@A(math.sin(a)*(rl+.0006),.0031,math.cos(a)*(rl+.0006))*g for a in np.linspace(-1.12,1.12,19)];f.path(l,[(.0005+.0004*math.sin((i+1)/20*math.pi))*g for i in range(19)],HAIR,0x0c0706,'head',layer='lash',k=.0006*g)
+        for i in range(11):a=-.95+i*.19;p=o_+Rd@A(math.sin(a)*(rl+.0008),.0031,math.cos(a)*(rl+.0008))*g;q=p+Rd@A(math.sin(a)*.0030+s*.0012*(i/10),.0016,math.cos(a)*.0040)*g;f.cap(p,q,.0006*g,.00035*g,HAIR,0x0c0706,'head',layer='lash',k=.0008*g)
+        for t in np.linspace(-1,1,11):f.spot(o_+Rl@A(t*.0175,.0068*(1-t*t)**.5+.0012,R_-.0045*t*t)*g,.006*g,0x2a1512,.35,.6,.6)
+    # brows: thin arcs above the eyes, fuller at the inner end
+    P_=[(x,y+Z['lift']+Z['arch']*math.sin(i*.785)+Z['soft']*(1-i/2)) for i,(x,y) in enumerate([(.0095,.0098),(.020,.0138),(.032,.0184),(.043,.0208),(.0535,.0180)])]
+    for s in(-1,1):
+        pts=[];ws=[]
+        for i,t in enumerate(np.linspace(0,4,22)):
+            x=np.interp(t,range(5),[a for a,_ in P_]);y=np.interp(t,range(5),[b for _,b in P_]);z=.0878-(x-.012)*.605
+            pts.append(Q(s*x,y+.003,z));ws.append((.0006+.0012*math.sin(min(1,(1-i/22)*1.25)*1.57)*(.6+.4*min(1,i/5)))*g)
+        f.path(pts,ws,HAIR,Z['brow'],'head',layer='brow',k=.002*g)
+    return
+def visage(f,o,hair=BROWN,cut='short',beard='',brow=1.,jw=1.,nose=1.,eye=0x4a5a5e,big=1.,lips=1.,old=0,fem=0,blind=0,k=1.,liv=None):
     S=o.mat;T=o.tone;dk=o.dark;h=o.head;c=f.J['head']+A(0,.075,.01);P=lambda x,y,z:c+A(x,y,z)*h;r=lambda *v:tuple(q*h for q in v)
     hd=lambda *a,**q:f.ell(*a,'head',**q)
-    hd(P(0,.036,-.018),r(.077,.09,.097),S,T,k=.03);hd(P(0,-.012,.026),r(.0665,.076,.066),S,T,k=.035)
-    f.ell(P(0,-.062,.03),r(.054*jw,.046,.05),S,T,'jaw',layer='jaw',k=.035);f.ell(P(0,-.1,.066-.004*fem),r(.024*jw,.0175,.019),S,T,'jaw',layer='jaw',k=.03)
-    hd(P(0,.03,.072),r(.052,.012*brow,.016),S,T,k=.024)# brow ridge
-    f.cap(P(0,.026,.084),P(0,-.014,.1),.0088*h*nose**.5,.0105*h*nose**.5,S,T,'head',k=.014);hd(P(0,-.019,.102+.004*(nose-1)),r(.0125*nose,.0105*nose,.0115*nose),S,T,k=.008)
-    for s in(-1,1):
-        hd(P(s*.0125*nose,-.024,.092),r(.0068*nose,.0062,.008),S,T,k=.005);f.cut('ell',P(s*.0062*nose,-.0305,.099),r(.0034,.003,.0045),k=.003)
-        hd(P(s*.044,-.013,.062),r(.026,.019,.026),S,T,k=.024);hd(P(s*.035*jw**.5,-.048,.052),r(.0215-.002*fem,.026,.0225-.002*fem),S,T,k=.03)
-        f.cut('ell',P(s*.0305,.0045,.0945),r(.0185,.0115,.0165),k=.012*h)
-        b=big;hd(P(s*.0305,.0035,.0775),r(.0138*b,.0132*b,.0132*b),HORN,0xe6e0d4,layer='eye',k=0)
-        if blind:hd(P(s*.0305,.0025,.0762+.0132*b),r(.0066*b,.0066*b,.0024),HORN,0xc8ccd0,layer='iris',k=0)
-        else:hd(P(s*.0302,.0028,.0762+.0132*b),r(.0066*b,.0066*b,.0024),HORN,eye,layer='iris',k=0);hd(P(s*.0301,.0028,.0779+.0132*b),r(.0033*b,.0033*b,.0015),HORN,0x0c0a08,layer='pupil',k=0)
-        lid=[P(s*.0145,.0035,.087),P(s*.022,.0098*b,.0896),P(s*.032,.0112*b,.09),P(s*.041,.0088*b,.0855),P(s*.0475,.002,.0785)];f.path(lid,[.0032*h,.004*h,.0042*h,.004*h,.0032*h],S,dk if not fem else 0x6a4436,'head',layer='lid',k=.003)
-        if fem:f.path([P(s*.016,.006,.0885),P(s*.026,.0125*b,.0912),P(s*.037,.0128*b,.0905),P(s*.0485,.0062,.0815)],[.0009*h,.0014*h,.0014*h,.0019*h],HAIR,0x3a2a20,'head',layer='lash',k=.002)
-        f.path([P(s*.0145,.002,.0868),P(s*.024,-.0075*b,.0882),P(s*.036,-.0078*b,.086),P(s*.0475,.001,.078)],[.003*h]*4,S,T,'head',layer='lid2',k=.004)
-        w=.0052*brow*(.62 if fem else 1);f.path([P(s*.013,.0235,.0915),P(s*.027,.029+.003*fem,.0915),P(s*.042,.0275+.002*fem,.0845),P(s*.053,.019,.074)],[w*h,w*1.12*h,w*.9*h,w*.35*h],S,hair if beard!='w' else GREY,'head',layer='brow',k=.004)
-        hd(P(s*.0775,.0,-.008),r(.0088,.0265,.0175),S,T,R=rot(0,s*.35,s*-.12),k=.01);f.cut('ell',P(s*.0855,.002,.0),r(.0055,.0145,.008),k=.005)
-        if old:
-            f.path([P(s*.017,-.018,.099),P(s*.031,-.036,.09),P(s*.034,-.056,.082)],[.0026,.003,.0016],S,dk,'head',layer='fold',k=.004)
-            f.cap(P(s*.02,-.013,.091),P(s*.044,-.0145,.08),.0042,.0028,S,dk,'head',layer='bag',k=.006)
-    if old:
-        for i in range(3):f.path([P((j-2)*.016,.047+i*.012-.0012*(j-2)**2,.0815-.0034*(j-2)**2-i*.0065) for j in range(5)],[.001,.0022,.0024,.0022,.001],S,dk,'head',layer='wr',k=.003)
-    lc=(0xa45e50 if fem else 0x96645a) if not old else 0x966a5c;q=lips*.86
-    f.path([P(-.0255,-.0588,.0785),P(-.010,-.0553,.0895),P(0,-.0568,.0915),P(.010,-.0553,.0895),P(.0255,-.0588,.0785)],[.0014*h,.0032*q*h,.003*q*h,.0032*q*h,.0014*h],S,lc,'head',layer='lip',k=.003)
-    f.path([P(-.0225,-.0607,.079),P(-.008,-.0642,.0885),P(.008,-.0642,.0885),P(.0225,-.0607,.079)],[.0016*h,.0039*q*h,.0039*q*h,.0016*h],S,lc,'jaw',layer='lip2',k=.003);f.spot(P(0,-.0605,.092),.016*h,0x5a2c24,.35,.6,.2)
-    if fem:
-        for s in(-1,1):f.spot(P(s*.045,-.02,.078),.026*h,0xc06a54,.3,.6,.5)
+    if liv is not None:livface(f,o,P,r,liv)
+    else:
+     hd(P(0,.036,-.018),r(.077,.09,.097),S,T,k=.03);hd(P(0,-.012,.026),r(.0665,.076,.066),S,T,k=.035)
+     f.ell(P(0,-.062,.03),r(.054*jw,.046,.05),S,T,'jaw',layer='jaw',k=.035);f.ell(P(0,-.1,.066-.004*fem),r(.024*jw,.0175,.019),S,T,'jaw',layer='jaw',k=.03)
+     hd(P(0,.03,.072),r(.052,.012*brow,.016),S,T,k=.024)# brow ridge
+     f.cap(P(0,.026,.084),P(0,-.014,.1),.0088*h*nose**.5,.0105*h*nose**.5,S,T,'head',k=.014);hd(P(0,-.019,.102+.004*(nose-1)),r(.0125*nose,.0105*nose,.0115*nose),S,T,k=.008)
+     for s in(-1,1):
+         hd(P(s*.0125*nose,-.024,.092),r(.0068*nose,.0062,.008),S,T,k=.005);f.cut('ell',P(s*.0062*nose,-.0305,.099),r(.0034,.003,.0045),k=.003)
+         hd(P(s*.044,-.013,.062),r(.026,.019,.026),S,T,k=.024);hd(P(s*.035*jw**.5,-.048,.052),r(.0215-.002*fem,.026,.0225-.002*fem),S,T,k=.03)
+         f.cut('ell',P(s*.0305,.0045,.0945),r(.0185,.0115,.0165),k=.012*h)
+         b=big;hd(P(s*.0305,.0035,.0775),r(.0138*b,.0132*b,.0132*b),HORN,0xe6e0d4,layer='eye',k=0)
+         if blind:hd(P(s*.0305,.0025,.0762+.0132*b),r(.0066*b,.0066*b,.0024),HORN,0xc8ccd0,layer='iris',k=0)
+         else:hd(P(s*.0302,.0028,.0762+.0132*b),r(.0066*b,.0066*b,.0024),HORN,eye,layer='iris',k=0);hd(P(s*.0301,.0028,.0779+.0132*b),r(.0033*b,.0033*b,.0015),HORN,0x0c0a08,layer='pupil',k=0)
+         lid=[P(s*.0145,.0035,.087),P(s*.022,.0098*b,.0896),P(s*.032,.0112*b,.09),P(s*.041,.0088*b,.0855),P(s*.0475,.002,.0785)];f.path(lid,[.0032*h,.004*h,.0042*h,.004*h,.0032*h],S,dk if not fem else 0x6a4436,'head',layer='lid',k=.003)
+         if fem:f.path([P(s*.016,.006,.0885),P(s*.026,.0125*b,.0912),P(s*.037,.0128*b,.0905),P(s*.0485,.0062,.0815)],[.0009*h,.0014*h,.0014*h,.0019*h],HAIR,0x3a2a20,'head',layer='lash',k=.002)
+         f.path([P(s*.0145,.002,.0868),P(s*.024,-.0075*b,.0882),P(s*.036,-.0078*b,.086),P(s*.0475,.001,.078)],[.003*h]*4,S,T,'head',layer='lid2',k=.004)
+         w=.0052*brow*(.62 if fem else 1);f.path([P(s*.013,.0235,.0915),P(s*.027,.029+.003*fem,.0915),P(s*.042,.0275+.002*fem,.0845),P(s*.053,.019,.074)],[w*h,w*1.12*h,w*.9*h,w*.35*h],S,hair if beard!='w' else GREY,'head',layer='brow',k=.004)
+         hd(P(s*.0775,.0,-.008),r(.0088,.0265,.0175),S,T,R=rot(0,s*.35,s*-.12),k=.01);f.cut('ell',P(s*.0855,.002,.0),r(.0055,.0145,.008),k=.005)
+         if old:
+             f.path([P(s*.017,-.018,.099),P(s*.031,-.036,.09),P(s*.034,-.056,.082)],[.0026,.003,.0016],S,dk,'head',layer='fold',k=.004)
+             f.cap(P(s*.02,-.013,.091),P(s*.044,-.0145,.08),.0042,.0028,S,dk,'head',layer='bag',k=.006)
+     if old:
+         for i in range(3):f.path([P((j-2)*.016,.047+i*.012-.0012*(j-2)**2,.0815-.0034*(j-2)**2-i*.0065) for j in range(5)],[.001,.0022,.0024,.0022,.001],S,dk,'head',layer='wr',k=.003)
+     lc=(0xa45e50 if fem else 0x96645a) if not old else 0x966a5c;q=lips*.86
+     f.path([P(-.0255,-.0588,.0785),P(-.010,-.0553,.0895),P(0,-.0568,.0915),P(.010,-.0553,.0895),P(.0255,-.0588,.0785)],[.0014*h,.0032*q*h,.003*q*h,.0032*q*h,.0014*h],S,lc,'head',layer='lip',k=.003)
+     f.path([P(-.0225,-.0607,.079),P(-.008,-.0642,.0885),P(.008,-.0642,.0885),P(.0225,-.0607,.079)],[.0016*h,.0039*q*h,.0039*q*h,.0016*h],S,lc,'jaw',layer='lip2',k=.003);f.spot(P(0,-.0605,.092),.016*h,0x5a2c24,.35,.6,.2)
+     if fem:
+         for s in(-1,1):f.spot(P(s*.045,-.02,.078),.026*h,0xc06a54,.3,.6,.5)
     H=lambda *a,b='head',layer='hair',**q:f.ell(*a,HAIR,hair,b,layer=layer,**q)
     # ---- the beard
     if beard and beard!='w':

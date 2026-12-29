@@ -189,15 +189,19 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
    lean:{T:[5,8],f:t=>({tilt:.07,tz:-.06,ty:.12,lift:[1,.035,-.05],hold:{a:[.05,1.24,.27],b:[.13,1.33,.25],d:[0,1,.03],w:1}})},
    yoke:{T:[5,8],f:t=>({tilt:-.03,tz:.04+.02*sin(t*1.1),hx:-.05,hold:{a:[-.3,1.5,-.05],b:[.3,1.5,-.05],d:[-1,0,-.05],w:1}})},
    scan:{T:[4,6],look:t=>[.5*sin(t*.5),-.06],f:t=>({tilt:-.04,tz:.05,hx:-.08,hold:{a:[-.05,1.63,.14],b:[.22,1.07,.1],d:[0,1,.04],w:.9}})},
+   hip:{T:[5,8],f:t=>({tilt:.0,tz:.1+.025*sin(t*.6),hx:.04,ty:-.08,lift:[0,.03,.06],hold:{a:[-.17,1.0,.0],b:[.22,1.07,.1],d:[0,1,.04],w:1}})},
+   tuck:{T:[2.4,2.4],f:t=>{const u=sin(cl(t/2.4)*PI);return{tz:.06,hx:.12*u,ty:.1*u,hold:{a:[-.09+.02*u,1.25+.36*u,.06+.04*u],b:[.22,1.07,.1],d:[0,1,.04],w:1}}}},
    twirl:{T:[1.6,1.6],f:t=>{const a=sm(cl(t/1.4))*PI*4;return{tilt:.03,ty:-.1,hold:{a:null,b:[.24,1.22,.27],d:[0,cos(a),sin(a)],w:1}}}}},
   axe:{
    carry:{T:[6,10],f:t=>({tilt:.02,tz:-.06,lift:[1,.02,.04],hold:{a:null,b:[.2,1.25,.17],d:[-.2,.62,-.76],g:.18,w:1}})},
+   hip:{T:[5,8],f:t=>({tilt:.0,tz:-.1+.02*sin(t*.5),hx:.03,lift:[1,.03,.06],hold:{a:[-.17,1.0,.0],b:[.2,1.25,.17],d:[-.2,.62,-.76],g:.18,w:1}})},
    rest:{T:[6,9],f:t=>({tilt:.08,ty:.08,tz:.05,hold:{a:[-.03,1.07,.33],b:[.06,1.05,.33],d:[0,-1,.04],g:0,w:1}})},
    stretch:{T:[3,3],f:t=>{const u=sin(cl(t/3)*PI);return{tilt:-.05*u,hx:-.25*u+.15*sin(t*2.2)*u,ty:.3*sin(t*2.1)*u,hold:{a:[-.06,1.55+.05*u,-.08],b:[.24,1.0,.08],d:[0,-1,.12],g:.1,w:1}}}},
    swing:{T:[3.2,3.2],f:t=>{const s=sin(t*2.6);return{ty:-.35*s,tilt:.06,tz:.04*s,hold:{a:null,b:[.18+.12*s,1.02,.26],d:[.75*s,-.25,1],g:.12,w:1}}}}},
   shield:{
    guard:{T:[6,10],f:t=>({tilt:.05,tz:.03,hold:{a:[-.2,1.24,.33],b:[.25,1.04,.2],d:[0,.3,1],g:.09,w:1}})},
    rest:{T:[6,9],f:t=>({tilt:.0,tz:-.07,lift:[1,.025,.04],hold:{a:[-.26,.9,.2],b:[.24,1.0,.07],d:[0,-1,.1],g:.09,w:1}})},
+   shift:{T:[5,8],f:t=>({tilt:.0,tz:.09+.03*sin(t*.5),hx:.05*sin(t*.3),ty:.06,lift:[0,.03,.06],hold:{a:[-.27,.95,.18],b:[.24,1.0,.07],d:[0,-1,.1],g:.09,w:1}})},
    salute:{T:[2.6,2.6],f:t=>{const u=sin(cl(t/2.6)*PI);return{tilt:-.03*u,hx:-.05,hold:{a:[-.22,1.12,.28],b:[.06+.16*(1-u),1.15+.37*u,.22],d:[0,.25+.75*u,1-.95*u],g:.09,w:1}}}},
    tap:{T:[3,3],f:t=>{const k=max(0,sin(t*7));return{tilt:.04,hold:{a:[-.2,1.2,.32],b:[.1-.08*k,1.2,.28+.04*k],d:[-.6,.5,.6],g:.09,w:1}}}}}};
  const sm=x=>x*x*(3-2*x);
@@ -218,7 +222,7 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   if(c.hold){const h={...c.hold};for(const n of['a','b','d']){const T=c.hold[n];if(!T){P[n]=null;continue}const q=P[n]||(P[n]=T.slice());for(let i=0;i<3;i++)q[i]+=(T[i]-q[i])*a;h[n]=q.slice()}P.hw=(P.hw??h.w??1)+((h.w??1)-(P.hw??1))*a;h.w=P.hw;o.hold=h}return o}
  // alive at rest: the breath lifts the chest, the weight drifts from foot to foot; in a turn the body leans into it
  function life(m,c,dt){const t=performance.now()/1000+(m.off||0)*3.1,still=1-cl(m.run*4),busy=m.thr||m.stab||m.leap||m.draw||m.pick||m.hd&&m.hd.b;const dy=wrap(m.ry-(m.pry??m.ry))/max(dt,1e-3);m.pry=m.ry;m.yr=(m.yr||0)+(dy-(m.yr||0))*min(1,dt*6);
-  if(!busy){c.tilt=(c.tilt||0)+.014*sin(t*1.55)*still;c.tz=(c.tz||0)+.03*sin(t*.42)*still;c.hx=(c.hx||0)+.03*sin(t*.31+1)*still}c.tz=(c.tz||0)-cl(m.yr*.035*m.run,-.12,.12);return c}
+  if(!busy){c.tilt=(c.tilt||0)+.014*sin(t*1.55)*still;c.tz=(c.tz||0)+(.045*sin(t*.42)+.015*sin(t*1.1+2))*still;c.hx=(c.hx||0)+(.03*sin(t*.31+1)+.02*sin(t*.73))*still;c.ty=(c.ty||0)+.04*sin(t*.27+.5)*still}c.tz=(c.tz||0)-cl(m.yr*.035*m.run,-.12,.12);return c}
  function pose(m,dt){const o=m.o,p=o.g.position;p.set(m.x,X.gy(m.x,m.z),m.z);o.g.rotation.y=m.ry;o.b.ph=(o.b.ph||0)+dt*m.run*1.6;
   if(m.merc==='axe'&&m.hd.b&&m.hd.b.n==='over'&&m.hit&&m.hit.fin){const u=m.hd.b.u;if(u>.25&&u<.7)p.y+=.4*sin((u-.25)/.45*PI)}
   if(m.thr&&m.thr.k==='jump'){const T=m.thr,a=T.R*.55,b=T.R+.18;if(T.t>a&&T.t<b)p.y+=.42*sin((T.t-a)/(b-a)*PI)}
