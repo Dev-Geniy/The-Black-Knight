@@ -6,9 +6,12 @@ def arms(f,k):
     "what she carries, only for the picture: in the game the weapons are meshes of their own"
     J=f.J;hR=J['haR'];hL=J['haL']
     if k=='m_axe':
-        top=hR+A(.02,.06,.05);bot=A(hR[0]+.1,.12,hR[2]+.12);f.cap(bot,top,.019,.021,WOOD,0x6b4526,'haR',layer='w1',k=0)
-        f.cap(bot,top,.024,.026,WOOD,0x5a3a20,'haR',layer='w1',k=0)
-        for s_ in(-1,1):f.ell(bot+A(s_*.1,.09,0),(.1,.12,.012),STEEL,0xa8aeb8,'haR',layer='w2',k=.004);f.ell(bot+A(s_*.035,.09,0),(.04,.06,.022),STEEL,0x6a6e76,'haR',layer='w3',k=.004)
+        # the great axe on her right shoulder: the haft from the right hand up over the shoulder, the double head behind it
+        top=J['uaR']+A(.02,.22,-.25);bot=hR+A(.02,-.12,.12);d=(top-bot)/np.linalg.norm(top-bot);f.cap(bot,top+d*.15,.017,.019,WOOD,0x6b4526,'haR',layer='w1',k=0)
+        pp=np.cross(d,A(1,0,0));pp=pp/np.linalg.norm(pp)
+        for s_ in(-1,1):f.ell(top+pp*s_*.1,(.01,.1,.13),STEEL,0xa8aeb8,'haR',R=axis(pp),layer='w2',k=.004)
+        f.cap(top-d*.06,top+d*.06,.028,.028,STEEL,0x6a6e76,'haR',layer='w3',k=0)
+        c=A(0,1.2,-.25);f.ell(c,(.3,.3,.016),WOOD,0x6a4a30,'chest',layer='sh',k=0);f.tor(c+A(0,0,-.01),.3,.012,STEEL,0x6a6e76,'chest',R=axis(A(0,0,1)),layer='rim',k=0);f.ell(c+A(0,0,-.025),(.06,.06,.03),STEEL,0x8a8e96,'chest',layer='boss',k=0)
     if k=='m_shield':
         top=hR+A(0,.04,.03);f.cap(top,top+A(0,-.12,0),.016,.016,LEATHER,0x3a2414,'haR',layer='w1',k=0);f.box(top+A(0,-.13,0),(.1,.012,.02),GOLD,0xc09a4a,'haR',layer='w2',r=.004,k=0)
         f.cap(top+A(0,-.14,0),top+A(.02,-.8,.02),.026,.004,STEEL,0xc8ccd4,'haR',layer='w3',k=0,sz=.3)
