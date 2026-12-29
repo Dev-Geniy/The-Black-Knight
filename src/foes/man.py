@@ -2,7 +2,7 @@ from clay import *
 class O(dict):
     __getattr__=lambda s,k:s[k]
 def man(f,**q):
-    o=O(dict(w=1,b=1,arm=1,leg=1,belly=0,gaunt=.5,head=1,tone=0x76806a,dark=0x4e5444,spread=.62,al=1,ll=1,sh=1,jaw=1,hands=1,feet=1,claws=.05,face='dead',teeth=0xd8cc9c,eye=0xff5a20,nohead=0,horn=0,mat=SKIN,nose=1,hd=None,waist=1));o.update(q);w,b=o.w,o.b;T=o.tone;S=o.mat
+    o=O(dict(w=1,b=1,arm=1,leg=1,belly=0,gaunt=.5,head=1,tone=0x76806a,dark=0x4e5444,spread=.62,al=1,ll=1,sh=1,jaw=1,hands=1,feet=1,claws=.05,face='dead',teeth=0xd8cc9c,eye=0xff5a20,nohead=0,horn=0,mat=SKIN,nose=1,hd=None,waist=1,abs=1));o.update(q);w,b=o.w,o.b;T=o.tone;S=o.mat
     J=f.J;sw=.205*w*o.sh;J['pelvis']=A(0,.95,0);J['spine']=A(0,1.08,0);J['chest']=A(0,1.27,-.01);J['neck']=A(0,1.5,-.02);J['head']=A(0,1.6,.005);J['jaw']=A(0,1.6,.035)
     if o.hd:J['head']=J['head']+A(*o.hd);J['jaw']=J['jaw']+A(*o.hd)
     for n,s in(('L',-1),('R',1)):
@@ -23,7 +23,7 @@ def man(f,**q):
         f.cap((s*.02,1.58,.0),(s*.035,1.42,.055),.014,.012,S,T,'neck',k=.02)# tendons of the neck
         f.cap((s*.02,1.435,.085*w),(s*sw*.9,1.47,.02),.0125,.012,S,T,'chest',k=.014)# collar bone
         f.cap((s*.155*w,1.36,-.05),(s*.1*w,1.12,-.03),.05*b,.03*b,S,T,'chest',k=.05,b1='spine',ya=1.24,yb=1.12)# back muscle
-        for i in range(3):f.ell((s*.036*w,1.235-i*.062,.098*w*(.3+.7*o.waist)+(.0 if not o.belly else o.belly*.9)),(.033*w,.028,.024),S,T,'spine',k=.009,b1='chest',ya=1.16,yb=1.26)
+        for i in range(3 if o.abs else 0):f.ell((s*.036*w,1.235-i*.062,.098*w*(.3+.7*o.waist)+(.0 if not o.belly else o.belly*.9)),(.033*w,.028,.024),S,T,'spine',k=.009,b1='chest',ya=1.16,yb=1.26)
         if g>.3:
             for i in range(5):f.cap((s*.045*w,1.31-i*.036,.105*w-i*.004),(s*.15*w,1.33-i*.043,.03),.0085*g+.003,.0085*g+.003,S,T,'chest',k=.018,b1='spine',ya=1.2,yb=1.1)
         f.ell((s*.075*w,.92,-.065),(.082*w,.085,.075),S,T,'pelvis',k=.05)# seat

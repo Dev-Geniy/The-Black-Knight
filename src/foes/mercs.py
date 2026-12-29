@@ -61,7 +61,7 @@ def parts(f,hair=(),front=(),back=(),split=(),bounce=(),bpar='chest',bj=None):
 # with straps, plates over both shoulders, tight leggings and boots up the thigh with straps round them, plates on the knees; long red hair
 # loose down her back; the great axe and the round shield are held in the game
 def m_axe():
-    f,o=woman(71,**FAIR,w=.9,arm=.8,b=.62,leg=1.08,sh=.92,head=.9,feet=.86,waist=.8);J=f.J;S,T=o.mat,o.tone
+    f,o=woman(71,**FAIR,w=.9,arm=.8,b=.62,leg=1.08,sh=.92,head=.9,feet=.86,waist=.8,abs=0);J=f.J;S,T=o.mat,o.tone
     bust(f,o,.006,1.06)
     for q in(-1,1):
         n='L' if q<0 else 'R';f.ell((q*.11,.9,.0),(.058,.1,.085),S,T,'pelvis',k=.05);f.ell(J['th'+n]+A(q*.028,-.1,0),(.072,.15,.074),S,T,'th'+n,k=.04)
@@ -96,19 +96,18 @@ def m_axe():
     ring(f,(0,1.28,-.16),.025,.02,.006,STEEL,0x8a8e96,'chest',layer='loop',n=10)
     # the face: a strong chin, high cheeks, eyes narrowed; woad on it; long red hair loose down the back and a lock over the left shoulder
     hair=0x8a3a1a
-    P,r=visage(f,o,hair,'part',fem=1,brow=1.0,jw=.92,nose=.94,big=.98,lips=1.0,eye=0x5a6a4a)
+    P,r=visage(f,o,hair,'part',fem=1,liv=dict(chin=(-.093,.068,.0138,.0112,.0124),jaw=1.08,cheek=1.12,full=.92,nose=1.02,tip=-.001,lip=.95,lips=0x9a4a42,iris=0x4a6a4a,brow=0x6a2a14,arch=.0015,smile=-.0015,open=.9,lift=-.001,blush=0xc06a50,width=1.02))
     for i in range(11):
         a=(i-5)*.18;x=math.sin(a)*.09;f.path([P(x,.02,-.085),P(x*1.2,-.12,-.11),A(x*1.45,1.36,-.135-.008*abs(i-5)),A(x*1.5,1.16,-.13),A(x*1.4,1.04,-.12)],[.024,.023,.021,.016,.004],HAIR,_tone(hair,.08*math.sin(i*2.3)),'neck',layer='hair'+str(i%2),k=.012,sx=1.4,b1='chest',ya=1.52,yb=1.38)
     f.path([P(-.07,-.02,.0),P(-.09,-.13,.03),A(-.1,1.4,.09),A(-.085,1.28,.125)],[.02,.019,.016,.004],HAIR,hair,'neck',layer='lock',k=.01,b1='chest',ya=1.5,yb=1.4)
     f.path([P(.07,-.02,.0),P(.09,-.12,-.01),A(.11,1.42,-.04),A(.1,1.32,-.06)],[.019,.018,.014,.004],HAIR,hair,'neck',layer='lock',k=.01,b1='chest',ya=1.5,yb=1.4)
-    f.path([P(-.065,.07,.04),P(-.03,.04,.085),P(.0,-.0,.098)],[.008,.007,.004],HAIR,hair,'head',layer='lock2',k=.006)
     parts(f,hair=('hair0','hair1','lock'),split=('tasset',))
     return f
 # ---- Hild with sword and shield: she holds the gate. Strong arms and thighs; a quilted bodice with a collar at the throat, a plate trimmed
 # with fur on the right shoulder and a band on the left arm; a broad belt with a round boss, fur under it, a skirt of riveted strips over
 # pleated cloth; the shins bound thick to the knee, soft boots; a closed helmet with a crest and cheek pieces, long straight hair to the waist
 def m_shield():
-    f,o=woman(72,**PALE,w=.92,arm=.82,b=.64,leg=1.08,sh=.92,head=.9,feet=.86,waist=.8);J=f.J;S,T=o.mat,o.tone
+    f,o=woman(72,**PALE,w=.92,arm=.82,b=.64,leg=1.08,sh=.92,head=.9,feet=.86,waist=.8,abs=0);J=f.J;S,T=o.mat,o.tone
     bust(f,o,.006,1.06)
     for q in(-1,1):
         n='L' if q<0 else 'R';f.ell((q*.108,.9,.0),(.058,.1,.085),S,T,'pelvis',k=.05);f.ell(J['th'+n]+A(q*.03,-.1,.01),(.075,.15,.076),S,T,'th'+n,k=.04)
@@ -151,7 +150,7 @@ def m_shield():
         ring(f,ft+A(0,.04,0),.056,.06,.012,HAIR,0x6a5640,'ft'+n,layer='bfur',n=14)
     # the face under the helmet: calm, high cheeks; long straight fair hair from under the helmet down to the waist
     hair=0xb09060
-    P,r=visage(f,o,hair,'part',fem=1,brow=.92,jw=.88,nose=.92,big=1.0,lips=1.04,eye=0x4a6a8a)
+    P,r=visage(f,o,hair,'part',fem=1,liv=dict(chin=(-.091,.066,.0128,.0104,.0114),jaw=.96,cheek=1.05,full=1.0,nose=.95,tip=.0005,lip=1.05,lips=0xa4585a,iris=0x4a6a8a,brow=0x8a6a40,arch=0,smile=.0008,open=1.0,lift=.0006,blush=0xd07a6a,width=.98))
     for i in range(13):
         a=(i-6)*.16;x=math.sin(a)*.095;f.path([P(x,.02,-.09),P(x*1.2,-.12,-.115),A(x*1.4,1.36,-.14-.008*abs(i-6)),A(x*1.45,1.14,-.14),A(x*1.35,.98,-.13)],[.024,.023,.021,.017,.004],HAIR,_tone(hair,.08*math.sin(i*2.3)),'neck',layer='hair'+str(i%2),k=.012,sx=1.45,b1='chest',ya=1.52,yb=1.38)
     for q in(-1,1):f.path([P(q*.075,-.03,.0),P(q*.09,-.14,.0),A(q*.105,1.4,.02)],[.019,.018,.006],HAIR,hair,'neck',layer='lock',k=.01,b1='chest',ya=1.5,yb=1.4)
@@ -166,13 +165,12 @@ def m_shield():
 # ---- Randi with the spears: she throws from behind the others. Long legs, a lean tanned body, a pelt over the bare shoulders, a horned helmet,
 # a leather top and a short loincloth on a broad belt, the shins bound in wraps up to the knee; the spears and the little axe are held in the game
 def m_spear():
-    f,o=woman(73,tone=0xa8714c,dark=0x80503a,w=.84,arm=.72,b=.58,leg=1.08,sh=.87,head=.89,feet=.84,waist=.78);J=f.J;S,T=o.mat,o.tone
+    f,o=woman(73,tone=0xa8714c,dark=0x80503a,w=.84,arm=.72,b=.58,leg=1.08,sh=.87,head=.89,feet=.84,waist=.78,abs=0);J=f.J;S,T=o.mat,o.tone
     bust(f,o,.008,1.1)
     # the shape of her: hips wider than the waist, a firm seat, long thighs that narrow to the knee, the line of the belly
     for q in(-1,1):
         f.ell((q*.112,.9,.0),(.06,.1,.085),S,T,'pelvis',k=.05);f.ell((q*.082,.9,-.072),(.07,.08,.06),S,T,'pelvis',k=.04)
         f.ell(J['th'+('L' if q<0 else 'R')]+A(q*.03,-.1,.0),(.07,.15,.072),S,T,'th'+('L' if q<0 else 'R'),k=.04)
-    f.cut('ell',(0,1.16,.112),(.009,.12,.012),k=.006)
     f.cut('ell',(0,1.04,.108),(.006,.007,.006),k=.003)
     # the top: two cups of hard leather tooled with knots, a band under them, straps over the shoulders and round the back
     col=0x5a3a22
@@ -219,7 +217,7 @@ def m_spear():
     for y,x in((1.36,.06),(1.08,-.12)):ring(f,(x,y,-.155),.03,.022,.008,LEATHER,0x4a2e18,'chest' if y>1.2 else 'spine',layer='loop',n=10)
     # the face: high cheeks, a straight nose, full lips, long lashes; long dark hair from under the helmet down the back, a lock over the right shoulder
     hair=0x3a2214
-    P,r=visage(f,o,hair,'part',fem=1,brow=.9,jw=.84,nose=.9,big=1.0,lips=1.08,eye=0x5a6a3a)
+    P,r=visage(f,o,hair,'part',fem=1,liv=dict(chin=(-.0905,.067,.0124,.0102,.0112),jaw=.92,cheek=1.15,full=.95,nose=.92,tip=.0008,lip=1.15,lips=0x9a4a48,iris=0x5a5a2a,brow=0x2a1810,arch=.002,smile=.0012,open=1.05,lift=.0012,blush=0xb8604a,paint=1,width=.97))
     for i in range(9):
         a=(i-4)*.2;x=math.sin(a)*.085;f.path([P(x,.0,-.08),P(x*1.15,-.12,-.1),A(x*1.4,1.36,-.13-.01*abs(i-4)),A(x*1.5,1.2,-.12)],[.024,.022,.02,.006],HAIR,_tone(hair,.07*math.sin(i*2.1)),'neck',layer='hair'+str(i%2),k=.012,sx=1.4,b1='chest',ya=1.52,yb=1.4)
     f.path([P(.07,-.02,.0),P(.09,-.13,.03),A(.1,1.4,.09),A(.085,1.3,.12)],[.02,.019,.016,.005],HAIR,hair,'neck',layer='lock',k=.01,b1='chest',ya=1.5,yb=1.4)

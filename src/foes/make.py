@@ -22,8 +22,21 @@ def make(n,S=1024):
     if (a*(v[t].mean(1)-v.mean(0))).sum()<0:t=t[:,::-1].copy()
     # crumbs smaller than a fingernail go away
     from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
-    e=np.concatenate([t[:,:2],t[:,1:]]);k,lb=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(len(v),)*2),False);c=np.bincount(lb[t[:,0]],minlength=k);t=t[c[lb[t[:,0]]]>90];u,i=np.unique(t,return_inverse=True);v=v[u];t=i.reshape(-1,3).astype(np.int32);full=len(t)
-    v,t=fs.simplify(v,t,target_count=TRI.get(n,9400 if n.startswith('p_') else 15000 if n.startswith('m_') else 6200),agg=5);v=np.ascontiguousarray(v,np.float32);t=np.ascontiguousarray(t,np.int32)
+    def crumbs(v,t,m=90):
+        e=np.concatenate([t[:,:2],t[:,1:]]);k,lb=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(len(v),)*2),False);c=np.bincount(lb[t[:,0]],minlength=k);t=t[c[lb[t[:,0]]]>m];u,i=np.unique(t,return_inverse=True);return v[u],i.reshape(-1,3).astype(np.int32)
+    v,t=crumbs(v,t);full=len(t)
+    if n[:2]=='m_':
+        # the hired women: the head is grown again on a grid more than twice as fine, so the face keeps its eyes, lids, lips and brows;
+        # the two meshes meet in a thin overlap at the neck
+        yc=float(f.J['neck'][1])+.02;h2=.0023;lo2=np.array([lo[0],yc-.02,lo[2]],np.float32);d2=np.ceil((hi-lo2)/h2).astype(int);g2=np.zeros(d2,np.float32);lib.grid(F(g2),*[int(x) for x in d2],fl(lo2[0]),fl(lo2[1]),fl(lo2[2]),fl(h2))
+        v2,t2_,_,_=measure.marching_cubes(g2,0);v2=(v2*h2+lo2).astype(np.float32);t2_=t2_[:,::-1].astype(np.int32)
+        if (np.cross(v2[t2_[:,1]]-v2[t2_[:,0]],v2[t2_[:,2]]-v2[t2_[:,0]])*(v2[t2_].mean(1)-v2.mean(0))).sum()<0:t2_=t2_[:,::-1].copy()
+        cb=v[t].mean(1)[:,1]<yc+.002;t=t[cb];u,i=np.unique(t,return_inverse=True);v=v[u];t=i.reshape(-1,3).astype(np.int32)
+        ch=v2[t2_].mean(1)[:,1]>yc-.004;t2_=t2_[ch];u,i=np.unique(t2_,return_inverse=True);v2=v2[u];t2_=i.reshape(-1,3).astype(np.int32);v2,t2_=crumbs(v2,t2_,40)
+        v,t=fs.simplify(v,t,target_count=11500,agg=5);v2,t2_=fs.simplify(v2,t2_,target_count=7500,agg=5)
+        t=np.concatenate([t,t2_+len(v)]);v=np.concatenate([v,v2]);full+=0
+    else:v,t=fs.simplify(v,t,target_count=TRI.get(n,9400 if n.startswith('p_') else 15000 if n.startswith('m_') else 6200),agg=5)
+    v=np.ascontiguousarray(v,np.float32);t=np.ascontiguousarray(t,np.int32)
     ar=np.linalg.norm(np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]),axis=1);t=t[ar>1e-9]
     nr=np.zeros_like(v);lib.normals(F(v),len(v),F(nr))
     # where the clay is thin its gradient can point inside: trust the triangles then
