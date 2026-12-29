@@ -5,7 +5,7 @@ import {foley,cry} from './foley.js';
 import * as THREE from 'three';import {Lamp} from './lamps.js';
 import {foeAnim} from './foes.js';
 import {aside,heed} from './live.js';import {goal,goalStep,noGoal} from './goal.js';
-import {palisade} from './fort.js';
+import {palisade} from './fort.js';import {rock} from './gps.js';
 import {boulder} from './rock.js';
 import {Kit,B,C,SP,K,T,planar,rockTex,rockN,stoneTex,woodTex,dotTex,flameG,flameM} from './world.js';import {told,N as NARR} from './narr.js';
 export const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},rnd=(a,b)=>a+Math.random()*(b-a),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),mix=(a,b,k)=>a+(b-a)*k;
@@ -228,7 +228,7 @@ st.live({T:.8,look:[c.x,c.z],cues:[[.1,()=>{i===0?X.sfx('drop',.3,.7,.1):i===1?X
  // a ring of sound on the floor: what she hears can be seen
  function ring(x,z,r,c=0x9ac8ff,T=.9){const e=Q.rings.find(q=>q.t>=q.T);if(!e)return;e.t=0;e.T=T;e.r=r;e.o.material.color.setHex(c);e.o.position.set(x,caveH(x,z)+.12,z);e.o.visible=true}
  let glo=1;function gloom(){X.world(false);X.sun.intensity=0;X.hemi.intensity=.42*glo;X.hemi.color.setRGB(.55,.45,.5);X.hemi.groundColor.setRGB(.4,.12,.09);scene.fog.color.setRGB(.012,.005,.006);scene.fog.near=8;scene.fog.far=52;const h=hero.position,q=cam.position,r=roofH(q.x,q.z)-.35;if(!st.film&&q.y>r){q.y=max(r,h.y+.7);cam.lookAt(h.x,h.y+1.7,h.z);cam.updateMatrixWorld()}}
- function caveStep(dt){const q=Q,h=hero.position;vein.uT.value+=dt;for(const [x,z,r] of q.cols){const dx=h.x-x,dz=h.z-z,d=hypot(dx,dz),m=r+.42;if(d<m&&d>.001){h.x=x+dx/d*m;h.z=z+dz/d*m}}/* the rock itself */{const u=h.x-CX,w=h.z-CZ,d=rim(u,w);if(d>-.55){const gx=rim(u+.1,w)-rim(u-.1,w),gz=rim(u,w+.1)-rim(u,w-.1),l=hypot(gx,gz)||1;h.x-=gx/l*(d+.55);h.z-=gz/l*(d+.55)}}
+ function caveStep(dt){const q=Q,h=hero.position;vein.uT.value+=dt;for(const [x,z,r] of q.cols){const dx=h.x-x,dz=h.z-z,d=hypot(dx,dz),m=r+.42;if(d<m&&d>.001){h.x=x+dx/d*m;h.z=z+dz/d*m}}rock((x,z)=>rim(x-CX,z-CZ)<-.8&&!q.cols.some(c=>hypot(x-c[0],z-c[1])<c[2]+.55));/* the rock itself */{const u=h.x-CX,w=h.z-CZ,d=rim(u,w);if(d>-.55){const gx=rim(u+.1,w)-rim(u-.1,w),gz=rim(u,w+.1)-rim(u,w-.1),l=hypot(gx,gz)||1;h.x-=gx/l*(d+.55);h.z-=gz/l*(d+.55)}}
   for(const e of q.rings)if(e.t<e.T){e.t+=dt;const k=e.t/e.T,s=.3+e.r*sqrt(k);e.o.scale.set(s,1,s);e.o.material.opacity=.55*(1-k);if(k>=1)e.o.visible=false}
   // the red light of the veins beats over the walls round him
   const e=hypot(h.x-vein.uC.value.x,h.z-vein.uC.value.y),b=beatAt(e);st.light(1,h.x+3,h.y+3.4,h.z+2.4,0xff2a14,(5+34*b)*vein.uV.value,20);if(b>.8&&!q.bt){q.bt=1;X.beep(44,.28,'sine',.16+.12*cl(1-e/60),.6)}if(b<.2)q.bt=0;S.regT=1;S.lost=null}
