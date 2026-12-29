@@ -2260,8 +2260,10 @@ const armored=()=>!S.human&&(S.tale0>=15||(!S.tale0||S.tale0>=99)&&S.deed>0);
 // ---- what was cut grows back: a felled tree or a broken stone of the island is there again three game days later, so the stones for the whetstone never run out
 // (the same ones come back: there are never more than the island had). The trees the troll broke stay broken
 let RGday=-1,RGcut=null;function regrow(){if(!S.isle||!I||!I.fl||S.room)return;const day=Math.floor(S.clock||0);if(day===RGday)return;RGday=day;const f=I.fl;if(!RGcut)RGcut=new Map(store('bk-cut')||[]);
-  for(const id of f.dead)if(!RGcut.has(id))RGcut.set(id,day);const back=new Set();for(const [id,d] of RGcut){if(!f.dead.has(id)){RGcut.delete(id);continue}if(day-d>=3&&!(TROLL.broken&&TROLL.broken.has(id)))back.add(id)}
-  for(const id of back)RGcut.delete(id);store('bk-cut',[...RGcut]);if(back.size)freshLand([...f.dead].filter(id=>!back.has(id)))}
+  /* a stump stands one day; then a sapling comes up where the tree stood and grows a little every day, full again after six */
+  for(const id of f.dead)if(!RGcut.has(id)||f.grow&&f.grow.has(id))RGcut.set(id,day);/* a sapling cut down again starts over */const back=new Set(),grow=new Map();
+  for(const [id,d] of RGcut){if(TROLL.broken&&TROLL.broken.has(id))continue;const age=day-d;if(age<1){if(!f.dead.has(id))RGcut.delete(id);continue}if(age>=6){RGcut.delete(id);continue}back.add(id);grow.set(id,Math.max(.18,age/6))}
+  const was=f.grow?f.grow.size:0;f.grow=grow;store('bk-cut',[...RGcut]);if(back.size||was)freshLand([...f.dead].filter(id=>!back.has(id)))}
 function raidTick(){if(!S.isle||S.raid||!armored())return;const r=raidSt(),day=Math.floor(S.clock||0);if(!r.d){r.d=day+3;store(RAIDK,r);return}
   const calm=!S.cine&&!S.bossOn&&!(S.fightT>0)&&!S.hunt&&!S.ev&&!TALE.film&&!TALE.cine&&!S.room&&!S.talkOn&&S.down<=0&&!S.taleNight;
   if(day>=r.d&&(S.clock%1)>.68&&calm){S.raid=1;r.on=1;store(RAIDK,r);banner('ЗАМОК АТАКУЮТ!');showTip('Мёртвые идут на замок. Иди к воротам и встань на оборону.',6,'',{nar:1});beep(220,.5,'sawtooth',.12,.6)}}
