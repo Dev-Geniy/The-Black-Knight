@@ -1,7 +1,7 @@
-import * as THREE from 'three';
+import * as THREE from 'three';import {thru} from './thru.js';
 import {V,M,basic,mesh,Kit,B,C,SP,K,T,O,D,H,metalTex,metalN,metalR,portalU,NOISE} from './world.js';
 // the guns on walls and on the ground: every barrel is a real tube, every moving part moves
-const tMat=M(0xffffff,{vertexColors:true,map:metalTex,normalMap:metalN,roughnessMap:metalR,metalness:.62,roughness:.82,envMapIntensity:.85,side:THREE.FrontSide});
+const tMat=thru(M(0xffffff,{vertexColors:true,map:metalTex,normalMap:metalN,roughnessMap:metalR,metalness:.62,roughness:.82,envMapIntensity:.85,side:THREE.FrontSide}));
 const tGlow=[0xffb040,0xff6a1a,0x5ad8ff,0xb47cff,0x7dffb0].map((c,i)=>M(c,{emissive:c,emissiveIntensity:i===2?.8:1.5}));
 export const iceM=new THREE.ShaderMaterial({uniforms:portalU,vertexShader:'varying vec3 n,v,o;void main(){vec4 w=vec4(position,1.);vec3 m=normal;\n#ifdef USE_INSTANCING\nw=instanceMatrix*w;m=mat3(instanceMatrix)*m;\n#endif\no=position*1.7;n=normalize(normalMatrix*m);vec4 q=modelViewMatrix*w;v=normalize(-q.xyz);gl_Position=projectionMatrix*q;}',fragmentShader:'uniform float t;varying vec3 n,v,o;\n'+NOISE+'void main(){vec3 N=normalize(n);float d=max(0.,dot(N,v)),f=pow(1.-d,2.);vec3 r=reflect(-v,N);float s=pow(max(0.,r.y*.8+r.x*.4+.1),10.),k=fbm(o.xy*3.+o.z*2.+v.xy),w=smoothstep(.06,0.,abs(k-.5));vec3 c=mix(vec3(.03,.16,.34),vec3(.20,.62,.92),k*.8+d*.25);c+=vec3(.55,.9,1.)*(f*.75+w*.35)+vec3(1.)*s*1.2;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'});
 const lathe=(a,b,n)=>new THREE.LatheGeometry([new THREE.Vector2(...a),new THREE.Vector2(...b)],n);

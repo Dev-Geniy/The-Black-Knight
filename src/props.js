@@ -1,8 +1,8 @@
 // ===== skulls, bones and gravestones: sculpted once, baked once, set anywhere as one crowd
-import * as THREE from 'three';
+import * as THREE from 'three';import {thru} from './thru.js';
 import {MeshoptDecoder} from 'meshoptimizer/decoder';
 const D=window.PROPS,TX=window.TX||{},tex=(k,srgb)=>{const t=new THREE.Texture(TX[k]);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=8;t.flipY=false;t.needsUpdate=!!TX[k];return t};
-export const propMat=new THREE.MeshStandardMaterial({color:0xffffff,map:tex('props',1),normalMap:tex('props_n'),roughness:.82,metalness:0,envMapIntensity:.4});
+export const propMat=thru(new THREE.MeshStandardMaterial({color:0xffffff,map:tex('props',1),normalMap:tex('props_n'),roughness:.82,metalness:0,envMapIntensity:.4}));
 const at={},geos={},made=[];const lite=matchMedia('(pointer:coarse)').matches;
 export function propGeo(name,low){const k=name+(low||lite?1:0);if(!geos[k]){geos[k]=new THREE.BufferGeometry();geos[k].R=[D.r[name],low||lite?2:0];if(at.position)give(geos[k])}return geos[k]}
 function give(g){const [r,o]=g.R;for(const k in at)g.setAttribute(k,at[k]);g.setIndex(at.index_.slice(r[o],r[o]+r[o+1]));const b=new THREE.Box3(),v=new THREE.Vector3(),p=at.position;for(let i=r[4];i<r[4]+r[5];i++)b.expandByPoint(v.fromBufferAttribute(p,i));g.boundingBox=b;g.boundingSphere=b.getBoundingSphere(new THREE.Sphere())}

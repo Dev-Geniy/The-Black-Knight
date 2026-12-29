@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from 'three';import {thru} from './thru.js';
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js';
 import {makeTable} from './wartable.js';
 import {makeLady} from './lady.js';import {CHAIR} from './consort.js';import {makeBedroom} from './bedroom.js';import {STAGE} from './fitting.js';
@@ -54,7 +54,7 @@ const POINT=(w,h,o=0)=>{const s=new THREE.Shape(),a=w/2+o;s.moveTo(-a,-o);s.line
 export function buildRoom(){
   const g=new THREE.Group(),arm=new THREE.Group(),cave=new THREE.Group(),hall=new THREE.Group();g.add(hall,arm,cave);
   const st=stoneTex,stB=stoneN,rk=rockTex,rkB=rockN;
-  const std=(o,env=.5)=>M(0xffffff,{vertexColors:true,envMapIntensity:env,...o});
+  const std=(o,env=.5)=>thru(M(0xffffff,{vertexColors:true,envMapIntensity:env,...o}));
   const wallM=aged(std({map:st,normalMap:stB,roughness:.78}),0,.35,1.6),rockM=std({map:rk,normalMap:rkB,roughness:.95},.25),metal=std({map:plateTex,normalMap:plateB,roughnessMap:plateR,roughness:.68,metalness:.88},1.15),obs=std({map:noiseTex,roughness:.13,metalness:.72},1.7),steel=std({map:metalTex,normalMap:metalN,roughnessMap:metalR,roughness:.55,metalness:.95},1.5),gold=std({map:metalTex,normalMap:metalN,roughnessMap:metalR,roughness:.55,metalness:1},1.7),wood=std({map:woodTex,normalMap:woodB,roughness:.8},.3),cloth=std({map:weaveTex,normalMap:weaveN,roughness:.96},.2),bone=std({map:noiseTex,normalMap:gritN,roughness:.85},.3);
   rockM.normalScale.setScalar(.6);const fire=basic(new THREE.Color(2.5,.95,.24)),bk=0x4a4f5c,dk=0x2a2d35,ed=0x7a8292,gd=0xe0a83c;
   const kits=()=>({wallM:new Kit(),metal:new Kit(),obs:new Kit(),steel:new Kit(),gold:new Kit(),wood:new Kit(),cloth:new Kit(),bone:new Kit(),rockM:new Kit(),ember:new Kit()});

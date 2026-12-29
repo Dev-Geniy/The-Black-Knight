@@ -1,8 +1,8 @@
 // ===== the palisade that fourteen people raised in Solvik: sharpened trunks, a walk along the top, a gate that hangs on one rope
-import * as THREE from 'three';
+import * as THREE from 'three';import {thru} from './thru.js';
 import {Kit,B,C,K,T,planar,woodTex,woodB} from './world.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),{sin,cos,PI,hypot,max}=Math;
-let wm=null;const wood=()=>wm||(wm=new THREE.MeshStandardMaterial({vertexColors:true,map:woodTex,normalMap:woodB,roughness:.95,envMapIntensity:.3}));
+let wm=null;const wood=()=>wm||(wm=thru(new THREE.MeshStandardMaterial({vertexColors:true,map:woodTex,normalMap:woodB,roughness:.95,envMapIntensity:.3})));
 const TONE=[0x9a7650,0x86643f,0xa98459,0x775638];
 // P: points on the ground, inside: which side the people stand on (+1 left of the way)
 export function palisade(P,H,o={}){const h=o.h||3.4,side=o.side||1,k=new Kit();let sd=o.seed||5;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;

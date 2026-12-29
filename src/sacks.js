@@ -1,13 +1,13 @@
 // ===== the two training dummies of the yard: sackcloth full of sand. A blade opens them, a bullet makes a hole, a fist beats the dust out;
 // the sand runs from the wounds, lies down in a heap, the body grows thin, and when nobody hits it any more it is filled again
-import * as THREE from 'three';
+import * as THREE from 'three';import {thru} from './thru.js';
 import {Kit,B,C,SP,K,T,CP,H,planar,weaveTex,weaveN,woodTex,metalTex,metalN,M,mesh,yard} from './world.js';
 const {sin,cos,min,max,hypot,random,PI,abs}=Math,rnd=(a,b)=>a+random()*(b-a),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),wrap=a=>Math.atan2(sin(a),cos(a));
 // where they stand; the first one teaches the first blow
 export const SACKS=[{x:16.7,z:18.3,ry:-2.2},{x:18.5,z:16.9,ry:-2.5}];
 const N=460,BODY=[[.62,.27],[.95,.31],[1.28,.29],[1.72,.2]];
 export function makeSacks(X){const {fx,puff,FX}=X,root=new THREE.Group();yard.add(root);
- const cloth=M(0xffffff,{vertexColors:true,map:weaveTex,normalMap:weaveN,roughness:.97,envMapIntensity:.25}),wood=M(0xffffff,{vertexColors:true,map:woodTex,roughness:.85,envMapIntensity:.3}),iron=M(0xffffff,{vertexColors:true,map:metalTex,normalMap:metalN,roughness:.5,metalness:.8}),sandM=M(0xc9a566,{roughness:1,envMapIntensity:.15}),dark=M(0x1c130b,{roughness:1});
+ const cloth=thru(M(0xffffff,{vertexColors:true,map:weaveTex,normalMap:weaveN,roughness:.97,envMapIntensity:.25})),wood=thru(M(0xffffff,{vertexColors:true,map:woodTex,roughness:.85,envMapIntensity:.3})),iron=thru(M(0xffffff,{vertexColors:true,map:metalTex,normalMap:metalN,roughness:.5,metalness:.8})),sandM=M(0xc9a566,{roughness:1,envMapIntensity:.15}),dark=M(0x1c130b,{roughness:1});
  const list=SACKS.map((p,i)=>{const g=new THREE.Group(),body=new THREE.Group();g.position.set(p.x,0,p.z);g.rotation.y=p.ry;root.add(g);g.add(body);
   // the post stays, everything on it sways
   const w=new Kit();w.a(C(.5,.56,.1,10),0x7a5838,[0,.05,0]).a(C(.075,.095,.66,8),0x6a4a2e,[0,.36,0]);for(let j=0;j<4;j++)w.a(B(.09,.5,.07),0x5c3f27,[sin(j*H)*.22,.24,cos(j*H)*.22],[cos(j*H)*-.62,0,sin(j*H)*.62]);mesh(planar(w.geo(),.9),wood,0,0,0,g);
