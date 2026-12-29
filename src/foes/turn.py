@@ -1,0 +1,26 @@
+# ===== the turntable pictures of the hired women for the barracks menu: twelve views round each, on a transparent ground, in one strip
+import sys,os,math;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from mercs import *
+from PIL import Image,ImageFilter
+def arms(f,k):
+    "what she carries, only for the picture: in the game the weapons are meshes of their own"
+    J=f.J;hR=J['haR'];hL=J['haL']
+    if k=='m_axe':
+        top=hR+A(.02,.06,.05);bot=A(hR[0]+.1,.12,hR[2]+.12);f.cap(bot,top,.019,.021,WOOD,0x6b4526,'haR',layer='w1',k=0)
+        f.cap(bot,top,.024,.026,WOOD,0x5a3a20,'haR',layer='w1',k=0)
+        for s_ in(-1,1):f.ell(bot+A(s_*.1,.09,0),(.1,.12,.012),STEEL,0xa8aeb8,'haR',layer='w2',k=.004);f.ell(bot+A(s_*.035,.09,0),(.04,.06,.022),STEEL,0x6a6e76,'haR',layer='w3',k=.004)
+    if k=='m_shield':
+        top=hR+A(0,.04,.03);f.cap(top,top+A(0,-.12,0),.016,.016,LEATHER,0x3a2414,'haR',layer='w1',k=0);f.box(top+A(0,-.13,0),(.1,.012,.02),GOLD,0xc09a4a,'haR',layer='w2',r=.004,k=0)
+        f.cap(top+A(0,-.14,0),top+A(.02,-.8,.02),.026,.004,STEEL,0xc8ccd4,'haR',layer='w3',k=0,sz=.3)
+        c=hL+A(.04,-.08,.13);n=A(-.3,0,1);n=n/np.linalg.norm(n);f.cap(c-n*.016,c+n*.016,.29,.29,LCLOTH,0x7a1a16,'haL',layer='sh',k=0);f.ell(c+n*.03,(.07,.07,.045),STEEL,0x8a8e96,'haL',layer='boss',k=0);f.tor(c+n*.012,.29,.013,STEEL,0x6a6e76,'haL',R=axis(n),layer='rim',k=0)
+        for q in range(4):a=q*math.pi/2+.4;u=np.cross(n,A(0,1,0));u=u/np.linalg.norm(u);v=np.cross(u,n);f.cap(c+n*.02,c+n*.02+(u*math.cos(a)+v*math.sin(a))*.27,.012,.012,LCLOTH,0xd8c8a0,'haL',layer='paint',k=0)
+    if k=='m_spear':
+        top=A(hR[0]+.02,2.05,hR[2]+.04);bot=A(hR[0]+.02,.02,hR[2]+.04);f.cap(bot,top,.012,.012,WOOD,0x8a6a40,'haR',layer='w1',k=0);f.cap(top,top+A(0,.18,0),.024,.002,STEEL,0xc8ccd4,'haR',layer='w2',k=0,sz=.4)
+def strip(n,out,N=12,W=200,H=360):
+    f=MERCS[n]();arms(f,n);e=Fig(9);e.ell((40,0,40),(.01,.01,.01),SKIN,0,'pelvis');ims=[]
+    for i in range(N):
+        y=i/N*2*math.pi;a=f.view(W,H,y,.06,(0,1.0,0),1.12);b=e.view(W,H,y,.06,(0,1.0,0),1.12);d=np.abs(a.astype(int)-b.astype(int)).sum(2)
+        m=Image.fromarray((np.clip((d-6)*12,0,255)).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.6));q=Image.fromarray(a).convert('RGBA');q.putalpha(m);ims.append(q)
+    o=Image.new('RGBA',(W*N,H));[o.paste(q,(i*W,0)) for i,q in enumerate(ims)];o.save(out,'WEBP',quality=82,method=6);print(n,os.path.getsize(out))
+if __name__=='__main__':
+    for n in(sys.argv[1:] or MERCS):strip(n,os.path.dirname(os.path.abspath(__file__))+'/../tx/'+n.replace('m_','merc_')+'.webp')
