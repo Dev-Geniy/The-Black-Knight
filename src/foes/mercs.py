@@ -44,12 +44,25 @@ def pauldron(f,n,col,mat=LEATHER,rows=3):
     "plates over the shoulder, one over the other"
     J=f.J;s=-1 if n=='L' else 1;c=J['ua'+n]+A(0,.035,0)
     for i in range(rows):f.ell(c+A(s*.012*i,-.035*i,0),(.075-.006*i,.03,.07-.005*i),mat,col,'ua'+n,R=rot(0,0,s*(.35+.12*i)),layer='pd'+n+str(i),k=.006)
+
+# ---- parts that move on their own: the hair swings from the back of the head, the cloth before and behind from the belt, the pelt or the crest
+# bounces. Each goes onto a bone of its own (e0..e3); the game moves those bones with springs
+def parts(f,hair=(),front=(),back=(),split=(),bounce=(),bpar='chest',bj=None):
+    L={f.lay(n):n for n in set(hair)|set(front)|set(back)|set(split)|set(bounce)};E={k:BI[k] for k in('e0','e1','e2','e3')}
+    for q in f.P:
+        n=L.get(int(q['layer']))
+        if n is None or q['op']:continue
+        M=q['M'].reshape(3,4);c=-M[:,:3].T@M[:,3]
+        e='e0' if n in hair else 'e1' if n in front else 'e2' if n in back else ('e1' if c[2]>0 else 'e2') if n in split else 'e3'
+        q['b0']=E[e];q['b1']=-1
+    f.J['e0']=f.J['head']+A(0,.06,-.075);f.J['e1']=A(0,.97,.14);f.J['e2']=A(0,.97,-.13);f.J['e3']=bj if bj is not None else f.J['chest']+A(0,.2,-.02)
+    f.par[BI['e0']]=BI['head'];f.par[BI['e1']]=BI['pelvis'];f.par[BI['e2']]=BI['pelvis'];f.par[BI['e3']]=BI[bpar]
 # ---- Sigrun with the axe: she meets them face to face. Tall and strong, long legs; a fitted coat of hard leather laced in front and crossed
 # with straps, plates over both shoulders, tight leggings and boots up the thigh with straps round them, plates on the knees; long red hair
 # loose down her back; the great axe and the round shield are held in the game
 def m_axe():
-    f,o=woman(71,**FAIR,w=.9,arm=.88,b=.64,leg=1.08,sh=.93,head=.95,feet=.88);J=f.J;S,T=o.mat,o.tone
-    bust(f,o,.004,.98)
+    f,o=woman(71,**FAIR,w=.9,arm=.8,b=.62,leg=1.08,sh=.92,head=.9,feet=.86,waist=.8);J=f.J;S,T=o.mat,o.tone
+    bust(f,o,.006,1.06)
     for q in(-1,1):
         n='L' if q<0 else 'R';f.ell((q*.11,.9,.0),(.058,.1,.085),S,T,'pelvis',k=.05);f.ell(J['th'+n]+A(q*.028,-.1,0),(.072,.15,.074),S,T,'th'+n,k=.04)
         f.ell(J['ua'+n]+A(q*.02,-.05,0),(.05,.07,.05),S,T,'ua'+n,k=.03)
@@ -88,14 +101,15 @@ def m_axe():
         a=(i-5)*.18;x=math.sin(a)*.09;f.path([P(x,.02,-.085),P(x*1.2,-.12,-.11),A(x*1.45,1.36,-.135-.008*abs(i-5)),A(x*1.5,1.16,-.13),A(x*1.4,1.04,-.12)],[.024,.023,.021,.016,.004],HAIR,_tone(hair,.08*math.sin(i*2.3)),'neck',layer='hair'+str(i%2),k=.012,sx=1.4,b1='chest',ya=1.52,yb=1.38)
     f.path([P(-.07,-.02,.0),P(-.09,-.13,.03),A(-.1,1.4,.09),A(-.085,1.28,.125)],[.02,.019,.016,.004],HAIR,hair,'neck',layer='lock',k=.01,b1='chest',ya=1.5,yb=1.4)
     f.path([P(.07,-.02,.0),P(.09,-.12,-.01),A(.11,1.42,-.04),A(.1,1.32,-.06)],[.019,.018,.014,.004],HAIR,hair,'neck',layer='lock',k=.01,b1='chest',ya=1.5,yb=1.4)
-    f.path([P(-.065,.07,.04),P(-.03,.04,.085),P(.0,-.0,.098)],[.008,.007,.004],HAIR,hair,'head',layer='lock',k=.006)
+    f.path([P(-.065,.07,.04),P(-.03,.04,.085),P(.0,-.0,.098)],[.008,.007,.004],HAIR,hair,'head',layer='lock2',k=.006)
+    parts(f,hair=('hair0','hair1','lock'),split=('tasset',))
     return f
 # ---- Hild with sword and shield: she holds the gate. Strong arms and thighs; a quilted bodice with a collar at the throat, a plate trimmed
 # with fur on the right shoulder and a band on the left arm; a broad belt with a round boss, fur under it, a skirt of riveted strips over
 # pleated cloth; the shins bound thick to the knee, soft boots; a closed helmet with a crest and cheek pieces, long straight hair to the waist
 def m_shield():
-    f,o=woman(72,**PALE,w=.93,arm=.9,b=.66,leg=1.08,sh=.92,head=.95,feet=.88);J=f.J;S,T=o.mat,o.tone
-    bust(f,o,.004,.98)
+    f,o=woman(72,**PALE,w=.92,arm=.82,b=.64,leg=1.08,sh=.92,head=.9,feet=.86,waist=.8);J=f.J;S,T=o.mat,o.tone
+    bust(f,o,.006,1.06)
     for q in(-1,1):
         n='L' if q<0 else 'R';f.ell((q*.108,.9,.0),(.058,.1,.085),S,T,'pelvis',k=.05);f.ell(J['th'+n]+A(q*.03,-.1,.01),(.075,.15,.076),S,T,'th'+n,k=.04)
         f.ell(J['ua'+n]+A(q*.022,-.05,0),(.052,.075,.052),S,T,'ua'+n,k=.03);f.ell(J['sh'+n]+A(0,-.12,-.03),(.05,.1,.048),S,T,'sh'+n,k=.03)
@@ -147,24 +161,24 @@ def m_shield():
     f.box(P(0,.03,.118),(.007,.03,.004),STEEL,hc,'head',layer='brow',r=.003,k=.002)
     f.path([P(0,.12,.1),P(0,.165,.0),P(0,.13,-.12)],[.016,.018,.014],STEEL,0x6a6e76,'head',layer='ridge',k=.004)
     for i in range(9):t=i/8;f.path([P(0,.17-.02*t*t,.08-.2*t),P(0,.23-.03*t,.06-.24*t),P(0,.19-.13*t,-.01-.3*t)],[.014,.012,.003],HAIR,0x5a5048,'head',layer='crest'+str(i%2),k=.006)
+    parts(f,hair=('hair0','hair1','lock'),split=('strip0','strip1','rivet'),bounce=('crest0','crest1'),bpar='head',bj=P(0,.17,.04))
     return f
 # ---- Randi with the spears: she throws from behind the others. Long legs, a lean tanned body, a pelt over the bare shoulders, a horned helmet,
 # a leather top and a short loincloth on a broad belt, the shins bound in wraps up to the knee; the spears and the little axe are held in the game
 def m_spear():
-    f,o=woman(73,tone=0xa8714c,dark=0x80503a,w=.83,arm=.76,b=.6,leg=1.07,sh=.88,head=.94,feet=.86);J=f.J;S,T=o.mat,o.tone
-    bust(f,o,.006,1.04)
+    f,o=woman(73,tone=0xa8714c,dark=0x80503a,w=.84,arm=.72,b=.58,leg=1.08,sh=.87,head=.89,feet=.84,waist=.78);J=f.J;S,T=o.mat,o.tone
+    bust(f,o,.008,1.1)
     # the shape of her: hips wider than the waist, a firm seat, long thighs that narrow to the knee, the line of the belly
     for q in(-1,1):
         f.ell((q*.112,.9,.0),(.06,.1,.085),S,T,'pelvis',k=.05);f.ell((q*.082,.9,-.072),(.07,.08,.06),S,T,'pelvis',k=.04)
         f.ell(J['th'+('L' if q<0 else 'R')]+A(q*.03,-.1,.0),(.07,.15,.072),S,T,'th'+('L' if q<0 else 'R'),k=.04)
-        f.ell((q*.042,1.12,.084),(.03,.07,.02),S,T,'spine',k=.02,b1='pelvis',ya=1.02,yb=1.12)
     f.cut('ell',(0,1.16,.112),(.009,.12,.012),k=.006)
     f.cut('ell',(0,1.04,.108),(.006,.007,.006),k=.003)
     # the top: two cups of hard leather tooled with knots, a band under them, straps over the shoulders and round the back
     col=0x5a3a22
     for q in(-1,1):
-        f.ell((q*.067,1.313,.093),(.062,.06,.05),LEATHER,col,'chest',layer='bra',k=.008);f.cut('box',(q*.067,1.22,.12),(.08,.05,.06),layer='bra',k=.006)
-        f.tor((q*.068,1.318,.142),.024,.0028,GOLD,0xa8844a,'chest',R=rot(1.35,0,0),layer='knot',k=.001);f.ell((q*.068,1.318,.145),(.007,.007,.004),GOLD,0xb89050,'chest',layer='knot',k=0)
+        f.ell((q*.067,1.313,.101),(.071,.068,.056),LEATHER,col,'chest',layer='bra',k=.008);f.cut('box',(q*.067,1.22,.12),(.08,.05,.06),layer='bra',k=.006)
+        f.tor((q*.068,1.318,.155),.024,.0028,GOLD,0xa8844a,'chest',R=rot(1.35,0,0),layer='knot',k=.001);f.ell((q*.068,1.318,.158),(.007,.007,.004),GOLD,0xb89050,'chest',layer='knot',k=0)
         f.path([(q*.07,1.355,.12),(q*.085,1.44,.06),(q*.09,1.46,-.02),(q*.08,1.36,-.1)],[.009]*4,LEATHER,col,'chest',layer='strap',k=.003)
     ring(f,(0,1.258,.0),.128,.112,.011,LEATHER,col,'chest',layer='band',n=18)
     f.box((0,1.3,.128),(.012,.03,.008),LEATHER,col,'chest',layer='bra',r=.004,k=.002)
@@ -218,5 +232,6 @@ def m_spear():
         pts=[P(q*(.095+.15*math.sin(t*1.5)**1.2*(1-.35*t)),hy+.04+.25*t*t+.06*t,.0+.04*t) for t in np.linspace(0,1,9)]
         f.path(pts,[.03*(1-t)**.8+.002 for t in np.linspace(0,1,9)],HORN,0xd8ccb0,'head',layer='horn',k=.008)
         f.ell(P(q*.098,hy+.045,.0),(.022,.028,.028),STEEL,0x4e4a44,'head',layer='hbase',k=.004)
+    parts(f,hair=('hair0','hair1','lock'),split=('loin',),bounce=('fur0','fur1','clump0','clump1','clump2'))
     return f
 MERCS=dict(m_axe=m_axe,m_shield=m_shield,m_spear=m_spear)
