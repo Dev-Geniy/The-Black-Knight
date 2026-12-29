@@ -128,12 +128,19 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
  // eased and the hip cocked; walking: the spear sloped forward; running: held low and level by the middle. The throw: she turns the right
  // shoulder back and lifts the spear over it, the left arm points at the foe, then the trunk turns through, the left foot steps and the arm whips
  // forward. The stab: pull back, then drive with a step. The leap: down into a crouch, up with the spear overhead, point down
+ const KP=(o)=>({w:1,y:0,tilt:0,ty:0,tz:0,hx:0,step:0,soft:1,lf:[0,0,0],a:[-.2,1.15,.3],b:[.22,1.1,.12],d:[0,1,.2],...o});
+ const THROW=[[0,KP({})],[.14,KP({lf:[0,.08,.1],y:-.03,tilt:-.05,ty:.35,a:[-.25,1.42,.55],b:[.24,1.45,-.1],d:[0,.25,1]})],[.32,KP({y:-.06,tilt:-.18,ty:.75,tz:-.08,hx:-.05,step:.5,a:[-.22,1.5,.62],b:[.3,1.55,-.38],d:[0,.2,1]})],[.44,KP({y:-.05,tilt:-.05,ty:.3,tz:-.04,step:.9,a:[-.3,1.25,.25],b:[.26,1.68,-.05],d:[0,.3,1]})],[.52,KP({y:-.07,tilt:.3,ty:-.6,tz:.05,step:1.1,a:[-.32,1.1,.05],b:[.18,1.62,.55],d:[0,.05,1]})],[.66,KP({y:-.08,tilt:.42,ty:-.9,tz:.07,step:1.15,lf:[1,.1,.15],a:[-.3,1.05,.0],b:[.02,1.1,.45],d:[-.2,-.6,.8]})],[.85,KP({y:-.03,tilt:.1,ty:-.2,step:.4,b:[.2,1.1,.15],d:[0,.9,.3]})],[1,KP({})]];
+ const THROWL=[[0,KP({})],[.16,KP({y:-.1,tilt:.1,ty:.5,tz:-.06,step:-.2,a:[-.3,1.25,.5],b:[.32,1.05,-.15],d:[.1,.1,1]})],[.36,KP({y:-.16,tilt:.14,ty:1.0,tz:-.1,step:.3,a:[-.3,1.3,.58],b:[.4,.95,-.35],d:[.15,.05,1]})],[.46,KP({y:-.15,tilt:.12,ty:.4,step:.8,a:[-.34,1.15,.25],b:[.36,1.0,0],d:[.1,.08,1]})],[.52,KP({y:-.13,tilt:.25,ty:-.7,tz:.06,step:1.0,a:[-.34,1.05,.0],b:[.15,1.08,.5],d:[0,.06,1]})],[.68,KP({y:-.1,tilt:.3,ty:-.95,tz:.08,step:1.05,lf:[1,.08,.12],a:[-.3,1.02,-.02],b:[-.05,1.0,.4],d:[-.4,-.4,.8]})],[.86,KP({y:-.04,tilt:.1,ty:-.2,step:.35,b:[.2,1.08,.15],d:[0,.9,.3]})],[1,KP({})]];
+ // the stab: both hands on the shaft, the spear draws back under the arm, waits, the front foot drives in with the point and the body behind it, then she springs back to guard
+ const STAB=[[0,KP({})],[.3,KP({y:-.05,tilt:-.04,ty:.45,step:-.35,a:[-.04,1.12,.12],b:[.2,1.1,-.25],d:[0,.06,1]})],[.4,KP({y:-.06,tilt:-.05,ty:.5,step:-.4,a:[-.04,1.12,.1],b:[.2,1.1,-.28],d:[0,.05,1]})],[.56,KP({y:-.12,tilt:.32,ty:-.5,step:1.3,a:[-.04,1.14,.72],b:[.12,1.12,.38],d:[0,.03,1]})],[.68,KP({y:-.12,tilt:.3,ty:-.45,step:1.25,a:[-.04,1.13,.75],b:[.12,1.11,.42],d:[0,.02,1]})],[1,KP({})]];
+ function KF(L,u){let i=1;while(i<L.length-1&&u>L[i][0])i++;const [t0,A_]=L[i-1],[t1,B_]=L[i],k0=cl((u-t0)/(t1-t0)),k=k0*k0*(3-2*k0),f=(x,y)=>x+(y-x)*k,g=(x,y)=>x.map((q,j)=>f(q,y[j]));
+  const lf=k<.5?A_.lf:B_.lf,lw=A_.lf[0]===B_.lf[0]?f(1,1):k<.5?1-k*2:(k-.5)*2,ly=A_.lf[0]===B_.lf[0]?f(A_.lf[1],B_.lf[1]):lf[1]*lw,lz=A_.lf[0]===B_.lf[0]?f(A_.lf[2],B_.lf[2]):lf[2]*lw;
+  return{w:1,soft:1,y:f(A_.y,B_.y),tilt:f(A_.tilt,B_.tilt),ty:f(A_.ty,B_.ty),tz:f(A_.tz,B_.tz),hx:f(A_.hx,B_.hx),step:f(A_.step,B_.step),lift:ly>.002?[lf[0],ly,lz]:undefined,hold:{a:g(A_.a,B_.a),b:g(B_.b.length?A_.b:A_.b,B_.b),d:g(A_.d,B_.d),w:1}}}
  function randi(m,dt){const run=m.run,T=m.thr,S_=m.stab,L=m.leap,D=m.draw,P=m.pick,sm=x=>x*x*(3-2*x);
   // three ways of throwing: over the shoulder; low from the side, quick, crouched; a leap with the throw at the top of it, for the strongest one
-  if(T){const u=T.t*.52/T.R,k=sm(cl(u/.5)),r=u>.5?sm(cl((u-.5)/.16)):0,e=u>.66?cl((u-.66)/.2):0,lo=T.k==='low'?1:0,jp=T.k==='jump'?1:0;
-   return{w:1,y:-.14*lo*(k-e*.5)+.0,tilt:-.1*k+.34*r-.12*e+.1*lo*k+.08*jp*r,ty:(.55*k-.95*r+.3*e)*(1+.35*lo),tz:-.05*k-.08*lo*k,hx:.05,step:r*(1-.4*e)*(jp?.4:1),soft:1,lift:jp?[1,.12*k*(1-e),-.08]:undefined,hold:{a:[-.26+.1*r,1.38+.06*k-.2*r-.15*lo,.5-.2*r],b:[.2-.06*r+.16*lo*(1-r),1.6+.1*k-.12*r-.38*lo,-.08-.26*k+.8*r],d:[0,.22+.1*k-.3*r-.2*lo,1],w:1}}}
-  if(S_){const k=S_.t<.2?sm(S_.t/.2):1,r=S_.t>.2?sm(cl((S_.t-.2)/.1)):0,e=S_.t>.33?cl((S_.t-.33)/.17):0;
-   return{w:1,tilt:.08+.22*r-.15*e,ty:.35*k-.55*r+.2*e,step:r*(1-.5*e),hold:{a:[-.05,1.1+.02*r,.22+.45*r-.2*e],b:[.18,1.08,-.18*k+.58*r-.2*e],d:[0,.04,1],w:1}}}
+  if(T){const u=T.t*.52/T.R,lo=T.k==='low'?1:0,jp=T.k==='jump'?1:0,c=KF(lo?THROWL:THROW,cl(u));
+   if(jp){c.lift=u<.5?[1,.12*sm(cl(u/.3)),-.06]:c.lift;c.step*=.5;c.tilt+=.08*sm(cl((u-.45)/.1))}return c}
+  if(S_)return KF(STAB,cl(S_.t/.5));
   if(L){const t=L.t,c=t<.18?sm(t/.18):t<.4?1-sm((t-.18)/.22):t>.6?cl((t-.6)/.15)*(1-cl((t-.8)/.15)):0,up=t>.6?1-sm(cl((t-.6)/.08)):sm(cl((t-.18)/.25)),dn=t>.6?1:0;
    return{w:1,y:-.32*c,tilt:.2*c+.25*dn-.1*up,hold:{a:[-.05,1.45+.35*up,.3],b:[.14,1.55+.45*up-.55*dn,.25+.25*dn],d:[0,-.9,.45],w:1}}}
   if(m.dodge){const k=sin(cl(m.dodge.t/.5)*PI);return{w:1,y:-.28*k,tilt:-.15*k,hold:{a:[-.25,1.2,.2],b:[.2,1.1,-.05],d:[0,.3,1],w:1}}}
