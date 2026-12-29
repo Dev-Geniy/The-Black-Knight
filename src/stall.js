@@ -23,6 +23,8 @@ const MAKE={
  gren:()=>{const m=mats(),one=()=>G(mesh(lathe([[0,-.27],[.09,-.27],[.17,-.2],[.2,-.06],[.19,.09],[.12,.2],[.07,.22],[0,.22]],22),m.olive),...[-.17,-.06,.05,.14].map((y,i)=>put(mesh(new THREE.TorusGeometry([.178,.203,.198,.16][i],.009,6,26),m.dark),[0,y,0],[H,0,0])),put(mesh(new THREE.CylinderGeometry(.06,.07,.11,16),m.steel),[0,.27,0]),put(mesh(new THREE.BoxGeometry(.05,.016,.17),m.steel),[0,.33,.05]),put(mesh(new THREE.BoxGeometry(.05,.34,.016),m.steel),[0,.18,.2],[-.22,0,0]),put(mesh(new THREE.TorusGeometry(.06,.011,8,22),m.brass),[.12,.29,0],[0,.4,0]));return G(put(one(),[-.24,0,-.1],[0,.7,.12]),put(one(),[.25,-.01,-.06],[0,-.9,-.14]),put(one(),[.01,.01,.24],[.12,2.6,0]))},
  arrow:()=>{const a=arrowModel(1);a.glow.scale.setScalar(.42);return G(put(a,[0,-.6,0],[-H,0,0]))},
  fury:()=>{const m=new THREE.MeshStandardMaterial({color:0xd8b8a0,roughness:.7,emissive:0x8a1408,emissiveIntensity:.5}),g=G(propMesh('skull',[[0,0,0,0,1]],M(0xffffff,{roughness:.6})));g.children[0].material=propMesh('skull',[[0,0,0]]).material.clone();Object.assign(g.children[0].material,{emissive:new THREE.Color(0x7a1206),emissiveIntensity:.35});m.dispose();g.fire=true;return g}};
+// another kind of thing, made by whoever opens the stall (the barracks show their warriors)
+export function addMake(k,f){MAKE[k]=f}
 export function makeStall({chest}){MAKE.bonus=()=>chest(true);
  let sc=null,cam,back,bg,pad,ring,beam,dust,on=false,t=0;const made={},FOV=24,DIST=10,burn=[];
  const ready=()=>{if(sc)return;sc=new THREE.Scene();cam=new THREE.PerspectiveCamera(FOV,1,1,40);cam.position.set(0,0,DIST);
@@ -38,7 +40,7 @@ export function makeStall({chest}){MAKE.bonus=()=>chest(true);
   m.position.sub(c);q.scale.setScalar(f);m.traverse(o=>{o.frustumCulled=false;o.castShadow=o.receiveShadow=false});const spin=G(q),blob=new THREE.Mesh(new THREE.PlaneGeometry(1.05,1.05),basic(0x000000,{map:dotTex,transparent:true,opacity:.75,depthWrite:false}));blob.rotation.x=-H;blob.position.y=-.004;
   const foot=G(new THREE.Mesh(pad.g,pad.m),put(new THREE.Mesh(pad.b,mats().brass),[0,-.07,0],[H,0,0]),blob);foot.position.y=-.47;const g=G(spin,foot);
   if(m.fire){for(let i=0;i<7;i++){const w=new THREE.Mesh(flameG,flameM),z=i/7*6.283;w.position.set(Math.sin(z)*.24,-.3+.12*(i%3),Math.cos(z)*.24-.05);w.scale.setScalar(.34+.1*(i%2));w.renderOrder=3;spin.add(w)}}
-  return made[key]={g,spin,foot,half:s.y*f/2,gun:k==='gun',kick:0}}
+  return made[key]={g,spin,foot,half:s.y*f/2,gun:k==='gun',kick:0,tick:m.tick}}
  const S={get on(){return on},
   // shot: draws the battle once more, so that its picture can stand behind
   open(shot){ready();shot();const c=R.domElement,w=Math.max(2,Math.round(c.width/5)),h=Math.max(2,Math.round(c.height/5));bg.width=w;bg.height=h;const x=bg.getContext('2d');x.filter='blur(2px) saturate(.6)';x.drawImage(c,-4,-4,w+8,h+8);x.filter='none';x.fillStyle='#07080bbd';x.fillRect(0,0,w,h);const g=x.createRadialGradient(w/2,h*.44,0,w/2,h*.44,Math.max(w,h)*.6);g.addColorStop(0,'#6a4a2c55');g.addColorStop(.5,'#1a121022');g.addColorStop(1,'#000000b0');x.fillStyle=g;x.fillRect(0,0,w,h);back.dispose();back.needsUpdate=true;solo([1.8e6,3.2e6,4.4e6,5.5e6][quality]);on=true},
@@ -49,7 +51,7 @@ export function makeStall({chest}){MAKE.bonus=()=>chest(true);
    for(const k in made)made[k].g.visible=false;const cx=(box.x-W/2)*u,cy=-(box.y-HH/2)*u;beam.position.set(cx,cy+.05,-1.5);
    for(const {row,keys,dy,al} of rows){if(al<.02)continue;const w=row.w;keys.forEach((k,i)=>{const o=i-row.pos,a=Math.abs(o),p=place(o,w,row);if(p.al<=0)return;const q=thing(k),c=Math.max(0,1-a);if(!q.g.parent)sc.add(q.g);q.g.visible=true;const s=w*p.s*(1+.1*c*c)*al*u*Math.min(1,p.al*2.2);q.g.position.set(cx+p.x*u,cy-dy*u,-a*.35);q.g.scale.setScalar(s);
      // the chosen one turns, the others look at the middle and wait
-     q.kick*=Math.exp(-dt*2.6);const rest=-Math.sign(o)*.5+.35;q.a=(q.a??rest);if(c>.55)q.a+=dt*(.62+q.kick*9)*c;else{let d=(rest-q.a)%6.2832;if(d>3.1416)d-=6.2832;if(d<-3.1416)d+=6.2832;q.a+=d*Math.min(1,dt*5)}q.spin.rotation.y=q.a;q.spin.rotation.x=.1;
+     q.kick*=Math.exp(-dt*2.6);const rest=-Math.sign(o)*.5+.35;q.a=(q.a??rest);if(c>.55)q.a+=dt*(.62+q.kick*9)*c;else{let d=(rest-q.a)%6.2832;if(d>3.1416)d-=6.2832;if(d<-3.1416)d+=6.2832;q.a+=d*Math.min(1,dt*5)}q.spin.rotation.y=q.a;q.spin.rotation.x=.1;if(q.tick)q.tick(dt);
      const lift=.035*c*(1+Math.sin(t*1.7))+(q.gun?.24:.03)+q.kick*.12;q.spin.position.y=-.47+q.half+lift;q.g.rotation.x=.16;if(c>.5&&ring.parent!==q.foot)q.foot.add(ring);if(c>.5)ring.material.opacity=(c-.5)*2*(.5+.2*Math.sin(t*3))+q.kick})}
    beam.scale.setScalar((rows.find(r=>r.dy===0)||rows[0]).row.w*u*(2.1+.05*Math.sin(t*1.3)));const p=dust.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)+dt*(.05+.03*(i%4));if(y>1.8)y=-1.8;p.setY(i,y)}p.needsUpdate=true;
    R.setRenderTarget(null);R.toneMappingExposure=1.05;R.autoClear=true;R.render(sc,cam);smooth()}};return S}

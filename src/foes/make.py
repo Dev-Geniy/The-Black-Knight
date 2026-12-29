@@ -16,14 +16,14 @@ def bounds(f):
         w=R.T@(c-t);h=np.abs(R.T)@e;lo=np.minimum(lo,w-h);hi=np.maximum(hi,w+h)
     return lo-.03,hi+.03
 def make(n,S=1024):
-    t0=time.time();f=ALL[n]();f.on();lo,hi=bounds(f);h=.0052 if n.startswith('p_') else .0062 if n not in('blob','stump','boss','troll') else .0075;d=np.ceil((hi-lo)/h).astype(int);g=np.zeros(d,np.float32);lib.grid(F(g),*[int(x) for x in d],fl(lo[0]),fl(lo[1]),fl(lo[2]),fl(h))
+    t0=time.time();f=ALL[n]();f.on();lo,hi=bounds(f);h=.0052 if n[:2] in('p_','m_') else .0062 if n not in('blob','stump','boss','troll') else .0075;d=np.ceil((hi-lo)/h).astype(int);g=np.zeros(d,np.float32);lib.grid(F(g),*[int(x) for x in d],fl(lo[0]),fl(lo[1]),fl(lo[2]),fl(h))
     v,t,_,_=measure.marching_cubes(g,0);v=(v*h+lo).astype(np.float32);t=t[:,::-1].astype(np.int32)
     a=np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]);
     if (a*(v[t].mean(1)-v.mean(0))).sum()<0:t=t[:,::-1].copy()
     # crumbs smaller than a fingernail go away
     from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
     e=np.concatenate([t[:,:2],t[:,1:]]);k,lb=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(len(v),)*2),False);c=np.bincount(lb[t[:,0]],minlength=k);t=t[c[lb[t[:,0]]]>90];u,i=np.unique(t,return_inverse=True);v=v[u];t=i.reshape(-1,3).astype(np.int32);full=len(t)
-    v,t=fs.simplify(v,t,target_count=TRI.get(n,9400 if n.startswith('p_') else 6200),agg=5);v=np.ascontiguousarray(v,np.float32);t=np.ascontiguousarray(t,np.int32)
+    v,t=fs.simplify(v,t,target_count=TRI.get(n,9400 if n.startswith('p_') else 11000 if n.startswith('m_') else 6200),agg=5);v=np.ascontiguousarray(v,np.float32);t=np.ascontiguousarray(t,np.int32)
     ar=np.linalg.norm(np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]),axis=1);t=t[ar>1e-9]
     nr=np.zeros_like(v);lib.normals(F(v),len(v),F(nr))
     # where the clay is thin its gradient can point inside: trust the triangles then
