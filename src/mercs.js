@@ -143,7 +143,7 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   if(S_)return KF(STAB,cl(S_.t/.5));
   if(L){const t=L.t,c=t<.18?sm(t/.18):t<.4?1-sm((t-.18)/.22):t>.6?cl((t-.6)/.15)*(1-cl((t-.8)/.15)):0,up=t>.6?1-sm(cl((t-.6)/.08)):sm(cl((t-.18)/.25)),dn=t>.6?1:0;
    return{w:1,y:-.32*c,tilt:.2*c+.25*dn-.1*up,hold:{a:[-.05,1.45+.35*up,.3],b:[.14,1.55+.45*up-.55*dn,.25+.25*dn],d:[0,-.9,.45],w:1}}}
-  if(m.dodge){const k=sin(cl(m.dodge.t/.5)*PI);return{w:1,y:-.28*k,tilt:-.15*k,hold:{a:[-.25,1.2,.2],b:[.2,1.1,-.05],d:[0,.3,1],w:1}}}
+  if(m.dodge){const k=sin(cl(m.dodge.t/.5)*PI),sd=m.dodge.s||0;return{w:1,y:-.28*k*(sd?.6:1),tilt:-.15*k*(sd?.3:1),tz:sd*.28*k,lift:sd?[sd>0?0:1,.08*k,0]:undefined,hold:{a:[-.25,1.2,.2],b:[.2,1.1,-.05],d:[0,.3,1],w:1}}}
   if(D){const k=sin(cl(D.t/.5)*PI);return{w:1,ty:.25*k,tilt:-.04*k,hold:{a:null,b:[.2+.02*k,1.15+.6*k,.12-.35*k],d:[0,1,.1-.6*k],w:1}}}
   if(P){const k=sin(cl(P.t/.6)*PI);return{w:1,y:-.42*k,tilt:.5*k,hold:{a:null,b:[.2,1.05-.55*k,.12+.3*k],d:[0,1,.1],w:.9}}}
   if(!m.inHand)return{w:1,tilt:.03,tz:.05,hold:{a:null,b:[.24,1.0,.05],d:[0,1,0],w:.3}};
@@ -229,6 +229,7 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   if(c.hold){const h={...c.hold};for(const n of['a','b','d']){const T=c.hold[n];if(!T){P[n]=null;continue}const q=P[n]||(P[n]=T.slice());for(let i=0;i<3;i++)q[i]+=(T[i]-q[i])*a;h[n]=q.slice()}P.hw=(P.hw??h.w??1)+((h.w??1)-(P.hw??1))*a;h.w=P.hw;o.hold=h}return o}
  // alive at rest: the breath lifts the chest, the weight drifts from foot to foot; in a turn the body leans into it
  const GUARD={axe:{f:1.5,a:.018,d:.04,t:.06,e:.03},shield:{f:2.3,a:.012,d:.05,t:.08,e:.018},spear:{f:2.7,a:.02,d:.03,t:.04,e:.022}};
+ const sm3=x=>x*x*(3-2*x),lerp_=(a,b,k)=>a+(b-a)*k;
  function blendCp(c,p,k){if(!c||!p)return c;const o={...c};for(const n of NUM){if(typeof c[n]==='number'||typeof p[n]==='number')o[n]=(c[n]||0)+((p[n]||0)-(c[n]||0))*k}
   if(c.hold&&p.hold){const h={...c.hold};for(const n of['a','b','d']){const A=c.hold[n],B=p.hold[n];if(A&&B)h[n]=A.map((x,i)=>x+(B[i]-x)*k)}o.hold=h}return o}
  function life(m,c,dt){const t=performance.now()/1000+(m.off||0)*3.1,still=1-cl(m.run*4),busy=m.thr||m.stab||m.leap||m.draw||m.pick||m.hd&&m.hd.b;const dy=wrap(m.ry-(m.pry??m.ry))/max(dt,1e-3);m.pry=m.ry;m.yr=(m.yr||0)+(dy-(m.yr||0))*min(1,dt*6);
@@ -246,14 +247,18 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   m.rest=atRest(m)||m.cheer>0&&m.hp>0&&!(m.thr||m.stab||m.leap||m.hd&&m.hd.b);
   if(m.merc==='spear'&&m.arm!=='axe'){const c=randi(m,dt);m.cp0=c;o.cp=ease(m,life(m,c,dt),dt,m.thr||m.stab||m.leap||m.dodge?18:m.rest?5:9)}
   else if(m.rest&&m.merc!=='spear'){const c=stance(m,dt);m.cp0=c;o.cp=ease(m,life(m,c,dt),dt,5);m.hd.r=0}
-  else{m.sn=null;m.cp0=null;const c=HM.hold(m.hd,dt,{ready:m.run<.4,sp:m.run*3.6,ph:o.b.ph});if(m.merc==='shield'&&c.hold){c.hold.a=m.hd.b?c.sa:m.run>.5?[-.2,1.3,.36]:[-.24,1.16,.3];if(m.blk>0){m.blk-=dt;const u=1-m.blk/.34,e=sin(cl(u)*PI)*(1-.5*u),a=c.hold.a;c.hold.a=[a[0]+.03*e,a[1]+.06*e,a[2]-.16*e];c.tilt=(c.tilt||0)-.14*e;c.y=(c.y||0)-.06*e;c.step=(c.step||0)-.35*e;c.hx=(c.hx||0)+.12*e}}if(m.merc==='axe'&&m.st==='back'&&c.hold)c.hold.a=[-.2,1.25,.32];if(c.hold&&c.hold.a){const P=m.cs||(m.cs={}),q=P.sa||(P.sa=c.hold.a.slice()),k=min(1,dt*8);for(let i=0;i<3;i++)q[i]+=(c.hold.a[i]-q[i])*k;c.hold={...c.hold,a:q.slice()}}o.cp=life(m,c,dt)}
+  else{m.sn=null;m.cp0=null;const c=HM.hold(m.hd,dt,{ready:m.run<.4,sp:m.run*3.6,ph:o.b.ph});if(m.merc==='shield'&&c.hold){c.hold.a=m.hd.b?c.sa:m.run>.5?[-.2,1.3,.36]:[-.24,1.16,.3];if(m.blk>0){m.blk-=dt;const u=1-m.blk/.34,e=sin(cl(u)*PI)*(1-.5*u),a=c.hold.a;c.hold.a=[a[0]+.03*e,a[1]+.06*e,a[2]-.16*e];c.tilt=(c.tilt||0)-.14*e;c.y=(c.y||0)-.06*e;c.step=(c.step||0)-.35*e;c.hx=(c.hx||0)+.12*e}}if(m.merc==='axe'&&m.st==='back'&&c.hold)c.hold.a=[-.2,1.25,.32];if(m.merc==='axe'&&m.pry_>0&&c.hold){m.pry_-=dt;const u=1-m.pry_/.34,e=sin(cl(u/.35)*PI/2)*(1-sm3(cl((u-.6)/.4)));c.hold={a:[-.26,1.32+.04*e,.36-.06*e],b:[.24,1.36+.04*e,.34-.06*e],d:[1,.08,0],w:1,g:.42};c.tilt=lerp_(c.tilt||0,-.1,e);c.y=(c.y||0)-.06*e;c.step=lerp_(c.step||0,-.3,e);c.ty=lerp_(c.ty||0,.1,e);m.cp0=c;m.pw=e}else m.pw=0;if(c.hold&&c.hold.a){const P=m.cs||(m.cs={}),q=P.sa||(P.sa=c.hold.a.slice()),k=min(1,dt*8);for(let i=0;i<3;i++)q[i]+=(c.hold.a[i]-q[i])*k;c.hold={...c.hold,a:q.slice()}}o.cp=life(m,c,dt)}
   // when what drives the pose changes (rest, fight, the spear's own moves) the body does not jump to the new pose: for a quarter of a second it goes over from the old one
   {const br=m.merc==='spear'&&m.arm!=='axe'?'r':m.rest&&m.merc!=='spear'?'s':'h';if(m.br&&br!==m.br&&m.lc){m.pc=m.lc;m.bx=1;if(br==='s'||br==='r')m.cs=null}m.br=br;if(m.bx>0&&m.pc){m.bx=max(0,m.bx-dt*4);o.cp=blendCp(o.cp,m.pc,m.bx*m.bx*(3-2*m.bx))}m.lc=o.cp}
   if(m.ld>0&&o.cp){m.ld-=dt;const u=1-m.ld/.34,e=sin(cl(u)*PI)*(1-.35*u);o.cp={...o.cp,y:(o.cp.y||0)-.16*e,tilt:(o.cp.tilt||0)+.14*e,hx:(o.cp.hx||0)+.1*e}}
   // a blow that lands on her shakes her body; she turns her head to the foe she watches
   o.hit=max(0,(o.hit||0)-dt);if(m.lh!==undefined&&m.hp<m.lh-.5&&m.hp>0){o.hit=.14;let b=null,bz=null,bd=3.2;for(const z of foes()){const q=z.g.position,d=hypot(q.x-m.x,q.z-m.z);if(d<bd){bd=d;b=q;bz=z}}
+   // sometimes the blow does not land: Sigrun catches it on the haft of her axe, Randi slips aside from it
+   const lost_=m.lh-m.hp,free=!(m.hd&&m.hd.b)&&!(m.thr||m.stab||m.leap||m.spin||m.dodge);
+   if(free&&m.merc==='axe'&&random()<.25){m.hp+=lost_*.65;m.pry_=.34;o.hz={p:1,s:1,f:.4};const a=palmAt(o,BONE.HAR,V()).add(V(sin(m.ry)*.25,.15,cos(m.ry)*.25));spark(a,0xfff0c0,7);X.sfx('sword',.2,1.4,.1);m.lh=m.hp;b=null}
+   else if(free&&m.merc==='spear'&&b&&random()<.22){m.hp+=lost_;const sd=random()<.5?1:-1;m.dodge={t:0,dx:cos(m.ry)*sd*.42,dz:-sin(m.ry)*sd*.42,s:sd};o.hit=0;X.sfx('swish',.15,1.4,.1);m.lh=m.hp;b=null}
    // where it lands depends on who strikes: the low beasts go for the legs and the belly, the big ones strike from above at the head and the shoulders
-   {const n=bz&&bz.b&&bz.b.k?bz.b.k.n:'',low=/hound|blob|stump|spit/.test(n),big=/brute|giant|troll|boss|chief|ram|queen/.test(n),W=low?[0,.15,.25,.0,.6]:big?[.3,.38,.1,.22,0]:[.17,.32,.2,.18,.13];let r=random(),p_=0;while(p_<4&&(r-=W[p_])>0)p_++;
+   if(m.lh!==m.hp){const n=bz&&bz.b&&bz.b.k?bz.b.k.n:'',low=/hound|blob|stump|spit/.test(n),big=/brute|giant|troll|boss|chief|ram|queen/.test(n),W=low?[0,.15,.25,.0,.6]:big?[.3,.38,.1,.22,0]:[.17,.32,.2,.18,.13];let r=random(),p_=0;while(p_<4&&(r-=W[p_])>0)p_++;
     const lx=b?(b.x-m.x)*cos(m.ry)-(b.z-m.z)*sin(m.ry):random()-.5;o.hz={p:p_,s:lx>0?1:-1,f:min(1.6,.7+(m.lh-m.hp)/(m.max*.12))}}
    if(b&&!(m.thr||m.leap||m.spin)){const a=atan2(b.x-m.x,b.z-m.z);if(abs(wrap(a-m.ry))>1.6)m.ry+=wrap(a-m.ry)*.6}}m.lh=m.hp;
   {let b=null,bd=14;for(const z of foes()){const q=z.g.position,d=hypot(q.x-m.x,q.z-m.z);if(d<bd){bd=d;b=q}}const L=m.lk||(m.lk=[m.x+sin(m.ry)*5,p.y,m.z+cos(m.ry)*5]),T=b?[b.x,b.y,b.z]:m.sl&&m.rest?m.sl:[m.x+sin(m.ry)*5,p.y,m.z+cos(m.ry)*5];if((m.glT=(m.glT||0)-dt)<=0){const r=b?.35:1.6;m.glT=b?.5+random()*1.1:1.2+random()*2.6;m.gl=[(random()-.5)*r*2,(random()-.5)*(b?.6:.8),(random()-.5)*r*2]}const G=m.gl||[0,0,0],k=min(1,dt*(b?7:4));for(let i=0;i<3;i++)L[i]+=(T[i]+G[i]-L[i])*k}
@@ -261,7 +266,7 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   m.wear=max((m.wear||0)-dt*.025,1-m.hp/m.max);if(o.own&&o.own[1]){const w_=cl(m.wear*1.15);o.own[1].color.setRGB(1,1-.04*w_,1-.25*w_)}
   m.ad=(m.ad||0)+dt;const far=hypot(cam.position.x-m.x,cam.position.z-m.z)>26;if(!far||(m.af=!m.af)){foeAnim(o,m.ad,{at:m.lk});m.ad=0}
   m.dt=dt;if(m.merc==='spear')randiGear(m,o,p);
-  else if(m.rest&&m.cp0&&m.cp0.hold){const a=palmAt(o,BONE.HAR,v),h=m.cp0.hold;holdAt(m.W,a,h.d,h.g??.1,m,o.g.scale.x,min(1,dt*6));m.wr=1}
+  else if((m.rest||m.pw>.05)&&m.cp0&&m.cp0.hold){const a=palmAt(o,BONE.HAR,v),h=m.cp0.hold;holdAt(m.W,a,h.d,h.g??.1,m,o.g.scale.x,min(1,dt*6));m.wr=1}
   else{const a=palmAt(o,BONE.HAR,v);const q_=m.wr?m.W.quaternion.clone():null;HM.place(m.W,m.hd,p,m.ry,o.g.scale.x,a);if(q_){const t_=m.W.quaternion.clone();m.W.quaternion.copy(q_).slerp(t_,min(1,dt*8));if(q_.angleTo(t_)<.05)m.wr=0;w.set(0,1,0).applyQuaternion(m.W.quaternion);m.W.position.copy(a).addScaledVector(w,-HM.LEN*(m.hd.P?m.hd.P.s:.5)*o.g.scale.x)}if(m.merc==='shield'){w.set(0,1,0).applyQuaternion(m.W.quaternion);m.W.position.copy(a).addScaledVector(w,-.09)}}
   if(m.Bs){const want=m.st==='back'&&m.hp>0?1:0;m.bsb=(m.bsb||0)+(want-(m.bsb||0))*min(1,dt*5);const k=m.bsb*m.bsb*(3-2*m.bsb);const A_=palmAt(o,BONE.HAL,V()).add(V(sin(m.ry)*.18,.05,cos(m.ry)*.18)),c=boneAt(o,BONE.CHE,V()).add(boneDir(o,BONE.CHE,0,-.06,-.24,V()).multiplyScalar(o.g.scale.x)),n=boneDir(o,BONE.CHE,0,0,-1,V());m.Bs.position.lerpVectors(c,A_,k);m.Bs.lookAt(m.Bs.position.clone().add(n));const qa=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,m.ry,0));m.Bs.quaternion.slerp(qa,k);m.Bs.visible=m.hp>0||m.fall<.2}
   if(m.Sh){const a=palmAt(o,BONE.HAL,w),b=(m.sb=max(0,(m.sb||0)-dt))>0?sin(m.sb/.35*PI):0;m.Sh.position.copy(a).add(V(sin(m.ry)*(.1+.35*b),0,cos(m.ry)*(.1+.35*b)));m.Sh.rotation.set(0,m.ry,0)}}
