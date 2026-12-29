@@ -13,10 +13,13 @@ def arms(f,k):
         f.cap(top-d*.06,top+d*.06,.028,.028,STEEL,0x6a6e76,'haR',layer='w3',k=0)
         c=A(0,1.2,-.25);f.ell(c,(.3,.3,.016),WOOD,0x6a4a30,'chest',layer='sh',k=0);f.tor(c+A(0,0,-.01),.3,.012,STEEL,0x6a6e76,'chest',R=axis(A(0,0,1)),layer='rim',k=0);f.ell(c+A(0,0,-.025),(.06,.06,.03),STEEL,0x8a8e96,'chest',layer='boss',k=0)
     if k=='m_shield':
-        top=hR+A(0,.04,.03);f.cap(top,top+A(0,-.12,0),.016,.016,LEATHER,0x3a2414,'haR',layer='w1',k=0);f.box(top+A(0,-.13,0),(.1,.012,.02),GOLD,0xc09a4a,'haR',layer='w2',r=.004,k=0)
-        f.cap(top+A(0,-.14,0),top+A(.02,-.8,.02),.026,.004,STEEL,0xc8ccd4,'haR',layer='w3',k=0,sz=.3)
-        c=hL+A(.04,-.08,.13);n=A(-.3,0,1);n=n/np.linalg.norm(n);f.cap(c-n*.016,c+n*.016,.29,.29,LCLOTH,0x7a1a16,'haL',layer='sh',k=0);f.ell(c+n*.03,(.07,.07,.045),STEEL,0x8a8e96,'haL',layer='boss',k=0);f.tor(c+n*.012,.29,.013,STEEL,0x6a6e76,'haL',R=axis(n),layer='rim',k=0)
-        for q in range(4):a=q*math.pi/2+.4;u=np.cross(n,A(0,1,0));u=u/np.linalg.norm(u);v=np.cross(u,n);f.cap(c+n*.02,c+n*.02+(u*math.cos(a)+v*math.sin(a))*.27,.012,.012,LCLOTH,0xd8c8a0,'haL',layer='paint',k=0)
+        # a short broad sword hanging in the right hand, the point down; the round shield on the left arm, a star cut in its planks
+        top=hR+A(0,.04,.03);f.cap(top,top+A(0,-.1,0),.016,.016,LEATHER,0x3a2414,'haR',layer='w1',k=0);f.box(top+A(0,-.11,0),(.08,.012,.018),GOLD,0x9a8050,'haR',layer='w2',r=.004,k=0)
+        f.box(top+A(.0,-.4,.01),(.006,.27,.04),STEEL,0xc8ccd4,'haR',layer='w3',r=.004,taper=.4,k=0)
+        c=hL+A(.05,-.05,.14);n=A(-.35,0,1);n=n/np.linalg.norm(n);f.ell(c,(.31,.31,.018),WOOD,0x8a6a48,'haL',R=axis(n)@rot(1.5708,0,0),layer='sh',k=0);f.tor(c+n*.012,.31,.014,STEEL,0x6a6e76,'haL',R=axis(n),layer='rim',k=0);f.ell(c+n*.03,(.05,.05,.03),STEEL,0x8a8e96,'haL',layer='boss',k=0)
+        u=np.cross(n,A(0,1,0));u=u/np.linalg.norm(u);v=np.cross(u,n)
+        for q in range(8):a=q*math.pi/4;d=u*math.cos(a)+v*math.sin(a);f.cap(c+n*.022,c+n*.022+d*(.24 if q%2==0 else .14),.013,.002,WOOD,0x5a4430,'haL',layer='paint',k=0)
+        for q in range(16):a=q*math.pi/8;d=u*math.cos(a)+v*math.sin(a);f.ell(c+n*.024+d*.28,(.012,.012,.008),STEEL,0x9a9488,'haL',layer='paint',k=0)
     if k=='m_spear':
         bot=A(hR[0]+.03,.02,hR[2]+.05);top=A(hR[0]+.03,2.02,hR[2]+.05);f.cap(bot,top,.013,.012,WOOD,0x7a5a36,'haR',layer='w1',k=0)
         f.cap(top,top+A(0,.05,0),.016,.016,STEEL,0x8a8e96,'haR',layer='w2',k=0);f.ell(top+A(0,.16,0),(.03,.13,.008),STEEL,0xc8ccd4,'haR',layer='w2',k=.002)

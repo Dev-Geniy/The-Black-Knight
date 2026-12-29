@@ -90,21 +90,63 @@ def m_axe():
     f.path([P(.07,-.02,.0),P(.09,-.12,-.01),A(.11,1.42,-.04),A(.1,1.32,-.06)],[.019,.018,.014,.004],HAIR,hair,'neck',layer='lock',k=.01,b1='chest',ya=1.5,yb=1.4)
     f.path([P(-.065,.07,.04),P(-.03,.04,.085),P(.0,-.0,.098)],[.008,.007,.004],HAIR,hair,'head',layer='lock',k=.006)
     return f
-# ---- Hild with sword and shield: she holds the gate. A helmet with a red crest, a coat of scales, plates on the shins
+# ---- Hild with sword and shield: she holds the gate. Strong arms and thighs; a quilted bodice with a collar at the throat, a plate trimmed
+# with fur on the right shoulder and a band on the left arm; a broad belt with a round boss, fur under it, a skirt of riveted strips over
+# pleated cloth; the shins bound thick to the knee, soft boots; a closed helmet with a crest and cheek pieces, long straight hair to the waist
 def m_shield():
-    f,o=woman(72,**PALE,w=.94,arm=.86,b=.66,leg=1.0,sh=.9,head=.96);bust(f,o,0,.88);J=f.J
-    wear(f,['pelvis','thL','thR','shL','shR'],.009,LCLOTH,0x2e3442,'pants',k=.035);f.cut('box',(0,1.2,0),(.4,.2,.3),layer='pants',k=.004)
-    wear(f,['spine','chest'],.01,LCLOTH,0x7a1e1e,'shirt');f.cut('ell',(0,1.57,.04),(.08,.09,.08),layer='shirt',k=.005)
-    for n in'LR':wear(f,['ua'+n],.009,LCLOTH,0x7a1e1e,'sl'+n);d=f.D['ua'+n];hem(f,'sl'+n,J['ua'+n]+d*.2,-d,.003,10)
-    wear(f,['spine','chest'],.026,SCALE,0x8a9098,'cuir',k=.03);f.cut('ell',(0,1.58,.06),(.085,.1,.09),layer='cuir',k=.008);f.cut('box',(0,1.66,0),(.4,.12,.3),layer='cuir',k=.01)
-    ring(f,(0,1.46,.0),.16,.13,.012,LEATHER,0x3a2214,'chest',layer='collar',n=18);[brooch(f,s*.09,1.42,.12,s=1.2) for s in(-1,1)]
-    for n in'LR':pauldron(f,n,0x8a9098,mat=STEEL)
-    for n in'LR':bracer(f,n,0x4a2e1a);greave(f,n,0x9aa0a8);wear(f,['sh'+n,'ft'+n],.013,LEATHER,0x2a1c12,'boot'+n);hem(f,'boot'+n,J['sh'+n]+A(0,-.2,0),(0,-1,0),.004,6)
-    strips(f,0x5a3420,n=15,y1=.72,stud=0xc0b080);skirt(f,.82,1.0,.21,.16,LCLOTH,0x7a1e1e,'under',t=.008,sz=.84)
-    ring(f,(0,1.035,0),.152,.12,.018,LEATHER,0x2a1a10,'pelvis');f.ell((0,1.035,.13),(.032,.03,.01),GOLD,0xc09a4a,'pelvis',layer='buckle',k=0)
-    # a short red cloak from the shoulders, pinned with the brooches
-    for i in range(7):a=(i-3)*.4;x=math.sin(a)*.2;z=-.075-math.cos(a)*.075;f.path([(x*.8,1.44,z*.85),(x*1.05,1.1,z*1.12),(x*1.2,.8,z*1.3)],[.03,.034,.034],LCLOTH,0x6a1818,'chest',layer='cloak',k=.03,sz=.42)
-    P,r=visage(f,o,BLOND,'loose',fem=1,brow=.9,jw=.88,nose=.92,big=1.08,lips=1.05,eye=0x4a6a8a);helm(f,o,P,r,crest=0xa02020,cheek=1)
+    f,o=woman(72,**PALE,w=.93,arm=.9,b=.66,leg=1.08,sh=.92,head=.95,feet=.88);J=f.J;S,T=o.mat,o.tone
+    bust(f,o,.004,.98)
+    for q in(-1,1):
+        n='L' if q<0 else 'R';f.ell((q*.108,.9,.0),(.058,.1,.085),S,T,'pelvis',k=.05);f.ell(J['th'+n]+A(q*.03,-.1,.01),(.075,.15,.076),S,T,'th'+n,k=.04)
+        f.ell(J['ua'+n]+A(q*.022,-.05,0),(.052,.075,.052),S,T,'ua'+n,k=.03);f.ell(J['sh'+n]+A(0,-.12,-.03),(.05,.1,.048),S,T,'sh'+n,k=.03)
+    # the quilted bodice: from the waist up over the breast, a lattice of stitched seams with a stud at every crossing
+    col=0x6a5a48
+    wear(f,['spine','chest'],.016,LCLOTH,col,'bodice',k=.03);f.cut('ell',(0,1.47,.13),(.075,.09,.06),layer='bodice',k=.01);f.cut('box',(0,1.6,0),(.4,.14,.3),layer='bodice',k=.01)
+    for q in(-1,1):f.cut('box',(q*.2,1.5,0),(.06,.06,.3),layer='bodice',k=.02)
+    for i in range(7):
+        for j in range(5):
+            x=(j-2)*.05+(.025 if i%2 else 0);y=1.04+i*.05;z=.128-.01*abs(x)*6+(.02 if 1.27<y<1.37 and abs(x)>.02 else 0)
+            if abs(x)<.13:f.ell((x,y,z),(.0055,.0055,.004),STEEL,0x8a8478,'spine' if y<1.2 else 'chest',layer='qstud',k=0)
+    for i in range(6):
+        y=1.06+i*.05;f.path([(-.12,y,.1),(-.06,y+.025,.125),(0,y,.13),(.06,y+.025,.125),(.12,y,.1)],[.0035]*5,LCLOTH,_tone(col,-.25),'spine' if y<1.2 else 'chest',layer='seam',k=.002)
+    ring(f,(0,1.565,-.01),.052,.05,.009,LEATHER,0x3a2818,'neck',layer='collar',n=16);f.ell((0,1.55,.05),(.012,.012,.006),STEEL,0xa8aeb8,'neck',layer='collar',k=0)
+    for q in(-1,1):f.path([(q*.07,1.42,.1),(q*.09,1.47,.03),(q*.08,1.45,-.06)],[.009]*3,LEATHER,0x3a2818,'chest',layer='strap',k=.003)
+    # the right shoulder: a curved plate with a rim, fur along its lower edge; the left arm: a broad band
+    c=J['uaR']+A(.01,.04,0)
+    for i in range(2):f.ell(c+A(.012*i,-.035*i,0),(.08-.006*i,.032,.075-.005*i),STEEL,0x8a8e96,'uaR',R=rot(0,0,.38+.14*i),layer='pd',k=.006)
+    for i in range(9):a=i/9*3.4-.2;f.ell(c+A(.05+.03*math.cos(a)*0,-.06,0)+A(.03*math.sin(a),0,.07*math.cos(a)),(.026,.022,.024),HAIR,_tone(0x6a5640,.1*math.sin(i*1.9)),'uaR',layer='pfur',k=.012)
+    ring(f,J['uaL']+f.D['uaL']*.12,.054,.054,.013,LEATHER,0x4a3020,'uaL',layer='arm',n=14)
+    for n in'LR':bracer(f,n,0x4a2e1a,studs=0xa89878)
+    # the belt: broad, with a round boss in front; a row of fur hanging under it; the skirt: strips of leather with rivets over pleated cloth
+    ring(f,(0,1.01,.005),.16,.126,.026,LEATHER,0x3a2414,'pelvis',layer='belt',n=20);f.tor((0,1.01,.14),.026,.008,STEEL,0x8a8e96,'pelvis',R=rot(1.57,0,0),layer='boss',k=.002);f.ell((0,1.01,.142),(.016,.016,.008),STEEL,0xa8aeb8,'pelvis',layer='boss',k=0)
+    R_=np.random.RandomState(72)
+    for i in range(22):a=i/22*6.2832;f.ell((math.sin(a)*.168,.975,math.cos(a)*.134),(.022,.022,.014),HAIR,_tone(0x6a5640,R_.uniform(-.12,.1)),'pelvis',layer='bfur',R=rot(0,a,0),k=.01)
+    skirt(f,.72,.98,.21,.165,LCLOTH,0x5a4a3a,'under',t=.008,sz=.84)
+    for i in range(14):
+        a=i/14*6.2832+.11;x0,z0=math.sin(a)*.17,math.cos(a)*.14;x1,z1=math.sin(a)*.215,math.cos(a)*.18
+        f.path([(x0,.96,z0),(x1*.96,.85,z1*.96),(x1,.74,z1)],[.028,.03,.03],LEATHER,0x4a3020,'pelvis',layer='strip'+str(i%2),k=.004,sx=1.6,sz=.3,b1='skirt',ya=.92,yb=.72)
+        for y in(.9,.8):f.ell((x1*(.9+.1*(.96-y)*10),y,z1*(.9+.1*(.96-y)*10)),(.006,.006,.005),STEEL,0x9a9488,'pelvis',layer='rivet',b1='skirt',ya=.92,yb=.72,k=0)
+    # the shins: thick wraps from the ankle to under the knee, thongs crossing them; soft boots with fur at the top
+    for n in'LR':
+        q=-1 if n=='L' else 1;sh=J['sh'+n]
+        wear(f,['sh'+n],.024,LCLOTH,0x8a7a62,'shin',k=.035);f.cut('box',(sh[0],.66,sh[2]),(.2,.12,.2),layer='shin',k=.012)
+        for i in range(8):y=.16+i*.05;ring(f,(sh[0],y,sh[2]+.006),.06+.012*min(1,(y-.16)/.2),.064+.012*min(1,(y-.16)/.2),.012,LCLOTH,_tone(0x8a7a62,.07*(-1)**i),'sh'+n,layer='wrap'+str(i%2),n=18,tilt=.14*(-1)**i)
+        for y in(.24,.42):ring(f,(sh[0],y,sh[2]+.008),.074,.078,.006,LEATHER,0x2a1a10,'sh'+n,layer='thong',n=16,tilt=.3*q)
+        ring(f,(sh[0],.55,sh[2]+.006),.078,.082,.018,LCLOTH,0x9a8a70,'sh'+n,layer='wrap0',n=18)
+        wear(f,['ft'+n],.02,LEATHER,0x4a3624,'boot',k=.03);ft=J['ft'+n];f.ell(ft+A(q*.004,-.05,.08),(.042,.035,.06),LEATHER,0x4a3624,'ft'+n,layer='boot',k=.02);f.box(ft+A(q*.006,-.085,.035),(.04,.008,.1),LEATHER,0x2a1a10,'ft'+n,layer='sole',r=.012,k=.006)
+        ring(f,ft+A(0,.04,0),.056,.06,.012,HAIR,0x6a5640,'ft'+n,layer='bfur',n=14)
+    # the face under the helmet: calm, high cheeks; long straight fair hair from under the helmet down to the waist
+    hair=0xb09060
+    P,r=visage(f,o,hair,'part',fem=1,brow=.92,jw=.88,nose=.92,big=1.0,lips=1.04,eye=0x4a6a8a)
+    for i in range(13):
+        a=(i-6)*.16;x=math.sin(a)*.095;f.path([P(x,.02,-.09),P(x*1.2,-.12,-.115),A(x*1.4,1.36,-.14-.008*abs(i-6)),A(x*1.45,1.14,-.14),A(x*1.35,.98,-.13)],[.024,.023,.021,.017,.004],HAIR,_tone(hair,.08*math.sin(i*2.3)),'neck',layer='hair'+str(i%2),k=.012,sx=1.45,b1='chest',ya=1.52,yb=1.38)
+    for q in(-1,1):f.path([P(q*.075,-.03,.0),P(q*.09,-.14,.0),A(q*.105,1.4,.02)],[.019,.018,.006],HAIR,hair,'neck',layer='lock',k=.01,b1='chest',ya=1.5,yb=1.4)
+    # the helmet: a closed bowl down over the cheeks, a gap for the eyes and mouth, a ridge with a crest on top
+    hc=0x8a8e96;f.dome(P(0,.046,-.014),r(.104,.104,.118),-.004,STEEL,hc,'head',layer='helm',t=.012);ring(f,P(0,.044,-.012),.104*o.head,.118*o.head,.008,STEEL,0x6a6e76,'head',layer='rim',n=22)
+    for q in(-1,1):f.box(P(q*.078,-.005,.055),(.01,.05,.034),STEEL,hc,'head',R=rot(0,q*.55,q*.06),layer='cheek',r=.01,k=.006)
+    f.box(P(0,.03,.118),(.007,.03,.004),STEEL,hc,'head',layer='brow',r=.003,k=.002)
+    f.path([P(0,.12,.1),P(0,.165,.0),P(0,.13,-.12)],[.016,.018,.014],STEEL,0x6a6e76,'head',layer='ridge',k=.004)
+    for i in range(9):t=i/8;f.path([P(0,.17-.02*t*t,.08-.2*t),P(0,.23-.03*t,.06-.24*t),P(0,.19-.13*t,-.01-.3*t)],[.014,.012,.003],HAIR,0x5a5048,'head',layer='crest'+str(i%2),k=.006)
     return f
 # ---- Randi with the spears: she throws from behind the others. Long legs, a lean tanned body, a pelt over the bare shoulders, a horned helmet,
 # a leather top and a short loincloth on a broad belt, the shins bound in wraps up to the knee; the spears and the little axe are held in the game
