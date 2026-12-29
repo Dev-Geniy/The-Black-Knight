@@ -227,6 +227,8 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   // a blow that lands on her shakes her body; she turns her head to the foe she watches
   o.hit=max(0,(o.hit||0)-dt);if(m.lh!==undefined&&m.hp<m.lh-.5)o.hit=.14;m.lh=m.hp;
   {let b=null,bd=14;for(const z of foes()){const q=z.g.position,d=hypot(q.x-m.x,q.z-m.z);if(d<bd){bd=d;b=q}}const L=m.lk||(m.lk=[m.x+sin(m.ry)*5,p.y,m.z+cos(m.ry)*5]),T=b?[b.x,b.y,b.z]:m.sl&&m.rest?m.sl:[m.x+sin(m.ry)*5,p.y,m.z+cos(m.ry)*5],k=min(1,dt*5);for(let i=0;i<3;i++)L[i]+=(T[i]-L[i])*k}
+  // the wear of battle: it comes with the wounds and goes slowly once they heal; the body's shader reads it from the tint
+  m.wear=max((m.wear||0)-dt*.025,1-m.hp/m.max);if(o.own&&o.own[1]){const w_=cl(m.wear*1.15);o.own[1].color.setRGB(1,1-.04*w_,1-.25*w_)}
   m.ad=(m.ad||0)+dt;const far=hypot(cam.position.x-m.x,cam.position.z-m.z)>26;if(!far||(m.af=!m.af)){foeAnim(o,m.ad,{at:m.lk});m.ad=0}
   m.dt=dt;if(m.merc==='spear')randiGear(m,o,p);
   else if(m.rest&&m.cp0&&m.cp0.hold){const a=palmAt(o,BONE.HAR,v),h=m.cp0.hold;holdAt(m.W,a,h.d,h.g??.1,m,o.g.scale.x,min(1,dt*6));m.wr=1}
