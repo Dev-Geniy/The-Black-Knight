@@ -44,7 +44,7 @@ def studs(f,pts,b,r=.0042,col=ED,layer='stud'):
     for p in pts:f.ell(p,(r,r,r),STEEL,col,b,layer=layer,k=0)
 
 def body():
-    f=piece('body',1.0,.004);S=dict(layer='b');T=TONE
+    f=piece('body',1.55,.0034);S=dict(layer='b');T=TONE
     e=lambda c,r,b,R=None,k=.05,**o:f.ell(c,r,SKN,T,b,R=R,k=k,**S,**o);c_=lambda a,b,r1,r2,bn,k=.04,**o:f.cap(a,b,r1,r2,SKN,T,bn,k=k,**S,**o)
     e((0,1.265,-.018),(.116,.15,.088),'chest',b1='spine',ya=1.2,yb=1.1);c_((0,1.18,-.013),(0,1.055,-.006),.091,.090,'spine',sx=1.06,sz=.76,b1='hips',ya=1.09,yb=.99,k=.06)
     e((0,.930,-.010),(.155,.098,.088),'hips',k=.07);c_((-.108,1.392,-.026),(.108,1.392,-.026),.045,.045,'chest',k=.05)
@@ -132,12 +132,17 @@ def hair():# locks from the parting: over the skull, then down; a cap under them
     f.ell(c+A(0,.040,-.022),(.0775,.0865,.0955),HR,HC,'head',k=.006,**L);f.cut('ell',c+A(0,-.028,.085),(.0655,.106,.068),layer='h',k=.008);f.cut('box',c+A(0,-.235,0),(.3,.2,.3),layer='h',k=.01)
     f.path([c+A(0,.0,-.085),c+A(0,-.1,-.105),c+A(0,-.17,-.115),c+A(0,-.23,-.118)],[.055,.058,.045,.018],HR,HC,'hb1',b1='hb2',ya=1.5,yb=1.4,sx=1.25,sz=.5,k=.02,**L)
     for s,n in((1,'L'),(-1,'R')):f.path([c+A(s*.052,.01,-.05),c+A(s*.066,-.08,-.055),(s*.082,1.47,-.052),(s*.088,1.38,-.05),(s*.086,1.30,-.045)],[.026,.024,.022,.018,.008],HR,HC,'hb1',b1='hb2',ya=1.52,yb=1.40,k=.012,**L)
-    def strand(pts,r0,b1,b2,ya,yb,wave=.006,col=HC,tip=.62,k=.0012,start=.55):
+    def strand(pts,r0,b1,b2,ya,yb,wave=.006,col=HC,tip=.62,k=.0012,start=.55,shade=False):
         q=np.array([np.asarray(x,float) for x in pts]);d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))];n=max(12,int(d[-1]/.026));t=np.linspace(0,d[-1],n);q=np.stack([np.interp(t,d,q[:,i]) for i in range(3)],1)
         for _ in range(3):q[1:-1]=(q[:-2]+q[1:-1]*2+q[2:])/4
         ph=R.rand()*6.3;u=np.clip((t/d[-1]-.35)/.65,0,1);q[:,0]+=wave*u*np.sin(u*8+ph);q[:,2]+=wave*.7*u*np.cos(u*7+ph)
         rs=[r0*(start+(1.15-start)*math.sin(min(1,i/6)*1.57))*(1 if i<n*tip else max(.1,1-((i/n-tip)/(1-tip))**1.6)) for i in range(n)]
-        GUIDES.append((q.copy(),r0,b1,b2,ya,yb));m_=max(5,int((q[:,1]>1.475).sum()));f.path(q[:m_],[x*.80*min(1,.25+(m_-1-i)*.25) for i,x in enumerate(rs[:m_])],HR,col,b1,b1=b2,ya=ya,yb=yb,sz=.55,k=k,**L)
+        GUIDES.append((q.copy(),r0,b1,b2,ya,yb))
+        if shade and FACE['paint']:# the skin lies in the shade of the lock that frames it
+            h=[a for a in q if a[1]>HD[1]-.03 and a[2]>HD[2]+.02];g,ok_=ray(['head'],[a+A(0,0,.1) for a in h],(0,0,-1))
+            for a,o_ in zip(g,ok_):
+                if o_:P['head'][0].spot(a,.0125,0x5a2c1c,.30,.55,.1)
+        m_=max(5,int((q[:,1]>1.475).sum()));f.path(q[:m_],[x*.80*min(1,.25+(m_-1-i)*.25) for i,x in enumerate(rs[:m_])],HR,col,b1,b1=b2,ya=ya,yb=yb,sz=.55,k=k,**L)
     def crown(a,z0=0,m=7,e=1.62):# down the skull from the parting; a: 0 ahead, pi back
         o=[]
         for t in np.linspace(0,1,m):th=t*e+.05;o.append(c+A(px*(1-t),.040,-.022+z0*(1-t)**1.5)+A(math.sin(a)*math.sin(th),math.cos(th),math.cos(a)*math.sin(th))*A(.0855,.0935,.1025)*(1+.02*math.sin(t*3.1)))
@@ -154,14 +159,18 @@ def hair():# locks from the parting: over the skull, then down; a cap under them
             strand([c+A(px,.1275-.002*u,.024-.03*u),c+A(px+s*.024,.121,.036-.035*u),c+A(s*.055,.094,z-.004),c+A(s*.0745,.05,z-.002),c+A(s*out,.0,z-.006),c+A(s*(out+.002),-.055,z-.012),(s*(.083+.022*u),1.50,.052-.052*u),(s*(.087+.03*u),1.40,.074-.055*u),(s*(.085+.03*u+.006*R.randn()),1.27+.03*R.rand()+.035*u,.092-.05*u)],.0098+.003*R.rand(),'hf'+n,'hg'+n,1.53,1.41,col=cl_(),start=.6)
         for i in range(9):# the crown between them and the back
             a=s*(1.05+i*.09);u=i/8;strand(crown(a,.03)+[(s*(.098-.004*u),1.50,-.02-.035*u),(s*(.112-.005*u),1.40,-.035-.05*u),(s*.105,1.27+.04*R.rand(),-.06-.04*u)],.0115,'hb1','hb2',1.52,1.36,col=cl_())
+    if FACE['paint']:# a short layer that goes with the head: when the long locks swing apart, hair is seen between them and not the bare form
+        for i in range(18):
+            u=(i+.5)/18*2-1;a=math.pi+u*1.75;q=[c+(p-c)*.955 for p in crown(a,.03*(1-abs(u)),6,1.5)];x=math.sin(a)
+            strand(q+[(x*.074,1.565,-.012+math.cos(a)*.078),(x*.070,1.50,-.022+math.cos(a)*.074),(x*.066,1.435+.02*R.rand(),-.030+math.cos(a)*.074)],.0120,'head','hb1',1.47,1.40,col=cl_())
     hx=.020
     for i in range(20):# the great lock: from the parting on her left, down over the brow and the right eye, and back past the cheek
         u=i/19;e=[(hx-.004*u,.098+.022*u),(-.002-.018*u,.066+.046*u),(-.026-.026*u,.026+.062*u),(-.050-.022*u,-.012+.070*u),(-.068-.012*u,-.046+.066*u)]
         q,ok=ray(['head'],[c+A(x*.97,y,.2) for x,y in e],(0,0,-1));lift=(.0125,.0165,.0175,.0155,.0115);z=[a[2]+l if g and a[2]>c[2]-.02 else c[2]+.02 for a,g,l in zip(q,ok,lift)];z=[min(b,c[2]+.100) for b in z];z[4]=max(z[4],c[2]+.048-.040*u);z[3]=max(z[3],c[2]+.066-.032*u)
         pt=[c+A(hx+.002,.121+.004*u,.030-.022*u)]+[A(c[0]+x,c[1]+y,b) for (x,y),b in zip(e,z)]
-        strand(pt+[c+A(-.0785-.008*u,-.095+.03*u,.030-.036*u),(-(.086+.016*u),1.47,.040-.045*u),(-(.090+.022*u),1.38,.062-.05*u),(-(.088+.022*u),1.27+.03*R.rand(),.075-.05*u)],.0088,'head','hgR',1.52,1.42,wave=.004,col=cl_(),start=.7,k=.0014)
+        strand(pt+[c+A(-.0785-.008*u,-.095+.03*u,.030-.036*u),(-(.086+.016*u),1.47,.040-.045*u),(-(.090+.022*u),1.38,.062-.05*u),(-(.088+.022*u),1.27+.03*R.rand(),.075-.05*u)],.0088,'head','hgR',1.52,1.42,wave=.004,col=cl_(),start=.7,k=.0014,shade=i<4)
     for i in range(7):# the other side of the parting frames the left cheek
-        u=i/6;strand([c+A(hx,.121+.003*u,.034-.02*u),c+A(hx+.004+.010*u,.101+.012*u,.0715-.020*u),c+A(.041+.011*u,.074+.014*u,.0745-.022*u),c+A(.0665+.007*u,.030+.01*u,.054-.020*u),c+A(.0765+.006*u,-.03,.036-.014*u),(.081+.010*u,1.52,.036-.02*u),(.088+.014*u,1.40,.066-.03*u),(.088+.012*u,1.27+.03*R.rand(),.088-.03*u)],.0088,'hfL','hgL',1.53,1.41,wave=.004,col=cl_(),start=.7,k=.0014)
+        u=i/6;strand([c+A(hx,.121+.003*u,.034-.02*u),c+A(hx+.004+.010*u,.101+.012*u,.0715-.020*u),c+A(.041+.011*u,.074+.014*u,.0745-.022*u),c+A(.0665+.007*u,.030+.01*u,.054-.020*u),c+A(.0765+.006*u,-.03,.036-.014*u),(.081+.010*u,1.52,.036-.02*u),(.088+.014*u,1.40,.066-.03*u),(.088+.012*u,1.27+.03*R.rand(),.088-.03*u)],.0088,'hfL','hgL',1.53,1.41,wave=.004,col=cl_(),start=.7,k=.0014,shade=i<4)
 
 # the hand closed on the grip; the fingers have joints of their own and open in the game
 def hand(n,s,grip=True):
@@ -232,7 +241,7 @@ def armour():
 RUNES=[[(0,.2,1,.2),(1,.2,.6,.9),(.7,.2,.3,.9)],[(0,.5,1,.5),(.7,.05,.45,.95)],[(0,.15,1,.15),(0,.85,1,.85),(.65,.15,.35,.85)],[(0,.5,1,.5),(1,.5,.7,.05),(1,.5,.7,.95)],[(0,.2,1,.2),(1,.2,.72,.85),(.72,.85,.48,.2),(.48,.2,.0,.9)],[(0,.5,1,.5),(.5,.5,.85,.95),(.5,.5,.15,.05)]]
 RED=0x4f1512# the red of the cloth over her mouth
 def sword(n,s,D,inn):# the blade looks along the thumb
-    f=piece('sword'+n,2.0,.003);O=J['sw'+n];x=A(0,0,1);b='sw'+n;q=nz(np.cross(x,inn));Q=lambda t,u=0,v=0:O+x*t+q*u+inn*v
+    f=piece('sword'+n,2.6,.0017);O=J['sw'+n];x=A(0,0,1);b='sw'+n;q=nz(np.cross(x,inn));Q=lambda t,u=0,v=0:O+x*t+q*u+inn*v
     f.cap(Q(-.052),Q(.044),.0112,.0118,LEATHER,LD,b,sz=1,layer='gr',k=.002)
     for i in range(9):f.tor(Q(-.046+.011*i),.0118,.0019,LEATHER,(LE,RED)[i%3==1],b,R=axis(x+q*.12),layer='gr',k=.0015)
     f.ell(Q(-.066),(.0165,.0165,.0145),STEEL,GO,b,layer='pm',k=.003,);f.tor(Q(-.066),.0158,.0026,STEEL,0x8a6428,b,R=axis(x),layer='pm',k=.002);f.cap(Q(-.08),Q(-.088),.0055,.0035,STEEL,GO,b,layer='pm',k=.003)
