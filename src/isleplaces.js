@@ -48,6 +48,8 @@ export class Places{static VD=VD;constructor(fl){this.fl=fl;this.g=new THREE.Gro
   ruin(on){const p=this.vilP;if(!p)return;if(on&&!this.rvG){const Y=H(-p.e,p.n),v=makeVillage({...VD,ruin:1,H:(x,z)=>H(-p.e+x,p.n+z)-Y});this.rvil=v;(this.rvG=this.add(p,v.all,0,700)).children.forEach(o=>{if(o.material===MAT.dirt){o.castShadow=false;o.renderOrder=1}})}
    const a=this.L.find(l=>l.g===this.vilG),b=this.rvG&&this.L.find(l=>l.g===this.rvG);if(a){a.no=on;this.vilG.visible=!on}if(b){b.no=!on;this.rvG.visible=on}for(const [k,bx,x] of this.vfb||[])if(FENCE_BROKEN.has(k))bx[0]=on?1e7:x;this.roofs=on?[]:this.roofs0;this.ruined=on}
   // the new streets of Solvik built again (town.js): more houses inside the new wall, with their walls to bump into and their chimneys smoking
+  // the quarter by the castle (town.js, the people went to the castle): the houses of Solvik as they stood, and five more, at another place
+  houses3(o,L){if(this.ctG)return;const p={e:-o[0],n:o[1]},Y=H(o[0],o[1]),v=makeVillage({...VD,only:L,H:(x,z)=>H(o[0]+x,o[1]+z)-Y});this.ctG=this.add(p,v.all,0,700);for(const [x,z,a,b,r] of v.walls)this.wall(o[0]+x,o[1]+z,a,b,r);for(const [x,y,z,k] of v.vents)this.vents.push([o[0]+x,Y+y,o[1]+z,k])}
   houses2(L){const p=this.vilP;if(!p||this.h2G)return;const Y=H(-p.e,p.n),v=makeVillage({...VD,only:L,H:(x,z)=>H(-p.e+x,p.n+z)-Y});this.h2G=this.add(p,v.all,0,700);for(const [x,z,a,b,r] of v.walls)this.wall(-p.e+x,p.n+z,a,b,r);for(const [x,y,z,k] of v.vents)this.vents.push([-p.e+x,Y+y,p.n+z,k])}
   wall(x,z,hx,hz,r=0,top=99){this.box.push([x,z,hx,hz,Math.cos(r),Math.sin(r),top])}
   post(x,z,r,top=99){this.fl.solid.push([x,z,r,top])}
