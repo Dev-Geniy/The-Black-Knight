@@ -26,8 +26,13 @@ export function makeYard(X,{g,H,door,hero}){const h=hero.position,mat=new THREE.
   const rope=new THREE.Mesh(C_(.008,.008,L,4),new THREE.MeshStandardMaterial({color:0xc8b890,roughness:1}));rope.position.set(L/2,top-.02,0);rope.rotation.z=PI/2;wash.add(rope);
   [0x8a2f28,0xe8e0cc,0x4f7088,0xd8c890].forEach((c,i)=>{const w=rnd(.55,.75),hh=rnd(.7,.95),q=new THREE.PlaneGeometry(w,hh,6,8);q.deleteAttribute('uv');const n=q.attributes.position.count,sw=new Float32Array(n),co=new Float32Array(n*3),k=new THREE.Color(c);for(let j=0;j<n;j++){sw[j]=(hh/2-q.attributes.position.getY(j))/hh;co.set([k.r,k.g,k.b],j*3)}q.setAttribute('sw',new THREE.BufferAttribute(sw,1));q.setAttribute('color',new THREE.BufferAttribute(co,3));q.translate(.45+i*(L-.9)/3,top-.03-hh/2,0);P.push(q)});
   const m=new THREE.Mesh(mergeGeometries(P),cl);m.castShadow=true;wash.add(m)}
+ // ---- his footprints: a dark print every step, left and right, that fades in half a minute. One mesh for all of them
+ const FN=48,fp=new THREE.InstancedMesh(new THREE.CircleGeometry(.075,10).rotateX(-PI/2),new THREE.MeshStandardMaterial({color:0x2a2018,roughness:1,transparent:true,opacity:.42,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),FN),FP=[];fp.frustumCulled=false;fp.renderOrder=1;g.add(fp);
+ for(let i=0;i<FN;i++){FP.push({x:0,y:-99,z:0,a:0,t:99});o3.position.set(0,-99,0);o3.updateMatrix();fp.setMatrixAt(i,o3.matrix)}let fi=0,fs=0,fl=1,lx=h.x,lz=h.z;
+ function prints(dt){const S=X.S||{},m=hypot(h.x-lx,h.z-lz);lx=h.x;lz=h.z;if(m<.5&&!S.air)fs+=m;if(fs>.62){fs=0;fl=-fl;const a=hero.rotation.y,e=FP[fi];fi=(fi+1)%FN;e.x=h.x+cos(a)*.11*fl;e.z=h.z-sin(a)*.11*fl;e.y=H(e.x,e.z)+.015;e.a=a;e.t=0}
+  for(let i=0;i<FN;i++){const e=FP[i];if(e.t>30)continue;e.t+=dt;const k=e.t>30?0:1-max(0,e.t-18)/12;o3.position.set(e.x,e.y,e.z);o3.rotation.set(0,e.a,0);o3.scale.set(.8*k,1,1.55*k);o3.updateMatrix();fp.setMatrixAt(i,o3.matrix)}fp.instanceMatrix.needsUpdate=true}
  let t=0;const free={x:0,z:0},ok=(x,z,r)=>{free.x=x;free.z=z;return !(X.pl&&X.pl().push(free,r))};
- function step(dt){t+=dt;if(hypot(h.x-HOME[0][0],h.z-HOME[0][1])>90)return;U.value=t;
+ function step(dt){t+=dt;prints(dt);if(hypot(h.x-HOME[0][0],h.z-HOME[0][1])>90)return;U.value=t;
   // hens: peck, wander near home, run and flutter from his feet
   for(let i=0;i<N;i++){const e=T[i],d=hypot(h.x-e.x,h.z-e.z);e.t-=dt;let sp=0;
    if(d<2.6){e.a+=wrap(atan2(e.x-h.x,e.z-h.z)+rnd(-.4,.4)-e.a)*min(1,dt*9);sp=3.4;e.fl=min(1,e.fl+dt*6);e.st=1;e.t=rnd(.6,1.2)}
