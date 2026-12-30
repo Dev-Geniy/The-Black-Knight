@@ -1,6 +1,6 @@
 // ===== the fitting room of Olga: a door in the west wall of the royal chamber. A low round stage before three mirrors, racks with dresses, shelves of shoes, a folding screen.
 // Three round mats by the walls are kept free for her maids (MAIDS). What she can wear is in wardrobe.js; the panel where the king chooses it is here too
-import * as THREE from 'three';
+import * as THREE from 'three';import {inlay} from './inlay.js';
 import {Kit,B,C,SP,K,T,O,H,M,mesh,V} from './world.js';
 import {finery,wall,coffers,quilt,chandelier,crown,candelabrum,lathe,twisted,swag,rose,frame,portal,GOLD,MARB,DARKM} from './royal.js';
 import {SLOTS,DYES,LOOKS,tidy,put as putOn,dyeOf} from './wardrobe.js';
@@ -11,16 +11,15 @@ export const STAGE=[-32.6,-35.75,0],MAIDS=[[-35.2,-34.1,PI/2],[-30.0,-37.0,-.6],
 const WINE=0x640e1e,IVORY=0xf0e6d2,OAK=0x5a2616,OAK2=0x3c180e,GD=0xe0a83c;
 const STAND=[[-34.6,-30.6,-38.1,-37.05],[-36.3,-35.6,-37.6,-35.0],[-33.9,-30.3,-32.15,-31.4],[-36.3,-35.7,-33.4,-32.9]],ROUND=[[-30.1,-35.2,.42]];
 export function makeFitting(R){const {g,linen,pool,put,F,gd,W,curtain}=R,Q=finery(g,Y),w={wallM:R.w.wallM,gold:Q.k.gold},sx0=STAGE[0],cx=(FX0+FX1)/2,cz=(FZ0+FZ1)/2;
-  const k=Q.k;Q.lay(Q.q.stone,FX0-.3,-27.6,FZ0-.3,FZ1+.3,.005,2.6);
+  const k=Q.k;inlay(Q,'fit',{x0:FX0,x1:FX1,z0:FZ0,z1:FZ1,y:.005,w:.42,medals:[]});
   w.wallM.a(B(.6,7,FZ1-FZ0+1.2),W,[FX0-.3,Y+3.4,cz]).a(B(FX1-FX0+.9,7,.6),W,[cx-.1,Y+3.4,FZ0-.3]).a(B(FX1-FX0+.9,7,.6),W,[cx-.1,Y+3.4,FZ1+.3]);
   // blush silk between marble pilasters, a ceiling with the same painted sky
   const wl=o=>wall(Q,w.gold,'blush',{hi:3.72,top:.40,low:.95,...o}),D=1.28;
   wl({at:FX0,ry:H,a:FZ0,b:FZ1,pil:[-37.78,-34.75,-31.75],no:[-36.3]});wl({at:FZ0,ry:0,a:FX0,b:FX1,pil:[-35.0,-30.2],no:[sx0]});wl({at:FZ1,ry:PI,a:FX0,b:FX1,pil:[-34.35,-29.75],no:[-32]});wl({at:FX1,ry:-H,a:FZ0,b:FD-D,pil:[-37.7,-35.4]});wl({at:FX1,ry:-H,a:FD+D,b:FZ1});wl({at:FX1,ry:-H,a:FD-D,b:FD+D,over:3.36});
   coffers(Q,w.gold,{x0:FX0-.2,x1:FX1+.2,z0:FZ0-.2,z1:FZ1+.2,y:Y+4.32,xs:[FX0,-34.2,-31,FX1],zs:[FZ0,-36.6,-33.4,FZ1],hole:[-34.2,-31,-36.6,-33.4],back:0x4a1826});Q.ceiling(sx0,-35,1.42,Y+4.38,w.gold);for(const a of[-1,1])for(const b of[-1,1])rose(w.gold,[sx0+a*1.32,Y+4.38,-35+b*1.32],.19);
   portal(Q,FX1,FD,-H);
-  Q.rug('A',-35.35,-29.15,-36.95,-32.75,.018);
   // the stage before the mirrors
-  const [sx,sz]=STAGE;k.marble.a(C(1.02,1.06,.07,56),MARB,[sx,Y+.03,sz]);k.velvet.a(C(.86,.86,.012,56),WINE,[sx,Y+.068,sz]);w.gold.a(T(.87,.012,6,56),gd,[sx,Y+.072,sz],[H,0,0]);w.gold.a(T(1.03,.022,8,56),gd,[sx,Y+.06,sz],[H,0,0]);
+  const [sx,sz]=STAGE;k.marble.a(C(1.02,1.06,.07,56),MARB,[sx,Y+.03,sz]);inlay(Q,'fit',{x0:0,x1:0,z0:0,z1:0,y:.071,edge:false,floor:false,medals:[[sx,sz,.86]]});w.gold.a(T(.87,.012,6,56),gd,[sx,Y+.072,sz],[H,0,0]);w.gold.a(T(1.03,.022,8,56),gd,[sx,Y+.06,sz],[H,0,0]);
   const mm=Q.q.mirror,shape=(a,h)=>{const s=new THREE.Shape();s.moveTo(-a,0);s.lineTo(a,0);s.lineTo(a,h-a);s.absarc(0,h-a,a,0,PI,false);s.lineTo(-a,0);return s};
   for(const [x,z,r,a,h]of[[sx,-37.72,0,.62,2.75],[sx-1.33,-37.50,.42,.52,2.45],[sx+1.33,-37.50,-.42,.52,2.45]]){const q=mesh(new THREE.ShapeGeometry(shape(a,h),20),mm,x,Y+.28,z,g);{const u=q.geometry.attributes.uv,p=q.geometry.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,.5+(p.getX(i)*1.2+(x-sx)*.75)/4,p.getY(i)/2.8)}q.rotation.y=r;q.castShadow=false;const f=shape(a+.10,h+.10);f.holes.push(new THREE.Path(shape(a,h).getPoints(20)));const k=new Kit();for(let i=0;i<13;i++){const t=i/12*PI;k.a(O(.075),gd,[-cos(t)*(a+.12),h-a+sin(t)*(a+.12)+.28,.06],[0,0,H-t],[.7,1.5,.5])}k.a(new THREE.ExtrudeGeometry(f,{depth:.07,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:2}),gd,[0,.24,-.04]).a(B(a*2+.34,.12,.24),gd,[0,.20,0]).a(O(.10),gd,[0,h+.44,0],[0,0,0],[1,1.6,.7]);for(const s of[-1,1])k.a(SP(.07,10,8),gd,[s*(a+.08),.07,.05]).a(SP(.05,9,7),0xa01828,[s*(a*.72),h+.12-.05,.05]);put(w.gold,k,[x,Y,z],r)}
   crown(w.gold,sx,Y+3.30,-37.66,.17,.30);for(const s of[-1,1]){candelabrum(Q,w.gold,sx+s*2.15,-37.3,1.42,.17);F.push([sx+s*2.15,Y+1.72,-37.3,.18,g])}pool(sx,sz,2.6,0xffd0a0,.10,g,Y+.08);
@@ -33,7 +32,7 @@ export function makeFitting(R){const {g,linen,pool,put,F,gd,W,curtain}=R,Q=finer
   // a folding screen of silk, a round pouf, a small table with ribbons
   {const k=new Kit(),c=new Kit();for(let i=0;i<4;i++){const r=(i%2?-.42:.42),X=-.87+i*.58;const p=new Kit(),q=new Kit();p.a(B(.035,1.95,.05),gd,[-.30,1.0,0]).a(B(.035,1.95,.05),gd,[.30,1.0,0]).a(B(.64,.05,.05),gd,[0,1.97,0]).a(B(.62,.05,.05),gd,[0,.12,0]).a(O(.09),gd,[0,2.04,0],[0,0,0],[1.6,1,.4]).a(O(.11),gd,[0,1.04,.012],[0,0,0],[.9,1.7,.12]);q.a(B(.57,1.82,.015),0xffffff,[0,1.04,0]);put(k,p,[X,0,0],r);put(c,q,[X,0,0],r)}put(w.gold,k,[-35.70,Y,-33.15],0);put(Q.k.wine,c,[-35.70,Y,-33.15],0)}
   k.velvet.a(C(.34,.36,.30,30),WINE,[-30.1,Y+.24,-35.2]).a(SP(.35,26,10),0x8a1a30,[-30.1,Y+.38,-35.2],[0,0,0],[1,.26,1]);for(let i=0;i<16;i++){const a=i/16*2*PI;w.gold.a(C(.010,.010,.28,6),gd,[-30.1+sin(a)*.355,Y+.24,-35.2+cos(a)*.355])}for(let i=0;i<5;i++){const a=i*1.257;w.gold.a(SP(.045,7,5),gd,[-30.1+sin(a)*.28,Y+.045,-35.2+cos(a)*.28])}w.gold.a(T(.355,.016,6,30),gd,[-30.1,Y+.08,-35.2],[H,0,0]).a(T(.35,.012,6,30),gd,[-30.1,Y+.37,-35.2],[H,0,0]);
-  for(const [x,z]of MAIDS){k.velvet.a(C(.46,.46,.012,34),0x1c3a5c,[x,Y+.030,z]);w.gold.a(T(.46,.012,6,38),gd,[x,Y+.034,z],[H,0,0])}
+  for(const [x,z]of MAIDS){inlay(Q,'fit',{x0:0,x1:0,z0:0,z1:0,y:.012,edge:false,floor:false,medals:[[x,z,.46,'frost']]});w.gold.a(T(.46,.012,6,38),gd,[x,Y+.034,z],[H,0,0])}
   chandelier(Q,w.gold,sx,Y+3.42,-35,.72,Y+4.38);
   Q.flush();
   return{lamps:[[sx+1.2,Y+3.7,-33.2,0xffdcb4,17],[-34.8,Y+2.6,-36.2,0xffc894,7]],

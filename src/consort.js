@@ -17,6 +17,11 @@ const PU=uniforms(),LOOK=LOOKS();
 const KIT=makeKit(DATA,{hair:[1.0,.95,.86],nape:[.20,.130,.065],locks:[[.185,.105,.044],[.390,.245,.105],[.560,.390,.190]],paintU:PU,paint:paintOf(PU),wear(O,L,low){PU.uM.value.fromArray(KIT.mk);O.gown=makeClothes(O,L,low,KIT,uniforms());O.gown.wear(LOOK.day)}});
 export const dressConsort=S=>dressKit(KIT,S);
 
+// ---- the push of a heavy revolver: the hand is thrown up and comes down past the mark, the right shoulder goes back, the back gives way and she sinks a little on her
+// knees, then sways until she is still. hit() at the shot, step(dt,o) before the pose: o.rk the trunk, o.dy and o.dz the hips; arm: how high the hand is thrown
+export function makeRock(){const x=[0,0,0,0],v=[0,0,0,0],W=[8.4,7.6,9,13],Z=[.27,.25,.34,.36],rk=[0,0];return{arm:0,hit(k=1){k*=.85+.3*random();v[0]-=1.15*k;v[1]-=1.25*k;v[2]+=.42*k;v[3]+=7.4*k},
+ step(dt,o){const n=Math.ceil(min(dt,.1)/.012)||1,h=min(dt,.1)/n;for(let i=0;i<n;i++)for(let j=0;j<4;j++){v[j]+=(-x[j]*W[j]*W[j]-v[j]*2*Z[j]*W[j])*h;x[j]+=v[j]*h}rk[0]=cl(x[0],-.22,.16);rk[1]=cl(x[1],-.26,.2);o.rk=rk;o.dy=(o.dy||0)-max(-.008,x[2]*.6);o.dz=(o.dz||0)-x[2]*.8;this.arm=cl(x[3],-.12,.62)}}}
+
 // ---- how she holds herself. For each hand: the wrist from the joint of the breast, where the thumb looks, where the fingers point, where the elbow looks
 const H=(p,b,f,e)=>[...p,...b,...f,...e],SIDEH=H([.242,-.412,.030],[-.10,-.10,.98],[.06,-.99,.05],[.42,-.05,-.90]);
 const POSE={
@@ -150,7 +155,7 @@ export function makeConsort(X){const {S,hero,room,scene,cam,zombies}=X,L=LADY,{B
   const o={far:99,sit:false,look:null,own:false,walk:0,swing:[0,0],sway:0,dy:0,dz:0,step:i=>gait[i]},lk=[0,0],gait=[[0,0,0,0],[0,0,0,0]],gun=revolver(),v=V(),w=V();gun.g.visible=false;O.bones[B.swR].add(gun.g);
   gripOf(gun.g);
   O.fin[0]=O.fin[1]=.68;O.hang();
-  let mode='home',place=null,path=null,ry=0,T=0,sp=0,ph=0,seat=0,want=0,seen=false,was=false,met=0,chat=8,bore=20,gave=0,left=0,shots=6,cd=1,load=0,foe=null,pit=0,kick=0,back=0,hidden=0,kills=0,wonT=0,bySit=false,lay=0,doze=0,side=1,idle=0,stroll=false,upT=0,downT=0,words=20,readT=0,act=8;const qA=new THREE.Quaternion(),qB=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0,0,-1),V(-1,0,0),V(0,1,0))),UP=V(0,1,0),bk=book();O.g.add(bk);
+  let mode='home',place=null,path=null,ry=0,T=0,sp=0,ph=0,seat=0,want=0,seen=false,was=false,met=0,chat=8,bore=20,gave=0,left=0,shots=6,cd=1,load=0,foe=null,pit=0,back=0,rock=makeRock(),hidden=0,kills=0,wonT=0,bySit=false,lay=0,doze=0,side=1,idle=0,stroll=false,upT=0,downT=0,words=20,readT=0,act=8;const qA=new THREE.Quaternion(),qB=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0,0,-1),V(-1,0,0),V(0,1,0))),UP=V(0,1,0),bk=book();O.g.add(bk);
   const p=V();p.set(-2.2,1.3,-12.35);place=PLACES[0];T=20;ry=place.ry;g.rotation.y=ry;
   const free=(x,z)=>room.free(x,z);
   // ---- what she has on: a look for the day and one for the bed, both are kept. The change itself is never seen: a cloth swirls up round her
@@ -177,10 +182,10 @@ export function makeConsort(X){const {S,hero,room,scene,cam,zombies}=X,L=LADY,{B
     for(let i=0;i<2;i++){const u=(ph+i*.5)%1,A=.29*STEP*cl(sp/GO,.35,1),q=gait[i];if(u<.6){const s=u/.6;q[0]=.026;q[1]=A*(1-2*s);q[2]=0;q[3]=.55*sm((s-.72)/.28)}else{const s=(u-.6)/.4;q[0]=.026+.020*sin(PI*s);q[1]=A*(2*sm(s)-1);q[2]=sin(PI*s);q[3]=.55*(1-sm(s*1.6))}}
     // the weight goes over to the foot that stands; the arms answer the legs
     swirl.step(dt);
-    o.sway=.74*sin(2*PI*(ph-.05));o.tw=.105*cos(2*PI*ph);o.swing[0]=-.088*cos(2*PI*ph)-.018;o.swing[1]=.080*cos(2*PI*ph)-.018;mimic(dt);const sit=place&&place.seat&&!path&&mode==='home',st=sit&&(T>1.4||lay>.01)?1:0;seat+=cl(st-seat,-dt*.85,dt*.85);const down=sit&&place.lie&&T>3.4&&(seat>.98||lay>0)?1:0;lay+=cl(down-lay,-dt*.55,dt*.5);const la=sm(lay),se=sm(seat)*(1-la),hi=place&&place.hi||0,cu=M.name==='curtsey'?1:0;back+=(cu-back)*(1-exp(-dt*3.2));o.dy=(-.355+hi)*se-.012*back-.008*o.walk*(1-cos(4*PI*ph));o.dz=-.40*se;
+    o.sway=.74*sin(2*PI*(ph-.05));o.tw=.105*cos(2*PI*ph);o.swing[0]=-.088*cos(2*PI*ph)-.018;o.swing[1]=.080*cos(2*PI*ph)-.018;mimic(dt);const sit=place&&place.seat&&!path&&mode==='home',st=sit&&(T>1.4||lay>.01)?1:0;seat+=cl(st-seat,-dt*.85,dt*.85);const down=sit&&place.lie&&T>3.4&&(seat>.98||lay>0)?1:0;lay+=cl(down-lay,-dt*.55,dt*.5);const la=sm(lay),se=sm(seat)*(1-la),hi=place&&place.hi||0,cu=M.name==='curtsey'?1:0;back+=(cu-back)*(1-exp(-dt*3.2));o.dy=(-.355+hi)*se-.012*back-.008*o.walk*(1-cos(4*PI*ph));o.dz=-.40*se;rock.step(dt,o);
     g.position.copy(p);g.rotation.set(0,ry,0);room.blanket(max(0,la*2.5-1.5));if(la>0){g.quaternion.slerp(qB,la);g.position.set(mix(p.x,-24.98,la),mix(p.y,REST.y+.115,la)+.10*sin(PI*la),mix(p.z,REST.lie[1],la))}const h=hero.position;doze+=((lay>=1&&nearKing()>4.5?1:0)-doze)*(1-exp(-dt*(doze>.5?2.5:.6)));o.sleep=doze>.02?doze:0;o.look=null;if(foe){w.copy(X.chest(foe));}else if(S.room===(mode!=='wall')){w.set(h.x,h.y+(S.sit?1.35:1.75)*1.05,h.z)}else w.set(0,-99,0);
     const dx=w.x-p.x,dz=w.z-p.z,l=hypot(dx,dz);if(w.y>-50&&(foe||l<9)&&l>.3&&la<.2&&!(M.name==='read'||M.name==='readsit'&&l>3)){const a=wr(atan2(dx,dz)-ry);if(abs(a)<1.7){lk[0]=cl(a,-1.25,1.25);lk[1]=cl(atan2(p.y+1.62*SC-w.y,l),-.4,.6);o.look=lk}}o.far=99;
-    O.lod();M.mind(dt,o);const arm=POSE.aim[1];{const a=pit-kick*.45,c=cos(a),s=sin(a);arm[1]=.185-.455*s;arm[2]=.455*c;arm[4]=c;arm[5]=s;arm[7]=-s;arm[8]=c}kick=max(0,kick-dt*5);
+    O.lod();M.mind(dt,o);const arm=POSE.aim[1];{const a=pit-rock.arm,c=cos(a),s=sin(a);arm[1]=.185-.455*s;arm[2]=.455*c;arm[4]=c;arm[5]=s;arm[7]=-s;arm[8]=c}
     let b=0;for(let r=min(dt,.1);r>1e-5;r-=1/60)b=M.pose(min(r,1/60),o);const G=gun.g.visible;const rd=(M.name==='read'||M.name==='readsit')&&la<.01;O.fin[0]+=((rd?.45:.68)-O.fin[0])*min(1,dt*9);O.fin[1]+=((G?0:rd?.45:M.name==='warm'||M.name==='give'||M.name==='point'||M.name==='take'?1:.68)-O.fin[1])*min(1,dt*9);O.write(b);readT+=((rd&&!path?1:0)-readT)*min(1,dt*3);bk.visible=readT>.5;if(bk.visible){bk.position.copy(O.P[B.haL]).add(O.P[B.haR]).multiplyScalar(.5);bk.position.add(v.set(0,.045,.085));bk.rotation.set(.62,0,0)}const c=cos(ry),s=sin(ry),fy=floor;O.gown.step(dt,se,abs(fy(p.x+.7,p.z)-p.y)+abs(fy(p.x-.7,p.z)-p.y)+abs(fy(p.x,p.z+.7)-p.y)+abs(fy(p.x,p.z-.7)-p.y)<99?null:(x,z)=>(fy(p.x+(x*c+z*s)*SC,p.z+(z*c-x*s)*SC)-p.y)/SC)}
   let stayT=0;
   // ---- in the castle
@@ -224,7 +229,7 @@ export function makeConsort(X){const {S,hero,room,scene,cam,zombies}=X,L=LADY,{B
       if(war&&(idle+=dt)>14){idle=0;const a=side;side=-side;path=[[a*(POSTX-.6),7.9],[0,7.7],[side*(POSTX-.6),7.9],post()]}return}
     idle=0;gave=0;X.chest(b).sub(v.set(p.x,p.y+1.40*SC,p.z));const c=X.chest(b),dx=c.x-p.x,dz=c.z-p.z,e=turn(dt,atan2(dx,dz)-.02,6);pit+=(cl(atan2(p.y+1.40*SC-c.y,hypot(dx,dz)),-.6,1.1)-pit)*min(1,dt*9);
     if(load>0){hold('low',99);return}hold('aim',99);
-    if(cd<=0&&e<.12){cd=rnd(1.0,1.45);kick=1;gun.dr.rotation.y+=PI/3;const n=X.power()*(random()<.18?2:1);if(!S.room){g.updateWorldMatrix(true,true);const m=gun.g.localToWorld(gun.tip.clone()),t=c.clone();X.shot(m,t)}X.hit(b,n);if(b.dead&&!S.room&&++kills%4===1)speak('kill',26);if(--shots<=0){load=2.6;if(!S.room&&random()<.5)speak('load',50)}}}
+    if(cd<=0&&e<.12){cd=rnd(1.0,1.45);rock.hit();gun.dr.rotation.y+=PI/3;const n=X.power()*(random()<.18?2:1);if(!S.room){g.updateWorldMatrix(true,true);const m=gun.g.localToWorld(gun.tip.clone()),t=c.clone();X.shot(m,t)}X.hit(b,n);if(b.dead&&!S.room&&++kills%4===1)speak('kill',26);if(--shots<=0){load=2.6;if(!S.room&&random()<.5)speak('load',50)}}}
   let live=false,gone=null;
   // she has left with the king: here she is nobody until she comes back
   function leave(at){gone=at||(()=>null);room.blanket(0);if(fit)fitting(false);foe=null;path=null;seat=lay=doze=0;gun.g.visible=false;O.off=true;seen=false;room.stay=null;mode='home'}

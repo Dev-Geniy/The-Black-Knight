@@ -5,6 +5,7 @@
 // afterwards gathers the spears where they fell. Too near, she stabs; a foe nearly dead she finishes with a leap and a blow from above.
 // They live among the troops of the castle (the enemy hunts them like any warrior), but they move and fight here
 import * as THREE from 'three';
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {zombieModel,foeAnim,palmAt,boneAt,boneDir,BONE,slump,fall,lie} from './foes.js';
 import * as HM from './hammer.js';
 import {axeMesh} from './days.js';
@@ -33,29 +34,66 @@ export function shieldMesh(c=0x8a1e1e){const g=new THREE.Group(),w=mt('sw'+c,c,{
  for(let i=0;i<12;i++){const a=i/12*PI*2,r=new THREE.Mesh(new THREE.SphereGeometry(.012,6,4),ir);r.position.set(cos(a)*.35,sin(a)*.35,.02);g.add(r)}g.traverse(o=>o.castShadow=true);return g}
 export function javelinMesh(){const g=new THREE.Group(),s=new THREE.Mesh(new THREE.CylinderGeometry(.011,.013,1.5,6),mt('shaft',0x8a6a40,{roughness:.8})),t=new THREE.Mesh(new THREE.ConeGeometry(.022,.17,6),mt('steel',0xc8ccd4,{metalness:.9,roughness:.28}));s.position.y=.75;t.position.y=1.58;
  const wr=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.16,6),mt('grip',0x3a2414,{roughness:.8}));wr.position.y=.62;g.add(s,t,wr);g.traverse(o=>o.castShadow=true);return g}
-// Hild's short broad sword: a leaf-shaped blade, a plain guard, a leather grip, a round pommel
-export function broadMesh(){const g=new THREE.Group(),st=mt('steel',0xc8ccd4,{metalness:.9,roughness:.28}),dk=mt('grip',0x3a2414,{roughness:.8}),br=mt('brass',0xc09a4a,{metalness:.9,roughness:.35});
- const grip=new THREE.Mesh(new THREE.CylinderGeometry(.018,.02,.15,8),dk);grip.position.y=.09;const pom=new THREE.Mesh(new THREE.SphereGeometry(.03,10,8),br);pom.position.y=.005;const gd=new THREE.Mesh(new THREE.BoxGeometry(.15,.03,.045),br);gd.position.y=.175;
- const sh=new THREE.Shape();sh.moveTo(-.034,0);sh.quadraticCurveTo(-.05,.3,-.036,.44);sh.lineTo(0,.56);sh.lineTo(.036,.44);sh.quadraticCurveTo(.05,.3,.034,0);const bl=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.008,bevelEnabled:true,bevelThickness:.004,bevelSize:.006,bevelSegments:1}),st);bl.position.set(0,.19,-.004);
- const fu=new THREE.Mesh(new THREE.BoxGeometry(.01,.36,.013),mt('fuller',0x8a909a,{metalness:.9,roughness:.4}));fu.position.set(0,.4,0);g.add(grip,pom,gd,bl,fu);g.traverse(o=>o.castShadow=true);return g}
-// her shield: planks of wood, an eight-pointed star raised on them, a ring of rivets, a rim and a boss of iron
-export function starShieldMesh(){const g=new THREE.Group(),pl=mt('plank2',0x8a6a48,{roughness:.88}),dk=mt('star',0x5a4430,{roughness:.8}),ir=mt('iron',0x6a6e76,{metalness:.85,roughness:.4});
- for(let i=0;i<6;i++){const w=.8/6,x=-.4+w*(i+.5),hh=2*Math.sqrt(max(0,.16-x*x)),b=new THREE.Mesh(new THREE.BoxGeometry(w-.006,hh,.035),pl);b.position.x=x;g.add(b)}
- const st=new THREE.Shape();for(let i=0;i<16;i++){const a=i/16*PI*2+PI/2,r=i%2?.07:(i%4?.2:.3);const x=cos(a)*r,y=sin(a)*r;i?st.lineTo(x,y):st.moveTo(x,y)}const s=new THREE.Mesh(new THREE.ExtrudeGeometry(st,{depth:.012,bevelEnabled:false}),dk);s.position.z=.017;g.add(s);
- const rim=new THREE.Mesh(new THREE.TorusGeometry(.4,.018,8,40),ir);g.add(rim);const boss=new THREE.Mesh(new THREE.SphereGeometry(.07,16,10,0,PI*2,0,PI/2),ir);boss.rotation.x=PI/2;boss.position.z=.03;g.add(boss);
- for(let i=0;i<18;i++){const a=i/18*PI*2,r=new THREE.Mesh(new THREE.SphereGeometry(.014,6,4),ir);r.position.set(cos(a)*.355,sin(a)*.355,.022);g.add(r)}g.traverse(o=>o.castShadow=true);return g}
-// Sigrun's great axe: a long haft that reaches below the hand that holds its end, two broad blades back to back
-export function greatAxeMesh(){const g=new THREE.Group(),L=HM.LEN,w=mt('haft',0x6b4526,{roughness:.85}),ir=mt('blade',0xa8aeb8,{metalness:.88,roughness:.3}),dk=mt('grip',0x3a2414,{roughness:.8}),bk=mt('iron',0x6a6e76,{metalness:.85,roughness:.4});
- const h=new THREE.Mesh(new THREE.CylinderGeometry(.02,.025,L+.42,8),w);h.position.y=(L+.42)/2-.32;g.add(h);for(const y of[-.1,.25])g.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(.027,.027,.14,8),dk),{position:V(0,y,0)}));
+// ---- the finer work: steel drawn on a canvas (the ground edge, the fuller, the engraving, scratches and nicks), wood of single planks, wrapped leather.
+// what is drawn dark also lies deeper: the picture is its own relief
+const TXC={},seeded=n=>()=>(n=(n*16807)%2147483647)/2147483647;
+function drawn(k,w,h,f){if(TXC[k])return TXC[k];const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h,seeded(k.length*977+w+h*3));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return TXC[k]=t}
+const cut=(k,t,o={})=>MAT[k]||(MAT[k]=new THREE.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:1.4,metalness:.55,roughness:.36,...o}));
+const steelBase=(x,w,h,r,a='#8e949d',b='#6d737c')=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,a);g.addColorStop(.5,b);g.addColorStop(1,a);x.fillStyle=g;x.fillRect(0,0,w,h);for(let i=0;i<w*h/170;i++){const q=r();x.fillStyle=q<.5?`rgba(20,22,28,${.05+r()*.1})`:`rgba(230,236,245,${.04+r()*.08})`;const z=1+r()*4;x.fillRect(r()*w,r()*h,z,z*.6)}for(let i=0;i<14;i++){x.fillStyle=`rgba(70,48,34,${r()*.16})`;x.beginPath();x.arc(r()*w,r()*h,3+r()*h*.05,0,7);x.fill()}};
+const scratch=(x,w,h,r,n)=>{for(let i=0;i<n;i++){const a=r()*w,b=r()*h,l=8+r()*w*.16,q=r()*6.28;x.strokeStyle=r()<.6?`rgba(235,240,250,${.15+r()*.3})`:`rgba(18,20,26,${.2+r()*.3})`;x.lineWidth=.6+r()*1.1;x.beginPath();x.moveTo(a,b);x.lineTo(a+cos(q)*l,b+sin(q)*l);x.stroke()}};
+// the picture is stretched over the shape: u and v go from edge to edge of it
+const fit=g=>{g.computeBoundingBox();const b=g.boundingBox,p=g.attributes.position,u=g.attributes.uv,w=b.max.x-b.min.x,h=b.max.y-b.min.y;for(let i=0;i<p.count;i++)u.setXY(i,(p.getX(i)-b.min.x)/w,(p.getY(i)-b.min.y)/h);return g};
+const lathe=(L,n=12)=>new THREE.LatheGeometry(L.map(q=>new THREE.Vector2(...q)),n);
+// many small pieces become one for each material
+function pack(g){const by=new Map();g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh)return;const q=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();q.applyMatrix4(o.matrixWorld);for(const k in q.attributes)if(!['position','normal','uv'].includes(k))q.deleteAttribute(k);(by.get(o.material)||by.set(o.material,[]).get(o.material)).push(q)});g.clear();for(const [m,l] of by){const o=new THREE.Mesh(mergeGeometries(l),m);o.castShadow=true;g.add(o)}return g}
+const put=(g,q,m,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(q,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);g.add(o);return o};
+const wrapOn=(g,m,y0,y1,r,n)=>{for(let i=0;i<n;i++)put(g,new THREE.TorusGeometry(r,.0048,5,12),m,0,y0+(y1-y0)*(i+.5)/n,0,PI/2+.16*(i%2?1:-1))};
+const HAFT=()=>mt('haft',0x6e5138,{roughness:.8}),GRIP=()=>mt('grip2',0x33241a,{roughness:.86}),IRON=()=>mt('iron2',0x5e626a,{metalness:.6,roughness:.46}),BRASS=()=>mt('brass2',0xa9874a,{metalness:.6,roughness:.4});
+const bladeTex=(k,runes)=>drawn(k,256,1024,(x,w,h,r)=>{steelBase(x,w,h,r);const e=x.createLinearGradient(0,0,w,0);e.addColorStop(0,'rgba(240,245,252,.95)');e.addColorStop(.15,'rgba(214,220,230,.8)');e.addColorStop(.19,'rgba(60,64,72,.55)');e.addColorStop(.24,'rgba(0,0,0,0)');e.addColorStop(.76,'rgba(0,0,0,0)');e.addColorStop(.81,'rgba(60,64,72,.55)');e.addColorStop(.85,'rgba(214,220,230,.8)');e.addColorStop(1,'rgba(240,245,252,.95)');x.fillStyle=e;x.fillRect(0,0,w,h);
+  const f=x.createLinearGradient(w*.4,0,w*.6,0);f.addColorStop(0,'rgba(20,22,28,.65)');f.addColorStop(.5,'rgba(70,74,82,.35)');f.addColorStop(1,'rgba(225,230,240,.6)');x.fillStyle=f;x.fillRect(w*.4,h*.26,w*.2,h*.74);if(runes){x.strokeStyle='rgba(16,16,20,.85)';x.lineWidth=6;for(let i=0;i<9;i++){const y=h*.93-i*h*.062,a=w*.45,b=w*.55;x.beginPath();x.moveTo(a,y);x.lineTo(a,y-h*.04);const q=i*7%4;if(q<2){x.lineTo(b,y-h*.026);x.lineTo(a,y-h*.013)}else{x.moveTo(b,y);x.lineTo(b,y-h*.04);x.moveTo(a,y-h*.034);x.lineTo(b,y-h*(q===2?.01:.024))}x.stroke()}}scratch(x,w,h,r,46);x.fillStyle='rgba(24,26,32,.8)';for(let i=0;i<9;i++){const y=r()*h*.8,s=r()<.5;x.beginPath();x.moveTo(s?0:w,y);x.lineTo(s?9+r()*9:w-9-r()*9,y+4);x.lineTo(s?0:w,y+9+r()*6);x.fill()}});
+const plate=(sh,d,b=.004)=>fit(new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:b,bevelSize:b*1.3,bevelSegments:2,curveSegments:14}));
+// Hild's short broad sword: a leaf-shaped blade with a fuller and runes, a guard with drooping ends, a leather grip with bands, a pommel of three lobes
+export function broadMesh(){const g=new THREE.Group(),dk=GRIP(),br=BRASS();
+ put(g,lathe([[0,.012],[.017,.012],[.0205,.05],[.0185,.09],[.0195,.13],[.017,.165],[0,.165]]),dk);wrapOn(g,dk,.025,.155,.0185,8);
+ for(const q of[-1,0,1])put(g,new THREE.SphereGeometry(q?.017:.023,12,9),br,q*.021,q?.006:0);put(g,lathe([[0,.012],[.026,.013],[.026,.02],[0,.021]]),br);
+ put(g,new THREE.BoxGeometry(.1,.026,.042),br,0,.176);for(const q of[-1,1]){put(g,new THREE.BoxGeometry(.05,.022,.036),br,q*.066,.181,0,0,0,q*.3);put(g,new THREE.SphereGeometry(.0165,10,8),br,q*.091,.19)}
+ const sh=new THREE.Shape();sh.moveTo(-.034,0);sh.quadraticCurveTo(-.05,.3,-.036,.44);sh.quadraticCurveTo(-.022,.52,0,.565);sh.quadraticCurveTo(.022,.52,.036,.44);sh.quadraticCurveTo(.05,.3,.034,0);put(g,plate(sh,.006),cut('bladeH',bladeTex('bladeH',1)),0,.19,-.003);return pack(g)}
+// a disc cut into planks: each plank ends on the circle, not beside it
+function planks(g,m,R,n,d){const w=2*R/n,r=seeded(41);for(let i=0;i<n;i++){const a=-R+w*i+.0025,b=a+w-.005,Y=x=>Math.sqrt(max(1e-5,R*R-x*x)),s=new THREE.Shape();s.moveTo(a,-Y(a));for(let j=1;j<=6;j++){const x=a+(b-a)*j/6;s.lineTo(x,-Y(x))}for(let j=6;j>=0;j--){const x=a+(b-a)*j/6;s.lineTo(x,Y(x))}
+  const q=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:.003,bevelSize:.002,bevelSegments:1}),u=q.attributes.uv,p=q.attributes.position,o=r();for(let k=0;k<p.count;k++)u.setXY(k,(p.getX(k)-a)/w*.32+o,p.getY(k)*.9+o*3);put(g,q,m,0,0,-d/2+(r()-.5)*.004)}}
+const rimOf=(g,R,ir,dk,n)=>{put(g,new THREE.TorusGeometry(R,.017,8,48),ir);for(let i=0;i<n;i++){const a=(i+.5)/n*PI*2;put(g,new THREE.BoxGeometry(.05,.05,.05),dk,cos(a)*(R-.012),sin(a)*(R-.012),0,0,0,a);for(const z of[1,-1])put(g,new THREE.SphereGeometry(.0085,7,5),ir,cos(a)*(R-.03),sin(a)*(R-.03),z*.026)}};
+const bossOf=(g,r,ir,z)=>{put(g,lathe([[r*1.45,0],[r*1.45,.006],[r*1.12,.011],[r*1.04,.02],[r*.94,.045],[r*.66,.075],[r*.28,.092],[.012,.096],[.011,.108],[0,.11]],20),ir,0,0,z,PI/2);for(let i=0;i<8;i++){const a=i/8*PI*2;put(g,new THREE.SphereGeometry(.0085,7,5),ir,cos(a)*r*1.29,sin(a)*r*1.29,z+.009)}};
+const gashes=(g,m,L,z)=>{for(const [x,y,l,a] of L)put(g,new THREE.BoxGeometry(l,.0055,.004),m,x,y,z,0,0,a)};
+// her shield: planks of wood, an eight-pointed star raised on them, an iron rim held by leather clamps, a boss with rivets, and the cuts it has taken
+export function starShieldMesh(){const g=new THREE.Group(),pl=mt('plank2',0x8f7657,{roughness:.86}),dk=mt('star',0x4a382a,{roughness:.78}),ir=IRON(),le=GRIP(),gs=mt('gash',0x2a1d12,{roughness:1});
+ planks(g,pl,.4,7,.03);const star=(k,z,m,d)=>{const st=new THREE.Shape();for(let i=0;i<16;i++){const a=i/16*PI*2+PI/2,r=(i%2?.075:(i%4?.215:.315))*k;i?st.lineTo(cos(a)*r,sin(a)*r):st.moveTo(cos(a)*r,sin(a)*r)}put(g,new THREE.ExtrudeGeometry(st,{depth:d,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:1}),m,0,0,z)};
+ star(1,.015,dk,.006);star(.78,.024,BRASS(),.002);star(.66,.028,dk,.002);rimOf(g,.4,ir,le,10);bossOf(g,.066,ir,.032);
+ for(let i=0;i<16;i++){const a=i/16*PI*2;put(g,new THREE.SphereGeometry(.0105,7,5),ir,cos(a)*.335,sin(a)*.335,.02)}
+ gashes(g,gs,[[-.2,.17,.12,.7],[-.17,.2,.07,.9],[.21,-.12,.15,-.5],[.12,-.26,.08,.25],[-.24,-.1,.09,-1.1],[.17,.24,.1,2.4]],.0185);
+ put(g,new THREE.BoxGeometry(.05,.62,.016),dk,0,0,-.028);put(g,new THREE.CylinderGeometry(.013,.013,.16,8),le,0,0,-.055,0,0,PI/2);return pack(g)}
+// Sigrun's own shield, carried on the back: planks under old red paint, rubbed off where it is touched
+export function backShieldMesh(){const g=new THREE.Group(),ir=IRON(),le=GRIP(),t=drawn('paintS',512,512,(x,w,h,r)=>{for(let i=0;i<7;i++){const v=84+r()*26|0;x.fillStyle=`rgb(${v+18},${v-4},${v-30})`;x.fillRect(i*w/7,0,w/7,h);for(let k=0;k<26;k++){x.strokeStyle=`rgba(40,24,12,${.1+r()*.2})`;x.lineWidth=.6+r()*1.5;const a=i*w/7+r()*w/7;x.beginPath();x.moveTo(a,0);x.bezierCurveTo(a+r()*10-5,h*.3,a+r()*10-5,h*.7,a,h);x.stroke()}}
+  for(let i=0;i<4;i++){x.fillStyle='rgba(104,30,24,.86)';x.beginPath();x.moveTo(w/2,h/2);x.arc(w/2,h/2,w*.5,i*PI/2,i*PI/2+PI/4);x.fill()}x.strokeStyle='rgba(196,168,110,.7)';x.lineWidth=7;x.beginPath();x.arc(w/2,h/2,w*.33,0,7);x.stroke();
+  for(let i=0;i<7;i++){x.fillStyle='rgba(18,10,6,.95)';x.fillRect(i*w/7-2,0,4,h)}for(let i=0;i<240;i++){x.fillStyle=`rgba(${120+r()*40|0},${88+r()*24|0},${58+r()*20|0},${.25+r()*.4})`;const a=r()*6.28,q=w*(.2+r()*.3);x.fillRect(w/2+cos(a)*q,h/2+sin(a)*q,2+r()*7,3+r()*18)}scratch(x,w,h,r,22)});
+ const wd=cut('paintS',t,{metalness:0,roughness:.82,bumpScale:2});put(g,new THREE.CircleGeometry(.4,40),wd,0,0,.018);put(g,new THREE.CylinderGeometry(.4,.4,.034,40,1,true),mt('plank2',0x8f7657,{roughness:.86}),0,0,0,PI/2);put(g,new THREE.CircleGeometry(.4,40),mt('plank2',0x8f7657,{roughness:.86}),0,0,-.017,0,PI);
+ rimOf(g,.4,ir,le,8);bossOf(g,.08,ir,.018);put(g,new THREE.BoxGeometry(.05,.62,.016),le,0,0,-.028);return pack(g)}
+// Sigrun's great axe: a long haft that reaches below the hand that holds its end, two broad blades back to back. The edge is ground bright, along it
+// runs an engraved line, knots are cut into the cheeks; iron strips hold the head on the haft, leather is wound where the hands go
+export function greatAxeMesh(){const g=new THREE.Group(),L=HM.LEN,w=HAFT(),dk=GRIP(),bk=IRON();
+ put(g,lathe([[0,-.325],[.026,-.32],[.027,-.27],[.0225,-.2],[.0205,0],[.022,.2],[.0195,.45],[.0205,L-.2],[.022,L+.1],[0,L+.1]],10),w);put(g,lathe([[0,-.352],[.018,-.348],[.0295,-.325],[.0295,-.285],[.027,-.28],[0,-.28]]),bk);wrapOn(g,dk,-.18,-.02,.0225,10);wrapOn(g,dk,.17,.33,.0225,10);
+ const e=(q,r)=>{// where the edge runs, in the measures of the picture
+  const t=q,X_=(1-t)*(1-t)*.24+2*(1-t)*t*.3+t*t*.24,Y_=(1-t)*(1-t)*-.2+t*t*.2;return[(X_-.03)/.24*r[0],r[1]-(Y_+.2)/.4*r[1]]};
+ const tx=drawn('axeS',512,768,(x,W,H,r)=>{steelBase(x,W,H,r,'#7d838c','#5d636c');const run=(d,c,lw)=>{x.strokeStyle=c;x.lineWidth=lw;x.beginPath();for(let i=0;i<=24;i++){const p=e(i/24,[W,H]);i?x.lineTo(p[0]-d,p[1]):x.moveTo(p[0]-d,p[1])}x.stroke()};run(0,'rgba(236,241,250,.95)',74);run(38,'rgba(28,30,36,.8)',5);run(62,'rgba(24,26,32,.75)',4);
+  x.strokeStyle='rgba(16,17,22,.85)';x.lineWidth=7;for(const d of[-1,1]){x.beginPath();for(let i=0;i<=40;i++){const t=i/40,a=W*(.08+.56*t),b=H/2+d*sin(t*PI*3)*H*(.03+.05*t);i?x.lineTo(a,b):x.moveTo(a,b)}x.stroke()}for(const d of[-1,1]){x.beginPath();x.arc(W*.62,H/2+d*H*.17,H*.05,0,5);x.stroke()}
+  scratch(x,W,H,r,60);x.fillStyle='rgba(22,24,30,.85)';for(let i=0;i<8;i++){const p=e(.08+r()*.84,[W,H]);x.beginPath();x.moveTo(p[0]+26,p[1]-6);x.lineTo(p[0]-16-r()*12,p[1]);x.lineTo(p[0]+26,p[1]+7);x.fill()}}),ir=cut('axeS',tx);
  const s=new THREE.Shape();s.moveTo(.03,-.06);s.quadraticCurveTo(.12,-.09,.24,-.2);s.quadraticCurveTo(.3,0,.24,.2);s.quadraticCurveTo(.12,.09,.03,.06);s.lineTo(.03,-.06);
- for(const q of[1,-1]){const b=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.016,bevelEnabled:true,bevelSize:.008,bevelThickness:.01,bevelSegments:2}),ir);b.rotation.y=q>0?-PI/2:PI/2;b.position.set(q>0?.008:-.008,L-.05,0);g.add(b)}
- const c=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.16,8),bk);c.position.y=L-.05;const tp=new THREE.Mesh(new THREE.ConeGeometry(.025,.1,6),bk);tp.position.y=L+.08;g.add(c,tp);g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
+ for(const q of[1,-1])put(g,plate(s,.012,.007),ir,q>0?.006:-.006,L-.05,0,0,q>0?-PI/2:PI/2);
+ put(g,lathe([[.03,-.09],[.036,-.088],[.036,-.066],[.031,-.06],[.031,.06],[.036,.066],[.036,.088],[.03,.09]],10),bk,0,L-.05);for(const q of[-1,1]){put(g,new THREE.BoxGeometry(.006,.3,.02),bk,q*.022,L-.26);for(const y of[-.36,-.27,-.18])put(g,new THREE.SphereGeometry(.0085,7,5),bk,q*.026,L+y)}put(g,lathe([[0,.13],[.007,.1],[.021,.03],[.026,.01],[0,.01]],8),bk,0,L+.03);return pack(g)}
 // a war spear: the origin is where the hand holds it, a third of the way up; the shaft goes down 0.8 and up 1.15, a long leaf of iron on top
-export function spearMesh(){const g=new THREE.Group(),wd=mt('ash',0x7a5a36,{roughness:.78}),st=mt('steel',0xc8ccd4,{metalness:.9,roughness:.28}),dk=mt('grip',0x3a2414,{roughness:.8}),ir=mt('iron',0x6a6e76,{metalness:.85,roughness:.4});
- const s=new THREE.Mesh(new THREE.CylinderGeometry(.012,.014,1.95,7),wd);s.position.y=.175;const wr=new THREE.Mesh(new THREE.CylinderGeometry(.017,.017,.2,7),dk);
- const lf=new THREE.Shape();lf.moveTo(0,0);lf.quadraticCurveTo(.034,.07,.03,.12);lf.quadraticCurveTo(.022,.21,0,.3);lf.quadraticCurveTo(-.022,.21,-.03,.12);lf.quadraticCurveTo(-.034,.07,0,0);
- const hd=new THREE.Mesh(new THREE.ExtrudeGeometry(lf,{depth:.006,bevelEnabled:true,bevelThickness:.004,bevelSize:.006,bevelSegments:1}),st);hd.position.set(0,1.2,-.003);const so=new THREE.Mesh(new THREE.CylinderGeometry(.016,.014,.08,7),ir);so.position.y=1.18;const ft=new THREE.Mesh(new THREE.ConeGeometry(.016,.07,7),ir);ft.position.y=-.82;ft.rotation.x=PI;
- g.add(s,wr,hd,so,ft);g.traverse(o=>o.castShadow=true);return g}
+export function spearMesh(){const g=new THREE.Group(),wd=mt('ash2',0x705a40,{roughness:.8}),dk=GRIP(),ir=IRON();
+ put(g,lathe([[0,-.8],[.0135,-.8],[.0148,-.5],[.0138,-.2],[.0142,.1],[.0128,.6],[.0122,1.16],[0,1.16]],9),wd);wrapOn(g,dk,-.11,.11,.0145,12);wrapOn(g,dk,1.03,1.12,.0135,6);
+ const lf=new THREE.Shape();lf.moveTo(-.006,0);lf.quadraticCurveTo(-.036,.06,-.031,.12);lf.quadraticCurveTo(-.023,.22,0,.31);lf.quadraticCurveTo(.023,.22,.031,.12);lf.quadraticCurveTo(.036,.06,.006,0);put(g,plate(lf,.004,.0035),cut('bladeR',bladeTex('bladeR',0)),0,1.2,-.002);
+ put(g,lathe([[0,1.33],[.004,1.32],[.0085,1.22],[.0165,1.13],[.018,1.12],[.018,1.108],[.0145,1.105]],10),ir);put(g,lathe([[0,-.9],[.005,-.875],[.0165,-.8],[.0165,-.76],[.0145,-.755]],9),ir);return pack(g)}
 // ---- a figure for the barracks: twelve pictures of her round about (rendered from the sculpture, tx/merc_*.webp); the one that faces the
 // camera is shown as the stand turns, so she turns on the stand like the weapons do
 export function mercFigure(k){const img=(window.TX||{})['merc_'+k],t=new THREE.Texture(img||undefined);if(img){t.image=img;t.needsUpdate=true}t.colorSpace=THREE.SRGBColorSpace;t.repeat.set(1/12,1);t.anisotropy=4;
@@ -76,7 +114,7 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   const off=k==='shield'?(same?(same%2?1:-1)*1.6:0):(same%2?1:-1)*(k==='axe'?2.4:1.6)*(1+(same>>1)*.8);/* she comes out of the gate of her side, not through the wall */const [x,z]=X.toW(s,off*.25,8.7+X.YO);
   const o=zombieModel(K.body,null,false);o.g.position.set(x,X.gy(x,z),z);scene.add(o.g);const hp=X.hp(130*K.hp);
   const m={unit:true,merc:k,o,x,z,ry:X.ROT[s],side:s,off,hp,max:hp,cd:rnd(.2,.6),t:0,run:0,aim:0,fall:0,st:'go',hd:HM.makeHammer(),tt:0,bash:rnd(2,5),ki:0};o.cp=null;
-  if(k==='axe'){m.W=greatAxeMesh();m.Bs=shieldMesh(0x5a3a24);m.Bs.scale.setScalar(.85);scene.add(m.W,m.Bs)}else if(k==='shield'){m.W=broadMesh();m.Sh=starShieldMesh();scene.add(m.W,m.Sh)}else{m.Sp=spearMesh();m.Ax=axeMesh();m.Bk=[spearMesh(),spearMesh()];m.W=m.Sp;m.inHand=true;m.back=2;m.arm='spear';scene.add(m.Sp,m.Ax,...m.Bk)}
+  if(k==='axe'){m.W=greatAxeMesh();m.Bs=backShieldMesh();m.Bs.scale.setScalar(.85);scene.add(m.W,m.Bs)}else if(k==='shield'){m.W=broadMesh();m.Sh=starShieldMesh();scene.add(m.W,m.Sh)}else{m.Sp=spearMesh();m.Ax=axeMesh();m.Bk=[spearMesh(),spearMesh()];m.W=m.Sp;m.inHand=true;m.back=2;m.arm='spear';scene.add(m.Sp,m.Ax,...m.Bk)}
   troops.push(m);X.burst(V(x,X.gy(x,z)+1,z),0xffc070,16,3,.5);return m}
  // ---- one step of the walk: she turns to where she goes and runs, the legs follow the speed
  function go(m,tx,tz,sp,dt){const dx=tx-m.x,dz=tz-m.z,d=hypot(dx,dz);if(d<.12){m.run+=(0-m.run)*min(1,dt*8);m.spd=(m.spd||0)*max(0,1-dt*9);return d}m.spd=(m.spd||0)+(min(sp,d*3.2)-(m.spd||0))*min(1,dt*(sp>(m.spd||0)?4.5:8));const k=min(d,max(m.spd,.4)*dt);m.x+=dx/d*k;m.z+=dz/d*k;m.ry+=wrap(atan2(dx,dz)-m.ry)*min(1,dt*8);m.run+=(min(1,m.spd/3.6)-m.run)*min(1,dt*8);return d}
@@ -168,7 +206,7 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
  // what she carries: the spear in the right hand, the little axe hanging in the left, the spears left on her back across the sling
  const q0=new THREE.Quaternion(),Y=V(0,1,0);
  function randiGear(m,o,p){const sc=o.g.scale.x,dead=m.hp<=0;q0.identity();
-  if(m.arm==='axe'){m.Sp.visible=false;const a=palmAt(o,BONE.HAR,v);m.Ax.visible=!dead;m.Ax.scale.setScalar(1);HM.place(m.Ax,m.hd,p,m.ry,sc,a)}
+  if(m.arm==='axe'){m.Sp.visible=false;const a=palmAt(o,BONE.HAR,v);m.Ax.visible=!dead;m.Ax.scale.setScalar(1);HM.place(m.Ax,m.hd,p,m.ry,sc,a);lag(m.Ax,a,m)}
   else{m.Sp.visible=m.inHand&&!dead;if(m.Sp.visible){const a=palmAt(o,BONE.HAR,v),T=m.thr,run=m.run;
     if(T&&T.t<T.R)w.set(sin(m.ry),.25,cos(m.ry));else if(m.stab)w.set(sin(m.ry),.05,cos(m.ry));else if(m.leap)w.set(sin(m.ry)*.45,-.9,cos(m.ry)*.45);else if(m.rest&&m.cp0&&m.cp0.hold&&m.cp0.hold.d){const d=m.cp0.hold.d,c=cos(m.ry),n=sin(m.ry);w.set(d[0]*c+d[2]*n,d[1],-d[0]*n+d[2]*c)}else{const f=run>.55?1:run>.08?.35:.04;w.set(sin(m.ry)*f,run>.55?.15:1,cos(m.ry)*f)}
     q0.setFromUnitVectors(Y,w.normalize());if(m.spOk)m.Sp.quaternion.slerp(q0,min(1,(1/60)*(m.thr||m.stab||m.leap?22:12)*60*(m.dt||1/60)));else{m.Sp.quaternion.copy(q0);m.spOk=1}m.Sp.position.copy(a);m.Sp.scale.setScalar(sc)}else m.spOk=0
@@ -253,7 +291,31 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   const b_=!!busy;if(b_&&!m.wb)m.fat=min(1,(m.fat||0)+.2);m.wb=b_;m.fat=max(0,(m.fat||0)-dt*.05);const F=m.fat;
   if(!busy&&!m.rest&&m.hp>0&&m.run<.3&&nearFoe(m,6.5)){const G_=GUARD[m.merc]||GUARD.axe,k=m.gk=min(1,(m.gk||0)+dt*3),w_=t*G_.f*PI*2;
    c.y=(c.y||0)+(-G_.d+G_.a*sin(w_))*k;c.tz=(c.tz||0)+.05*sin(t*.7+m.off)*k;c.hx=(c.hx||0)+(.03*sin(t*1.3)-.04)*k;c.tilt=(c.tilt||0)+(G_.t+.025*F*sin(t*2.8))*k;c.jaw=max(c.jaw||0,(.06+.22*F*abs(sin(t*2.8)))*k);
+   {const g_=t*(m.merc==='axe'?.62:m.merc==='shield'?.8:1.05)+m.off,f_=g_%1,i_=Math.floor(g_)&1,e_=f_<.3?sin(f_/.3*PI):0,si=i_?-1:1;m.gs=(m.gs||0)+(si-(m.gs||0))*min(1,dt*4.5);c.tz-=.055*m.gs*k;c.ty=(c.ty||0)+.07*m.gs*k;if(!c.lift&&e_>.01)c.lift=[i_,.035*e_*k,.03*e_*k]}
    if(c.hold&&c.hold.b){const h={...c.hold},m8=G_.e;h.b=[c.hold.b[0]+m8*sin(t*1.6)*k,c.hold.b[1]+m8*.8*sin(t*3.2)*k+G_.a*.5*sin(w_)*k,c.hold.b[2]+m8*.6*cos(t*1.6)*k];if(c.hold.d)h.d=[c.hold.d[0]+.06*sin(t*1.1)*k,c.hold.d[1],c.hold.d[2]];c.hold=h}}else m.gk=max(0,(m.gk||0)-dt*3);return c}
+ // ---- the weight of the body, on top of every blow and throw. The pose says where the body is; five springs (the turn, the bend, the lean to the side,
+ // the head, the height) say how heavy it is: they gather the other way before the blow, are thrown after it when it lands and swing out when it is over.
+ // How much and which way is read once from the blow's own keys: the change of the body from 0.17 s before the hit to 0.12 s after it
+ const WC=['ty','tilt','tz','hx','y'],WL=[.46,.32,.21,.2,.1],GATHER=[.3,.3,.36,.4,.4],THROWN=[.6,.58,.6,.42,.6],WT={},AXY=V(0,1,0),AXX=V(1,0,0),qA=new THREE.Quaternion(),qB=new THREE.Quaternion();
+ const impulse=(key,h,T,f)=>{if(WT[key])return WT[key];const a=f(cl(h-.17/T)),b=f(cl(h+.12/T));const d=WC.map(n=>cl((b[n]||0)-(a[n]||0),-1.5,1.5));d[2]-=d[0]*.1;return WT[key]=d};
+ // what she is doing now: which change of the body, and how many seconds are left to the hit (below 0) or gone since it
+ function blowNow(m){if(m.hd&&m.hd.b){const n=m.hd.b.n,B=HM.BLOWS[n];return[impulse(n,B.hit,B.T,u=>HM.at(n,u)),(m.hd.b.u-B.hit)*B.T,/over$/.test(n)?1.15:1]}
+  if(m.thr){const T=m.thr,lo=T.k==='low';return[impulse(lo?'tl':'th',.5,.9,u=>KF(lo?THROWL:THROW,u)),T.t-T.R,T.k==='jump'?1.25:1]}
+  if(m.stab)return[impulse('st',.54,.5,u=>KF(STAB,u)),m.stab.t-.27,1];
+  if(m.leap)return[[-.25,.7,.05,.25,-.12],m.leap.t-.6,1.1];return null}
+ function weigh(m,c,dt){const Q=m.wq||(m.wq={x:[0,0,0,0,0],v:[0,0,0,0,0],k:0}),{x,v:s}=Q,N=blowNow(m),to=[0,0,0,0,0];Q.k*=Math.exp(-dt*13);
+  if(N){const [D,y,f]=N,k=sm3(cl((y+.34)/.12))*(1-sm3(cl((y+.105)/.035)))*f,g=sm3(cl((y+.1)/.035))*(1-sm3(cl((y-.06)/.07)))*f;for(let j=0;j<5;j++)to[j]=D[j]*(THROWN[j]*g-GATHER[j]*k);to[4]-=.03*k;Q.k=max(Q.k,g,k*.4)}
+  const n=Math.ceil(min(dt,.1)/.009),h=min(dt,.1)/n,heavy=m.merc==='axe'?.88:m.merc==='shield'?1:1.1;for(let i=0;i<n;i++)for(let j=0;j<5;j++){const w_=lerp_(j===4?10:7.2*heavy,23,Q.k),z=lerp_(j===4?.45:.24,.86,Q.k);s[j]+=((to[j]-x[j])*w_*w_-s[j]*2*z*w_)*h;x[j]=cl(x[j]+s[j]*h,-WL[j],WL[j])}
+  // the thing in the hands is heavy too: it lags behind the turn and swings past it
+  Q.a=cl(x[0]*.4-s[0]*.014,-.22,.22);Q.b=cl(x[1]*.3-s[1]*.011,-.15,.15);
+  const o={...c};WC.forEach((n_,j)=>o[n_]=(c[n_]||0)+x[j]);
+  // a blow is struck from a wide, sunk stance
+  Q.w=(Q.w||0)+((N?1:0)-(Q.w||0))*min(1,dt*7);o.y-=.045*Q.w;if(o.step)o.step*=1+.3*Q.w;
+  if(c.hold){const H=c.hold,ca=cos(Q.a),sa=sin(Q.a),cb=cos(Q.b),sb=sin(Q.b),R=q=>{const y=q[1]*cb-q[2]*sb,z=q[1]*sb+q[2]*cb;return[q[0]*ca+z*sa,y,-q[0]*sa+z*ca]},b=H.b||[.22,1.1,.12],mv=q=>[q[0]+x[0]*.16,q[1]+x[4]*.7-x[1]*.05,q[2]+x[1]*.22],h_={...H};
+   if(H.b)h_.b=mv(b);if(H.d)h_.d=R(H.d);if(H.a){if(m.Sh||!H.b)h_.a=mv(H.a);else{const r=R(H.a.map((q,i)=>q-b[i]));h_.a=mv(r.map((q,i)=>q+b[i]))}}o.hold=h_}
+  return o}
+ // the same lag for the thing itself: turned about the palm that holds it
+ function lag(W,a,m){const Q=m.wq;if(!Q||!W||abs(Q.a)+abs(Q.b)<.002)return;qA.setFromAxisAngle(AXX,Q.b);qB.setFromAxisAngle(AXY,m.ry);qA.premultiply(qB).multiply(qB.invert());qB.setFromAxisAngle(AXY,Q.a);qA.premultiply(qB);W.position.sub(a).applyQuaternion(qA).add(a);W.quaternion.premultiply(qA)}
  function pose(m,dt){const o=m.o,p=o.g.position;p.set(m.x,X.gy(m.x,m.z),m.z);o.g.rotation.y=m.ry;o.b.ph=(o.b.ph||0)+dt*m.run*1.6;
   if(m.merc==='axe'&&m.hd.b&&m.hd.b.n==='gover'&&m.hit&&m.hit.fin){const u=m.hd.b.u;if(u>.3&&u<.58)p.y+=.36*sin((u-.3)/.28*PI)}
   if(m.thr&&m.thr.k==='jump'){const T=m.thr,a=T.R*.55,b=T.R+.18;if(T.t>a&&T.t<b)p.y+=.42*sin((T.t-a)/(b-a)*PI)}
@@ -264,6 +326,7 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   else{m.sn=null;m.cp0=null;m.hs=max(0,(m.hs||0)-dt);const c=HM.hold(m.hd,m.hs>0?dt*.08:dt,{ready:m.run<.4,sp:m.run*3.6,ph:o.b.ph});if(m.hd.b){const B_=HM.BLOWS[m.hd.b.n],u=m.hd.b.u,h=B_.hit,fin=m.hit&&m.hit.fin||/over$/.test(m.hd.b.n);c.jaw=u<h-.1?.01:u<h+.2?(fin?.95:.42)*sin(cl((u-h+.1)/.3)*PI):.08}if(m.merc==='shield'&&c.hold){c.hold.a=m.hd.b?c.sa:m.run>.5?[-.2,1.3,.36]:[-.24,1.16,.3];if(m.blk>0){m.blk-=dt;const u=1-m.blk/.34,e=sin(cl(u)*PI)*(1-.5*u),a=c.hold.a;c.hold.a=[a[0]+.03*e,a[1]+.06*e,a[2]-.16*e];c.tilt=(c.tilt||0)-.14*e;c.y=(c.y||0)-.06*e;c.step=(c.step||0)-.35*e;c.hx=(c.hx||0)+.12*e}}if(m.merc==='axe'&&m.st==='back'&&c.hold)c.hold.a=[-.2,1.25,.32];if(m.merc==='axe'&&m.pry_>0&&c.hold){m.pry_-=dt;const u=1-m.pry_/.34,e=sin(cl(u/.35)*PI/2)*(1-sm3(cl((u-.6)/.4)));c.hold={a:[-.26,1.32+.04*e,.36-.06*e],b:[.24,1.36+.04*e,.34-.06*e],d:[1,.08,0],w:1,g:.42};c.tilt=lerp_(c.tilt||0,-.1,e);c.y=(c.y||0)-.06*e;c.step=lerp_(c.step||0,-.3,e);c.ty=lerp_(c.ty||0,.1,e);m.cp0=c;m.pw=e}else m.pw=0;if(c.hold&&c.hold.a){const P=m.cs||(m.cs={}),q=P.sa||(P.sa=c.hold.a.slice()),k=min(1,dt*8);for(let i=0;i<3;i++)q[i]+=(c.hold.a[i]-q[i])*k;c.hold={...c.hold,a:q.slice()}}o.cp=life(m,c,dt)}
   // when what drives the pose changes (rest, fight, the spear's own moves) the body does not jump to the new pose: for a quarter of a second it goes over from the old one
   {const br=m.merc==='spear'&&m.arm!=='axe'?'r':m.rest&&m.merc!=='spear'?'s':'h';if(m.br&&br!==m.br&&m.lc){m.pc=m.lc;m.bx=1;if(br==='s'||br==='r')m.cs=null}m.br=br;if(m.bx>0&&m.pc){m.bx=max(0,m.bx-dt*4);o.cp=blendCp(o.cp,m.pc,m.bx*m.bx*(3-2*m.bx))}m.lc=o.cp}
+  if(o.cp)o.cp=weigh(m,o.cp,dt);
   // badly hurt she shows it: a limp on the wounded side, the trunk bent a little over the wound, the head lower, a free hand held to the side
   {const hu=cl((.42-m.hp/m.max)/.3);m.hu=(m.hu||0)+(hu-(m.hu||0))*min(1,dt*2);if(m.hu>.02&&o.cp){const h_={...o.cp,hurt:m.hu,ws:m.off>0?1:-1};if(o.cp.hold&&!o.cp.hold.a&&!(m.thr||m.stab||m.leap)){h_.hold={...o.cp.hold,a:[-.13,1.04,.13]}}o.cp=h_}}
   // the brows: knitted hard while she gathers a blow or a throw, half knitted with a foe near, smooth at rest
@@ -285,7 +348,7 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   m.ad=(m.ad||0)+dt;const far=hypot(cam.position.x-m.x,cam.position.z-m.z)>26;if(!far||(m.af=!m.af)){foeAnim(o,m.ad,{at:m.lk});m.ad=0}
   m.dt=dt;if(m.merc==='spear')randiGear(m,o,p);
   else if((m.rest||m.pw>.05)&&m.cp0&&m.cp0.hold){const a=palmAt(o,BONE.HAR,v),h=m.cp0.hold;holdAt(m.W,a,h.d,h.g??.1,m,o.g.scale.x,min(1,dt*6));m.wr=1}
-  else{const a=palmAt(o,BONE.HAR,v);const q_=m.wr?m.W.quaternion.clone():null;HM.place(m.W,m.hd,p,m.ry,o.g.scale.x,a);if(q_){const t_=m.W.quaternion.clone();m.W.quaternion.copy(q_).slerp(t_,min(1,dt*8));if(q_.angleTo(t_)<.05)m.wr=0;w.set(0,1,0).applyQuaternion(m.W.quaternion);m.W.position.copy(a).addScaledVector(w,-HM.LEN*(m.hd.P?m.hd.P.s:.5)*o.g.scale.x)}if(m.merc==='shield'){w.set(0,1,0).applyQuaternion(m.W.quaternion);m.W.position.copy(a).addScaledVector(w,-.09)}}
+  else{const a=palmAt(o,BONE.HAR,v);const q_=m.wr?m.W.quaternion.clone():null;HM.place(m.W,m.hd,p,m.ry,o.g.scale.x,a);if(q_){const t_=m.W.quaternion.clone();m.W.quaternion.copy(q_).slerp(t_,min(1,dt*8));if(q_.angleTo(t_)<.05)m.wr=0;w.set(0,1,0).applyQuaternion(m.W.quaternion);m.W.position.copy(a).addScaledVector(w,-HM.LEN*(m.hd.P?m.hd.P.s:.5)*o.g.scale.x)}if(m.merc==='shield'){w.set(0,1,0).applyQuaternion(m.W.quaternion);m.W.position.copy(a).addScaledVector(w,-.09)}if(!m.wr)lag(m.W,a,m)}
   if(m.Bs){const want=m.st==='back'&&m.hp>0?1:0;m.bsb=(m.bsb||0)+(want-(m.bsb||0))*min(1,dt*5);const k=m.bsb*m.bsb*(3-2*m.bsb);const A_=palmAt(o,BONE.HAL,V()).add(V(sin(m.ry)*.18,.05,cos(m.ry)*.18)),c=boneAt(o,BONE.CHE,V()).add(boneDir(o,BONE.CHE,0,-.06,-.24,V()).multiplyScalar(o.g.scale.x)),n=boneDir(o,BONE.CHE,0,0,-1,V());m.Bs.position.lerpVectors(c,A_,k);m.Bs.lookAt(m.Bs.position.clone().add(n));const qa=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,m.ry,0));m.Bs.quaternion.slerp(qa,k);m.Bs.visible=m.hp>0||m.fall<.2}
   if(m.Sh){const a=palmAt(o,BONE.HAL,w),b=(m.sb=max(0,(m.sb||0)-dt))>0?sin(m.sb/.35*PI):0;m.Sh.position.copy(a).add(V(sin(m.ry)*(.1+.35*b),0,cos(m.ry)*(.1+.35*b)));m.Sh.rotation.set(0,m.ry,0)}}
  function step(dt){flyStep(dt);ribStep(dt);dustStep(dt);if(fT>0){fT-=dt;flare.intensity*=Math.exp(-dt*9);if(fT<=0)flare.intensity=0}const act=!!X.S.active;if(was&&!act)for(const m of troops)if(m.merc&&m.hp>0)m.cheer=2.4;was=act;for(let i=troops.length-1;i>=0;i--){const m=troops[i];if(!m.merc)continue;

@@ -210,17 +210,20 @@ let group;const cache={};
 export const POSTS=[];
 // the island under the castle: while the picture is drawn, the whole battle stands at this place of the island
 export const SHIFT={on:false,v:V(),y:null};
+// the stone floor of the yard: a slab with a rim of blocks. own: what has to be thrown away with the map
+export function yardFloor(group,own=[]){const th=TH.forest,keep=x=>(own.push(x),x);
+  const rm=keep(terrain(M(0xffffff,{map:keep(roadTex(th)),normalMap:keep(tx('road_n')),roughness:.78,envMapIntensity:.5}))),em=keep(M(th.edge,{roughness:.95,map:noiseTex,normalMap:gritN})),cm=keep(M(0xffffff,{map:decoRock.map,normalMap:decoRock.normalMap,roughness:.88})),cg=keep(planar(new Kit().a(C(.40,.47,.24,4),0xffffff,[0,.1,0],[0,H/2,0],[1,1,.62]).geo(),.6)),ca=new THREE.Color(th.road.base).lerp(new THREE.Color(th.road.dark),.35),cb=new THREE.Color(th.road.light).lerp(ca,.55);
+  /* the stone floor of the yard: a slab with a rim of blocks */const S0=YD*2+2.6,sl=mesh(new THREE.BoxGeometry(S0,1.2,S0),em,0,-.606,0,group);sl.castShadow=false;const bl=[];for(let s=0;s<4;s++)for(let u=-YD-1;u<=YD+1;u+=.92){if(Math.abs(u)<1.9)continue;const [x,z]=toW(s,u,YD+1.3);bl.push(mat4(x,-.02+rnd()*.05,z,1.05+rnd()*.25,ROT[s]+rnd()*.16-.08))}const o=inst(cg,cm,bl,group);bl.forEach((_,i)=>o.setColorAt(i,new THREE.Color().copy(ca).lerp(cb,rnd())));
+    flat(YD*2+1.8,YD*2+1.8,0,0,.012,rm,4,group);}
 // the yard of the castle; the land around it is the island itself. With no island yet (the title screen) only the light is set
 export function buildWorld(i,site){const m=MAPS[i],th=TH.forest,w=m.routes;
   if(group){scene.remove(group);group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isInstancedMesh)o.dispose()});for(const x of cache.list||[])x.dispose();}
   const own=cache.list=[];const keep=x=>(own.push(x),x);group=new THREE.Group();scene.add(group);
   hemi.color.set(th.hemi[0]);hemi.groundColor.set(th.hemi[1]);hemi.intensity=th.hemi[2];sun.color.set(th.sun[0]);sun.intensity=th.sun[1];sun.position.set(30,58,-28);sun.target.position.set(0,0,0);sun.shadow.needsUpdate=true;
   skyU.top.value.set(th.sky[0]);skyU.bot.value.set(th.sky[1]);scene.fog.color.set(th.sky[1]);seed=11+i;
-  const rm=keep(terrain(M(0xffffff,{map:keep(roadTex(th)),normalMap:keep(tx('road_n')),roughness:.78,envMapIntensity:.5}))),em=keep(M(th.edge,{roughness:.95,map:noiseTex,normalMap:gritN})),cm=keep(M(0xffffff,{map:decoRock.map,normalMap:decoRock.normalMap,roughness:.88})),cg=keep(planar(new Kit().a(C(.40,.47,.24,4),0xffffff,[0,.1,0],[0,H/2,0],[1,1,.62]).geo(),.6)),ca=new THREE.Color(th.road.base).lerp(new THREE.Color(th.road.dark),.35),cb=new THREE.Color(th.road.light).lerp(ca,.55);
   routes=[];
   w.forEach((w,s)=>{const G=new THREE.Group();group.add(G);routes.push({road:G});const [x,z]=w[0];portals[s].position.set(x,site?site(x,z):0,z);portals[s].rotation.y=Math.atan2(-x,-z)});POSTS.length=0;
-  if(site){/* the stone floor of the yard: a slab with a rim of blocks */const S0=YD*2+2.6,sl=mesh(new THREE.BoxGeometry(S0,1.2,S0),em,0,-.606,0,group);sl.castShadow=false;const bl=[];for(let s=0;s<4;s++)for(let u=-YD-1;u<=YD+1;u+=.92){if(Math.abs(u)<1.9)continue;const [x,z]=toW(s,u,YD+1.3);bl.push(mat4(x,-.02+rnd()*.05,z,1.05+rnd()*.25,ROT[s]+rnd()*.16-.08))}const o=inst(cg,cm,bl,group);bl.forEach((_,i)=>o.setColorAt(i,new THREE.Color().copy(ca).lerp(cb,rnd())));
-    flat(YD*2+1.8,YD*2+1.8,0,0,.012,rm,4,group);for(let s=0;s<4;s++)openRoute(s,s===0);}
+  if(site){yardFloor(group,own);for(let s=0;s<4;s++)openRoute(s,s===0);}
   ambience(1,site);return group}
 let routes=[];export function openRoute(s,on){routes[s].road.visible=portals[s].visible=on}
 
