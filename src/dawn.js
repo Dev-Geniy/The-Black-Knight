@@ -10,7 +10,7 @@ import {palisade} from './fort.js';
 import {flameG,flameM} from './world.js';
 import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {goal,noGoal} from './goal.js';
-import {foley} from './foley.js';
+import {foley} from './foley.js';import {makeYard} from './yard.js';
 import * as HM from './hammer.js';
 import {TALKS,SAY} from './dawntalk.js';
 import {makeWork,fuse} from './work.js';
@@ -29,6 +29,7 @@ function hayMesh(){const n=520,m=new THREE.InstancedMesh(new THREE.CylinderGeome
 export function makeDawn(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),g=new THREE.Group();scene.add(g);
  const D=S.morn=S.morn&&S.morn.s&&!S.morn.done?S.morn:{s:'wake',did:[],coin:0};
  const loc=(x,z)=>[c[0]+x,c[1]+z],h=hero.position,dist=(p,x,z)=>hypot(p.x-x,p.z-z),door=(i,r=2.2,o=0)=>{const [x,z,a,,d]=HOUSES[i],q=d/2+r;return loc(x+sin(a)*q+cos(a)*o,z+cos(a)*q-sin(a)*o)};
+ const YARD=makeYard(X,{g,H,door,hero});
  let st='',t=0,T=0,prog={},busy=0,ended=false,dn=0,falls=0,eve=0,lamp=0;const lx=V(),v=V(),w=V();
  // the bank of the river: the first water on the way west, and the dry stones before it
  const BA=4.97,bank=(()=>{let r=60;for(;r<150;r+=.5){const [x,z]=loc(sin(BA)*r,cos(BA)*r);if(X.ISL.water(x,z)>H(x,z))break}return(d,o=0)=>loc(sin(BA)*(r+d)+cos(BA)*o,cos(BA)*(r+d)-sin(BA)*o)})();
@@ -45,8 +46,10 @@ export function makeDawn(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
  function flock(){if(sheep.length)return;[[-9,-9],[8,-11],[13,-4]].forEach(([x,z],i)=>{const m=sheepMesh([1,.9,.72][i]);m.position.set(PEN[0]+x,0,PEN[1]+z);g.add(m);sheep.push({m,a:rnd(0,6),v:0,ph:0,w:rnd(1,4),in:0,gx:0})})}
  function sheepStep(dt){for(const s of sheep){const p=s.m.position,d=dist(p,h.x,h.z),r=dist(p,...PEN),run=!!keysRun();let want=0,a=s.a;const ga=[PEN[0]+sin(PA)*(PENR-1),PEN[1]+cos(PA)*(PENR-1)];
    if(s.in){if((s.w-=dt)<=0){s.w=rnd(2,6);s.gx=random()<.6?.5:0;s.a=atan2(PEN[0]+rnd(-2.4,2.4)-p.x,PEN[1]+rnd(-2.4,2.4)-p.z)}want=s.gx;a=s.a}
-   else{const fear=run?9:5.5;if(d<fear&&prog.e==='sheep'){a=atan2(p.x-h.x,p.z-h.z);/* driven from behind she sees the gate */const e=atan2(ga[0]-p.x,ga[1]-p.z),k=wrap(e-a);if(!run&&abs(k)<1.35)a+=k*(r<16?.9:.6);else if(run)a+=sin(T*5+p.x)*1.1;want=run?4.6:d<3?3:2.1;s.w=1}
-    else if((s.w-=dt)<=0){s.w=rnd(3,7);s.gx=random()<.35?.6:0;s.a=atan2(PEN[0]-p.x,PEN[1]-14-p.z)+rnd(-1.6,1.6)}else{want=s.gx;a=s.a}
+   else{const fear=run?9:5.5;if(d<fear&&prog.e==='sheep'){a=atan2(p.x-h.x,p.z-h.z);/* driven from behind she sees the gate */const e=atan2(ga[0]-p.x,ga[1]-p.z),k=wrap(e-a);if(!run&&abs(k)<1.35)a+=k*(r<16?.9:.6);else if(run)a+=sin(T*5+p.x)*1.1;want=run?4.6:d<3?3:2.1;s.w=1;s.dr=1}
+    /* a flock: one that is driven draws the others after it, they trot behind with a gap between */
+    else if(prog.e==='sheep'&&(s.fl=sheep.find(q=>q!==s&&!q.in&&q.dr&&dist(p,q.m.position.x,q.m.position.z)<8))){const q=s.fl.m.position,e=dist(p,q.x,q.z);s.dr=0;a=atan2(q.x-p.x,q.z-p.z)+.35*sin(T*.7+p.x);want=e>1.7?min(2.6,.6+e*.45):0;s.w=.5}
+    else if((s.dr=0)||(s.w-=dt)<=0){s.w=rnd(3,7);s.gx=random()<.35?.6:0;s.a=atan2(PEN[0]-p.x,PEN[1]-14-p.z)+rnd(-1.6,1.6)}else{want=s.gx;a=s.a}
     // she never leaves the meadow by the pen
     if(dist(p,PEN[0],PEN[1]-6)>21)a=atan2(PEN[0]-p.x,PEN[1]-8-p.z)}
    s.v+=(want-s.v)*min(1,dt*4);s.m.rotation.y+=wrap(a-s.m.rotation.y)*min(1,dt*5);const y=s.m.rotation.y,x0=p.x,z0=p.z;p.x+=sin(y)*s.v*dt;p.z+=cos(y)*s.v*dt;const r2=dist(p,...PEN),pa=atan2(p.x-PEN[0],p.z-PEN[1]),gap=abs(wrap(pa-PA))<.38;
@@ -172,14 +175,14 @@ export function makeDawn(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
   if(st==='jarl'&&prog.pick>0&&prog.coin)return L(prog.cp,2.6,'Поднять монету',()=>coinEnd(1));
   if(st==='home')return L(xz('asne'),3.6,'Обнять мать',()=>talk('asne',next));
   if(st==='wood')return L(P('wood'),3,'Взять полено',()=>{foley('chop',.4);next()});
-  if(st==='carve'&&prog.n<3)return L(P('forge'),3.6,['Вырезать крылья','Вырезать голову','Вырезать хвост'][min(2,prog.n)],()=>{if(prog.cut>0)return;prog.cut=1.3;const n=prog.n++;for(let i=0;i<16;i++)fx.push({o:X.puff(V(h.x+rnd(-.3,.3)+sin(hero.rotation.y)*.4,h.y+1.15,h.z+rnd(-.3,.3)+cos(hero.rotation.y)*.4),0xc89a62,rnd(.03,.09),.95),t:rnd(.5,1),s:.1,mat:1,v:V(rnd(-1,1),rnd(.6,2),rnd(-1,1))});for(const q of[0,.25,.5])X.after(q,()=>foley('chip',.4,1.3));say(SAY.carve[n]);if(n>=2)X.after(1.2,()=>st==='carve'&&next())});
+  if(st==='carve'&&prog.n<3)return L(P('forge'),3.6,['Вырезать крылья','Вырезать голову','Вырезать хвост'][min(2,prog.n)],()=>{if(prog.cut>0)return;prog.cut=1.3;const n=prog.n++;X.pop&&X.pop(V(h.x,h.y+2.1,h.z),`${['Крылья','Голова','Хвост'][n]} готов${n?n>1?'':'а':'ы'}: ${n+1} из 3`);for(let i=0;i<16;i++)fx.push({o:X.puff(V(h.x+rnd(-.3,.3)+sin(hero.rotation.y)*.4,h.y+1.15,h.z+rnd(-.3,.3)+cos(hero.rotation.y)*.4),0xc89a62,rnd(.03,.09),.95),t:rnd(.5,1),s:.1,mat:1,v:V(rnd(-1,1),rnd(.6,2),rnd(-1,1))});for(const q of[0,.25,.5])X.after(q,()=>foley('chip',.4,1.3));say(SAY.carve[n]);if(n>=2)X.after(1.2,()=>st==='carve'&&next())});
   if(st==='toy'&&!prog.given)return L(xz('liv'),3.4,'Подарить дракончика Лив',()=>{S.toy=1;prog.given=1;const o=who('liv');o.hug=2;talk('toy',()=>next(),{lead:'liv',stay:1})});
   if(!prog.sit&&(st==='fire'&&prog.said||st==='shore'&&prog.sat)){const p=st==='fire'?P('fire'):SEAT_B();if(dist(h,...p)<4.4)return L(p,4.4,st==='fire'?'Сесть у костра':'Сесть рядом с Ингрид',()=>{prog.sit=1;if(st==='shore'&&dist(h,...p)<4){prog.to=p}})}
   if(st==='track'){const q=TP[prog.i];if(q)return L(q,2.8,'Осмотреть след',()=>{say(...SAY.track[prog.i]);prog.i++;if(prog.i===3)foley('caw',.4);X.quest()})}
   return null}
  function forged(){prog.on=0;X.after(.7,()=>st==='forge'&&next())}
  // ================= every frame of the game
- function step(dt){if(ended)return;T+=dt;CAST.tick(dt);if(!busy)t+=dt;sun(dt);prog.hd=dt;sheepStep(dt);prog.hx=h.x;prog.hz=h.z;people(dt);WORK.tick(dt,DAY.includes(st),busy);guardStep(dt);if(!busy)livStep(dt);light();if(dn>0){S.dash=0;S.slash=0;h.x=lx.x;h.z=lx.z;h.y=H(h.x,h.z);if((dn-=dt)<=0){dn=0;S.hp=X.maxHp()*.7;for(const z of foes()){const q=z.g.position,d=dist(q,h.x,h.z)||1;if(d<3.4){q.x+=(q.x-h.x)/d*1.2;q.z+=(q.z-h.z)/d*1.2;z.stun=max(z.stun||0,1)}}}}
+ function step(dt){if(ended)return;T+=dt;CAST.tick(dt);YARD.step(dt);if(!busy)t+=dt;sun(dt);prog.hd=dt;sheepStep(dt);prog.hx=h.x;prog.hz=h.z;people(dt);WORK.tick(dt,DAY.includes(st),busy);guardStep(dt);if(!busy)livStep(dt);light();if(dn>0){S.dash=0;S.slash=0;h.x=lx.x;h.z=lx.z;h.y=H(h.x,h.z);if((dn-=dt)<=0){dn=0;S.hp=X.maxHp()*.7;for(const z of foes()){const q=z.g.position,d=dist(q,h.x,h.z)||1;if(d<3.4){q.x+=(q.x-h.x)/d*1.2;q.z+=(q.z-h.z)/d*1.2;z.stun=max(z.stun||0,1)}}}}
   if(busy)return;if(prog.cut>0)prog.cut-=dt;for(const z of foes())z.keep=12;
   if(prog.eye>0){prog.eye-=dt;heed(S,hero,...FP,dt,2.6)}
   if(st==='jarl'&&!prog.said&&dist(h,...(p=>[p.x,p.z])(who('gunnar').g.position))<5.4)jarl();
