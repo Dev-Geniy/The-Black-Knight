@@ -5,8 +5,8 @@ from lady import *
 from make import bounds,F,fl;from skimage import measure;import fast_simplification as fs,xatlas;from PIL import Image
 from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components;from scipy.ndimage import distance_transform_edt as edt
 PART=dict(gown=1,belt=1,slip=2,toe=2,crown=3,jewel=4)# which pieces of the queen can be taken off: k is the kind + 4 * the part, written as one letter
-S,TOTAL=2048,52000 if WHO=='lady' else 50000;t0=time.time();E=allprims();lib.env(F(E),0);M=[]
-IMP=dict(head=2.6,eyes=2.4,lids=1.2,hair=.95,body=.85,top=1.4,collar=1.1,belt=1.1,handL=1.3,swordL=1.2,briefs=.5,bootL=.95,toeL=.8,pauldL=1.2,braid=.9,crown=1.5,jewel=1.5,gown=1.0,slipL=.4)
+S,TOTAL=2048,68000 if WHO=='lady' else 50000;t0=time.time();E=allprims();lib.env(F(E),0);M=[]
+IMP=dict(head=2.6 if WHO!='lady' else 3.1,eyes=2.4,lids=1.2,hair=.95 if WHO!='lady' else .42,body=.85 if WHO!='lady' else 1.0,top=1.4,collar=1.1,belt=1.1,handL=1.3,swordL=1.2,briefs=.5,bootL=.95,toeL=.8,pauldL=1.2,braid=.9,crown=1.5,jewel=1.5,gown=1.0,slipL=.4)
 right=lambda n:n[-1]=='R' and n[:-1]+'L' in P and n not in('pauldR',) and not n.startswith('lame');pair=lambda n:n[-1]=='L' and n[:-1]+'R' in P and right(n[:-1]+'R')
 for n,(f,k,h) in P.items():
     if right(n):continue
@@ -40,6 +40,6 @@ il=np.zeros((len(v),20),'u1');il[:,:6]=np.round((v-lo)/(hi-lo)*65535).astype('<u
 open(tmp,'wb').write(np.array([len(v),len(idx)],'u4').tobytes()+il.tobytes()+idx.tobytes());subprocess.check_output(['node','enc.mjs',tmp]);raw=open(tmp+'.enc','rb').read()
 def webp(im,q):x=io.BytesIO();im.save(x,'WEBP',quality=q,method=6);return x.getvalue()
 def panels(a,s):o=Image.new('L',(s*a.shape[2],s));[o.paste(Image.fromarray(a[...,i]).resize((s,s),Image.LANCZOS),(i*s,0)) for i in range(a.shape[2])];return o
-a_,n_,r_=webp(Image.fromarray(alb),78),webp(panels(nor,1536),52),webp(panels(orm,768),46);e=lambda x:base64.b64encode(x).decode();h='data:image/webp;base64,'
+a_,n_,r_=webp(Image.fromarray(alb),78),webp(panels(nor,1536 if WHO!='lady' else 2048),52 if WHO!='lady' else 46),webp(panels(orm,768),46);e=lambda x:base64.b64encode(x).decode();h='data:image/webp;base64,'
 json.dump(dict(n=len(v),lod=[int(x) for x in c],lo=[round(float(x),5) for x in lo],hi=[round(float(x),5) for x in hi],names=BN,par=[-1 if PAR[x] is None else BN.index(PAR[x]) for x in BN],J=[[round(float(q),4) for q in J[x]] for x in BN],hair=[[int(round(1e4*r)),BN.index(a),BN.index(b),round(ya,2),round(yb,2),[int(round(float(x)*1e4)) for i in range(12) for x in [np.interp(i/11*(len(q)-1),range(len(q)),q[:,j]) for j in range(3)]]] for q,r,a,b,ya,yb in GUIDES],g=e(raw),k=''.join('0123456789abcdefghijklmnopqrstuv'[x] for x in kd[order]),a=h+e(a_),m=h+e(n_),r=h+e(r_)),open('foes/%s.json'%WHO,'w'),separators=(',',':'));Image.fromarray(alb).save('/tmp/lad_a.png')
 print('vert',len(v),'tri',[int(x)//3 for x in c],'KB geo',len(raw)//1024,'a',len(a_)//1024,'n',len(n_)//1024,'r',len(r_)//1024,'%.0fs'%(time.time()-t0))
