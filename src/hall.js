@@ -1,7 +1,7 @@
 import * as THREE from 'three';import {thru} from './thru.js';
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js';
 import {makeTable} from './wartable.js';
-import {makeLady} from './lady.js';import {CHAIR} from './consort.js';import {makeBedroom} from './bedroom.js';import {STAGE} from './fitting.js';
+import {makeLady} from './lady.js';import {CHAIR} from './consort.js';import {makeBedroom} from './bedroom.js';import {STAGE} from './fitting.js';import {royalPlain} from './royal.js';
 import {propMesh} from './props.js';import {aged,tx,roomEnv,V,scene,cam,M,basic,mesh,puff,buildGun,buildLeaf,Kit,B,C,SP,K,T,CP,O,D,H,rnd,sheet,planar,plateTex,noiseTex,woodTex,plateB,plateR,woodB,metalTex,metalN,metalR,gritN,weaveTex,weaveN,stoneTex,stoneN,rockTex,rockN,dotTex,ember,hemi,sun,flameG,flameM} from './world.js';
 const PI=Math.PI,L=(pts,n=12)=>new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x,y)),n);
 // places where the king can do something
@@ -354,7 +354,7 @@ export function buildRoom(){
   const stele=new THREE.Group();hall.add(stele);/* the stele by the east wall: a small likeness of the Wall of the line, the way to it */{const q=new Kit(),e=[new Kit(),new Kit(),new Kit()],X=8.35,Z=6.2;q.a(B(.55,.5,3.5),0x6a6670,[X,.25,Z]).a(B(.36,3.7,2.9),0x55525c,[X+.05,2.3,Z]).a(B(.5,.34,3.3),0x7a7680,[X,4.3,Z]).a(B(.42,.3,2.2),0x6a6670,[X,4.6,Z]);for(const s of[-1,1])q.a(C(.17,.19,3.6,10),0x7a7680,[X-.14,2.3,Z+s*1.5]);
    [0xff4a24,0xffb030,0x58c878].forEach((c,i)=>{for(let j=0;j<5;j++){const y=1+j*.72,z=Z+(1-i)*.92+(j%2?-.13:.13);q.a(C(.24,.26,.12,12),0x4a4750,[X-.17,y,z],[0,0,H]);e[i].a(T(.17,.026,6,18),0xffffff,[X-.24,y,z],[0,H,0]).a(O(.075),0xffffff,[X-.24,y,z])}});
    mesh(planar(q.geo(),.5),rockM,0,0,0,hall);e.forEach((k,i)=>mesh(k.geo(),basic(new THREE.Color([0xff4a24,0xffb030,0x58c878][i]).multiplyScalar(1.5),{fog:false}),0,0,0,stele))}
-  const room={g,arm,EGG,door(n,v){const d=DOORS[n];if(d)d.want=v?1:0},setStore(l){MAGS.forEach((o,i)=>{o.count=Math.max(0,Math.min(9,l[i]||0))})},lamps,stele,egg,guns,table,adv,talk:0,trophies,cells,
+  const room={blanket:chamber.blanket,g,arm,EGG,door(n,v){const d=DOORS[n];if(d)d.want=v?1:0},setStore(l){MAGS.forEach((o,i)=>{o.count=Math.max(0,Math.min(9,l[i]||0))})},lamps,stele,egg,guns,table,adv,talk:0,trophies,cells,
     // prisoners sit behind the bars, they are the same enemies that came with the waves
     setCaps(list,make){cells.forEach((q,i)=>{const n=list[i],id=n?n.t+(n.k||0)+n.id:'';if(q.id===id)return;q.id=id;if(q.g){dun.remove(q.g);q.g=null}if(n){const m=make(n);q.m=m;q.g=m.g;m.g.position.set(q.x,DY,q.z);m.g.rotation.y=q.ry;m.g.traverse(o=>o.castShadow=false);dun.add(m.g)}})},
     // the air outside as it is seen through the balcony door: k from night 0 to day 1
@@ -375,7 +375,7 @@ export function buildRoom(){
     zone:(x,z=0)=>z<-18.3?(x>0?'war':z<-31.2&&x<-14.1?'bed':x<-15.5&&z>-36.5&&x<-14.2?'dun':z<-31.5?'tower':'steps'):x<-9.6?'arm':x>10.5?'cave':'hall',
     // d: {k: kind, p: 0..1 grown}
     setEgg(d){egg.visible=eggGlow.visible=!!d;if(!d)return;if(d.k!==lastK){lastK=d.k;const e=EGG[d.k];eggM[d.k]=eggM[d.k]||new THREE.MeshPhysicalMaterial({map:scaleT(d.k,false),bumpMap:scaleT(d.k,true),bumpScale:4,roughness:.32,metalness:.35,clearcoat:.7,clearcoatRoughness:.25,envMapIntensity:.9,emissive:e.g,emissiveMap:crackT,emissiveIntensity:0});shellO.material=eggM[d.k];eggGlow.material.color.set(e.g)}egg.userData=d},
-    setQuality(q){LFAR=q<1?[3,8]:[6.5,14];if(q>1&&!mirror){mirror=new Reflector(new THREE.PlaneGeometry(18,36),{textureWidth:768,textureHeight:768,clipBias:.003,color:0x9a9a9a});mirror.rotation.x=-H;mirror.position.y=-.012;hall.add(mirror)}if(mirror){mirror.visible=q>1;mirror.getRenderTarget().setSize(q>2?1536:768,q>2?1536:768)}floor.material.opacity=q>2?.66:q>1?.8:1;floor.material.transparent=q>1;floor.material.needsUpdate=true;lamps.forEach((o,i)=>o.l.visible=q>1||i<3)},
+    setQuality(q){royalPlain(q<1);LFAR=q<1?[3,8]:[6.5,14];if(q>1&&!mirror){mirror=new Reflector(new THREE.PlaneGeometry(18,36),{textureWidth:768,textureHeight:768,clipBias:.003,color:0x9a9a9a});mirror.rotation.x=-H;mirror.position.y=-.012;hall.add(mirror)}if(mirror){mirror.visible=q>1;mirror.getRenderTarget().setSize(q>2?1536:768,q>2?1536:768)}floor.material.opacity=q>2?.66:q>1?.8:1;floor.material.transparent=q>1;floor.material.needsUpdate=true;lamps.forEach((o,i)=>o.l.visible=q>1||i<3)},
     // stay: where the queen stands while the king is near her (consort.js); shows: is this hall drawn now
     stay:null,shows:z=>({hall,arm,cave,war,steps:stp,tower:twr,dun,bed})[z].visible,
     // the woman by the throne stands on the top step at the king's left hand
