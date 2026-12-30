@@ -1264,7 +1264,7 @@ function offer(){quip('up',.7,6,15);tellOff();if(S.wardV)CONS.fitting(false);S.c
 function addPerk(p){if(GUEST()&&TEAM.includes(p.id)){rpc('perk',p.id);return}S.perks[p.id]=perk(p.id)+1;if(p.id==='hp')S.hp=maxHp();if(p.id==='base')S.lives+=5;if(p.id==='gren')S.gren++;if(p.id==='wall')for(const q of slots)if(q.lv&&q.side!==undefined){const f=q.hp/q.max;q.max=slotMax(q);q.hp=q.max*f}if(p.id==='mag')S.ammo=magSize();
   drawBuffs()}
 function drawBuffs(){/* the bonuses live on the Wall, not on the screen */$('buffs').innerHTML='';if(WALL.on)WALL.refresh()}
-function choose(i){if(!S.choosing||S.choosing==='wall'||S.shop||!S.offer[i])return;if(S.picking==='ending'){S.picking=false;ASH.end(S.offer[i].k)}else if(S.picking==='tale'){S.picking=false;TALE.pick(S.offer[i].k)}else if(S.picking==='decree'){S.picking=false;decreeGo(S.offer[i]);feat('law');if(!S.isle)seal(1,'Указ подписан');coinSound(true);save()}
+function choose(i){if(!S.choosing||S.choosing==='wall'||S.shop||!S.offer[i])return;if(S.picking==='ending'){S.picking=false;ASH.end(S.offer[i].k)}else if(S.picking==='tale'){S.picking=false;TALE.pick(S.offer[i].k)}else if(S.picking==='sack'){S.picking=false;RUIN.pick(S.offer[i].k)}else if(S.picking==='decree'){S.picking=false;decreeGo(S.offer[i]);feat('law');if(!S.isle)seal(1,'Указ подписан');coinSound(true);save()}
   else if(S.picking){const c=S.offer[i];S.picking=false;if(c.cash){S.gold+=c.cash;coinSound()}else S.con=c;save()}else addPerk(S.offer[i]);
   S.choosing=false;$('levelup').style.display='none';for(const k in keys)keys[k]=0}
 
@@ -2407,7 +2407,7 @@ const QUEEN=makeQueen({Z,touch:()=>touch,S,hero,FX,fx,scene,ISL,zombies,CINE,bas
 const CAMP=makeCamp({S,hero,scene,ISL,talk:teller,fire:()=>TALE.fire});
 const FOLK=makeFolk({busy:()=>!!TALE.on||RUIN.hide(),fx,puff,bell:()=>BELL(),yard:[496,185],dragonSt:()=>DRAGON.st,FX,foe,zombies,away:()=>S.deed===30&&!S.druids?['arne','solveig']:[],S,hero,scene,ISL,cam,isleP,talk:teller,banner,sfx:throat(THROATS.folk,sfx),thud,roar:roarD,touch:()=>touch,save:()=>saveIsle(),peak:[650,520]});
 // Solvik sacked: the dog in the woods, the ruins, the dead with logs (src/ruin.js)
-const RUIN=makeSack({S,hero,scene,ISL,VC:()=>isleP('village'),castle:()=>isleP('castle'),pl:()=>I&&I.pl,foe,gone:z=>{const i=zombies.indexOf(z);if(i<0)return;scene.remove(z.g);z.own.forEach(m=>m.dispose());zombies.splice(i,1)},say:teller,banner,horn:(v=.9)=>sfx('horn',v,.7,1),flame:(...a)=>DRAGON.flame(...a),save:()=>saveIsle(),quest:()=>questText(),raid:()=>store('bk-raid'),woe:()=>TALE.woe(),story:()=>!!TALE.on,film:()=>!!(TALE.film||TALE.cine)});
+const RUIN=makeSack({S,hero,scene,ISL,VC:()=>isleP('village'),castle:()=>isleP('castle'),pl:()=>I&&I.pl,foe,gone:z=>{const i=zombies.indexOf(z);if(i<0)return;scene.remove(z.g);z.own.forEach(m=>m.dispose());zombies.splice(i,1)},say:teller,banner,horn:(v=.9)=>sfx('horn',v,.7,1),flame:(...a)=>DRAGON.flame(...a),save:()=>saveIsle(),quest:()=>questText(),raid:()=>store('bk-raid'),offer:(t,l)=>endOffer(t,l,'sack'),folk:()=>FOLK.list,woe:()=>TALE.woe(),story:()=>!!TALE.on,film:()=>!!(TALE.film||TALE.cine)});
 const SERP=makeSerpent({S,hero,scene,FX,fx,ISL,foe,zombies,Z,puff,thud,sfx:throat(THROATS.serpent,sfx),banner,talk,kingUp,hurt,DF:DFH,flashAt,save:()=>saveIsle(),quest:()=>questText()});
 const HANG=makeHang(room.g);
 // ---- bare hands: what hands.js may touch in the game
