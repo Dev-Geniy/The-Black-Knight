@@ -28,7 +28,7 @@ function coat(J){const F=[],put=(b,g,p,d,n,L,w,o={})=>{d=nz(d);n=nz(add(n,d,-dt3
  for(let j=0;j<5;j++){const n=[15,16,15,13,11][j],w=[2.75,2.6,2.2,1.8,1.45][j];for(let i=0;i<n;i++){const f=PI+(i/(n-1)-.5)*2*w,q=[sin(f),0,cos(f)],back=max(0,-q[2]);put(j<3?CHE:SPI,G_.mantle,[q[0]*(.232+.004*j),1.47-.085*j-.02*(1-back),.0+q[2]*(.215+.004*j)],[q[0]*.3,-1,q[2]*.32],add(q,[0,.25,0]),.27+.06*j*(.5+.5*back)+U(-.02,.03),.044,{c:.09})}}
  // skirts and the tail
  for(let j=0;j<3;j++)for(let i=0;i<17;i++){const f=(i+.5*(j%2))/17*2*PI,q=[sin(f),0,cos(f)],fr=max(0,q[2]);put(PEL,G_.skirt,[q[0]*(.15+.012*j),.99-.045*j,-.015+q[2]*(.145+.012*j)],[q[0]*.42,-1,q[2]*.3-.12],q,((j<2?.5:.34)+.1*max(0,-q[2]))*(1-.42*fr)+U(-.03,.03),.042,{c:.08})}
- for(let i=0;i<11;i++){const x=(i-5)/5;put(PEL,G_.tail,[x*.075,.94-.012*abs(i-5),-.15-.004*(5-abs(i-5))],[x*.42,-.62,-1],[0,1,-.55],.98-.3*x*x,.056,{c:-.12,v:.12,k:1})}
+ for(let i=0;i<13;i++){const x=(i-6)/6,X=abs(x);put(PEL,G_.tail,[x*.09,.95-.03*X,-.14-.02*(1-X)],[x*.62,-.72-.34*X,-1],[x*1.15,1,-.6],.94-.26*X*X,.072,{c:-.12,v:.12,k:1})}
  // the crest behind the crown: it lies flat while he is calm and stands up when he is not
  for(let j=0;j<2;j++)for(let i=0;i<8-j;i++){const x=(i-(7-j)/2)/3.5;put(HEA,G_.crest,add(hd,[x*.085,.185-.05*j-.03*x*x,-.115-.02*j]),[x*.5,-.12-.25*j,-1],[x*.4,1,-.25],  .32-.05*abs(x)+.05*j,.034,{c:.12,v:.1,k:2})}
  return F}
@@ -50,7 +50,7 @@ vec3 plume(out vec3 no){int b=int(aQ.x+.5)*3,g=int(aQ.y+.5);float v=aQ.w,L=aU.y,
  if(e>0.){vec3 o=normalize(bn(aN,b,0.));w+=(o*(.5+.9*s)+vec3(sin(s*40.),.5+s,cos(s*40.))*.6)*e*e*uS*.5;}
  vQ=vec4(aU.x,v,s,L);vK=vec3(e,aU.w,float(g));return w;}
 `;
- const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.42,metalness:.3,side:THREE.DoubleSide,envMapIntensity:1.1}),bind=s=>{Object.assign(s.uniforms,{uM,uL,uF,uT,uS,uW:RAVU.wave});s.vertexShader=HEAD+s.vertexShader};
+ const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.42,metalness:.3,side:THREE.DoubleSide,envMapIntensity:.42}),bind=s=>{Object.assign(s.uniforms,{uM,uL,uF,uT,uS,uW:RAVU.wave});s.vertexShader=HEAD+s.vertexShader};
  // the picture of a feather: the quill, the barbs that run off it, gaps where they came apart, and the oil that is blue, violet or green as it turns
  const CUT=`float u_=vQ.x,v_=vQ.y,s_=vQ.z,a_=abs(u_);float h1=fract(s_*71.3),h2=fract(s_*137.7),h3=fract(s_*311.1);if(vK.x>.995)discard;
  if(vK.y<1.5){float sg=h1>.5?1.:-1.;if(u_*sg>.16&&abs(v_-(.45+.32*h2)+a_*.10)<.011*(a_+.2))discard;if(-u_*sg>.3&&abs(v_-(.62+.3*h3)+a_*.12)<.012*a_)discard;}
@@ -59,8 +59,9 @@ vec3 plume(out vec3 no){int b=int(aQ.x+.5)*3,g=int(aQ.y+.5);float v=aQ.w,L=aU.y,
   s.fragmentShader='varying vec4 vQ;varying vec3 vK;uniform vec3 uH;uniform float uHot;\n'+s.fragmentShader.replace('#include <map_fragment>',CUT+`float fw_=fwidth(v_*vQ.w*64.),ba_=sin((v_*vQ.w-a_*.05)*400.)*clamp(1.2-fw_*.5,0.,1.),qu_=smoothstep(.09,.03,a_)*(1.-v_*.75);
  vec3 bs_=mix(vec3(.0085,.0095,.017),vec3(.020,.022,.040),h1*.6+.4*v_)*(1.+.28*ba_)*(.45+.55*smoothstep(.0,.22,v_));bs_*=1.-.35*smoothstep(.55,1.,a_);bs_=mix(bs_,vec3(.07,.068,.08),qu_*.8);diffuseColor.rgb=bs_;`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(.40+.12*ba_+.18*(1.-v_)-.1*qu_,.2,1.);')
+   .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular*=vec3(.34,.42,.78)*(abs(vK.z-8.)<.5?.35:1.);')
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+vec3(0.,ba_*.10,0.)+dFdx(vViewPosition)*0.);')
-   .replace('#include <emissivemap_fragment>',`{float nv_=abs(dot(normalize(vViewPosition),normal)),fr_=pow(1.-nv_,1.6);vec3 oil_=mix(mix(vec3(.05,.13,.42),vec3(.24,.08,.46),smoothstep(.15,.6,fr_+.25*h2)),vec3(.03,.30,.27),smoothstep(.55,.95,fr_+.2*h3));diffuseColor.rgb+=oil_*(.045+.20*fr_)*(.35+.65*v_)*(1.-qu_);totalEmissiveRadiance+=uH*(.35+.65*fr_)+vec3(.55,.22,1.15)*(4.5*vK.x*(1.-vK.x)+uHot*step(2.5,vK.z)*step(vK.z,6.5)*(.12*v_+.9*smoothstep(.55,1.,a_)*v_*v_)*(.4+.6*h1));}`)};
+   .replace('#include <emissivemap_fragment>',`{float nv_=abs(dot(normalize(vViewPosition),normal)),fr_=pow(1.-nv_,1.6);vec3 oil_=mix(mix(vec3(.05,.13,.42),vec3(.24,.08,.46),smoothstep(.15,.6,fr_+.25*h2)),vec3(.03,.30,.27),smoothstep(.55,.95,fr_+.2*h3));diffuseColor.rgb+=oil_*(.04+.13*fr_)*(.35+.65*v_)*(1.-qu_);totalEmissiveRadiance+=uH*(.35+.65*fr_)+vec3(.55,.22,1.15)*(1.5*vK.x*(1.-vK.x)+uHot*step(2.5,vK.z)*step(vK.z,6.5)*(.12*v_+.9*smoothstep(.55,1.,a_)*v_*v_)*(.4+.6*h1));}`)};
  m.customProgramCacheKey=()=>'plume';
  const d=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide});d.onBeforeCompile=s=>{bind(s);s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 pn_;vec3 transformed=plume(pn_);');s.fragmentShader='varying vec4 vQ;varying vec3 vK;\n'+s.fragmentShader.replace('#include <map_fragment>','if(vK.x>.6)discard;')};d.customProgramCacheKey=()=>'plumed';
  const mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;mesh.castShadow=shadow;mesh.receiveShadow=true;mesh.customDepthMaterial=d;mesh.matrixAutoUpdate=false;mesh.visible=false;
@@ -71,7 +72,7 @@ vec3 plume(out vec3 no){int b=int(aQ.x+.5)*3,g=int(aQ.y+.5);float v=aQ.w,L=aU.y,
  return{mesh,F,n,at,reset(){fresh=true},
   // t of the wave for a feather, and where it sits now
   when:i=>{const f=F[i],w=RAVU.wave.value;return f.p[1]*w.x+abs(f.p[0])*w.y+w.z+(f.s-.5)*.14},seat:(M,i,o)=>at(M,F[i].b,F[i].p,o),
-  update(z,dt,fl=0,crest=0){const b=z.b,M=b.M;if(!M)return;uM.value.set(M.subarray?M.subarray(0,264):M);uT.value=performance.now()/1000;uS.value=z.g.scale.x;const wg=b.wg;if(wg){const r=b.wgR||wg;uF.value.set(cl(1-wg[0]),cl(1-r[0]))}
+  update(z,dt,fl=0,crest=0){const b=z.b,M=b.M;if(!M)return;if(uM.src!==M){uM.src=M;uM.value=M.subarray?M.subarray(0,264):M}uT.value=performance.now()/1000;uS.value=z.g.scale.x;const wg=b.wg;if(wg){const r=b.wgR||wg;uF.value.set(cl(1-wg[0]),cl(1-r[0]))}
    uH.value.setRGB(b.hit[0],b.hit[1],b.hit[2]);const h0=min(dt,.05),st=max(1,Math.ceil(h0/.012)),h=h0/st,mx=.62;
    TIP.forEach(([bo,p],i)=>{const w=W[i];at(M,bo,p,tt);if(fresh||hypot(tt[0]-w.x[0],tt[1]-w.x[1],tt[2]-w.x[2])>7){w.x=tt.slice();w.v=[0,0,0];w.o=tt.slice()}
     const o0=w.o.slice();for(let q=1;q<=st;q++)for(let j=0;j<3;j++){const T=o0[j]+(tt[j]-o0[j])*q/st;w.v[j]+=((T-w.x[j])*KK[i]-w.v[j]*CC[i]-(j===1?0:0))*h;w.x[j]+=w.v[j]*h}w.o=tt.slice();

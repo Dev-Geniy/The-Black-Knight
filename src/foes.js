@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {scene} from './world.js';
 import {MeshoptDecoder} from 'meshoptimizer/decoder';
+import {RAVU} from './plume.js';
 const NB=22,W=NB*3+3,[PEL,SPI,CHE,NEC,HEA,JAW,UAL,FAL,HAL,UAR,FAR,HAR,THL,SHL,FTL,THR,SHR,FTR,E0,E1,E2,E3]=Array.from({length:NB},(_,i)=>i);
 const {sin,cos,abs,min,max,hypot,PI,exp,sign}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=x=>{x=cl(x);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t,wr=a=>Math.atan2(sin(a),cos(a));
 export const KINDSF={},LOW={v:false};
@@ -57,7 +58,7 @@ mat3 tfr(vec3 e,vec3 N,vec2 uv){vec3 q0=dFdx(e),q1=dFdy(e);vec2 s0=dFdx(uv),s1=d
   m.customProgramCacheKey=()=>'foe'+(k.nb?k.n:'')+(k.alpha?1:0)+(k.skin?'k':'')+(k.n==='sandk'?'s':k.n==='siren'?'w':k.n==='rootk'?'o':k.n==='raven'?'r':'');return m}
 const depthM=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});depthM.onBeforeCompile=s=>{s.uniforms.uB=uB;s.vertexShader=VH+s.vertexShader.replace('#include <begin_vertex>',VB+'vHit=texelFetch(uB,ivec2('+(NB*3)+',int(iR)),0);vTint=vec4(1.);vec3 transformed=(sk*vec4(position,1.)).xyz;');s.fragmentShader='varying float vNk,vSd;varying vec4 vCw,vCs;varying vec3 vRest;flat varying vec4 vHit;flat varying vec4 vTint;\n'+s.fragmentShader.replace('#include <map_fragment>','if(vHit.a>3.5?any(greaterThan(vCs*(1.-vCs),vec4(.004)))||mod(vHit.a,4.)>.45:vHit.a>1.5?vSd>.004&&vSd<.996||vHit.a>2.45:vHit.a>.45)discard;')};
 // ---- a kind of enemy: its body, its look, how it moves
-const LOOK={folk:{glow:1,env:.6},folkw:{glow:1,env:.6},ghost:{alpha:.8,glow:1.5,env:.4},blob:{env:1.1,glow:.22},hound:{glow:3.2},gold:{env:1.5,glow:2.4},shaman:{glow:2.8},boss:{glow:2.6},stump:{glow:2.6},bomber:{glow:2.6},spit:{glow:1},skel:{glow:3},walk:{glow:2.2},run:{glow:2.4},armor:{glow:2.6},brute:{glow:2.2},flyer:{glow:1.6},ram:{glow:2.6},shield:{glow:2.6},chief:{glow:2.6},troll:{glow:3.2},giant:{glow:1,env:.7},queen:{glow:3.4},raven:{glow:2.2,env:1.3},sandk:{glow:3.2,env:1.1},siren:{glow:3,env:1.15},rootk:{glow:3,env:.7}};
+const LOOK={folk:{glow:1,env:.6},folkw:{glow:1,env:.6},ghost:{alpha:.8,glow:1.5,env:.4},blob:{env:1.1,glow:.22},hound:{glow:3.2},gold:{env:1.5,glow:2.4},shaman:{glow:2.8},boss:{glow:2.6},stump:{glow:2.6},bomber:{glow:2.6},spit:{glow:1},skel:{glow:3},walk:{glow:2.2},run:{glow:2.4},armor:{glow:2.6},brute:{glow:2.2},flyer:{glow:1.6},ram:{glow:2.6},shield:{glow:2.6},chief:{glow:2.6},troll:{glow:3.2},giant:{glow:1,env:.7},queen:{glow:3.4},raven:{glow:2.2,env:.85},sandk:{glow:3.2,env:1.1},siren:{glow:3,env:1.15},rootk:{glow:3,env:.7}};
 // the King of Sand turns to sand (dry 0..1) and the wind takes him from the crown down (all above cut is gone)
 export const SANDU={cut:{value:1e9},dry:{value:0}};// the drowned queen becomes water in the same way
 export const WETU={cut:{value:1e9},dry:{value:0}};// and the king of the forest becomes plain wood
@@ -280,7 +281,7 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n;let G=GAIT[n];const p=z.
       // a step into the blow: the left foot goes ahead, the right one stays and lifts its heel
       if(cp&&cp.hold&&!gh){const e=1-go,sp=cp.step||0,r=cp.soft?1:.55;fx+=q*.045*e*r;fz+=(i?-.1:.09)*e*r;if(sp>0){if(!i){fz+=.24*sp*e;fy+=.05*sin(cl(sp)*PI)*e}else pit+=.45*sp*e}}
       if(b.tq>.02){const u2=(b.tph+(i?.5:0))%1,A=.2*b.tq*b.tsg,sw2=u2<.4,al=sw2?lerp(-A,A,sm(u2/.4)):lerp(A,-A,(u2-.4)/.6),c2=cos(al),s2=sin(al),x0=fx,z0=fz;fx=x0*c2+z0*s2;fz=-x0*s2+z0*c2;if(sw2){const h2=sin(u2/.4*PI);fy+=.065*b.tq*h2;pit+=.25*b.tq*h2}}
-      if(b.hzF&&b.hzF[0]===i){const a=b.hzF[1];fz+=.1*a;fy+=.05*max(0,a);pit-=.5*a}
+      if(bird)fx=q*max(q*fx,.075);if(b.hzF&&b.hzF[0]===i){const a=b.hzF[1];fz+=.1*a;fy+=.05*max(0,a);pit-=.5*a}
       if(cp&&cp.lift&&cp.lift[0]===i){const w=cp.w??1;fy+=cp.lift[1]*w;fz+=cp.lift[2]*w;pit-=.25*cp.lift[1]*w}
       if(cp&&cp.seat){/* sat on the ground: the hips down, the knees up, the feet flat before him */const se=cp.seat,A=PW[TH],L=k.l1+k.l2;fx=lerp(fx,A[0]+q*.15,se);fy=lerp(fy,.07,se);fz=lerp(fz,A[2]+L*.74,se);pit=lerp(pit,-.15,se)}
       if(cp&&(cp.hang||cp.kneel||cp.tl)){const h=cp.hang||0,kn=cp.kneel||0,A=PW[TH],L=k.l1+k.l2,sw=(cp.kick||0)*sin(t*(cp.kf||9)+(i?2.6:0));if(h){fx=lerp(fx,A[0]+q*.03,h);fy=lerp(fy,A[1]-L*(.965-.09*abs(sw)),h);fz=lerp(fz,A[2]-.05+.3*sw,h);pit=lerp(pit,.95,h);if(bird){const tk=cp.tuck??.5,D=L*(.95-.5*tk),y=-D,zz=-.05-.3*tk+.12*sin(t*1.9+i*1.3)*(1-tk);fy=lerp(fy,A[1]+y*cos(flip)-zz*sin(flip),h);fz=lerp(fz,A[2]+y*sin(flip)+zz*cos(flip),h);pit=lerp(pit,1.1+.3*tk,h)}}if(bird&&cp.tl){const o=cp.tl[i];fy+=o[0];fz+=o[1];pit+=o[2]||0}if(kn){fx=lerp(fx,A[0]+q*.05,kn);fy=lerp(fy,.1,kn);fz=lerp(fz,A[2]-k.l2*.97,kn);pit=lerp(pit,1.35,kn)}}
