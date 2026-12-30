@@ -42,6 +42,9 @@ class Fig:
     def spot(s,c,r,col,a=1,rough=-1,noise=.6):q=np.zeros((),QT);q['x'],q['y'],q['z']=c;q['r']=r;q['c']=lin(col);q['s']=a;q['rough']=rough;q['noise']=noise;s.Q.append(q);return s
     def on(s):
         assert len(s.L)<=64 and len(s.P)<4096,(len(s.L),len(s.P))
+        D=getattr(s,'dec',None)
+        if D is not None:s._dimg=np.ascontiguousarray(D[0],np.float32);lib.decal(s._dimg.ctypes.data_as(ctypes.c_void_p),D[0].shape[1],D[0].shape[0],*[ctypes.c_float(x) for x in D[1:]])
+        else:lib.decal(None,0,0,*[ctypes.c_float(0)]*5)
         s._p=np.array(s.P,PT);s._q=np.array(s.Q,QT) if s.Q else np.zeros(1,QT);o=np.ascontiguousarray(np.array(s.O,np.float32).reshape(-1,8));s._o=o;lib.orn(o.ctypes.data_as(ctypes.c_void_p),len(o));lib.setup(s._p.ctypes.data_as(ctypes.c_void_p),len(s._p),s._q.ctypes.data_as(ctypes.c_void_p),len(s.Q),max(1,len(s.L)),ctypes.c_float(s.seed*3.7))
     def view(s,W=360,H=640,yaw=.5,pitch=.08,c=(0,1,0),half=1.12):
         s.on();o=np.zeros((H,W,3),np.uint8);F=ctypes.c_float;lib.view(o.ctypes.data_as(ctypes.c_void_p),W,H,F(yaw),F(pitch),F(c[0]),F(c[1]),F(c[2]),F(half));return o
