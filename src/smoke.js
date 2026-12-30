@@ -25,7 +25,7 @@ export function smokeBurst(king,k=16,big=1.25){if(!SEAM)return;for(let i=0;i<k;i
 export function kingSmoke(king,dt,on,fast,fight=0,q1=1){T+=dt;if(!SEAM){SEAM=seams(king);sum=SEAM.reduce((s,x)=>s+x[6],0)}m.uniforms.h.value=REN.domElement.height*.88;pts.visible=on||P.some(p=>p.t<p.l);
   king.body.getWorldPosition(v);const d=v.distanceTo(old);if(dt>0&&d<3)vel.lerp(n.copy(v).sub(old).divideScalar(Math.max(dt,.004)),Math.min(1,dt*8));else vel.set(0,0,0);old.copy(v);
   heat+=((fast?1:fight)-heat)*Math.min(1,dt*(fight>heat?4:.6));
-  if(king.core){const w=.72+.16*Math.sin(T*2.3)+.12*Math.sin(T*7.1+1)*Math.sin(T*3.7);king.core.color.setRGB((.62+1.1*heat)*w,(.13+.24*heat)*w,(.012+.03*heat)*w);if(king.sword.rune)king.sword.rune.color.setRGB((.75+1.1*heat)*w,(.17+.22*heat)*w,(.04+.05*heat)*w)}
+  if(king.core){const w=.72+.16*Math.sin(T*2.3)+.12*Math.sin(T*7.1+1)*Math.sin(T*3.7);king.core.color.setRGB((.62+1.1*heat)*w,(.13+.24*heat)*w,(.012+.03*heat)*w);if(king.sword.rune){/* on his back the sword is plain steel */const o=1-Math.min(1,king.shk||0),a=heat*o,b=w*(.12+.88*o);king.sword.rune.color.setRGB((.75+1.1*a)*b,(.17+.22*a)*b,(.04+.05*a)*b)}}
   if(on){acc+=dt*(fast?120:40+heat*62)*q1;let c=0;while(acc>1&&c++<16){acc--;seep(king,fast)}}
   for(let i=0;i<N;i++){const p=P[i];if(p.t>=p.l){if(dat.getX(i)){dat.setX(i,0);col.setW(i,0)}continue}p.t+=dt;const k=Math.min(1,p.t/p.l),x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),e=Math.exp(-dt*1.7);
     if(p.hot){p.v.y-=5.5*dt;pos.setXYZ(i,x+p.v.x*dt,Math.max(.02,y+p.v.y*dt),z+p.v.z*dt);dat.setXYZW(i,p.s,0,p.d,0);col.setXYZW(i,3.4,1.5*(1-k*.6),.35*(1-k),1-k*k);continue}
