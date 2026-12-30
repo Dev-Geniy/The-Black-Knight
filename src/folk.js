@@ -32,15 +32,15 @@ const WALK=['eyvind','signe','ingrid'],SLEEP={w:1,ax:[-1.45,-1.4],az:[-.1,.1],el
 const ITEM={brand:0x6a5a40,eyvind:0x3a5a6a,astrid:0xc8b890,ranveig:0x5a7a3a,signe:0x2a4a6a,geir:0x5a4030,oddny:0x6a2a4a};
 export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
  const by={};PEOPLE.forEach(p=>by[p.id]=p);let list=[],built=null,dawn=null,lastDay=null,nearT=0,said=null;
- /* where they live: Solvik, or the quarter by the castle if they went there (town.js) */const C0=()=>X.home&&X.home()||X.isleP('village'),local=(h,a,b)=>{const [x,z,r]=HOUSES[h],q=cos(r),n=sin(r),c=C0();return[c[0]+x+a*q+b*n,c[1]+z-a*n+b*q]},door=(h,f=1.4)=>local(h,0,HOUSES[h][4]/2+f);
+ /* where they live: Solvik, as it was or built again (town.js), or the street in the king's outer yard (burg.js). A home may bring its own houses: H the four of theirs, more the others, well, r or box how far they walk */const home=()=>X.home&&X.home()||{},C0=()=>home().at||X.isleP('village'),HS=()=>home().H||HOUSES,local=(h,a,b)=>{const [x,z,r]=HS()[h],q=cos(r),n=sin(r),c=C0();return[c[0]+x+a*q+b*n,c[1]+z-a*n+b*q]},door=(h,f=1.4)=>local(h,0,HS()[h][4]/2+f);
  const st=()=>S.folk||(S.folk={gone:[],news:null});
  /* the jarl opened the gate: he does not live among them any more */const gone=id=>id==='gunnar'||st().gone.includes(id)||(st().dead||[]).includes(id),alive=()=>PEOPLE.filter(p=>!gone(p.id));
  // inside a house or a ruin there is no way
- function blocked(x,z){const c=C0();for(const [hx,hz,r,w,d] of[...HOUSES,...RUINS]){const dx=x-(c[0]+hx),dz=z-(c[1]+hz),q=cos(r),n=sin(r),a=dx*q-dz*n,b=dx*n+dz*q;if(Math.abs(a)<w/2+.5&&Math.abs(b)<d/2+.5)return true}const w=[c[0]+1,c[1]+1];if(hypot(x-w[0],z-w[1])<1.9)return true;return hypot(x-c[0],z-c[1])>(S.wallR||27)}
+ function blocked(x,z){const o=home(),c=C0();for(const [hx,hz,r,w,d] of[...HS(),...(o.H?[]:RUINS),...(o.more||[])]){const dx=x-(c[0]+hx),dz=z-(c[1]+hz),q=cos(r),n=sin(r),a=dx*q-dz*n,b=dx*n+dz*q;if(Math.abs(a)<w/2+.5&&Math.abs(b)<d/2+.5)return true}const w=o.well?[c[0]+o.well[0],c[1]+o.well[1]]:[c[0]+1,c[1]+1];if(hypot(x-w[0],z-w[1])<1.9)return true;if(o.box)return Math.abs(x-c[0])>o.box[0]||Math.abs(z-c[1])>o.box[1];return hypot(x-c[0],z-c[1])>(o.r||S.wallR||27)}
  // ---- what stands by their doors: a post, a lamp that burns while they live, their thing hung there when they are gone, then a stone
  const lampM=new THREE.MeshBasicMaterial({color:0xffb050,fog:true}),darkM=new THREE.MeshStandardMaterial({color:0x2a2420,roughness:.9});
  function build(){if(built)return;built={g:new THREE.Group(),posts:{}};scene.add(built.g);const wood=new THREE.MeshStandardMaterial({color:0x3a2c20,roughness:.95}),stone=new THREE.MeshStandardMaterial({color:0x7a766e,roughness:1});
-  for(const id of PREY){const [h,s]=POST[id],[x,z]=local(h,s,HOUSES[h][4]/2+.8),y=H(x,z),g=new THREE.Group();g.position.set(x,y,z);
+  for(const id of PREY){const [h,s]=POST[id],[x,z]=local(h,s,HS()[h][4]/2+.8),y=H(x,z),g=new THREE.Group();g.position.set(x,y,z);
    const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,2.1,6),wood);post.position.y=1.05;post.castShadow=true;g.add(post);const arm=new THREE.Mesh(new THREE.BoxGeometry(.5,.06,.06),wood);arm.position.set(.22,2.0,0);g.add(arm);
    const lamp=new THREE.Mesh(new THREE.BoxGeometry(.2,.26,.2),lampM);lamp.position.set(.42,1.78,0);g.add(lamp);const item=new THREE.Mesh(new THREE.PlaneGeometry(.34,.62,1,3),new THREE.MeshStandardMaterial({color:ITEM[id],roughness:1,side:THREE.DoubleSide}));item.position.set(0,1.35,.1);item.visible=false;g.add(item);
    const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.42,0),stone);rock.scale.set(1,1.4,.6);rock.position.set(-.55,.3,0);rock.visible=false;rock.castShadow=true;g.add(rock);
@@ -120,7 +120,8 @@ export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
   if(knots.length&&knots.every(k=>k.dead)){S.undroot=1;roots=null;for(const z of list)if(z.grab)free(z,1);X.save();X.banner('Корни ушли из Сольвика');X.talk('Корни ушли вниз, туда, где их хозяин: на Красную поляну под Древом мира.','Король-Корень там, князь. Он не поднимется к нам сам, значит, мы спустимся к нему.')}}
  const knot={step(dt,D,z){if(!z||z.dead)return;const t=performance.now()/1000;z.cp={w:1,ax:[-2.5+.3*sin(t*1.3),-2.5+.3*cos(t*1.1)],az:[-.6,.6],el:[-.2,-.2],tilt:.1*sin(t*.7),hx:-.3,jaw:.4,y:0};foeAnim(z,dt,{})},hurt:(n)=>n,get on(){return!!roots&&knots.some(k=>!k.dead)},frac(){let a=0;for(const k of knots)a+=k.dead?0:max(0,k.hp)/k.max;return knots.length?a/knots.length:0}};
  const night_=()=>ISL.U.uNight.value>.55;
- function step(dt){if(built)built.g.visible=!S.past;const h=hero.position,c=C0(),D=hypot(h.x-c[0],h.z-c[1]),open=S.isle&&S.deed>=4&&!S.ev&&!(X.busy&&X.busy());
+ let live0=null;
+ function step(dt){{const q=C0().join();if(live0!==null&&q!==live0&&!dawn&&!crowd){/* they have moved: their posts and lamps go to the new doors */despawn();if(built){scene.remove(built.g);built=null;memo=null}}live0=q}if(built)built.g.visible=!S.past;const h=hero.position,c=C0(),D=hypot(h.x-c[0],h.z-c[1]),open=S.isle&&S.deed>=4&&!S.ev&&!(X.busy&&X.busy());
   if(!open||D>210&&!crowd){if(list.length)despawn();if(R&&!dawn)R.show(false)}else{build();if(!list.length&&D<170)spawn()}
   // dawn: the island day turns over
   const day=Math.floor(S.clock||0);if(lastDay===null)lastDay=day;if(day>lastDay&&S.isle&&!(X.busy&&X.busy())){lastDay=day;const s=st(),n=due();if(s.gone.length<n&&!dawn&&!S.cine){const id=PREY.find(i=>!gone(i));if(id)startDawn(id,open&&D<170&&list.some(z=>z.p.id===id))}}
@@ -144,7 +145,7 @@ export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
    if(z.carry){const f=hero.rotation.y;p.set(h.x+cos(f)*.9,h.y+.5,h.z-sin(f)*.9);z.g.rotation.y=f;z.cp=LIMP;foeAnim(z,dt,{});const [dx,dq]=door(P.h,.8);z.ct=(z.ct||0)+dt;if(z.ct>1.5&&hypot(p.x-dx,p.z-dq)<3.5){z.carry=0;z.sleep=0;z.woke=1;p.y=H(p.x,p.z);S.walkN=(S.walkN||0)+1;X.banner(`${P.n} ${P.k==='folkw'?'проснулась':'проснулся'} у своей двери`);if(S.walkN>=3){S.walked=1;X.talk('Трое спасены от моря. Утопленница зовёт их по ночам, князь.','Пока она поёт, они будут вставать. Её надо заставить замолчать.')}X.save()}continue}
    if(z.sleep){const [sx,sq]=sea;const dx=sx-p.x,dq=sq-p.z,d=hypot(dx,dq);if(d<3){z.sleep=0;z.lost=1;z.g.visible=false;S.folk.news2=P.id;continue}const a=Math.atan2(dx,dq);z.g.rotation.y+=wrap(a-z.g.rotation.y)*min(1,dt*2);p.x+=sin(a)*.75*dt;p.z+=cos(a)*.75*dt;p.y=H(p.x,p.z);z.cp=SLEEP;foeAnim(z,dt,{});continue}
    if(z.grab){z.cp=FEARP;p.y=H(p.x,p.z);foeAnim(z,dt,{});continue}
-   const goHome=(night||z.home||S.giantsOn||S.taleNight||z.flee>0)&&!(dawn&&z===dawn.v);
+   const goHome=(night||z.home||S.giantsOn||S.taleNight||S.raid&&home().H||z.flee>0)&&!(dawn&&z===dawn.v);
    if(goHome){const [x,q]=door(P.h,.2);z.tx=x;z.tz=q}
    const dx=z.tx-p.x,dz=z.tz-p.z,d=hypot(dx,dz),sp=(P.sl||1)*(z.fear?2.6:1.05);
    if(dawn&&z===dawn.v&&dawn.grab){foeAnim(z,dt,{});continue}

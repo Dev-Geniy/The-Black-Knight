@@ -15,14 +15,14 @@ export function makeRaid(X){const {S,hero}=X;let r=null,band=[],g=null,sm=[],fl=
  const R=()=>r||(r=X.store(KEY)||{n:0,d:0,on:0}),keep=()=>X.store(KEY,R()),at=()=>X.at(),far=()=>{const c=at();return Math.hypot(hero.position.x-c[0],hero.position.z-c[1])};
  // the castle as it stands; before the first raid it is the one he sees on the island
  const base=()=>{const o=X.store(BASE)||{v:6,map:0,s:{diff:1,gold:X.DIFF[1].gold+160},pads:[],slots:[],traps:[],kegs:[],squad:0},L=levels(o.slots.map(q=>q[0]));o.slots=L.map(l=>[l,1e9]);return o};
- const power=(b=base())=>{let n=0;b.slots.forEach(([l],i)=>n+=PLACES[i].t==='hq'?l*6:PLACES[i].t==='corner'?l*1.5:l);for(const p of b.pads)n+=2+1.5*p[3];for(const c of b.s.cats||[])n+=c*3;return round(n+(b.squad||0)*2)},need=(n=R().n)=>26+12*n;
+ const power=(b=base())=>{let n=0;b.slots.forEach(([l],i)=>n+=PLACES[i].t==='hq'?l*6:PLACES[i].t==='corner'?l*1.5:l);for(const p of b.pads)n+=2+1.5*p[3];for(const c of b.s.cats||[])n+=c*3;return round(n+(b.squad||0)*2+/* the outer wall and the people of Solvik on it */(X.outer&&X.outer()?16:0))},need=(n=R().n)=>26+12*n;
  // never while the story leads him by the hand; after the armour he first gets used to his new strength: the village must be saved, and then two more quiet days pass
  const may=()=>!S.human&&(!S.tale0||S.tale0>=99)&&S.deed>=4,calm=()=>!S.cine&&!S.bossOn&&!S.ev&&!S.campOn&&!X.busy()&&!S.room&&S.down<=0&&!S.taleNight;
  const omen=()=>!R().on&&R().d>0&&S.clock>=R().d-.2,left=()=>(R().d+DUSK-S.clock)*24;
  const gate=()=>{const c=at();return[c[0],c[1]+34]},mmss=t=>`${floor(t/60)}:${String(floor(t%60)).padStart(2,'0')}`;
  function drop(){for(const q of band)X.gone(q.z);band=[]}
  // the men of the dead stand there only while he is near; those he has killed stay killed
- function people(L,seen){const d=far(),c=at(),k=seen.kl=seen.kl||[];if(d>235||S.room){if(band.length)drop();return}if(!band.length&&d<190)L.forEach(([t,x,z,n=0],i)=>{if(n<=R().n&&!k.includes(i)){const q=X.foe(t,c[0]+x,c[1]+z,{keep:KEEPS,gr:KEEPS,now:1});band.push({i,z:q})}});
+ function people(L,seen){const d=far(),c=at(),k=seen.kl=seen.kl||[];if(d>235||S.room){if(band.length)drop();return}if(!band.length&&d<190)L.forEach(([t,x,z,n=0],i)=>{if(n<=R().n&&!k.includes(i)){/* the outer yard (burg.js) keeps their vanguard before its own gate */const q=X.foe(t,c[0]+x,c[1]+z+(L===VAN&&X.outer&&X.outer()?34:0),{keep:KEEPS,gr:KEEPS,now:1});band.push({i,z:q})}});
   let ch=0;for(const q of band)if(q.z.dead&&!k.includes(q.i)){k.push(q.i);ch=1}if(ch)keep()}
  const count=L=>L.filter(([,,,n=0],i)=>n<=R().n&&!(R().kl||[]).includes(i)).length;
  // what the people of the island see: the walls as they were built, the guns, the men, the spoils at the gate
@@ -52,7 +52,7 @@ export function makeRaid(X){const {S,hero}=X;let r=null,band=[],g=null,sm=[],fl=
   if(!q.on){if(!q.d||!q.n&&!q.ok){q.ok=1;q.d=floor(S.clock)+(q.n?3:2);q.om=0;keep();return}if(!calm()||S.fightT>0||S.talkOn)return;
    if(omen()&&!q.om){q.om=1;keep();const m=max(1,round(left()));if(m>2){X.banner('ВОРОНЫ НАД ЗАМКОМ');const ok=power()>=need();X.tip(`Разведчики видели мёртвых на дороге. В сумерках они придут к замку, осталось около ${m} мин. ${ok?'Гарнизон силён, но с тобой потерь будет меньше.':'Гарнизон слаб: укрепи стены у ворот и найми стражу у командира.'}`,10);X.sfx('raven',.4,.8,.5)}}
    if(S.clock>=q.d+DUSK&&(S.clock%1)>DUSK){q.on=1;S.raid=1;q.T=round(240+180*min(1,power()/need()));q.t=q.T;q.kl=[];q.cut=0;keep();X.banner('ЗАМОК АТАКУЮТ!');X.tip(`Мёртвые у ворот замка! Гарнизон продержится ${mmss(q.T)}. Чем раньше придёшь, тем целее стены. Огонь у замка погас: по карте туда не попасть.`,8);X.horn()}return}
-  if(q.on===1){if(q.t===undefined||!q.T){q.T=300;q.t=300}people(VAN,q);const near=far()<120;if(!q.cut&&(q.kl||[]).length>=VAN.length){q.cut=1;keep();X.banner('Передовой отряд разбит');X.tip('Одной волной меньше. Становись на оборону у ворот.',5)}
+  if(q.on===1){if(q.t===undefined||!q.T){q.T=300;q.t=300}people(VAN,q);const near=far()<(X.outer&&X.outer()?140:120);if(!q.cut&&(q.kl||[]).length>=VAN.length){q.cut=1;keep();X.banner('Передовой отряд разбит');X.tip('Одной волной меньше. Становись на оборону у ворот.',5)}
    if(calm()){const was=q.t;q.t=near?max(5,q.t-dt):q.t-dt;for(const m of[120,60])if(was>m&&q.t<=m&&!near){X.banner(m>60?'Замок держится: 2 минуты':'Ворота трещат: 1 минута');X.horn(.6)}if((saveT-=dt)<0){saveT=4;keep()}if(q.t<=0)alone()}return}
   people(HOLD,q);if(band.length&&!q.told){q.told=1;keep();X.banner('ЗАМОК В РУКАХ МЁРТВЫХ')}
   if(!count(HOLD)){const back=q.loot||0,s=30+10*q.n;q.loot=0;next();keep();band=[];reward(back+s);S.hp=X.maxHp();look();X.save();X.banner('ЗАМОК ОТБИТ');X.tip(`Флаг снова над башней.${back?` Ты вернул ${back} душ, и ещё ${s} взял с мёртвых.`:''} Горн и тронный зал открыты.`,8);X.sfx('horn',.6,1,1)}}
