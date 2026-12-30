@@ -12,7 +12,7 @@ import {cam,flashAt as flash0,flare,woodTex,woodB,metalTex,metalN,metalR} from '
 const {sin,cos,atan2,hypot,PI,min,max,abs,random}=Math,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 // what the barracks offer. hp: against a ninja who goes out on the road; base: the price of the first one
 export const KINDS=[
- {k:'ninja',n:'Стрелок-ниндзя',tag:'стена',d:'Стоит на стене и стреляет сверху во всех, кто подходит к замку. Врагу его не достать.'},
+ {k:'ninja',n:'Ниндзя, стрелок на стене',tag:'стена',d:'Стоит на стене и стреляет сверху во всех, кто подходит к замку. Врагу его не достать.'},
  {k:'axe',body:'m_axe',n:'Сигрун, воительница с топором',tag:'ближний бой',hp:1.45,base:150,d:'Бьётся лицом к лицу большим двусторонним топором: широкими ударами рубит нескольких врагов сразу, много физического урона. Когда её окружают трое и больше, раскручивается с топором и рубит всех вокруг. Жизней чуть больше, чем у ниндзя. Тяжело раненая снимает щит со спины и отходит под стену отдышаться, потом возвращается в бой. Добивание: прыжок и удар топором сверху.'},
  {k:'shield',body:'m_shield',n:'Хильд, щитоносица',tag:'танк',hp:3.4,base:180,d:'Держит ворота за круглым щитом со звездой. Коротким мечом бьёт слабее ниндзя, зато очень живучая и сама понемногу залечивает раны. Большую часть ударов принимает на щит. Удар щитом оглушает врагов рядом и заставляет их бить её, а не остальных. Добивание: удар краем щита, потом меч сверху.'},
  {k:'spear',body:'m_spear',n:'Ранди, метательница копий',tag:'дальний бой',hp:1,base:140,d:'Держится за спинами подруг и метает копья: одно в руке, два за спиной. Урон и жизни как у ниндзя. Подошедшего вплотную колет копьём, без копий рубится топориком, а после боя собирает брошенные копья. Добивание: прыжок и удар копьём сверху.'}];
@@ -61,6 +61,12 @@ export function spearMesh(){const g=new THREE.Group(),wd=mt('ash',0x7a5a36,{roug
 export function mercFigure(k){const img=(window.TX||{})['merc_'+k],t=new THREE.Texture(img||undefined);if(img){t.image=img;t.needsUpdate=true}t.colorSpace=THREE.SRGBColorSpace;t.repeat.set(1/12,1);t.anisotropy=4;
  const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1.8),new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.04,side:THREE.DoubleSide,depthWrite:true,fog:false}));m.position.y=.9;const g=new THREE.Group();g.add(m);
  g.tick=()=>{const sp=g.parent&&g.parent.parent;const a=sp?sp.rotation.y:0;m.rotation.y=-a;const f=((Math.round(-a/(2*PI)*12)%12)+12)%12;t.offset.x=f/12};return g}
+// the ninja himself for the first stand, alive: he breathes, looks about, now and then takes aim; the hired one kneels to swear (hail)
+export function ninjaFigure(army){const g=new THREE.Group(),kin=army.twin(g,1),id={},o={show:1};let t=0,oath=0;
+ const draw=()=>{const c=t%8;kin.begin();kin.put(0,0,0,0,0,0,oath<=0&&c>4&&c<6.6,0,1,oath>0?cl(min((2.4-oath)*3,oath*2)):0,0,id,o);kin.end()};draw();
+ // the stand asks for his size: the clay lies with its arms apart, so the size is told
+ for(const m of kin.inst)m.geometry.boundingBox=new THREE.Box3(V(-.36,0,-.36),V(.36,1.86,.36));
+ g.tick=dt=>{t+=dt;oath=max(0,oath-dt);draw()};g.hail=()=>{oath=2.4;t=0};return g}
 // X: scene, troops, zombies, near(x,z,r), chest(z), damage(z,n), hp(n), dmg(), sides(), YO, ROT, toW, puff, burst(p,c,n,sp,sz), sfx, fx, shake(k), S
 export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
  const count=()=>troops.filter(m=>m.merc&&m.hp>0).length,cost=k=>{const K=KINDS.find(q=>q.k===k);return Math.round((K.base+40*count())/5)*5};
