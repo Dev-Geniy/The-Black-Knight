@@ -48,6 +48,8 @@ const HOUR={dawn:.07,kari:.08,forge:.12,arm:.17,wood:.22,build:.42,gate:.55,folk
 const kid=(step,o={})=>isle({tale0:step,seen:seen([...VIL,260]),toy:step>7?1:0,...o});
 const PROM={hakon:1,tora:1,arne:1,frida:1,ulf:1,ingrid:2};
 const prince=(step,o={})=>{const five=step>=25;return isle({tale0:step,toy:1,seen:seen([...VIL,520]),days:{done:1,prom:PROM,son:1},cave:step>=15?'K':null,yard:step>=16?{n:9,x:1}:null,souls:step>=20?60:0,folk:{gone:five?['brand','eyvind']:[],news:null,dead:[]},...o})};
+// the wall of Solvik at the beginning of a part of its work (src/ring.js): 1 stones, 2 the sword, 3 building, 4 the night
+const wallAt=ph=>({ring:{ph,heap:ph===2||ph===3?64:0,lg:ph>1?30:0,sack:0,load:0,p:(ph<3?'1':'0').repeat(30),s:Array(16).fill(ph>3?3:0)}});
 // the troubles of Solvik he has already helped with
 const WOE={stone:5,well:10,young:14,crow:15,name:20,face:24,sea:25,girl:30,fork:35,graves:39},woesBy=(d,but)=>Object.fromEntries(Object.keys(WOE).filter(k=>d>=WOE[k]&&k!==but).map(k=>[k,1]));
 function king(deed,o={}){const n=KINGS.filter((k,i)=>deed>=[9,14,19,24,29,34,39][i]).length,own=KINGS.slice(0,n),perks=floor((3*n+floor(deed/4))*.45),wp=stones(perks),due=DUE.filter(d=>deed>=d).length,sword=deed<3?0:min(7,1+(deed>5)+(deed>9)+(deed>14)+(deed>24)+(deed>30)+(deed>39));
@@ -261,6 +263,10 @@ const PLACES=[
 ['act6-khaez-last','Кхаэз: последний рывок','Самая быстрая часть поединка',()=>prince(43),khaez(225)],
 ['act6-oath','Клятва Лиги','Кхаэз на коленях, решение князя',()=>prince(44),async t=>{await t.until(()=>t.G.TALE.step===44,20);await t.show()}],
 ['act6-return','Возвращение и дары','Три ящика: оружие, броня, гранаты',()=>prince(45),step(45)],
+['act6-stones','Камни для стены','Разбивать скалы мечом, носить камни в кучу во дворе',()=>prince(45,wallAt(1)),step(45)],
+['act6-stakes','Снос частокола','Пройти по кругу и снести колья мечом',()=>prince(45,wallAt(2)),step(45)],
+['act6-wall','Каменная стена','Брать камень из кучи и класть стену вместе с Лигой',()=>prince(45,wallAt(3)),step(45)],
+['act6-siege','Набег на новую стену','Ночь, мертвецы у ворот, Лига стреляет со стены',()=>prince(45,wallAt(4)),step(45)],
 ['act6-guest','Гость у ворот','Вельгар называет имя',()=>prince(46),step(46)],
 ['Следы семи королей. Начало'],
 ['kings-sword','Меч великана','Семь рун на огромном клинке, путь лучом',()=>king(0),task(24)],

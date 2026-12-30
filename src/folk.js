@@ -36,7 +36,7 @@ export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
  const st=()=>S.folk||(S.folk={gone:[],news:null});
  /* the jarl opened the gate: he does not live among them any more */const gone=id=>id==='gunnar'||st().gone.includes(id)||(st().dead||[]).includes(id),alive=()=>PEOPLE.filter(p=>!gone(p.id));
  // inside a house or a ruin there is no way
- function blocked(x,z){const c=C0();for(const [hx,hz,r,w,d] of[...HOUSES,...RUINS]){const dx=x-(c[0]+hx),dz=z-(c[1]+hz),q=cos(r),n=sin(r),a=dx*q-dz*n,b=dx*n+dz*q;if(Math.abs(a)<w/2+.5&&Math.abs(b)<d/2+.5)return true}const w=[c[0]+1,c[1]+1];if(hypot(x-w[0],z-w[1])<1.9)return true;return hypot(x-c[0],z-c[1])>27}
+ function blocked(x,z){const c=C0();for(const [hx,hz,r,w,d] of[...HOUSES,...RUINS]){const dx=x-(c[0]+hx),dz=z-(c[1]+hz),q=cos(r),n=sin(r),a=dx*q-dz*n,b=dx*n+dz*q;if(Math.abs(a)<w/2+.5&&Math.abs(b)<d/2+.5)return true}const w=[c[0]+1,c[1]+1];if(hypot(x-w[0],z-w[1])<1.9)return true;return hypot(x-c[0],z-c[1])>(S.wallR||27)}
  // ---- what stands by their doors: a post, a lamp that burns while they live, their thing hung there when they are gone, then a stone
  const lampM=new THREE.MeshBasicMaterial({color:0xffb050,fog:true}),darkM=new THREE.MeshStandardMaterial({color:0x2a2420,roughness:.9});
  function build(){if(built)return;built={g:new THREE.Group(),posts:{}};scene.add(built.g);const wood=new THREE.MeshStandardMaterial({color:0x3a2c20,roughness:.95}),stone=new THREE.MeshStandardMaterial({color:0x7a766e,roughness:1});
