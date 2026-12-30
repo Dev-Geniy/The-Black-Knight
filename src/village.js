@@ -4,7 +4,9 @@ import * as THREE from 'three';
 const {sin,cos,PI,max,min,abs,round,hypot,floor}=Math,Hf=PI/2;
 export const HOUSES=[[-17,9,.4,7,5.4,2.6,'sea'],[10,17,-2.55,7.4,5.4,2.7,'wood'],[13,-14,-.75,7,5,2.5,'bread'],[-5,-18,.22,8,5.6,2.9,'jarl'],[-6,19,2.84,6,5,2.4,'barn'],[19,2,-1.5,6,5,2.4,'loom'],[-19,-7,1.25,5.6,4.8,2.4,'herb']];
 export const SMITHY=[-8,-3,PI/4];
-export function makeVillage(D){const {Set_,MAT,mk,H,sheet,B,C,K,SP,T,D:Dd,tube,hsh}=D;
+// the glass of the windows is dark by day and glows with the fire inside from dusk: k 0 day, 1 night
+let GLASS=null;export function windowLight(k){if(GLASS)GLASS.color.setScalar(.16+.84*k)}
+export function makeVillage(D){const {Set_,MAT,mk,H,sheet,B,C,K,SP,T,D:Dd,tube,hsh}=D;if(!MAT.glass)MAT.glass=D.atmo(D.basic(0xffffff,{vertexColors:true}));GLASS=MAT.glass;
  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
  // straw: long strands that run down the slope, laid in courses, darker where one course hides under the next
  if(!MAT.straw){let sd=5;const r=()=>(sd=(sd*16807)%2147483647)/2147483647,N=512,ht=new Float32Array(N*N);
@@ -50,7 +52,7 @@ export function makeVillage(D){const {Set_,MAT,mk,H,sheet,B,C,K,SP,T,D:Dd,tube,h
   return top}
  function door(s,x,z,o={}){const w=o.w??1.02,h=o.h??1.9,c=o.c??0x7a5836;for(let i=0;i<4;i++)s.a('wood',B(w/4-.012,h-.06*(i%2)*0,.07),tone(c,.85+.12*((i*7)%3)),[x-w/2+w/8+i*w/4,.3+h/2,z]);for(const y of[.62,1.72])s.a('metal',B(w*.92,.075,.03),0x3a3a40,[x,y,z+.05]).a('metal',SP(.03,6,4),0x55555c,[x-w*.36,y,z+.07]).a('metal',SP(.03,6,4),0x55555c,[x+w*.3,y,z+.07]);s.a('metal',T(.07,.014,5,12),0x6a6a70,[x+w*.32,1.22,z+.06]);
   for(const q of[-1,1])s.a('wood',B(.17,h+.12,.26),0x5c4228,[x+q*(w/2+.09),.3+h/2,z]);s.a('wood',B(w+.62,.2,.3),0x5c4228,[x,.4+h,z+.01]);for(let i=0;i<3;i++)s.a('metal',B(.02,.09,.01),0x2a2018,[x-.18+i*.18,.4+h,z+.165],[0,0,i===1?0:(i-1)*.7]);s.a('gran',B(w+.5,.2,.62),0x9a948a,[x,.13,z+.36]).a('gran',B(w+.2,.12,.4),0x8a857c,[x,.05,z+.78])}
- function windowAt(s,x,y,z,ry,o={}){const Q=(a,b,c)=>[x+a*cos(ry)+c*sin(ry),y+b,z-a*sin(ry)+c*cos(ry)],W=.62,Hh=.62,c=o.c??0x5a7080;s.a('pane',B(W,Hh,.04),0xd88a3a,Q(0,0,-.02),[0,ry,0]);s.a('wood',B(.05,Hh,.07),0x4a3522,Q(0,0,.02),[0,ry,0]).a('wood',B(W,.05,.07),0x4a3522,Q(0,.02,.02),[0,ry,0]);for(const q of[-1,1])s.a('wood',B(.1,Hh+.2,.2),0x5c4228,Q(q*(W/2+.05),0,.02),[0,ry,0]).a('wood',B(W+.3,.1,.22),0x5c4228,Q(0,q*(Hh/2+.05),.03),[0,ry,0]);
+ function windowAt(s,x,y,z,ry,o={}){const Q=(a,b,c)=>[x+a*cos(ry)+c*sin(ry),y+b,z-a*sin(ry)+c*cos(ry)],W=.62,Hh=.62,c=o.c??0x5a7080;s.a('glass',B(W,Hh,.04),0xd88a3a,Q(0,0,-.02),[0,ry,0]);s.a('wood',B(.05,Hh,.07),0x4a3522,Q(0,0,.02),[0,ry,0]).a('wood',B(W,.05,.07),0x4a3522,Q(0,.02,.02),[0,ry,0]);for(const q of[-1,1])s.a('wood',B(.1,Hh+.2,.2),0x5c4228,Q(q*(W/2+.05),0,.02),[0,ry,0]).a('wood',B(W+.3,.1,.22),0x5c4228,Q(0,q*(Hh/2+.05),.03),[0,ry,0]);
   for(const q of[-1,1]){for(let i=0;i<2;i++)s.a('wood',B(.16,Hh+.12,.04),tone(c,.9+.15*i),Q(q*(W/2+.2+i*.165),0,.1+.01*i),[0,ry,0]);for(const v of[-.2,.2])s.a('wood',B(.32,.05,.025),tone(c,.7),Q(q*(W/2+.28),v,.13),[0,ry,0])}
   if(o.flowers){s.a('wood',B(W+.2,.18,.22),0x6a4c2e,Q(0,-Hh/2-.2,.2),[0,ry,0]);for(let i=0;i<9;i++){const a=-.36+i*.09;s.a('plain',K(.05,.2,5),0x4a6a30,Q(a,-Hh/2-.05,.2+.04*(i%2)),[0,i,0]).a('plain',SP(.042,6,4),[0xc84a4a,0xe8c85a,0xd8d8e8][i%3],Q(a,-Hh/2+.06+.03*(i%2),.21+.05*(i%2)))}}}
  function house(x,z,ry,w,d,h,kind,i){const s=new Set_(),r=.165,n=floor((h-.05)/.3),top=.35+n*.3,f=d/2,rise=d*.62,wx=w*.32,tint=[0xffffff,0xf4e6c8,0xfff2d8,0xe8dcc0,0xe0d8c8,0xf8ecd0,0xe4e0c4][i],shut=[0x4f7088,0x8a4a36,0x6a7a4a,0x3f4f80,0x7a5a3a,0x7a4a6a,0x4a6a50][i],jarl=kind==='jarl',barn=kind==='barn';
