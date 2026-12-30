@@ -236,10 +236,13 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n;let G=GAIT[n];const p=z.
     // the hired women: the hair swings back when she runs and sways when she turns, the cloth before and behind is pushed by the thighs and lags,
     // the pelt or the crest bounces with the step. Each is a damped spring, so it overshoots a little and settles
     if(n[0]==='m'&&n[1]==='_'){const h=min(dt,.033),S_=b.sp||(b.sp={}),sp=(key,tg,K,C)=>{const v=key+'v';S_[v]=(S_[v]||0)+((tg-(S_[key]||0))*K-(S_[v]||0)*C)*h;S_[key]=(S_[key]||0)+S_[v]*h;return S_[key]},sw=abs(sin(ph)),bob=sin(ph*2)*go;
-      E(E0,sp('hx',.06+.42*go*(b.fw>0?1:.3)+tilt*.75+b.ln*1.4-.12*bob,70,7),0,sp('hz',-b.tw*1.1+.07*sin(ph)*go,60,6));
-      E(E1,sp('fx',-.04-.38*go*sw-b.ln*.7,110,9),0,sp('fz',.06*sin(ph)*go,90,8));
-      E(E2,sp('bx',.05+.34*go*abs(sin(ph+PI/2))+b.ln*.6,110,9),0,sp('bz',-.06*sin(ph)*go,90,8));
-      E(E3,sp('ex',.1*bob+b.ln*.5,160,10),0,sp('ez',-b.tw*.4,120,9))}
+      // what else moves them: the trunk turning in a blow (the hair lags behind the turn), the body rising or dropping (in a leap, a lunge, a landing it lifts and falls),
+      // a blow that lands on her, and a little wind that never quite stops
+      const hd_=max(dt,.008),tv=cl(((ty-(b.pty??ty))/hd_)*.08,-1.2,1.2),vy=cl(((RT.y-(b.pry??RT.y))/hd_)*.6,-1,1),wind=.05*sin(t*.9+sin(t*.37)*2)+.025*sin(t*2.3+1);b.pty=ty;b.pry=RT.y;S_.tv=(S_.tv||0)+(tv-(S_.tv||0))*min(1,dt*10);S_.vy=(S_.vy||0)+(vy-(S_.vy||0))*min(1,dt*10);const hq=(b.hza||0)*(b.hzs||1);
+      E(E0,sp('hx',.06+.42*go*(b.fw>0?1:.3)+tilt*.75+b.ln*1.4-.12*bob+S_.vy*.45+b.sx*.9+wind,70,7),0,sp('hz',-b.tw*1.1+.07*sin(ph)*go-S_.tv*.9+b.sz*.7+hq*.6+wind*.6,60,6));
+      E(E1,sp('fx',-.04-.38*go*sw-b.ln*.7-S_.vy*.25-lung*.3+wind*.5,110,9),0,sp('fz',.06*sin(ph)*go-S_.tv*.35,90,8));
+      E(E2,sp('bx',.05+.34*go*abs(sin(ph+PI/2))+b.ln*.6+S_.vy*.3+lung*.35+wind*.6,110,9),0,sp('bz',-.06*sin(ph)*go-S_.tv*.35,90,8));
+      E(E3,sp('ex',.1*bob+b.ln*.5+S_.vy*.3,160,10),0,sp('ez',-b.tw*.4-S_.tv*.3,120,9))}
     if(n==='troll')E(E2,cp&&cp.club!==undefined?lerp(.5,cp.club,cp.w??1):.5+.05*sin(ph),0,0);
     if(n==='ram')E(E0,-tilt*.55+.04*sin(ph*2)*go,0,0);
     carry(k);
