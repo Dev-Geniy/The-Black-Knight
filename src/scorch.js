@@ -7,7 +7,7 @@ const FS=`uniform float t,L,sd,kind;varying vec2 vQ;varying float vB;
 float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*7.13);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
 void main(){vec2 p=vec2(vQ.y*2.1+sd,vQ.x*1.5);float n=.6*vn(p)+.4*vn(p*2.7+5.),age=max(0.,t-vB);
- float e=abs(vQ.x)+(n-.5)*.85+.9*(1.-clamp(min(vQ.y/.55,(L-vQ.y)/.7),0.,1.));if(e>1.)discard;
+ float e=abs(vQ.x)+(n-.5)*.85+.9*(1.-clamp(min(vQ.y/1.5,(L-vQ.y)/1.1),0.,1.));if(e>1.)discard;
  vec2 w=vec2(vQ.y*3.3+sd,vQ.x*2.1);w+=1.9*vec2(vn(w*.8+3.),vn(w*.8+17.));float c=.68*vn(w)+.32*vn(w*2.9+9.),pt=smoothstep(.34,.66,vn(w*.55+31.));
  float m=1.-smoothstep(.6,.96,e),fade=1.-smoothstep(4.2,${LIFE.toFixed(1)},age+n*.8),st=step(.5,kind)*(1.-step(1.5,kind)),sn=step(1.5,kind);
  float cr=pow(1.-abs(2.*c-1.),11.)*m*(.25+.75*pt),rim=smoothstep(.45,.72,e)*(1.-smoothstep(.72,.96,e)),fl=.82+.18*sin(t*11.+vQ.y*6.+c*9.);
