@@ -21,19 +21,6 @@ export function sconce(r,x,y,z,ry,s=1){const G=new Kit(),L=new Kit(),W=new Kit()
 export function motes(r,n,x0,x1,y0,y1,z0,z1,col=0xffd8a0){const p=new Float32Array(n*3),q=[];for(let i=0;i<n;i++)q.push([rn(),rn(),rn(),rn()*6.3]);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const o=new THREE.Points(g,new THREE.PointsMaterial({size:.05,map:dotTex,color:col,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));o.frustumCulled=false;r.g.add(o);
   live(r,t=>{for(let i=0;i<n;i++){const [a,b,c,d]=q[i];p[i*3]=x0+(x1-x0)*a+sin(t*.13+d)*.5;p[i*3+1]=y0+(y1-y0)*((b+t*.006*(1+a))%1);p[i*3+2]=z0+(z1-z0)*c+cos(t*.11+d*2)*.5}g.attributes.position.needsUpdate=true})}
 
-// the black hound of the king asleep before the fire. Its nose looks along +x
-export function hound(r,x,z,ry,s=1){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;g.scale.setScalar(s);r.g.add(g);const c=0x34302f,c2=0x7a5a40,b=new Kit(),h=new Kit(),d=new Kit(),G=new Kit();
-  b.a(taper([[-.52,.20,0],[-.25,.24,0],[.08,.25,0],[.34,.24,0]],.175,.215,18,14,0),c).a(SP(.215,18,12),c,[.32,.24,0],[0,0,.1],[1.1,1.02,.95]).a(SP(.185,18,12),c,[-.50,.19,0],[0,0,0],[1.05,1,1.15]);
-  for(const e of[-1,1])b.a(SP(.17,16,10),c,[-.44,.17,e*.13],[0,0,.2],[1.25,1,.62]).a(SP(.13,14,10),c,[.36,.20,e*.13],[0,0,.4],[.8,1.25,.6]);
-  for(const e of[-1,1]){d.a(taper([[-.56,.09,e*.20],[-.40,.05,e*.25],[-.18,.045,e*.24]],.055,.036,10,8,0),c).a(SP(.050,10,7),c2,[-.13,.038,e*.24],[0,0,0],[1.5,.7,1]);d.a(taper([[.38,.16,e*.15],[.44,.07,e*.17],[.66,.045,e*.13],[.84,.04,e*.10]],.062,.036,12,8,0),c).a(SP(.052,10,7),c2,[.89,.036,e*.095],[0,0,0],[1.4,.7,1]);for(const j of[-1,0,1])d.a(SP(.014,6,5),0x181010,[.95,.026,e*.095+j*.024])}
-  d.a(taper([[-.66,.13,0],[-.84,.05,.06],[-.86,.035,.26],[-.66,.035,.42],[-.44,.035,.44]],.048,.012,18,8,0),c);
-  // the head on the paws
-  h.a(taper([[.36,.30,0],[.52,.27,0],[.68,.17,0]],.135,.092,12,12,0),c).a(SP(.108,18,12),c,[.74,.165,0],[0,0,-.12],[1.15,.92,1]).a(taper([[.76,.155,0],[.88,.125,0],[1.01,.100,0]],.080,.050,10,12,0),c).a(taper([[.82,.098,0],[.98,.074,0]],.052,.036,6,10,0),c2).a(SP(.026,10,8),0x140c0c,[1.055,.118,0],[0,0,0],[.8,.8,1.1]);
-  for(const e of[-1,1])h.a(SP(.056,12,8),c,[.795,.225,e*.045],[0,0,-.3],[1.2,.45,.7]).a(SP(.017,8,6),c2,[.842,.232,e*.045]).a(taper([[.835,.197,e*.076],[.862,.190,e*.070],[.885,.178,e*.055]],.007,.004,6,5,0),0x100808).a(taper([[.69,.235,e*.075],[.685,.20,e*.135],[.72,.10,e*.150]],.050,.030,10,8,0),c,[0,0,0],[0,0,0],[1,1,1]);
-  G.a(T(.128,.022,8,30),GOLD,[.53,.262,0],[0,H,0],[1,1,1]);for(let i=0;i<9;i++){const a=i/9*2*PI;G.a(K(.016,.045,7),0xffe090,[.53,.262+cos(a)*.150,sin(a)*.150],[a,0,0])}
-  const put=(k,m)=>{const o=mesh(k.geo(),m,0,0,0,g);return o};const bo=put(b,pelt()),he=put(h,pelt());put(d,pelt());put(G,r.Q.q.gold||r.gold);
-  live(r,t=>{const q=sin(t*1.7);bo.scale.set(1,1+.022*q,1+.030*q);he.position.y=.004*q;const tw=max(0,sin(t*.37))**40;he.rotation.x=tw*.05*sin(t*22)});r.round.push([x+cos(ry)*.2*s,z-sin(ry)*.2*s,.62*s]);return g}
-
 // the cat of Liv, rolled into a ring on the cushions
 export function cat(r,x,y,z,ry,s=1){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;g.scale.setScalar(s);r.g.add(g);const c=0xf4ece2,c2=0xb8a898,p=0xe0a098,b=new Kit(),h=new Kit(),ring=[];for(let i=0;i<=9;i++){const a=.5+i/9*4.6;ring.push([cos(a)*.135,.085+.01*sin(i),sin(a)*.115])}
   b.a(taper(ring,.075,.108,26,12,0),c).a(SP(.115,16,10),c,[cos(5)*.13,.085,sin(5)*.11],[0,.4,0],[1.1,.85,1]).a(SP(.10,14,10),c,[0,.06,0],[0,0,0],[1.2,.6,1]);for(let i=0;i<4;i++){const a=1.7+i*.72;b.a(SP(.052,10,7),c2,[cos(a)*.150,.150,sin(a)*.128],[0,-a,0],[.55,.45,1])}

@@ -7,13 +7,14 @@ import {finery,wall,coffers,frame,swag,twisted,quilt,chandelier,seat,urn,candela
 import {curtain,cover,pillow} from './bedroom.js';
 import {stag,arms,taper} from './stag.js';
 import {inlay,kingRug} from './inlay.js';
-import {sconce,motes,hound,cat,harp,telescope,spout,goldTree,lights} from './roomlife.js';
+import {hound,houndPlain} from './houndking.js';
+import {sconce,motes,cat,harp,telescope,spout,goldTree,lights} from './roomlife.js';
 import {Kit,B,C,SP,K,T,O,D,H,M,mesh,basic,V,sheet,planar,weaveN,dotTex,tx} from './world.js';
 const PI=Math.PI,{sin,cos,abs,min,max,hypot,sqrt,pow}=Math;
 export const AT={vault:[0,-60],king:[-60,-60],liv:[60,-60]};
 const WINE=0x640e1e,WINE2=0x460a16,IVORY=0xf0e6d2,MAH=0x5a2616,MAH2=0x3c180e,EBON=0x241812,BLACKM=0x4a4150,BLUE=0x274a6e,BLUE2=0x1a3450,STEEL=0x9aa4b4;
 let sd=11;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
-let plain=false,coins=[];export const chambersPlain=f=>{plain=f;for(const o of coins)o.count=f?Math.round(o.userData.n*.4):o.userData.n};
+let plain=false,coins=[];export const chambersPlain=f=>{plain=f;houndPlain(f);for(const o of coins)o.count=f?Math.round(o.userData.n*.4):o.userData.n};
 const put=(k,sub,p,ry=0,s=1)=>{const m=new THREE.Matrix4().compose(V(...p),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)),V(s,s,s));for(const g of sub.l){const q=g.clone();q.applyMatrix4(m);q.cy=g.cy;k.l.push(q)}};
 // a thing made of many kits, set down as one
 const set=(R,o,p,ry=0,s=1)=>{for(const n in o)put(R.k[n],o[n],p,ry,s)};
@@ -211,8 +212,8 @@ function king(R){sd=23;const W=26,Dp=23,r=room(R,'king',W,Dp),{Q,g,k}=r,G=k.gold
   r.floor=(x,z)=>{const a=abs(x),q=min(4.5-a,-15.9-z);return q<0?0:q<.36?.16:q<.72?.32:.48};
   r.free=(x,z)=>free(r,x,z);r.inside=(x,y,z)=>{const f=r.floor(x,z);return abs(x)<12.6&&z<-.4&&z>-Dp+.4&&y>f+.3&&y<7.1&&!(abs(x)<2.3&&z<-18.6&&y<6.3)&&!(x<-6.6&&z<-16.2&&y>4.2&&y<5.2)};
   r.lamps=[[0,4.8,-9.3,0xffcf9c,50],[-10.0,2.4,-9,0xff7a30,26],[0,4.0,-16.6,0xffb878,26],[-9.6,4.2,-19,0xffc090,24],[9.4,4.2,-8.6,0xffc890,22],[9.0,4.4,-18.6,0xffb878,26],[0,4.6,-2.2,0xffb878,18],[-6.6,4.4,-3.0,0xffb070,16]];
-  // his hound sleeps before the fire, a telescope looks at the stars
-  hound(r,-10.25,-8.75,-H+.25,1.12);telescope(r,R,10.3,-12.6,.12,1.12);for(const z of[-12.8,-8.4,-4.0])sconce(r,12.72,3.3,z,-H,1.15);for(const z of[-12.3,-5.8])sconce(r,-12.72,3.3,z,H,1.15);for(const x of[-5.6,5.6])sconce(r,x,3.3,-.27,PI,1.1);
+  // his hound sleeps before the fire, wakes and goes with him (houndking.js); a telescope looks at the stars
+  r.hound=hound(r,{bed:[-10.2,-8.9,.25],s:1.12,spots:[[11.2,-8.2,[13,2.6,-7.4],'watch'],[0,-14.6,[0,.4,-15.9],'sniff'],[-5.4,-17.6,[-7,.6,-18.4],'sniff'],[8.2,-18.6,[9.8,1,-20.2],'sniff'],[0,-2.4,[0,1.2,0],'guard'],[4.3,-9.6,[8,1,-9],'watch']]});telescope(r,R,10.3,-12.6,.12,1.12);for(const z of[-12.8,-8.4,-4.0])sconce(r,12.72,3.3,z,-H,1.15);for(const z of[-12.3,-5.8])sconce(r,-12.72,3.3,z,H,1.15);for(const x of[-5.6,5.6])sconce(r,x,3.3,-.27,PI,1.1);
   motes(r,70,6,12.4,.3,5,-17,-3,0xb8c4ff);motes(r,50,-11,4,.4,5,-15,-3);
   r.spawn=[0,-1.2,PI];r.flushAll();return r}
 
@@ -258,4 +259,4 @@ export function makeChambers(R){const made={},mk={vault,king,liv};let cur='';con
   const api={of,build(n){if(!made[n]){const r=made[n]=mk[n](R);r.g.visible=false;R.addFlames(r.F);R.addLamps(r.lamps.map(([x,y,z,c,p])=>[x+r.ox,y,z+r.oz,c,p]))}return made[n]},ready:n=>!!made[n],
     free(x,z){const n=of(x,z);return!!made[n]&&made[n].free(...L(n,x,z))},floor(x,z){const n=of(x,z);return made[n]?made[n].floor(...L(n,x,z)):0},inside(x,y,z){const n=of(x,z);if(!made[n])return false;const [a,b]=L(n,x,z);return made[n].inside(a,y,b)},
     spawn(n){const r=api.build(n),[x,z,ry]=r.spawn;return[x+r.ox,r.floor(x,z),z+r.oz,ry]},atDoor(x,z){const n=of(x,z);if(!n)return false;const [a,b]=L(n,x,z);return b>-.95&&abs(a)<1.0},
-    tick(t,x,z){cur=of(x,z);for(const n in made){const r=made[n];r.g.visible=n===cur;if(r.g.visible){if(r.tick)r.tick(t);if(r.live)for(const f of r.live)f(t)}}}};return api}
+    tick(t,x,z){cur=of(x,z);for(const n in made){const r=made[n];r.g.visible=n===cur;if(r.g.visible){if(r.tick)r.tick(t);if(r.live)for(const f of r.live)f(t,x-r.ox,z-r.oz)}}}};return api}
