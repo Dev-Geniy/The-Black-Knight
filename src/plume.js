@@ -57,9 +57,9 @@ vec3 plume(out vec3 no){int b=int(aQ.x+.5)*3,g=int(aQ.y+.5);float v=aQ.w,L=aU.y,
  if(a_>.8+.2*sin(v_*90.*vQ.w+s_*60.)*sin(v_*37.*vQ.w+s_*9.)&&v_>.12)discard;`;
  m.onBeforeCompile=s=>{bind(s);s.uniforms.uH=uH;s.uniforms.uHot=RAVU.hot;s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>','vec3 pn_;vec3 pw_=plume(pn_);vec3 objectNormal=pn_;').replace('#include <begin_vertex>','vec3 transformed=pw_;');
   s.fragmentShader='varying vec4 vQ;varying vec3 vK;uniform vec3 uH;uniform float uHot;\n'+s.fragmentShader.replace('#include <map_fragment>',CUT+`float fw_=fwidth(v_*vQ.w*64.),ba_=sin((v_*vQ.w-a_*.05)*400.)*clamp(1.2-fw_*.5,0.,1.),qu_=smoothstep(.09,.03,a_)*(1.-v_*.75);
- vec3 bs_=mix(vec3(.0085,.0095,.017),vec3(.020,.022,.040),h1*.6+.4*v_)*(1.+.28*ba_)*(.45+.55*smoothstep(.0,.22,v_));bs_*=1.-.35*smoothstep(.55,1.,a_);bs_=mix(bs_,vec3(.07,.068,.08),qu_*.8);diffuseColor.rgb=bs_;`)
+ vec3 bs_=mix(vec3(.0085,.0095,.017),vec3(.020,.022,.040),h1*.6+.4*v_)*.55*(1.+.28*ba_)*(.45+.55*smoothstep(.0,.22,v_));bs_*=1.-.35*smoothstep(.55,1.,a_);bs_=mix(bs_,vec3(.07,.068,.08),qu_*.8);diffuseColor.rgb=bs_;`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(.40+.12*ba_+.18*(1.-v_)-.1*qu_,.2,1.);')
-   .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular*=vec3(.34,.42,.78)*(abs(vK.z-8.)<.5?.35:1.);')
+   .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular*=vec3(.15,.20,.46)*(abs(vK.z-8.)<.5?.35:1.);')
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+vec3(0.,ba_*.10,0.)+dFdx(vViewPosition)*0.);')
    .replace('#include <emissivemap_fragment>',`{float nv_=abs(dot(normalize(vViewPosition),normal)),fr_=pow(1.-nv_,1.6);vec3 oil_=mix(mix(vec3(.05,.13,.42),vec3(.24,.08,.46),smoothstep(.15,.6,fr_+.25*h2)),vec3(.03,.30,.27),smoothstep(.55,.95,fr_+.2*h3));diffuseColor.rgb+=oil_*(.04+.13*fr_)*(.35+.65*v_)*(1.-qu_);totalEmissiveRadiance+=uH*(.35+.65*fr_)+vec3(.55,.22,1.15)*(1.5*vK.x*(1.-vK.x)+uHot*step(2.5,vK.z)*step(vK.z,6.5)*(.12*v_+.9*smoothstep(.55,1.,a_)*v_*v_)*(.4+.6*h1));}`)};
  m.customProgramCacheKey=()=>'plume';
