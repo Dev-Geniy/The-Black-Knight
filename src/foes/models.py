@@ -789,81 +789,92 @@ def rootk():
     for i in range(6):p=q(-.38+.06*i);f.path([p,p+A(U_(-.06,.06),-.05,0),p+A(U_(-.08,.08),-U_(.1,.2),0)],[.009,.007,.0015],W,RT[i%4],'e2',layer='hdl',k=.006)
     print(len(f.L),'layers');return f
 def raven():
-    "the fourth of the seven: a king who gave his face to the birds. Wings on his back, a skull with a beak, other kings' gold on his belt"
-    f=Fig(41);o=man(f,tone=0x3c3a44,dark=0x201e28,w=.9,b=.86,arm=.8,leg=.72,gaunt=1.25,sh=1.04,hands=1.6,feet=0,claws=.12,al=1.36,spread=.6,nohead=1);J=f.J;hd=J['head'];r=R0(41);U_=lambda a,b:r.uniform(a,b)
-    F=(0x15151f,0x1d1e2e,0x0f0f17,0x272a44);BC=0xb4aa94;VI=0xb070ff;T=.0075
-    # one feather: a flat blade with a quill; r is half of its width
-    def fe(p,d,L,w,b,lay,c=None,nrm=None,**q):
-        d=np.asarray(d,float);d=d/np.linalg.norm(d);p=np.asarray(p,float);n=A(0,0,1) if nrm is None else np.asarray(nrm,float);x=np.cross(d,n);x/=np.linalg.norm(x)+1e-9;z=np.cross(x,d);R=np.stack([x,d,z],1);c=F[int(U_(0,3.99))] if c is None else c
-        f.add(0,p,R,(L*.62,w*.72,w,1,T/w),FEATHER,c,b,layer=lay,k=.004,**q);f.add(0,p+d*L*.6,R,(L*.4,w,w*.16,1,T/w),FEATHER,c,b,layer=lay,k=.004,**q);f.cap(p+z*.004,p+d*L*.8+z*.004,.0062,.003,HORN,0x3a3a48,b,layer=lay,k=.003,**q)
-    # wings
+    "the third of the seven: a king whom his birds have grown over. A raven's head under an iron crown, a barrel of a breast, drumsticks and long scaled shanks. The long feathers (wings, mantle, ruff, crest, tail) are not here: they are laid one by one in src/plume.js"
+    f=Fig(41);o=man(f,tone=0x17161e,dark=0x0d0c12,w=.94,b=1.05,arm=.8,leg=.6,gaunt=.0,sh=1.08,hands=1.5,feet=0,claws=.13,al=1.24,spread=.62,nohead=1,abs=0);J=f.J;hd=J['head'];r=R0(41);U_=lambda a,b:r.uniform(a,b)
+    F=(0x1b1e30,0x242840,0x151620,0x2c314e);SH=0x2b2830;HN=0x16151b;VI=0xb070ff;BC=0xb9ad92;GO=0xd8a83a
+    # one small feather of the coat: a drop that lies on the body, its tip a little raised
+    def co(p,d,L,w,b,lay,nrm,c=None,lift=.16,**q):
+        d=np.asarray(d,float);n=np.asarray(nrm,float);n=n/np.linalg.norm(n);d=d-n*(d@n);d/=np.linalg.norm(d)+1e-9;d=d+n*lift;d/=np.linalg.norm(d);x=np.cross(d,n);x/=np.linalg.norm(x)+1e-9;z=np.cross(x,d);R=np.stack([x,d,z],1);c=F[int(U_(0,3.99))] if c is None else c
+        f.add(0,np.asarray(p,float),R,(L*.55,w*.8,w,1,.26),FEATHER,c,b,layer=lay,k=.005,**q);f.add(0,np.asarray(p,float)+d*L*.53,R,(L*.47,w,w*.1,1,.26),FEATHER,c,b,layer=lay,k=.005,**q);f.cap(np.asarray(p,float)+z*w*.2,np.asarray(p,float)+d*L*.85+z*w*.2,.0032,.0016,HORN,0x2a2a38,b,layer=lay,k=.003,**q)
+    # the trunk of a bird: a deep keel of a breast, a waist, a heavy rump
+    B=dict(layer='body');f.ell((0,1.29,.045),(.185,.2,.165),FEATHER,0x12131d,'chest',R=rot(.25),k=.06,**B);f.ell((0,1.1,.03),(.142,.16,.13),FEATHER,0x12131d,'spine',k=.06,b1='chest',ya=1.08,yb=1.22,**B);f.ell((0,.95,-.02),(.15,.13,.15),FEATHER,0x12131d,'pelvis',k=.06,**B)
+    f.cap((0,1.4,.0),(0,1.56,.015),.115,.085,FEATHER,0x12131d,'neck',k=.06,**B)
+    # the coat, row over row from the rump to the throat
+    for j in range(13):
+        y=.9+.046*j;u=(y-.9)/.55;rx=.158+.035*math.sin(u*2.6);rz=.13+.075*math.sin(cl_(u*1.15-.05)*2.7);zc=-.01+.055*math.sin(cl_(u)*2.4);n=20
+        for i in range(n):
+            a_=(i+.5*(j%2))/n*6.283;q=A(math.sin(a_),0,math.cos(a_));p=A(q[0]*rx,y+.035,zc+q[2]*rz);b='pelvis' if y<1.02 else 'spine' if y<1.2 else 'chest'
+            co(p,A(q[0]*.12,-1,q[2]*.1),.115,.03,b,'co%d'%(j%3),A(q[0]/rx,.15,q[2]/rz))
+    for j in range(5):# shoulders and neck: the ruff of long narrow hackles comes on top of these
+        for i in range(18):a_=(i+.5*(j%2))/18*6.283;q=A(math.sin(a_),0,math.cos(a_));R_=.16-.017*j;co(A(q[0]*R_*1.05,1.43+.032*j,.005+q[2]*R_),A(q[0]*.4,-1,q[2]*.4),.12,.024,'chest' if j<2 else 'neck','nk%d'%(j%3),A(q[0],.5,q[2]))
     for n,s in(('L',-1),('R',1)):
-        a,b=('e0','e1') if s<0 else('e2','e3');i0=18 if s<0 else 20;f.par[i0]=2;f.par[i0+1]=i0;S0=A(s*.075,1.41,-.1);S1=S0+A(s*.46,.2,-.05);S2=S1+A(s*.48,.06,.02);S3=S2+A(s*.2,-.02,.01);J[a]=S0;J[b]=S1
-        f.cap(S0,S1,.047,.032,SKIN,0x2c2a34,a,layer='wa'+n,k=.02);f.cap(S1,S2,.033,.024,SKIN,0x2c2a34,b,layer='wa'+n,k=.02);f.cap(S2,S3,.024,.012,SKIN,0x2c2a34,b,layer='wa'+n,k=.02);f.ell(S1,(.042,.042,.036),BONE,BC,b,layer='wa'+n,k=.01)
-        for i in range(3):f.path([S2+A(s*(.02+.03*i),.01,.01),S2+A(s*(.03+.05*i),.09,.03),S2+A(s*(.06+.06*i),.15,.07)],[.012,.009,.0015],HORN,0x15131a,b,layer='claw',k=.004)
-        # flight feathers: nine long ones at the hand, then a row down the arm, two rows of coverts over them
-        for i in range(10):t=i/9;ang=-.02-1.25*t;p=S3*(1-t)+S2*t if t<1 else S2;fe(p+A(0,0,-.006*i),A(s*math.cos(ang),math.sin(ang),0),.86-.16*abs(t-.25),.044,b,'p%d'%(i%3)+n)
-        for i in range(9):t=i/8;p=S2+(S1-S2)*t;fe(p+A(0,0,-.012-.003*(i%2)),A(s*(.3-.26*t),-1,0),.72-.05*t,.05,b,'s%d'%(i%3)+n)
-        for i in range(9):t=(i+.3)/9;p=S1+(S0-S1)*t;fe(p+A(0,0,-.012-.003*(i%2)),A(s*(.02-.12*t),-1,-.02),.7+.06*t,.054,a,'s%d'%(i%3)+n)
-        for i in range(17):t=i/16;p=S3+(S1-S3)*t;fe(p+A(0,.0,.016),A(s*(.62-.6*t),-1+.45*(1-t),0),.33,.036,b,'c%d'%(i%2)+n)
-        for i in range(12):t=(i+.3)/12;p=S1+(S0-S1)*t;fe(p+A(0,.0,.016),A(s*(.05-.1*t),-1,0),.35,.038,a,'c%d'%(i%2)+n)
-        for i in range(22):t=i/21;q=S3+(S1-S3)*(t*2) if t<.5 else S1+(S0-S1)*(t*2-1);fe(q+A(0,.02,.03),A(s*.25,-1,.05),.16,.028,b if t<.5 else a,'d%d'%(i%2)+n)
-        # an arm of bone plates and rags of feathers
-        U,E,H=J['ua'+n],J['fa'+n],J['ha'+n];D=f.D['ua'+n]
-        for j in range(4):
-            for i in range(9):ph=(i/8-.5)*3.0;c0=U+A(s*(.015+.02*j),.05-.03*j,0);d=A(s*(.5+.1*j)*math.cos(ph*.55),-.55-.12*j,math.sin(ph)*.8);fe(c0+A(s*.03*math.cos(ph),.0,.055*math.sin(ph)),d,.2+.035*j,.027,'ua'+n,'m%d'%(j%4)+n,nrm=A(s*math.cos(ph)*.7,.7,math.sin(ph)))
-        for i in range(8):t=.12*i;p=E+(H-E)*t+A(s*.02,0,-.012);fe(p,A(s*.35,-1,-.45),.24-.012*i,.026,'fa'+n,'f%d'%(i%2)+n,nrm=A(s*.4,0,1))
-        f.plate(E+(H-E)*.5,axis(H-E),.09,.044,.034,IRON,0x3a3a46,'fa'+n,ang=4.2,layer='br')
-        # legs of a bird
-        k_=J['sh'+n];an=J['ft'+n]
-        for i in range(7):p=k_+(an-k_)*(.18+.12*i)+A(0,0,.03-.012*i/7);f.ell(p,(.032,.022,.022),SCALE,0x4a4650,'sh'+n,layer='body',k=.008)
-        for x,z,l in((-.05,.15,1),(.0,.19,1),(.055,.15,1),(.0,-.12,.8)):
-            p0=an+A(0,-.03,0);p1=an+A(x*.6,-.045,z*.5);p2=an+A(x*1.3,-.066,z);f.path([p0,p1,p2],[.026,.022,.015],SCALE,0x4a4650,'ft'+n,layer='body',k=.012);dz=np.sign(z);f.path([p2,p2+A(x*.3,.012,dz*.05),p2+A(x*.5,-.02,dz*.1)],[.014,.01,.0015],HORN,0x121016,'ft'+n,layer='claw',k=.004)
-        for i in range(12):a_=i/12*6.283;t=.1+.05*(i%3);p=J['th'+n]+(k_-J['th'+n])*t+A(math.sin(a_)*.055,0,math.cos(a_)*.06);fe(p,A(math.sin(a_)*.25,-1,math.cos(a_)*.25),.3,.03,'th'+n,'lg%d'%(i%2),nrm=A(math.sin(a_),.2,math.cos(a_)))
-    # ruff round the neck, feathers down the breast and back, a tail to the ground
-    for j in range(3):
-        for i in range(20):a_=(i+.5*(j%2))/20*6.283;q=A(math.sin(a_),0,math.cos(a_));fe(A(0,1.53-.035*j,-.02)+q*A(.06+.03*j,0,.055+.024*j),q*(.7-.05*j)+A(0,.75-.62*j,0),.2+.035*j,.033,'chest' if j else 'neck','ru%d'%j,nrm=A(-q[0]*.3,1,-q[2]*.3) if j<2 else q+A(0,.4,0))
-    for j in range(4):
-        for i in range(9):a_=(i-4+.5*(j%2))*.27;q=A(math.sin(a_),0,math.cos(a_)*.8);abs(i-4)>(1 if j<3 else 0) and fe(A(0,1.4-.075*j,-.005)+q*A(.145,0,.115),A(q[0]*.2,-1,q[2]*.12),.17,.028,'chest' if j<2 else 'spine','bf%d'%(j%2),nrm=q)
-        for i in range(8):a_=3.14+(i-3.5)*.26;q=A(math.sin(a_),0,math.cos(a_)*.8);fe(A(0,1.4-.08*j,-.01)+q*A(.15,0,.13),A(q[0]*.15,-1,q[2]*.15),.2,.034,'chest' if j<2 else 'spine','bk%d'%(j%2),nrm=q)
-    for j in range(3):
-        for i in range(18):a_=(i+.5*(j%2))/18*6.283;q=A(math.sin(a_),0,math.cos(a_)*.85);fr=max(0,math.cos(a_));L=(.62 if j<2 else .4)*(1-.35*fr)+U_(-.05,.05);fe(A(0,1.0-.03*j,0)+q*A(.135+.014*j,0,.125+.014*j),A(q[0]*.34,-1,q[2]*.34),L,.04,'pelvis','sk%d'%j,nrm=q)
-    for i in range(7):fe(A((i-3)*.028,.98,-.12),A((i-3)*.09,-.85,-.55),.95-.05*abs(i-3),.045,'pelvis','tl%d'%(i%2),nrm=A(0,.5,-1))
-    # an iron collar bone, a heart of cold light under the ribs
-    f.cut('ell',(0,1.27,.115),(.042,.082,.06),layer='body',k=.02);f.ell((0,1.27,.05),(.04,.06,.034),GLOW,VI,'chest',layer='heart',k=0)
-    for s in(-1,1):
-        for i in range(5):y=1.335-.034*i;f.path([A(s*.088,y+.014,.08),A(s*.045,y+.006,.12),A(s*.006,y-.008,.121)],[.0095,.0085,.0045],BONE,BC,'chest',layer='ribs',k=.006)
-    # the gold he stole: rings and small crowns on a chain
-    ring(f,(0,1.02,0),.142,.128,.012,LEATHER,0x1c1612,'pelvis',n=22,layer='belt')
+        # what the wing is hung on; the hand of the wing ends in a claw
+        a,b=('e0','e1') if s<0 else('e2','e3');i0=18 if s<0 else 20;f.par[i0]=2;f.par[i0+1]=i0;S0=A(s*.085,1.42,-.1);S1=S0+A(s*.46,.2,-.05);S2=S1+A(s*.48,.06,.02);S3=S2+A(s*.2,-.02,.01);J[a]=S0;J[b]=S1
+        f.cap(S0,S1,.052,.036,FEATHER,0x12131d,a,layer='wa'+n,k=.02);f.cap(S1,S2,.036,.027,FEATHER,0x12131d,b,layer='wa'+n,k=.02);f.cap(S2,S3,.027,.012,FEATHER,0x12131d,b,layer='wa'+n,k=.02);f.ell(S1,(.042,.042,.038),SCALE,SH,b,layer='wa'+n,k=.01)
+        for i in range(3):f.path([S2+A(s*(.02+.03*i),.01,.01),S2+A(s*(.03+.05*i),.08,.035),S2+A(s*(.075+.06*i),.12,.085)],[.0125,.0095,.0015],HORN,HN,b,layer='claw',k=.004)
+        for g in range(2):
+            for i in range(15):t=i/14;p=S0+(S1-S0)*t;co(p+A(0,.02-.018*g,.028+.008*g),A(s*.3,-1,.1),.1,.022,a,'wc%d'%(i%2)+n,A(0,.35,1));co(p+A(0,.02-.018*g,-.03),A(s*.3,-1,-.1),.1,.022,a,'wc%d'%(i%2)+n,A(0,.35,-1))
+            for i in range(20):t=i/19;p=S1+(S3-S1)*t;co(p+A(0,.016-.016*g,.02+.006*g),A(s*.45,-1,.1),.09,.02,b,'wc%d'%(i%2)+n,A(0,.35,1));co(p+A(0,.016-.016*g,-.022),A(s*.45,-1,-.1),.09,.02,b,'wc%d'%(i%2)+n,A(0,.35,-1))
+        # the arm: feathers down to the elbow, below it a scaled shank with a bracer of a dead king
+        U,E,H=J['ua'+n],J['fa'+n],J['ha'+n];D=f.D['ua'+n];sd=A(0,0,1);ot=np.cross(sd,D)*-1
+        for j in range(8):
+            for i in range(9):ph=(i+.5*(j%2))/9*6.283;q=ot*math.cos(ph)+sd*math.sin(ph);rr=.066-.0035*j;co(U+D*(.0+.04*j)+q*rr,D+q*.1,.105,.024,'ua'+n if j<7 else 'fa'+n,'am%d'%(j%3)+n,q)
+        for i in range(9):t=.1+.1*i;p=E+(H-E)*t+sd*.018;f.ell(p,(.03-.0012*i,.019,.022),SCALE,SH,'fa'+n,R=axis(H-E),layer='body',k=.006)
+        f.plate(E+(H-E)*.52,axis(H-E),.1,.047,.036,STEEL,0x34343f,'fa'+n,ang=4.4,layer='br');f.tor(E+(H-E)*.34,.049,.006,GOLD,GO,'fa'+n,R=axis(H-E),layer='br2',k=.002);f.tor(E+(H-E)*.7,.04,.0055,GOLD,GO,'fa'+n,R=axis(H-E),layer='br2',k=.002)
+        # the leg: a drumstick in feathers, then a long bare shank with plates in front, and a foot that can carry off a man
+        T_,k_,an=J['th'+n],J['sh'+n],J['ft'+n];f.ell(T_+(k_-T_)*.36+A(s*.01,0,.0),(.088,.2,.098),FEATHER,0x12131d,'th'+n,k=.05,**B)
+        for j in range(8):
+            for i in range(11):
+                a_=(i+.5*(j%2))/11*6.283;q=A(math.sin(a_),0,math.cos(a_));t=.04+.105*j;rr=(.098-.0082*max(0,j-2)*1.05);co(T_+(k_-T_)*t+q*A(rr,0,rr*1.08),A(q[0]*.1,-1,q[2]*.1),.12-.004*j,.028-.0012*j,'th'+n,'dr%d'%(j%3)+n,q)
+        f.ell(k_+A(0,-.01,0),(.04,.046,.042),SCALE,SH,'sh'+n,layer='body',k=.02);f.cap(k_,an,.031,.027,SCALE,SH,'sh'+n,layer='body',k=.02)
+        for i in range(12):p=k_+(an-k_)*(.1+.072*i)+A(0,0,.017);f.ell(p,(.028,.019,.02),SCALE,0x35313a,'sh'+n,layer='body',k=.005)
+        f.path([k_+A(0,-.22,-.02),k_+A(0,-.24,-.075),k_+A(0,-.205,-.12)],[.013,.01,.0015],HORN,HN,'sh'+n,layer='claw',k=.004)# a spur
+        f.ell(an+A(0,-.02,.0),(.038,.034,.045),SCALE,SH,'ft'+n,layer='body',k=.02)
+        for x,z,l in((-.085,.165,1),(.006,.225,1),(.095,.16,1),(.0,-.15,.85)):
+            p0=an+A(x*.12,-.03,z*.1);p1=an+A(x*.6,-.032,z*.52);p2=an+A(x*1.12,-.062,z*1.0);dz=1 if z>0 else -1;f.path([p0,p1,p2],[.03,.024,.0185],SCALE,SH,'ft'+n,layer='body',k=.012)
+            for i in range(5):t=.2+.17*i;p=(p0+(p1-p0)*t*2 if t<.5 else p1+(p2-p1)*(t*2-1))+A(0,.012,0);f.ell(p,(.019,.011,.013),SCALE,0x35313a,'ft'+n,layer='body',k=.004)
+            v=(p2-p1)/np.linalg.norm(p2-p1);f.path([p2-v*.01,p2+v*.045+A(0,.02,0),p2+v*.085+A(0,.002,0),p2+v*.105+A(0,-.03,0)],[.0165,.014,.0085,.0012],HORN,0x0e0d12,'ft'+n,layer='claw',k=.005)
+    # the stone of the third king on a chain of small crowns
+    f.path([A(math.sin(a_)*.232,1.455-.12*math.cos(a_*.5)**6,.02+math.cos(a_)*.247) for a_ in np.linspace(-1.9,1.9,25)],[.0105]*25,GOLD,GO,'chest',layer='gold',k=.003)
+    pz=.292;f.tor((0,1.285,pz-.018),.046,.0105,GOLD,GO,'chest',R=rot(1.35,0,0),layer='gold',k=.003);f.ell((0,1.285,pz-.018),(.034,.042,.022),GLOW,VI,'chest',layer='heart',k=0)
+    for k in range(9):q_=k/9*6.283;d=A(math.sin(q_),math.cos(q_),0);f.cap(A(0,1.285,pz-.018)+d*.046,A(0,1.285,pz-.022)+d*(.082 if k%3==0 else .066),.007,.002,GOLD,GO,'chest',layer='gold',k=.003)
+    ring(f,(0,1.0,-.005),.178,.168,.013,LEATHER,0x1c1612,'pelvis',n=24,layer='belt')
     for i in range(7):
-        a_=(i-3)*.46;p=A(math.sin(a_)*.158,.985-.016*math.cos(a_*2),math.cos(a_)*.145);R=rot(.25,a_,U_(-.25,.25))
+        a_=(i-3)*.42;p=A(math.sin(a_)*.198,.975-.016*math.cos(a_*2),-.005+math.cos(a_)*.186);R=rot(.25,a_,U_(-.25,.25))
         if i%2:
-            c0=p+A(0,-.06,.02);pts=[c0+R@A(math.sin(k/10*6.283)*.046,0,math.cos(k/10*6.283)*.046) for k in range(11)];f.path(pts,[.0075]*11,GOLD,0xd8a83a,'pelvis',layer='gold',k=.003)
-            for k in range(7):q=k/7*6.283;v=R@A(math.sin(q)*.046,0,math.cos(q)*.046);f.cap(c0+v,c0+v*1.15+R@A(0,.036,0),.0065,.002,GOLD,0xd8a83a,'pelvis',layer='gold',k=.003)
-        else:f.tor(p+A(0,-.05,.008),.026,.0068,GOLD,0xc89830,'pelvis',R=R@rot(1.57,0,0),layer='gold',k=.003)
+            c0=p+A(0,-.06,.02);f.path([c0+R@A(math.sin(k/10*6.283)*.046,0,math.cos(k/10*6.283)*.046) for k in range(11)],[.0078]*11,GOLD,GO,'pelvis',layer='gold',k=.003)
+            for k in range(7):q_=k/7*6.283;v=R@A(math.sin(q_)*.046,0,math.cos(q_)*.046);f.cap(c0+v,c0+v*1.15+R@A(0,.036,0),.0068,.002,GOLD,GO,'pelvis',layer='gold',k=.003)
+        else:f.tor(p+A(0,-.05,.008),.027,.007,GOLD,0xc89830,'pelvis',R=R@rot(1.57,0,0),layer='gold',k=.003)
         f.cap(p,p+A(0,-.03,.005),.0055,.0055,IRON,0x5a5a60,'pelvis',layer='gold',k=.003)
-    # the head: a bird's skull the size of a helm
-    P=lambda x,y,z:hd+A(x,y+.085,z+.0);SK='sk';B_=dict(layer=SK,k=.02)
-    f.ell(P(0,.035,-.03),(.078,.078,.1),BONE,BC,'head',**B_);f.ell(P(0,.0,.04),(.056,.055,.07),BONE,BC,'head',**B_)
-    q=lambda t:P(0,.018-.004*t-.105*t*t*t,.07+.33*t);n=9
-    for i in range(n):a_,b_=i/n,(i+1)/n;f.cap(q(a_),q(b_),.046*(1-a_)**.62+.004,.046*(1-b_)**.62+.002,HORN if i>1 else BONE,0x2a2630 if i>1 else 0x8a8274,'head',sx=.72,layer=SK,k=.012)
-    f.cap(P(0,.066,.02),q(.4)+A(0,.03,0),.013,.006,BONE,BC,'head',layer=SK,k=.016)
-    q=lambda t:P(0,-.034-.014*t-.045*t*t,.05+.27*t)
-    for i in range(7):a_,b_=i/7,(i+1)/7;f.cap(q(a_),q(b_),.03*(1-a_)**.6+.004,.03*(1-b_)**.6+.002,HORN if i else BONE,0x2a2630 if i else 0x8a8274,'jaw',sx=.8,layer='jw',k=.01)
+    # the head of a raven, a fifth larger than a man's
+    P=lambda x,y,z:hd+A(x*1.2,y*1.2+.085,z*1.2);SK='sk';B_=dict(layer=SK,k=.025)
+    f.ell(P(0,.025,-.025),(.095,.094,.125),FEATHER,0x12131d,'head',**B_);f.ell(P(0,.008,.045),(.074,.074,.09),FEATHER,0x12131d,'head',**B_);f.cap(P(0,-.01,-.06),A(0,1.52,-.0),.085,.1,FEATHER,0x12131d,'neck',layer='body',k=.05)
+    # the bill: heavy, arched, hooked; the gape runs back under the eye
+    q=lambda t:P(0,.026+.010*math.sin(t*2.2)-.108*t**3.2,.072+.30*t);m=12
+    for i in range(m):a_,b_=i/m,(i+1)/m;w=lambda t:.054*(1-t)**.5*(1-.12*t)+.003;f.cap(q(a_),q(b_),w(a_),w(b_),HORN,0x121117,'head',sx=.64,layer='bill',k=.012)
+    f.cap(P(0,.07,.07),q(.62)+A(0,.026,0),.012,.005,HORN,0x1b1a21,'head',layer='bill',k=.014)
+    ql=lambda t:P(0,-.03-.012*t-.03*t*t,.05+.255*t);m=9
+    for i in range(m):a_,b_=i/m,(i+1)/m;w=lambda t:.036*(1-t)**.55+.003;f.cap(ql(a_),ql(b_),w(a_),w(b_),HORN,0x121117,'jaw',sx=.72,layer='jw',k=.01)
+    f.path([P(0,-.012,.05),P(0,-.017,.15),P(0,-.026,.235)],[.017,.014,.004],FLESH,0x5a1418,'jaw',sx=1.2,sz=.6,layer='tng',k=.004)
     for s in(-1,1):
-        f.path([P(s*.05,-.015,-.03),P(s*.045,-.036,.03),P(s*.02,-.04,.07)],[.014,.013,.012],BONE,BC,'jaw',layer='jw',k=.01)
-        f.cut('ell',P(s*.054,.026,.03),(.026,.029,.032),layer=SK,k=.009);f.spot(P(s*.05,.026,.03),.04,0x050308,.95,.9,.1);f.ell(P(s*.04,.026,.03),(.0165,.0165,.0165),GLOW,VI,'head',layer='eye',k=0)
-        f.path([P(s*.038,.066,.078),P(s*.07,.064,.035),P(s*.078,.05,-.02)],[.01,.0135,.008],BONE,BC,'head',layer=SK,k=.012)
-        f.cut('ell',P(s*.03,.024,.125),(.008,.008,.022),layer=SK,k=.005);f.spot(P(s*.03,.022,.125),.018,0x050308,.9,.9,.1)
-        f.cut('ell',P(s*.074,-.004,-.05),(.016,.02,.028),layer=SK,k=.01)
-    f.cap(P(0,.01,-.06),A(0,1.5,-.04),.05,.055,SKIN,0x24222c,'neck',layer='body',k=.03)
-    for i in range(9):t=i/8;f.path([P(U_(-.05,.05),.06+.02*t,.0-.08*t),P(U_(-.05,.05),.07,.02-.1*t)],[.0035,.002],SKIN,0x0c0a10,'head',layer='heart',k=.002)
-    # the crown: black iron, tall and broken, with quills standing out of it
-    ring(f,P(0,.083,-.03),.074,.086,.013,IRON,0x26262e,'head',n=20,layer='crn',tilt=.1)
-    for i in range(13):
-        a_=i/13*6.283;d=A(math.sin(a_),0,math.cos(a_));p=P(0,.085,-.03)+d*A(.074,0,.086);h=(.13,.2,.1)[i%3]*(1.25 if d[2]>.8 else 1)*(1 if i!=4 else .4);f.path([p,p+A(0,h*.5,0)+d*.022,p+A(0,h,0)+d*.03],[.0125,.0095,.0018],IRON,0x2a2a34,'head',layer='crn',k=.006,sz=.7)
-    for i in range(9):a_=2.05+i/8*2.18;d=A(math.sin(a_),0,math.cos(a_));fe(P(0,.06,-.05)+d*A(.06,0,.06),d*.75+A(0,.72+.25*math.cos((i-4)*.6),0),.34+.12*(i%2),.034,'head','qu%d'%(i%2),nrm=-d+A(0,.8,0))
-    f.ell(P(0,.11,.058),(.012,.026,.009),GLOW,VI,'head',layer='shard',k=0);return f
+        f.path([P(s*.058,-.02,-.02),P(s*.05,-.026,.04),P(s*.03,-.026,.1)],[.016,.015,.012],SKIN,0x141218,'jaw',layer='jw',k=.012)
+        # the eye: a deep socket, a bright ring, a slit of dark in it that lives, a heavy angry brow
+        f.cut('ell',P(s*.068,.032,.052),(.026,.027,.028),layer=SK,k=.012);f.tor(P(s*.0655,.032,.052),.0225,.0055,SCALE,0x3a363e,'head',R=axis(A(s*.92,.05,.42)),layer='lid',k=.003);f.ell(P(s*.056,.032,.0475),(.025,.025,.025),GLOW,VI,'head',layer='eye',k=0);f.ell(P(s*.0722,.032,.0545),(.0088,.0128,.0088),BLACK,0x020104,'head',layer='pup',k=0)
+        f.path([P(s*.03,.066,.098),P(s*.066,.067,.066),P(s*.088,.056,.012),P(s*.09,.04,-.04)],[.012,.0165,.014,.006],FEATHER,0x12131d,'head',layer=SK,k=.012)
+        for i in range(6):t=i/5;p=P(s*(.03+.062*t),.074-.012*t,.1-.12*t);co(p,A(s*.35*t,.1,-1),.085,.016,'head','bw%d'%(i%2),A(s*.6*t,1,.1),lift=.25)
+        f.cut('ell',P(s*.032,.034,.135),(.007,.008,.02),layer='bill',k=.004)
+        for i in range(9):y_=(i-4)*.011;f.path([P(s*.036,.034+y_*.9,.082),P(s*.038,.036+y_,.13),P(s*.027,.036+y_*.7,.185+.01*(i%2))],[.0052,.004,.0009],HAIR,0x0a0a10,'head',layer='bris',k=.002)# bristles over the nostrils
+        for j in range(5):
+            for i in range(7):a_=.35+i*.36;q_=A(s*math.sin(a_),math.cos(a_),0);z_=.03-.036*j;p=P(0,.02,z_)+q_*A(.098 if j else .088,.1 if j else .09,0);co(p,A(q_[0]*.1,q_[1]*.1-.15,-1),.085,.02,'head' if j<4 else 'neck','hc%d'%(j%3),q_)
+    for j in range(4):# the beard of the throat: long pointed feathers, a raven bristles them when it is angry
+        for i in range(9):a_=(i-4)*.3;q_=A(math.sin(a_),0,math.cos(a_));co(P(0,-.05-.032*j,.045-.012*j)+q_*A(.062+.012*j,0,.05+.012*j),q_*.45+A(0,-1,0),.13+.012*j,.0155,'neck' if j else 'head','be%d'%(j%3),q_+A(0,.25,0),lift=.3)
+    # the crown: black iron, seven tall points, each held by a bird's claw of gold; one is broken
+    ring(f,P(0,.092,-.032),.088,.102,.0145,STEEL,0x34343f,'head',n=24,layer='crn',tilt=.14);ring(f,P(0,.081,-.032),.09,.104,.0065,GOLD,GO,'head',n=24,layer='crg',tilt=.14)
+    for i in range(12):
+        a_=i/12*6.283;d=A(math.sin(a_),0,math.cos(a_));p=P(0,.092,-.032)+d*A(.088,0,.102)+A(0,d[2]*-.012,0);h=(.2,.105)[i%2]*(1.22 if d[2]>.8 else 1)*(1 if i!=4 else .4);f.path([p,p+A(0,h*.45,0)+d*.03,p+A(0,h*.8,0)+d*.03,p+A(0,h,0)+d*.018],[.0145,.0115,.007,.0015],STEEL,0x3a3a46,'head',layer='crn',k=.006,sz=.65)
+        if i%2==0:f.tor(p+A(0,h*.3,0)+d*.018,.0135,.0035,GOLD,GO,'head',layer='crg',k=.002)
+    f.ell(P(0,.112,.076),(.014,.028,.01),GLOW,VI,'head',layer='shard',k=0);return f
+cl_=lambda x:max(0,min(1,x))
 sm_=lambda k:(lambda k:k*k*(3-2*k))(max(0,min(1,k)))
 from folk import folk,folkw
 from people import ALLP
