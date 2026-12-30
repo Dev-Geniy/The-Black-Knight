@@ -10,7 +10,7 @@ import {palisade} from './fort.js';
 import {flameG,flameM} from './world.js';
 import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {goal,noGoal} from './goal.js';
-import {foley} from './foley.js';
+import {foley} from './foley.js';import {makeYard} from './yard.js';
 import * as HM from './hammer.js';
 import {TALKS,SAY} from './dawntalk.js';
 import {makeWork,fuse} from './work.js';
@@ -29,6 +29,7 @@ function hayMesh(){const n=520,m=new THREE.InstancedMesh(new THREE.CylinderGeome
 export function makeDawn(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),g=new THREE.Group();scene.add(g);
  const D=S.morn=S.morn&&S.morn.s&&!S.morn.done?S.morn:{s:'wake',did:[],coin:0};
  const loc=(x,z)=>[c[0]+x,c[1]+z],h=hero.position,dist=(p,x,z)=>hypot(p.x-x,p.z-z),door=(i,r=2.2,o=0)=>{const [x,z,a,,d]=HOUSES[i],q=d/2+r;return loc(x+sin(a)*q+cos(a)*o,z+cos(a)*q-sin(a)*o)};
+ const YARD=makeYard(X,{g,H,door,hero});
  let st='',t=0,T=0,prog={},busy=0,ended=false,dn=0,falls=0,eve=0,lamp=0;const lx=V(),v=V(),w=V();
  // the bank of the river: the first water on the way west, and the dry stones before it
  const BA=4.97,bank=(()=>{let r=60;for(;r<150;r+=.5){const [x,z]=loc(sin(BA)*r,cos(BA)*r);if(X.ISL.water(x,z)>H(x,z))break}return(d,o=0)=>loc(sin(BA)*(r+d)+cos(BA)*o,cos(BA)*(r+d)-sin(BA)*o)})();
@@ -181,7 +182,7 @@ export function makeDawn(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
   return null}
  function forged(){prog.on=0;X.after(.7,()=>st==='forge'&&next())}
  // ================= every frame of the game
- function step(dt){if(ended)return;T+=dt;CAST.tick(dt);if(!busy)t+=dt;sun(dt);prog.hd=dt;sheepStep(dt);prog.hx=h.x;prog.hz=h.z;people(dt);WORK.tick(dt,DAY.includes(st),busy);guardStep(dt);if(!busy)livStep(dt);light();if(dn>0){S.dash=0;S.slash=0;h.x=lx.x;h.z=lx.z;h.y=H(h.x,h.z);if((dn-=dt)<=0){dn=0;S.hp=X.maxHp()*.7;for(const z of foes()){const q=z.g.position,d=dist(q,h.x,h.z)||1;if(d<3.4){q.x+=(q.x-h.x)/d*1.2;q.z+=(q.z-h.z)/d*1.2;z.stun=max(z.stun||0,1)}}}}
+ function step(dt){if(ended)return;T+=dt;CAST.tick(dt);YARD.step(dt);if(!busy)t+=dt;sun(dt);prog.hd=dt;sheepStep(dt);prog.hx=h.x;prog.hz=h.z;people(dt);WORK.tick(dt,DAY.includes(st),busy);guardStep(dt);if(!busy)livStep(dt);light();if(dn>0){S.dash=0;S.slash=0;h.x=lx.x;h.z=lx.z;h.y=H(h.x,h.z);if((dn-=dt)<=0){dn=0;S.hp=X.maxHp()*.7;for(const z of foes()){const q=z.g.position,d=dist(q,h.x,h.z)||1;if(d<3.4){q.x+=(q.x-h.x)/d*1.2;q.z+=(q.z-h.z)/d*1.2;z.stun=max(z.stun||0,1)}}}}
   if(busy)return;if(prog.cut>0)prog.cut-=dt;for(const z of foes())z.keep=12;
   if(prog.eye>0){prog.eye-=dt;heed(S,hero,...FP,dt,2.6)}
   if(st==='jarl'&&!prog.said&&dist(h,...(p=>[p.x,p.z])(who('gunnar').g.position))<5.4)jarl();
