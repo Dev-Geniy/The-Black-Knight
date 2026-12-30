@@ -19,7 +19,7 @@ export function withActs(T,X,A,acts){const {S}=X;let on=null;const go=n=>{for(co
  R.draw=d=>{const n=performance.now(),dt=d??(lt?max(0,min(.05,(n-lt)/1000)):.016);lt=n;on?on.draw(S.paused?0:dt):T.draw()};
  R.bound=()=>on?on.film:T.bound();R.fell=()=>on?on.film:T.fell();R.go=go;Object.defineProperty(R,'armed',{get:()=>!!on&&!!on.armed});Object.defineProperty(R,'arsenal',{get:()=>!!on&&!!on.arsenal});Object.defineProperty(R,'on',{get:()=>on});
  R.clear=()=>{if(on){const o=on;on=null;o.clear()}T.clear()};
- R.tick=dt=>{if(!S.isle)return;if(on){goalStep(S,dt,false,on.film);on.tick(dt);return}if(S.tale0>=20&&S.tale0<99){if(X.ready())go(S.tale0);return}T.tick(dt)};return R}
+ R.tick=dt=>{if(!S.isle)return;T.ring.tick(dt);if(on){goalStep(S,dt,false,on.film);on.tick(dt);return}if(S.tale0>=20&&S.tale0<99){if(X.ready())go(S.tale0);return}T.tick(dt)};return R}
 
 // ---- the stage: what both acts need
 export function makeStage(X,A){const {S,hero,scene,cam,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z),v=V(),w=V();let film=null,things=[],later=[],lives=[],calm=[],lamps=null,blk=null;
@@ -149,7 +149,7 @@ export function makeAct5(X,A){const mroar=(v,r,g)=>foley('mothr',v,Math.pow(r/.6
   st.put(palisade(P,flat,{side:-1,h:4.2,seed:9}));const wd=std(0x6a4c30,{map:woodTex,roughness:.95}),plank=new Kit(),x1=c[0]+13;plank.a(B(26.2,.07,.5),0x8a6a48,[c[0],y-.03,z0-1.38]);{const L=8.2,dy=y-flat(x1+8,z0-.8);for(let i=0;i<4;i++)plank.a(B(hypot(L,dy),.07,.36),i%2?0x9a7850:0x84643f,[x1+L/2,y-dy/2-.03,z0-.28-i*.37],[0,0,-atan2(dy,L)]);for(const q of[.1,.45,.75])for(const o of[-.25,-1.4])plank.a(C(.07,.08,y-dy*q-flat(x1+L*q,z0),7),0x6a4c30,[x1+L*q,(y-dy*q+flat(x1+L*q,z0))/2,z0+o])}
   for(let i=0;i<6;i++)plank.a(C(.055,.06,1,6),0x6a4c30,[c[0]-12.5+i*5,y+.45,z0-1.6]);plank.a(C(.04,.04,25.4,6),0x7a5a38,[c[0],y+.92,z0-1.6],[0,0,PI/2]);
   // barrels the children hide behind, a stand for the torch
-  const bx=c[0]-8,bz=c[1]+24.5;for(const [a,b] of[[0,0],[.95,.2],[.4,.85]])plank.a(C(.38,.34,.95,12),0x7a5a3a,[bx+a,flat(bx+a,bz+b)+.47,bz+b]);const tx=c[0]+4.4,tz=c[1]+28.6;plank.a(C(.05,.06,2,7),0x5a4028,[tx,flat(tx,tz)+1,tz]).a(C(.13,.07,.25,8),0x2a2420,[tx,flat(tx,tz)+2.05,tz]);st.put(own(solid(planar(plank.geo(),.7),Object.assign(wd,{vertexColors:true}))));st.fire(tx,flat(tx,tz)+2.12,tz,.8);
+  const bx=c[0]-8.4,bz=c[1]+28.8;for(const [a,b] of[[0,0],[.95,.2],[.4,.85]])plank.a(C(.38,.34,.95,12),0x7a5a3a,[bx+a,flat(bx+a,bz+b)+.47,bz+b]);const tx=c[0]+4.4,tz=c[1]+28.6;plank.a(C(.05,.06,2,7),0x5a4028,[tx,flat(tx,tz)+1,tz]).a(C(.13,.07,.25,8),0x2a2420,[tx,flat(tx,tz)+2.05,tz]);st.put(own(solid(planar(plank.geo(),.7),Object.assign(wd,{vertexColors:true}))));st.fire(tx,flat(tx,tz)+2.12,tz,.8);
   // the walk on the wall and the way down are ground
   ground((x,z)=>{const n=z0-z,u=x-c[0];if(n<.12||n>1.68||u<-13.1||u>21.2)return undefined;return u<13?y:mix(y,flat(x1+8,z0-.8),cl((u-13)/8.2))});
   const ing=man('ingrid',c[0]+2.6,c[1]+28),tor=man('torstein',c[0]+16.5,c[1]+31.5,.97),arn=man('arne',c[0]-6.6,c[1]+27.4,.72),sol=man('solveig',c[0]-5.4,c[1]+27.8,.7);ing.g.rotation.y=tor.g.rotation.y=arn.g.rotation.y=sol.g.rotation.y=PI*.95;
