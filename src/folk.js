@@ -32,7 +32,7 @@ const WALK=['eyvind','signe','ingrid'],SLEEP={w:1,ax:[-1.45,-1.4],az:[-.1,.1],el
 const ITEM={brand:0x6a5a40,eyvind:0x3a5a6a,astrid:0xc8b890,ranveig:0x5a7a3a,signe:0x2a4a6a,geir:0x5a4030,oddny:0x6a2a4a};
 export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
  const by={};PEOPLE.forEach(p=>by[p.id]=p);let list=[],built=null,dawn=null,lastDay=null,nearT=0,said=null;
- const C0=()=>X.isleP('village'),local=(h,a,b)=>{const [x,z,r]=HOUSES[h],q=cos(r),n=sin(r),c=C0();return[c[0]+x+a*q+b*n,c[1]+z-a*n+b*q]},door=(h,f=1.4)=>local(h,0,HOUSES[h][4]/2+f);
+ /* where they live: Solvik, or the quarter by the castle if they went there (town.js) */const C0=()=>X.home&&X.home()||X.isleP('village'),local=(h,a,b)=>{const [x,z,r]=HOUSES[h],q=cos(r),n=sin(r),c=C0();return[c[0]+x+a*q+b*n,c[1]+z-a*n+b*q]},door=(h,f=1.4)=>local(h,0,HOUSES[h][4]/2+f);
  const st=()=>S.folk||(S.folk={gone:[],news:null});
  /* the jarl opened the gate: he does not live among them any more */const gone=id=>id==='gunnar'||st().gone.includes(id)||(st().dead||[]).includes(id),alive=()=>PEOPLE.filter(p=>!gone(p.id));
  // inside a house or a ruin there is no way
