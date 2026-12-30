@@ -66,7 +66,7 @@ export function makeRaid(X){const {S,hero}=X;let r=null,band=[],g=null,sm=[],fl=
   if((b.squad||0)<MEN){const e=30+10*(b.squad||0),k=X.cap();add([c[0]+k[0],c[1]+k[1]],3.2,`Нанять стражника: ${e} душ (${b.squad||0} из ${MEN})`,()=>{if(S.souls<e){X.no(`Нужно ${e} душ, у тебя ${S.souls}`);return}S.souls-=e;const o=base();o.squad=(o.squad||0)+1;X.store(BASE,o);X.sfx('clang',.4,1.1,.1);X.banner(`Стражник на стене. Гарнизон ${power(o)} из ${need()}`);X.save()})}}
  // ---- to the walls: what the garrison did before him and what it cost
  function go(){const q=R(),n=q.n+1,k=min(1,max(0,1-(q.t||0)/(q.T||300))),W=min(30,4+2*q.n)-(q.cut?1:0),done=min(W-2,floor(W*k*.6)),b=base(),d=X.diff(q.n),is={sword:S.sword,wp:{...S.perks},she:S.she||S.herB?1:0,mate:S.mate?1:0};
-  if(g)g.visible=false;q.late=k;keep();band=[];S.raid=0;Object.assign(b.s,{diff:d,wave:max(0,done),lives:max(6,X.DIFF[d].lives+(b.s.giftL||0)+6*(b.slots[16][0]-1)-round(8*k)),sword:max(b.s.sword||0,is.sword),she:is.she,mate:is.mate,gold:(b.s.gold||0)+60*max(0,done)});const p=b.s.perks=b.s.perks||{};for(const i in is.wp)p[i]=max(p[i]||0,is.wp[i]);
+  if(g)g.visible=false;q.late=k;keep();band=[];S.raid=0;Object.assign(b.s,{diff:d,wave:max(0,done),lives:max(6,X.DIFF[d].lives+(b.s.giftL||0)+6*(b.slots[16][0]-1)-round(8*k)),sword:max(b.s.sword||0,is.sword),she:is.she,mate:is.mate,sis:S.sis||null,gold:(b.s.gold||0)+60*max(0,done)});const p=b.s.perks=b.s.perks||{};for(const i in is.wp)p[i]=max(p[i]||0,is.wp[i]);
   X.fight({b,n,W,wear:k,done:max(0,done)})}
  // the battle is over; b: the castle as it was saved
  function end(win,n){const q=st0();q.res=win?1:2;if(win)q.n=n;q.on=0;q.kl=[];q.t=0;X.store(KEY,q);r=null}const st0=()=>{r=null;return R()};
