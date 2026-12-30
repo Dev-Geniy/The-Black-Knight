@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import {makeFitting,FD,FX1} from './fitting.js';
 import {finery,wall,coffers,frame,swag,twisted,quilt,chandelier,seat,urn,candelabrum,crown,rose,lathe,portal,GOLD,MARB,DARKM} from './royal.js';
+import {archway} from './archway.js';
 import {Kit,B,C,SP,K,T,O,H,M,mesh,basic,V,planar,weaveN} from './world.js';
 const PI=Math.PI,{sin,cos,abs,hypot,min,max}=Math,L=(pts,n=14)=>new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x,y)),n);
 const Y=4.8,X0=-27.7,X1=-14.5,Z0=-45.5,Z1=-31.4,DZ=-38.2,BX=-25.8;
@@ -25,7 +26,7 @@ export function makeBedroom(R){const {g,twr,kits,flush,archAt,candle,pool,F,put,
   // walls: the one to the tower has the door
   w.wallM.a(B(.8,7,FD-.95-Z0+.8),W,[X0-.4,Y+3.4,(FD-.95+Z0-.8)/2]).a(B(.8,7,Z1+.8-FD-.95),W,[X0-.4,Y+3.4,(FD+.95+Z1+.8)/2]).a(B(.8,3.8,1.9),W,[X0-.4,Y+5.1,FD]).a(B(X1-X0+1.6,7,.8),W,[cx,Y+3.4,Z0-.4]).a(B(X1-X0+1.6,7,.8),W,[cx,Y+3.4,Z1+.4]).a(B(.25,7,DZ-.95-Z0),W,[X1-.02,Y+3.4,(DZ-.95+Z0)/2]).a(B(.25,7,Z1-DZ-.95),W,[X1-.02,Y+3.4,(DZ+.95+Z1)/2]).a(B(.25,3.8,1.9),W,[X1-.02,Y+5.1,DZ]);
   {const s=new THREE.Shape();s.moveTo(-.96,0);s.lineTo(-.85,0);for(let i=0;i<=14;i++)s.lineTo(-cos(i/14*PI)*.85,2.2+sin(i/14*PI)*.85);s.lineTo(.85,0);s.lineTo(.96,0);s.lineTo(.96,3.25);s.lineTo(-.96,3.25);k.marble.a(new THREE.ExtrudeGeometry(s,{depth:.64,bevelEnabled:false}),MARB,[-14.66,Y,DZ],[0,H,0]).a(new THREE.ExtrudeGeometry(s,{depth:.84,bevelEnabled:false}),MARB,[X0-.82,Y,FD],[0,H,0]);
-    const t=kits();archAt(t,-13.62,Y,DZ,1.06,2.2,1);t.gold.a(O(.10),gd,[-13.45,Y+3.62,DZ],[0,0,0],[.6,1.5,1]);flush(t,twr)}
+    const t=kits();archway(t,{x:-13.7,y:Y,z:DZ,ry:1,a:.93,s:2.2,r:.88,W:1.0,H:3.3,d:[-.785,-.015],f:[[0,1,.14]]});t.gold.a(O(.10),gd,[-13.45,Y+3.62,DZ],[0,0,0],[.6,1.5,1]);flush(t,twr)}
   // green silk between marble pilasters, a cornice with dentils
   const D=1.28,wl=o=>wall(Q,w.gold,'green',o);
   wl({at:X0,ry:H,a:Z0,b:FD-D,pil:[-44.62,-41.18,-35.48],no:[-42.9,-38.2]});wl({at:X0,ry:H,a:FD-D,b:FD+D,over:3.42});wl({at:X0,ry:H,a:FD+D,b:Z1});
