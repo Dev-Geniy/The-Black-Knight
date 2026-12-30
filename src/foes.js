@@ -98,6 +98,7 @@ const LIVE=new Set(['folk','folkw']);
 // the named people: a man, a woman, a child and an old one do not walk alike
 for(const [l,g] of[['eirik ulf eyvind kari brand hakon gunnar bjorn geir sven orm','folk'],['asne ingrid signe astrid ranveig oddny','folkw'],['liv solveig arne',{st:.8,cr:0,ln:.07,arm:.5,lift:.13,roll:.05,up:.03}],['torstein velgar',{st:.66,cr:.035,ln:.14,arm:.2,lift:.05,roll:.06,up:-.12}],['tora',{st:.52,cr:.03,ln:.13,arm:.14,lift:.045,roll:.06,up:-.1}]])for(const n of l.split(' ')){const k='p_'+n;LIVE.add(k);LOOK[k]={glow:1,env:.55};GAIT[k]=typeof g==='string'?GAIT[g]:g}
 // the hired women of the castle: a warrior's stride, longer and firmer than a village woman's
+const FEM=new Set('asne ingrid signe astrid ranveig oddny liv solveig tora'.split(' ').map(q=>'p_'+q));
 for(const k of['m_axe','m_shield','m_spear']){LIVE.add(k);LOOK[k]={glow:1,env:.5,skin:1};GAIT[k]={st:.98,cr:.03,ln:.07,arm:.32,lift:.1,roll:.045,up:.02}}
 // Randi walks like a dancer: a longer, lighter step, the feet set on one line, the hips swing, the arms move little
 // Sigrun walks heavy and sure: a wide base, the shoulders roll with the step, the weight comes down
@@ -220,6 +221,9 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n;let G=GAIT[n];const p=z.
         else if(b.hzk===2){tilt+=1.05*a;cr+=.14*a;hx+=.55*a;RT.z-=.1*a;b.hzH=[2,0,-.1*a,-.1*a];jaw=max(jaw,.6*a)}
         else if(b.hzk===3){ty-=q*.75*a;tz+=q*.2*a;az[i]+=q*1.3*a;ax[i]+=.7*a;b.hzH=[i,q*.18*a,.04*a,-.16*a];hx-=.25*a}
         else{cr+=.2*a;tz-=q*.42*a;tilt+=.2*a;RT.x+=q*.06*a;b.hzF=[i,a]}}}
+    // the living walk with weight: the hips go over the leg that carries them, the head dips a little after each footfall and keeps the eyes level,
+    // the shoulders turn against the hips. Women roll the hips more, men swing the shoulders more
+    if(LIVE.has(n)&&!(n[0]==='m'&&n[1]==='_')){const fe=FEM.has(n)?1:0,fs=max(0,-cos(2*(ph-1.85)))**4*go;RT.x*=fe?1.4:1.1;RT.y-=.01*fs*(1-run*.6);hx+=(.04*fs+.015*cos(2*ph)*go)*(1-run*.5)-RL*.03*go+.006*sin(t*3.3)*sin(t*.9);tz-=RL*G.roll*(fe?.3:.15)*go;ty-=SW*(fe?.05:.09)*go*(1+run)}
     if(n[0]==='m'&&n[1]==='_'){const fs=max(0,-cos(2*(ph-1.85)))**4*go;RT.x*=1.55;RT.y-=.012*fs*(1-run*.6);hx+=(.05*fs+.02*cos(2*ph)*go)*(1-run*.5)-RL*.04*go+.008*sin(t*3.3)*sin(t*.9);tz-=RL*G.roll*.35*go;ty-=SW*.07*go*(1+run);hx-=.18*run*go;if(cp&&cp.hurt){const w=cp.hurt,q=cp.ws||1,dip=max(0,sin(ph+(q>0?0:PI)))**2*go;RT.y-=.035*w*dip;tz+=q*.1*w*dip+q*.04*w;tilt+=.12*w;hx+=.14*w;cr+=.02*w}const brk=cl(-(b.ln||0)/.14),stt=cl((b.ln||0)/.14);cr+=.07*brk;RT.z-=.05*brk;hx+=.06*brk;RT.y-=.02*stt}
     RT.z+=lung*.55;tilt-=b.sx*.55;tz+=b.sz*.6-b.tw*.35*go;
     E(PEL,tilt*(fly?1:.35),b.tw*.3+SW*.11*go*(run?1.3:1),RL*G.roll*.6*go+tz*.3+b.sd2*-.08*go);E(SPI,tilt*.35+br+tx,ty*.4+b.tw*.4+(b.sy||0)*.4-SW*.08*go,-RL*G.roll*.55*go+tz*.4);E(CHE,tilt*.3-b.sx*.5+tx+.03*cos(2*(ph-1.4))*go,ty*.6+b.tw*.5+(b.sy||0)*.6-SW*.12*go,-RL*G.roll*.35*go+tz*.4);
