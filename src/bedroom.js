@@ -1,6 +1,6 @@
 // ===== the royal chamber: a door in the west wall of the rune tower, right opposite the balcony. A wide bed under a canopy, a hearth with two chairs, a table with a mirror, a wardrobe.
 // Olga (consort.js) rests here; hall.js draws it, lights it and lets the king in
-import * as THREE from 'three';
+import * as THREE from 'three';import {inlay} from './inlay.js';
 import {makeFitting,FD,FX1} from './fitting.js';
 import {finery,wall,coffers,frame,swag,twisted,quilt,chandelier,seat,urn,candelabrum,crown,rose,lathe,portal,GOLD,MARB,DARKM} from './royal.js';
 import {archway} from './archway.js';
@@ -22,7 +22,7 @@ export function cover(l,w,top,drop,puffy=.028){const nx=56,nz=72,g=new THREE.Pla
   const ix=g.index.array;for(let i=0;i<ix.length;i+=3){const a=ix[i];ix[i]=ix[i+1];ix[i+1]=a}g.computeVertexNormals();if(g.attributes.normal.getY((nz/2*(nx+1)+nx/3)|0)<0){for(let i=0;i<ix.length;i+=3){const a=ix[i];ix[i]=ix[i+1];ix[i+1]=a}g.computeVertexNormals()}return g}
 export function pillow(w,h,d){const g=new THREE.SphereGeometry(1,22,14),p=g.attributes.position,f=x=>Math.sign(x)*Math.pow(abs(x),.62);for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),c=1-.10*(1-abs(x))*(1-abs(z));p.setXYZ(i,f(x)*w/2*c,y*h/2*(1-.45*Math.max(abs(x),abs(z))**4),f(z)*d/2*c)}g.computeVertexNormals();return g}
 export function makeBedroom(R){const {g,twr,kits,flush,archAt,candle,pool,F,put,seg,shelf,skyT,beamT,POINT,bk,ed,gd,W}=R,w=kits(),linen=new Kit(),Q=finery(g,Y),k=Q.k,cx=(X0+X1)/2,cz=(Z0+Z1)/2,E=X1-.145,CX=-21.1;w.gold=k.gold;
-  Q.lay(Q.q.wood,X0-.3,-14.0,Z0-.3,Z1+.3,.004,2.2);Q.lay(Q.q.stone,-14.9,-13.86,DZ-.9,DZ+.9,.007,1.6);
+  inlay(Q,'olga',{x0:X0,x1:-14.3,z0:Z0,z1:Z1,w:.5,medals:[[(X0+X1)/2,DZ,2.0]]});Q.lay(Q.q.stone,-14.9,-13.86,DZ-.9,DZ+.9,.007,1.6);
   // walls: the one to the tower has the door
   w.wallM.a(B(.8,7,FD-.95-Z0+.8),W,[X0-.4,Y+3.4,(FD-.95+Z0-.8)/2]).a(B(.8,7,Z1+.8-FD-.95),W,[X0-.4,Y+3.4,(FD+.95+Z1+.8)/2]).a(B(.8,3.8,1.9),W,[X0-.4,Y+5.1,FD]).a(B(X1-X0+1.6,7,.8),W,[cx,Y+3.4,Z0-.4]).a(B(X1-X0+1.6,7,.8),W,[cx,Y+3.4,Z1+.4]).a(B(.25,7,DZ-.95-Z0),W,[X1-.02,Y+3.4,(DZ-.95+Z0)/2]).a(B(.25,7,Z1-DZ-.95),W,[X1-.02,Y+3.4,(DZ+.95+Z1)/2]).a(B(.25,3.8,1.9),W,[X1-.02,Y+5.1,DZ]);
   {const s=new THREE.Shape();s.moveTo(-.96,0);s.lineTo(-.85,0);for(let i=0;i<=14;i++)s.lineTo(-cos(i/14*PI)*.85,2.2+sin(i/14*PI)*.85);s.lineTo(.85,0);s.lineTo(.96,0);s.lineTo(.96,3.25);s.lineTo(-.96,3.25);k.marble.a(new THREE.ExtrudeGeometry(s,{depth:.64,bevelEnabled:false}),MARB,[-14.66,Y,DZ],[0,H,0]).a(new THREE.ExtrudeGeometry(s,{depth:.84,bevelEnabled:false}),MARB,[X0-.82,Y,FD],[0,H,0]);
@@ -37,8 +37,6 @@ export function makeBedroom(R){const {g,twr,kits,flush,archAt,candle,pool,F,put,
   // the ceiling: deep boxes with golden roses, in the middle the painted sky
   const xs=[X0,-25.7,-23.8,-22,-20.2,-18.4,-16.5,X1],zs=[Z0,-43.2,-40.9,-39.1,-37.3,-35.5,-33.4,Z1];coffers(Q,w.gold,{x0:X0-.2,x1:X1+.1,z0:Z0-.2,z1:Z1+.2,y:Y+6.02,xs,zs,hole:[-23.8,-18.4,-40.9,-35.5]});Q.ceiling(CX,DZ,2.45,Y+6.10,w.gold);for(const a of[-1,1])for(const b of[-1,1])rose(w.gold,[CX+a*2.28,Y+6.12,DZ+b*2.28],.30);
   chandelier(Q,w.gold,CX,Y+4.15,DZ,1.3,Y+6.1);
-  // carpets
-  Q.rug('A',-23.3,-15.5,-40.75,-35.75,.018);Q.rug('A',-23.5,-17.7,-43.85,-41.0,.024);
   // ---- the bed: two can sleep in it and not find each other
   {const z=DZ,hw=1.30,xh=-27.25,xf=-24.55;k.polish.a(B(xf-xh+.1,.30,hw*2-.14),MAH,[(xh+xf)/2,Y+.34,z]);w.gold.a(B(.05,.05,hw*2+.16),gd,[xf+.09,Y+.76,z]).a(B(.05,.04,hw*2+.16),gd,[xf+.09,Y+.21,z]);k.velvet.a(quilt(hw*2,.50,.05,.17),WINE,[xf+.07,Y+.48,z],[0,H,0]);for(const s of[-1,1])w.gold.a(B(xf-xh,.05,.05),gd,[(xh+xf)/2,Y+.21,z+s*(hw+.07)]);
     linen.a(B(xf-xh-.05,.26,hw*2-.04),IVORY,[(xh+xf)/2,Y+.60,z]);
