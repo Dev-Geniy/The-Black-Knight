@@ -137,9 +137,9 @@ export function makeStand(O,W={}){const {P,Q,place,bend}=O,POSE_=W.pose||POSE,ST
     sp(hy,Z.y,5,4.2,dt);sp(st,Z.t,6,4.4,dt);sp(ln,Z.l,7,4.6,dt);sp(kt,Z.k+.03*sin(t*.23),7,4.6,dt);sp(yaw,cl(ty-hy.x,-1.3,1.3),26,9.5,dt);sp(pit,tp,26,9.5,dt);sp(tor,cl(yaw.x*.30,-.34,.34),9,5.6,dt);sp(bow,G,34,10,dt);
     sp(hip,Z.h*(1-.10*G)+wt*.13,6.5,4.3,dt);const h=mix(hip.x,o.sway||0,wk),ey=cl(ty-hy.x-yaw.x,-.45,.45)+sx,ep=cl(tp-pit.x,-.25,.25)+sy;
     // ---- hips: the weight lies on one leg and that side of the hips is higher; the waist and the shoulders lean the other way
-    P[B.hips].set(h*.074,J[B.hips].y-(W.drop??.030)-.012*abs(h)*(W.drop?.5:1)+.0025*br+(o.dy||0),-.012*bow.x-.012+.010*sin(t*.29)+(o.dz||0));qe(Q[B.hips],.05+.05*bow.x+ln.x*.4,hy.x+tor.x*.25+(o.tw||0)*wk,h*.165);const T=st.x+tor.x*.75,tw_=(o.tw||0)*wk*.9;
-    bend(B.spine,-.075+.012*br+.09*bow.x+ln.x*.5,T*.45-tw_,-h*.17);bend(B.chest,-.045-.018*br+.10*bow.x+ln.x*.6,T*.55-tw_,-h*.115);const sum=T+hy.x-tw_*.89;
-    const Y=yaw.x+hy.x-sum,nod=bow.x*.30;bend(B.neck,.06+pit.x*.35-.10*bow.x+nod*.6,Y*.42,h*.045+kt.x*.5+.02*sin(t*.5));bend(B.head,-.01+pit.x*.6-.06*bow.x+nod*.7+.006*br2,Y*.56,h*.035+kt.x*.7-Y*.06);bend(B.jaw,0,0,0);
+    P[B.hips].set(h*.074,J[B.hips].y-(W.drop??.030)-.012*abs(h)*(W.drop?.5:1)+.0025*br+(o.dy||0),-.012*bow.x-.012+.010*sin(t*.29)+(o.dz||0));qe(Q[B.hips],.05+.05*bow.x+ln.x*.4,hy.x+tor.x*.25+(o.tw||0)*wk,h*.165);/* what rocks the trunk from outside (a heavy shot): the bend and the turn */const r0=o.rk?o.rk[0]:0,T=st.x+tor.x*.75+(o.rk?o.rk[1]:0),tw_=(o.tw||0)*wk*.9;
+    bend(B.spine,-.075+.012*br+.09*bow.x+ln.x*.5+r0*.45,T*.45-tw_,-h*.17);bend(B.chest,-.045-.018*br+.10*bow.x+ln.x*.6+r0*.55,T*.55-tw_,-h*.115);const sum=T+hy.x-tw_*.89;
+    const Y=yaw.x+hy.x-sum,nod=bow.x*.30;bend(B.neck,.06+pit.x*.35-.10*bow.x+nod*.6-r0*.35,Y*.42,h*.045+kt.x*.5+.02*sin(t*.5));bend(B.head,-.01+pit.x*.6-.06*bow.x+nod*.7+.006*br2,Y*.56,h*.035+kt.x*.7-Y*.06);bend(B.jaw,0,0,0);
     // ---- eyes and lids
     const shut=bl>0?sm(1-abs(bl-.1)/.1):0;for(const e of SIDE){bend(e.ey,ep*.8,ey*.8,0);bend(e.lid,mix((W.lid??.10)+cl(ep,-.1,.25)*.3+.02*bow.x+(o.lid||0),W.shut||.74,max(shut,o.sleep||0)),0,0)}
     // ---- legs: a foot stands where it stands until another pose asks it to step, and only while the other one carries her

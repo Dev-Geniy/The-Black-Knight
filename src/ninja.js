@@ -94,9 +94,15 @@ function pose(s,dt,x,y,z,ry,run,aim,fall,scale,kneel,kick,o){const t=performance
   hy=mix(hy,-.452+.004*br,kn);hz=mix(hz,-.03,kn);hx=mix(hx,0,kn);px=mix(px,.06+.05*ai,kn);py=mix(py,-.12*(ai>.5?2:1),kn);pz=mix(pz,0,kn);px-=kick*.03;
   // ---- the fall: he is thrown on his back, or his knees give way and he goes down on his face
   let dead=0,k1=0,k2=0;if(F>0){dead=1;if(s.side){k1=sm(F/.34);k2=sm((F-.3)/.42);hy=mix(mix(hy,-.5,k1),-.862,k2*k2);hz=mix(hz,.12,k1)+.2*k2;px=mix(mix(px,.12,k1),1.47,k2*k2);py=mix(py,s.gx*.5,k2);pz=mix(pz,s.gx*.25*k1*(1-k2),1);hx*=1-k1}else{k1=sm(F/.26);k2=cl(F/.62);k2*=k2;hy=mix(hy,-.885,k2)-.09*sin(k1*PI)*(1-k2);hz=mix(hz,-.42,sm(F/.6));px=mix(px,-1.5,k2);py=mix(py,s.gx*.6,k2);pz=mix(pz,s.gx*.3*k1*(1-k2),1);hx*=1-k2}const b=F-.62;if(b>0&&b<.3){hy+=.035*sin(b/.3*PI)}}
+  // ---- the weight behind a shot and a cut: four springs (the bend, the turn, the lean, the height). A shot knocks the right shoulder back and he rocks on his
+  // legs before he is steady again; before a cut the trunk winds up to the side of the blade, goes through with it and swings out
+  const wq=s.wq||(s.wq={x:[0,0,0,0],v:[0,0,0,0],pk:0}),wx=wq.x,wv=wq.v;{if(kick>wq.pk+.25&&!dead){const f=(1-.35*kn)*(.85+.3*Math.random());wv[0]-=1.5*f;wv[1]-=1.25*f;wv[2]+=(Math.random()-.5)*.7;wv[3]-=.42*f}wq.pk=kick;
+    const c=dead?0:o.cut||0,dr=c?o.cs===0?-1:o.cs===1?1:0:0,wi=c?sm(c/.12)*(1-sm((c-.2)/.14)):0,th=c?sm((c-.26)/.16)*(1-sm((c-.62)/.3)):0,to=[-.13*wi+.24*th,dr*(-.42*wi+.5*th),dr*(.09*wi-.1*th),-.045*wi-.075*th],w0=c?17:8.2,ze=c?.7:.26,m=Math.ceil(min(dt,.05)/.012)||1,h_=min(dt,.05)/m;
+    for(let i=0;i<m;i++)for(let j=0;j<4;j++){wv[j]+=((to[j]-wx[j])*w0*w0-wv[j]*2*ze*w0)*h_;wx[j]=cl(wx[j]+wv[j]*h_,j===3?-.12:-.5,j===3?.05:.5)}
+    if(!dead){px+=wx[0]*.45;py+=wx[1]*.35;pz+=wx[2]*.6;hy+=wx[3]*(1-kn);hx+=wt*.012*ai*(1-kn)*(1-go)-wx[1]*.03}}
   P[HIP][0]=J[HIP][0]+hx;P[HIP][1]=J[HIP][1]+hy;P[HIP][2]=J[HIP][2]+hz;qe(Q[HIP],px,py,pz);
   // ---- trunk: the waist answers the hips, the breast turns against them
-  const live=1-dead,lean=px,tx=.05*go*rk+.02*br*id+.07*ai+s.ln*.4,yaw=-py+.13*SW*go*(1-ai)*(1-kn)+s.tw*.5+(o.twist||0);
+  const live=1-dead,lean=px,tx=.05*go*rk+.02*br*id+.07*ai+s.ln*.4+(dead?0:wx[0]*.35),yaw=-py+(dead?0:wx[1])+.13*SW*go*(1-ai)*(1-kn)+s.tw*.5+(o.twist||0);
   bend(SPI,mix(tx+.07*id*.5,s.side?.16*(1-k2):-.12*(1-k2)+.05,dead),live*(yaw*.45+(stand*.6)*.55),live*(-pz*.6+.02*wt*id));bend(CHE,mix(tx+.02+.02*br*(1-go)-kick*.045+.12*kn*(1-ai),s.side?.1:.06-.22*sin(cl(F/.4)*PI),dead),live*(yaw*.55+stand*.45),live*(-pz*.5+.025*RL*go));
   const cq=Q[CHE],down=lean+tx*2,cy_=py+yaw+stand*.78;// what the breast has turned to
   const bow=.52*kn*(1-ai);bend(NEC,mix(-down*.42+bow*.5+.10*ai,s.side?-.2*k2+.25*(1-k2):-.3+.35*sm((F-.5)/.2),dead),mix(-cy_*.45+gl*.35*id+cast*.4,s.gx*1.1*k2,dead),live*(.06*ai));bend(HEA,mix(-down*.4+bow*.5+.07*ai+.05*id+.02*sin(t*.9)*id,s.side?-.15:-.05,dead),mix(-cy_*.5+gl*.45*id+cast*.6-.03*ai,s.gx*1.0*k2,dead),mix(.15*ai+.03*wt*id,s.gx*.5,dead));
