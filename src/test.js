@@ -120,7 +120,7 @@ function makeRun(idx,opt,secret){const G=window.game,S=G.S;let key,name,check,st
   // the second eye cannot be put out again: such a place begins with a fresh page
   {const two=!!(st.ls&&st.ls['bk-father']);if(G.eyes.two()&&!two){location.reload();return}if(two&&!G.eyes.two())G.eyes.father(false)}
   try{for(const q of['#isledead','#islebig'])document.querySelector(q)?.classList.remove('on');S.paused=false;S.over=false;if(G.PVP.on)G.PVP.close();/* a film of a blow holds the foe it shows: it must not outlive the island */if(!S.inMenu){try{if(G.WALL.on)G.WALL.close();if(G.SCOPE.on)G.SCOPE.close();if(S.shop)G.openShop()}catch(x){}S.choosing=S.picking=false;if(S.cine)try{G.CINE.abort()}catch(x){}S.cine=null;const e=document.querySelector('#credits button');if(e){e.click();e.parentNode.style.display='none'}G.menu()}
-   for(const k of['bk-isle','bk-isle-saves','ninja-save','bk-father','bk-dragon'])LS.delete(k);for(const k in st.ls||{})LS.set(k,st.ls[k]);
+   for(const k of['bk-isle','bk-isle-saves','ninja-save','bk-father','bk-dragon','bk-raid','bk-raid-base','bk-cut'])LS.delete(k);for(const k in st.ls||{})LS.set(k,st.ls[k]);
    if(st.isle){LS.set('bk-isle',JSON.stringify(st.isle));if(await G.openIsle()===false)throw Error('остров не загрузился');await t.until(()=>S.isle&&G.isle().li,60);if(S.hp>1000)S.hp=100+40*(S.perks.hp||0)}
    else if(!st.duel)await besiege(t,st.siege);
    if(st.isle&&st.isle.sub){await t.until(()=>G.TALE.days,20);const TD=G.TALE.days;t.shut();TD.skipTo(st.isle.days.d,st.isle.sub);if(HOUR[st.isle.sub])S.clock=floor(S.clock)+HOUR[st.isle.sub]}
@@ -137,6 +137,8 @@ function makeRun(idx,opt,secret){const G=window.game,S=G.S;let key,name,check,st
   if(q.kind!==undefined)(async()=>{try{const z=await t.until(()=>G.zombies.find(z=>z.type==='boss'),600,16);z.kind=q.kind;const B=G.BOSS[q.kind];z.own[1].color.set(B.c);if(B.c2)z.own[0].color.set(B.c2)}catch(e){}})()}
  play()}
 
+// raids on the castle of the king: r is what bk-raid holds (src/raidrule.js)
+const raid=(r,o={})=>{const q=king(6,{wood:60,stone:40,souls:320,clock:4.6,...o});q.ls={'bk-raid':JSON.stringify({n:1,ok:1,...r})};return q};
 const duel=(me,foe)=>({duel:[me,foe]});
 // the end of a duel: who falls (0 the bot, 1 the player), and which scene plays at once
 const duelEnd=(me,foe,w,kind)=>async t=>{const P=t.G.PVP;P.open(me,foe);await t.until(()=>P.D.ph==='go',15,16);const F=P.D.F;F.wins[w]=1;F.men[1-w].hp=1;F.men[1-w].burn=2;if(kind){await t.until(()=>P.doom.c&&P.doom.c.st==='pick',15,16);P.doom.play(kind)}else if(w)await t.until(()=>P.doom.on,15,16);await t.show()};
@@ -271,7 +273,7 @@ const PLACES=[
 ['Следы семи королей. Начало'],
 ['kings-sword','Меч великана','Семь рун на огромном клинке, путь лучом',()=>king(0),task(24)],
 ['kings-wood','Дерево и камень','Деревья валятся, валуны колются, счёт идёт',()=>king(1),task(38,t=>t.G.ISL.placeOf('castle')&&at_(t,'castle'))],
-['kings-forge','Закалить меч','Горн у ворот замка, понятны ли цены',()=>king(2),task(12)],
+['kings-forge','Закалить меч','Горн во дворе замка, понятны ли цены',()=>king(2),task(12)],
 ['kings-bell','Колокол деревни','Три волны на сожжённую деревню',()=>king(3),task(8)],
 ['kings-camp','Лагерь мертвецов','Двенадцать врагов и вожак в еловой чаще',()=>king(4),task(34)],
 ['Глава первая. Сыновья Тролля'],
@@ -279,6 +281,10 @@ woe('stone','Камни с неба','Держать крышу, пока вых
 ['kings-giants','Три великана у Сольвика','Валуны летят, братья воют друг о друге',()=>king(5),task(30)],
 ['kings-giants-forge','После великанов: вторая ступень меча','Дорога к горну и цена ступени',()=>king(5,{giants:1,sword:1,wood:14,stone:10,souls:120}),task(12)],
 ['kings-gates','Каменные врата','Дорога к пещере Короля-Тролля',()=>king(6),task(60)],
+['raid-omen','Набег: вороны над замком','День до набега: двор замка, кузница, укрепить стену, нанять стражу',()=>raid({d:5}),async t=>{t.to(at_(t,'castle'),22);await t.show()}],
+['raid-alarm','Набег: тревога','Идёт время, дым над замком. Успей к воротам',()=>raid({d:4,on:1,T:300,t:270}),task(150)],
+['raid-late','Набег: опоздал','Встать на оборону: часть волн отбита, стены побиты',()=>raid({d:4,on:1,T:300,t:20}),async t=>{t.to(at_(t,'castle'),34);await t.show()}],
+['raid-lost','Замок в руках мёртвых','Выбить вожака и всех во дворе, вернуть души',()=>raid({d:4,on:2,loot:90}),async t=>{t.to(at_(t,'castle'),62);await t.show()}],
 ['kings-troll-crown','Каменная корона','Поднять корону, новая сила земли',()=>king(8),task(9)],
 ['kings-rune1','Первая руна гаснет','Осколок вкладывают в Меч великана',()=>king(9),task(14)],
 ['Глава вторая. Королева Топи'],
