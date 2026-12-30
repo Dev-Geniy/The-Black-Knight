@@ -8,44 +8,31 @@ def livface(f,o,P0,r0,Z0):
     Q=lambda x,y,z:c+A(x*W,y,z)*g;sc=lambda *v:tuple(q*g for q in v)
     e=lambda p,rr,b='head',R=None,k=.02,**q:f.ell(p,sc(*rr),S,T,b,R=R,k=k*g,**q);cp=lambda a,b,r1,r2,k=.012,bn='head',col=T,**q:f.cap(a,b,r1*g,r2*g,S,col,bn,k=k*g,**q)
     e(Q(0,.034,-.016),(.0705*W,.084,.092),k=.03);e(Q(0,.010,.018),(.0590*W,.076,.063),k=.03);e(Q(0,.046,.04),(.049*W,.036,.036),k=.03)# skull, face, forehead
-    e(Q(0,-.060,.030),(.036*W,.037,.039),b='jaw',k=.026,layer='jaw');e(Q(0,Z['chin'][0],Z['chin'][1]),Z['chin'][2:],b='jaw',k=.022,layer='jaw')# jaw, chin
+    e(Q(0,-.058,.028),(.032*W,.036,.038),b='jaw',k=.03);e(Q(0,Z['chin'][0],Z['chin'][1]),Z['chin'][2:],b='jaw',k=.022)# jaw, chin
     for s in(-1,1):
-        cp(Q(s*.0440,-.040,.002),Q(s*.0110,-.0875,.0555),.0140*Z['jaw'],.0104*Z['jaw'],k=.034,bn='jaw',layer='jaw')# the line of the jaw
+        cp(Q(s*.034,-.032,-.006),Q(s*.0090,-.0868,.0510),.0118*Z['jaw'],.0094*Z['jaw'],k=.04,bn='jaw')# the line of the jaw
         cp(Q(s*.0365,-.013,.0590),Q(s*.0555,-.002,.022),.0125*Z['cheek'],.0115*Z['cheek'],k=.028)# cheekbone
-        e(Q(s*.0245,-.044,.050),(.0172*Z['full'],.028,.0172*Z['full']),k=.028);e(Q(s*.0475,-.022,.012),(.0115,.032,.032),k=.025)
+        e(Q(s*.0255,-.036,.052),(.0158*Z['full'],.024,.0162*Z['full']),k=.028);e(Q(s*.0445,-.020,.012),(.0105,.030,.030),k=.025)
         cp(Q(s*.012,.0205,.0805),Q(s*.048,.0245,.059),.0068,.0060,k=.014)# brow
         f.cut('ell',Q(s*.0315,.0088,.094),sc(.0180,.0080,.0165),k=.010*g)# socket
         e(Q(s*.0735,-.004,-.006),(.0075,.0265,.0165),R=rot(0,s*.38,s*-.12),k=.008);f.cut('ell',Q(s*.081,-.001,.0),sc(.0045,.0145,.0075),k=.004*g)# ear
-        f.spot(Q(s*.044,-.02,.066),.022*g,Z['blush'],.16,.5,.5);f.spot(Q(s*.036,-.004,.08),.008*g,0x7a4a3c,.08,.5,.3)
-        if Z['paint']:f.spot(Q(s*.0335,.0165,.082),.0135*g,0x1c0f0c,.6,.5,.3)
     # nose
-    e(Q(0,-.040,.066),(.0195,.024,.0195),k=.016);cp(Q(0,.019,.0785),Q(0,-.0275,.0975),.0049*Z['nose'],.0054*Z['nose'],k=.011);e(Q(0,-.0322+Z['tip'],.0985),(.0067*Z['nose'],.0062*Z['nose'],.0074),k=.006)
+    e(Q(0,-.040,.066),(.017,.021,.017),k=.016);cp(Q(0,.012,.0790),Q(0,-.0275,.0960),.0034*Z['nose'],.0045*Z['nose'],k=.011);e(Q(0,-.0322+Z['tip'],.0972),(.0058*Z['nose'],.0054*Z['nose'],.0066),k=.006)
     for s in(-1,1):
-        e(Q(s*.0078,-.0345,.0905),(.0050,.0049,.0063),k=.005);f.cut('ell',Q(s*.0050,-.0402,.0945),sc(.0026,.0022,.0040),k=.002*g);f.spot(Q(s*.0050,-.0392,.0945),.0045*g,0x2a100c,.85,.7,.1)
+        e(Q(s*.0071,-.0350,.0895),(.0043,.0043,.0056),k=.005);f.cut('ell',Q(s*.0050,-.0402,.0945),sc(.0026,.0022,.0040),k=.002*g)
     # mouth: the mound, the furrow, two lips and the line between them, laid on the curve of the face
     e(Q(0,-.0635,.0675),(.0240,.0185,.0165),k=.016);f.cut('cap',Q(-.009,-.0818,.0925),Q(.009,-.0818,.0925),.004*g,.004*g,k=.012*g)
     xs=np.linspace(-1,1,17);zf=lambda x:.0845-.0075*x*x
     up=[Q(x*.0192,-.0624+Z['smile']*x*x+.0036*math.cos(x*1.57)-.0014*math.exp(-(x/.14)**2),zf(x)) for x in xs];lo=[Q(x*.0175,-.0652+Z['smile']*x*x-.0048*math.cos(x*1.57),zf(x)-.0006) for x in xs];seam=[Q(x*.0192,-.0640+Z['smile']*x*x+.0006*math.cos(x*4.7),zf(x)+.0012) for x in xs]
-    f.path(up,[(.0006+.0019*Z['lip']*(1-abs(x)**2.0))*g for x in xs],S,Z['lips'],'head',layer='lip',k=.0024*g);f.path(lo,[(.0006+.0029*Z['lip']*(1-abs(x)**2.0))*g for x in xs],S,Z['lips'],'jaw',layer='lip2',k=.0024*g)
-    f.path([q-A(0,0,.0012*g) for q in seam],[(.0006+.0014*(1-abs(x)**3))*g for x in xs],S,_tone(Z['lips'],-.45),'head',layer='lip',k=.0008*g)
+    f.path(up,[(.0006+.0025*Z['lip']*(1-abs(x)**2.0))*g for x in xs],S,Z['lips'],'head',layer='lip',k=.0024*g);f.path(lo,[(.0006+.0035*Z['lip']*(1-abs(x)**2.0))*g for x in xs],S,Z['lips'],'jaw',layer='lip2',k=.0024*g)
     # eyes: the ball, the iris, the pupil, a light lid over each, lashes that sweep out at the corner
-    R_=.0137
+    R_=.0127
     for s in(-1,1):
-        o_=Q(s*.0312,.0035,.0735);Rl=rot(0,s*.12,s*.16)
-        f.ell(o_,sc(R_,R_,R_),HORN,0xe8e2da,'head',layer='eye',k=0);f.ell(o_+A(0,0,R_*.80*g),sc(.0066,.0066,.0038),HORN,Z['iris'],'head',layer='iris',k=0);f.ell(o_+A(0,0,R_*.93*g),sc(.0031,.0031,.0022),HORN,0x040303,'head',layer='pupil',k=0)
-        f.cut('ell',o_+Rl@A(s*.0005,.0022,R_*1.02)*g,sc(.0166,.0073*Z['open'],.0125),R=Rl,k=.0008*g)
-        rl=R_+.0021;Rd=rot(-.03,0,s*.16);f.dome(o_,sc(rl,rl,rl),.0031*g,S,Z['lid'],'head',R=Rd,t=.0011*g,layer='lid',k=0)
-        l=[o_+Rd@A(math.sin(a)*(rl+.0006),.0031,math.cos(a)*(rl+.0006))*g for a in np.linspace(-1.12,1.12,19)];f.path(l,[(.0005+.0004*math.sin((i+1)/20*math.pi))*g for i in range(19)],HAIR,0x0c0706,'head',layer='lash',k=.0006*g)
-        for i in range(11):a=-.95+i*.19;p=o_+Rd@A(math.sin(a)*(rl+.0008),.0031,math.cos(a)*(rl+.0008))*g;q=p+Rd@A(math.sin(a)*.0030+s*.0012*(i/10),.0016,math.cos(a)*.0040)*g;f.cap(p,q,.0006*g,.00035*g,HAIR,0x0c0706,'head',layer='lash',k=.0008*g)
-        for t in np.linspace(-1,1,11):f.spot(o_+Rl@A(t*.0175,.0068*(1-t*t)**.5+.0012,R_-.0045*t*t)*g,.006*g,0x2a1512,.35,.6,.6)
-    # brows: thin arcs above the eyes, fuller at the inner end
-    P_=[(x,y+Z['lift']+Z['arch']*math.sin(i*.785)+Z['soft']*(1-i/2)) for i,(x,y) in enumerate([(.0095,.0098),(.020,.0138),(.032,.0184),(.043,.0208),(.0535,.0180)])]
-    for s in(-1,1):
-        pts=[];ws=[]
-        for i,t in enumerate(np.linspace(0,4,22)):
-            x=np.interp(t,range(5),[a for a,_ in P_]);y=np.interp(t,range(5),[b for _,b in P_]);z=.0878-(x-.012)*.605
-            pts.append(Q(s*x,y+.003,z));ws.append((.0006+.0012*math.sin(min(1,(1-i/22)*1.25)*1.57)*(.6+.4*min(1,i/5)))*g)
-        f.path(pts,ws,HAIR,Z['brow'],'head',layer='brow',k=.002*g)
+        o_=Q(s*.0312,.0035,.0690);Rl=rot(0,s*.12,s*.16)
+        f.ell(o_,sc(R_,R_,R_),S,T,'head',layer='eye',k=.002*g)
+        f.cut('ell',o_+Rl@A(s*.0005,.0022,R_*1.02)*g,sc(.0168,.0062*Z['open'],.0105),R=Rl,k=.0008*g)
+    # the finer face is painted and laid on from the front (facepaint.py, sculpt.c decal)
+    import facepaint as FP;img=FP.paint(Z,o.tone);f.dec=(img,float(c[0]+FP.X0*W*g),float(c[1]+FP.Y0*g),float((FP.X1-FP.X0)*W*g),float((FP.Y1-FP.Y0)*g),float(c[2]+.045*g))
     return
 def visage(f,o,hair=BROWN,cut='short',beard='',brow=1.,jw=1.,nose=1.,eye=0x4a5a5e,big=1.,lips=1.,old=0,fem=0,blind=0,k=1.,liv=None):
     S=o.mat;T=o.tone;dk=o.dark;h=o.head;c=f.J['head']+A(0,.075,.01);P=lambda x,y,z:c+A(x,y,z)*h;r=lambda *v:tuple(q*h for q in v)

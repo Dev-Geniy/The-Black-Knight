@@ -154,6 +154,12 @@ static int kpaint(v3 p,v3 n,int mat,v3 c,float ao,float cv,float*ro,float*me,flo
  case 2:{o=mul(c,1+.3f*n1+.2f*n2);if(KG==2){float dy=sst(-.15f,.4f,fbm(add(mul(p,6),V(SEED,2,5)),3)),sc=sst(.12f,.42f,fbm(V(p.x*55,p.y*20,p.z*55),3));o=mix3(o,V(c.x*1.45f,c.y*1.15f,c.z*.85f),dy*.45f);o=mix3(o,V(c.x*2.1f+.02f,c.y*2.f+.016f,c.z*1.9f+.012f),sc*.28f);}o=mix3(o,mul(o,.3f),cl(cav+fc*.6f,0,1));float dk=c.x<.02f?.25f:1;o=mix3(o,V(c.x*1.8f+.06f*dk,c.y*1.65f+.04f*dk,c.z*1.5f+.024f*dk),cl(edge*.7f+fe*.5f,0,1)*.8f);m=0;r=cl(.62f+.15f*n2-.14f*edge+.15f*cav,.3f,1);break;}
  default:return 0;}
  o=mul(o,mixf(.72f,1,ao));*ro=cl(r,.05f,1);*me=cl(m,0,1);*em=0;*out=V(cl(o.x,0,1),cl(o.y,0,1),cl(o.z,0,1));return 1;}
+// a face painted on a flat picture and laid on from the front: the eyes, the lids and lashes, the brows, the lips and the soft shading of the skin are finer than any lump
+static const float*DIMG=0;static int DW,DH;static float DX0,DY0,DSX,DSY,DZ0;
+void decal(const float*img,int w,int h,float x0,float y0,float sx,float sy,float z0){DIMG=img;DW=w;DH=h;DX0=x0;DY0=y0;DSX=sx;DSY=sy;DZ0=z0;}
+static void dec(v3 p,v3 n,v3*o,float*r){if(!DIMG||p.z<DZ0||n.z<.05f)return;float u=(p.x-DX0)/DSX*DW-.5f,v=(1-(p.y-DY0)/DSY)*DH-.5f;if(u<0||v<0||u>=DW-1||v>=DH-1)return;int x=u,y=v;float a=u-x,b=v-y;float c[5]={0,0,0,0,0};
+ for(int j=0;j<2;j++)for(int i=0;i<2;i++){float w=(i?a:1-a)*(j?b:1-b);const float*q=DIMG+((y+j)*DW+x+i)*5;for(int k=0;k<5;k++)c[k]+=q[k]*w;}
+ float k=c[3]*sst(.05f,.35f,n.z);if(k<=0)return;*o=mix3(*o,V(c[0],c[1],c[2]),k);if(c[4]>0)*r=mixf(*r,c[4],k);}
 static void paint(v3 p,v3 n,int mat,v3 c,float ao,float cv,float*ro,float*me,float*em,v3*out){if(KG&&kpaint(p,n,mat,c,ao,cv,ro,me,em,out))return;float a,b,id,r=.8f,m=0,e=0;float n1=fbm(mul(p,6),3),n2=fbm(add(mul(p,24),V(7,1,3)),3),n3=vn(mul(p,150));v3 o=c;float cav=cl(-cv,0,1),edge=cl(cv,0,1);
  switch(mat){
  case 0:{o=mix3(c,mul(V(c.x*1.12f,c.y*.92f,c.z*.8f),1.08f),sst(-.1f,.35f,n1));o=mix3(o,V(c.x*.62f,c.y*.5f,c.z*.62f),sst(.06f,.4f,n2)*.75f);// bruises
@@ -193,6 +199,7 @@ static void paint(v3 p,v3 n,int mat,v3 c,float ao,float cv,float*ro,float*me,flo
  case 15:{wor(V(p.x*30,p.y*24,p.z*30),&a,&b,&id);o=mul(c,.7f+.5f*id+.25f*n1);o=mix3(o,mul(o,.25f),cl(cav+sst(.12f,0,b-a)*.6f,0,1));o=mix3(o,mul(o,1.5f),edge*.5f);r=.42f+.2f*n2;break;}
  }
  for(int i=0;i<NQ;i++){Paint*q=Q+i;v3 d=sub(p,V(q->x,q->y,q->z));float l=len(d)/q->r+q->noise*fbm(add(mul(p,26),V(i,0,SEED)),3);float k=sst(1,.55f,l)*q->s;if(k<=0||mat==10)continue;o=mix3(o,V(q->cr,q->cg,q->cb),k);if(q->rough>=0){r=mixf(r,q->rough,k);if(m>0)m*=1-k*.8f;}e*=1-k*.7f;}
+ dec(p,n,&o,&r);
  o=mul(o,mixf(.45f,1,ao));*ro=cl(r,.05f,1);*me=m;*em=cl(e,0,1);*out=V(cl(o.x,0,1),cl(o.y,0,1),cl(o.z,0,1));}
 // for every texel of the unwrapped model: find the real surface and write down what it looks like
 void bake(const float*vp,const float*vnr,const float*uv,const int*tri,int nt,int S,unsigned char*alb,unsigned char*nor,unsigned char*orm,unsigned char*mask){
