@@ -9,7 +9,7 @@ import {makeBetrayal} from './betray.js';
 import {HOUSES} from './village.js';
 import {flameG,flameM} from './world.js';
 import {trunk as barkTrunk,barkMat} from './rock.js';
-import {goal,noGoal} from './goal.js';import {way} from './guide.js';
+import {goal,noGoal} from './goal.js';import {way} from './guide.js';import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {foley} from './foley.js';
 import {makeCast,NAME,SIT} from './cast.js';import {makeWork} from './work.js';
 import {TALKS,WORK,NIGHT,GIVE,PLACE,EVE,BARK,WALL} from './daytalk.js';import {N as NARR} from './narr.js';import {heed} from './live.js';
@@ -95,6 +95,13 @@ export function makeDays(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
  const WK=makeWork({X,g,who,H,loc,bank:BANK,HOME:{bjorn:()=>{const e=PI+.16,p=loc(6.4,41);return[p[0]+sin(e)*6.4+1.8,p[1]+cos(e)*6.4]}}}),JOBOK=new Set(['torstein','hakon','astrid','sven','brand','kari','tora']),DAYST=new Set(['kari','forge','arm','wood','build','gate','folk']);
  const dayJob=o=>JOBOK.has(o.id)&&DAYST.has(st)&&!dark()&&!fighter(o)&&!o.job&&!o.mourn&&!o.seat&&!o.sit&&!(st==='folk'&&prog.dusk)&&WK.has(o.id);
  // ================= the work of the day
+ // ---- what the Night of Ash left on the same five houses: black holes burnt into the straw, soot over the door and the windows, the beam that fell from the eaves lies where it fell
+ {const L=[],sp=(r,a,y,b,q,rx,sc)=>{const m=new THREE.SphereGeometry(r,7,5);m.deleteAttribute('uv');m.scale(...sc);m.rotateX(rx);m.rotateY(q.ry);const [wx,wz]=[q.X+a*cos(q.ry)+b*sin(q.ry),q.Z-a*sin(q.ry)+b*cos(q.ry)];m.translate(wx,H(q.X,q.Z)+y,wz);L.push(m)};let sd=7;const r_=()=>(sd=sd*16807%2147483647)/2147483647;
+  [0,1,2,4,5].forEach(k=>{const [hx,hz,ry,w,d,hh]=HOUSES[k],[X_,Z_]=loc(hx,hz),q={X:X_,Z:Z_,ry},top=.35+floor((hh-.05)/.3)*.3,rise=d*.62,al=atan2(rise,d/2),f=d/2;
+   for(let j=0;j<4+(r_()*3|0);j++){const e=r_()<.5?1:-1,v=(.2+r_()*.6)*f,a=(r_()-.5)*w*.85,y=top+rise*(1-v/f)+.36;sp(.5+r_()*.45,a,y,e*v,q,e*al,[1.4,.12,1])}
+   for(const a of[0,-w*.32,w*.32])sp(.45,a,a?2.05:2.45,f+.2,q,0,[a?1:1.2,1.3,.12]);
+   const bl=new THREE.CylinderGeometry(.1,.12,3.2,7);bl.deleteAttribute('uv');bl.rotateZ(PI/2+.08);bl.rotateY(ry);const fa=(k===1||k===4?.6:-.6)*w*.35,fq=f+.7;bl.translate(X_+sin(ry)*fq+cos(ry)*fa,H(X_+sin(ry)*fq+cos(ry)*fa,Z_+cos(ry)*fq-sin(ry)*fa)+.13,Z_+cos(ry)*fq-sin(ry)*fa);L.push(bl)});
+  const m=new THREE.Mesh(mergeGeometries(L),new THREE.MeshStandardMaterial({color:0x151110,roughness:1}));m.castShadow=false;m.receiveShadow=true;g.add(m)}
  const F=X.fl;let trees=[],tT=0;
  function findTrees(){trees=[];const cx=floor(c[0]/48+64),cz=floor(c[1]/48+64),dir=WAY[D.d];for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const k=(cx+i)*256+cz+j,a=F().cell(k).t;for(let q=0;q<a.length;q+=8){if(a[q+6]>8)continue;const id=k*128+a[q+7],d=hypot(a[q]-c[0],a[q+2]-c[1]);if(d<29||d>105||F().dead.has(id)||abs(a[q+1]-H(...c))>9)continue;trees.push({id,x:a[q],y:a[q+1],z:a[q+2],q:d+28*abs(wrap(atan2(a[q]-c[0],a[q+2]-c[1])-dir))})}}trees.sort((a,b)=>a.q-b.q)}
  const alive=q=>q&&!F().dead.has(q.id),freeTree=(p,no)=>{let b=null,bd=1e9;for(const q of trees.slice(0,10)){if(!alive(q)||q===no)continue;const d=dist(p,q.x,q.z)+q.q*.4;if(d<bd){bd=d;b=q}}return b};
