@@ -18,6 +18,8 @@ if(uThru.w>0.){vec3 q=(vec4(-vViewPosition,0.)*viewMatrix).xyz,k=uThru.xyz-camer
   if(fract(52.9829189*fract(dot(gl_FragCoord.xy+7.,vec2(.06711056,.00583715))))<c)discard;}}}
 #endif
 `;
+// A lamp that does not reach this point, and a sun that is hidden from it, cost next to nothing: their gloss and glow are not counted at all
+{const k='RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';C.lights_fragment_begin=C.lights_fragment_begin.split(k).join('if(directLight.color.r+directLight.color.g+directLight.color.b>.0006)'+k)}
 export function thru(m,kind=1){if(!m.isShaderMaterial&&!(m.defines&&m.defines.THRU))m.defines={...m.defines,THRU:kind};return m}
 THREE.Material.prototype.onBuild=function(o,s){if(!this.defines||!this.defines.THRU)return;s.uniforms.uThru=THRU;
  // the plain materials do not know where their points are
