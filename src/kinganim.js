@@ -60,6 +60,9 @@ for(const s of[...SWING,...FIST,SLAM,FLICK,...Object.values(MORE)]){s.f=s.k.map(
   // slope at every key: runs through where the motion goes on, rests where it turns or holds
   s.m=s.f.map((v,i)=>v.map((x,c)=>{const a=s.f[i-1],b=s.f[i+1];if(!a||!b||(b[c]-x)*(x-a[c])<=0)return 0;const m=(b[c]-a[c])/(s.k[i+1][0]-s.k[i-1][0]),l=3*Math.min(Math.abs((b[c]-x)/(s.k[i+1][0]-s.k[i][0])),Math.abs((x-a[c])/(s.k[i][0]-s.k[i-1][0])));return Math.sign(m)*Math.min(Math.abs(m),l)}))}
 const flow=(s,t,o)=>{const K=s.k;let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const h=K[i+1][0]-K[i][0],u=cl((t-K[i][0])/h,0,1),u2=u*u,u3=u2*u,A=s.f[i],B=s.f[i+1],m=s.m[i],n=s.m[i+1];for(let c=0;c<10;c++)o[c]=(2*u3-3*u2+1)*A[c]+(u3-2*u2+u)*h*m[c]+(3*u2-2*u3)*B[c]+(u3-u2)*h*n[c];return o};
+// the weight of the king: the trunk in all its iron hangs on springs that swing over (turn, lean, tilt, crouch, forward).
+// Before a blow it gathers the other way, the blow throws it along, then it rolls out; how far is read from the record of the blow itself
+const WL=[.36,.26,.20,.11,.15],throwOf=(s,h)=>{const D=s.wd=s.wd||{};if(D[h])return D[h];const a=flow(s,cl(h-.17/s.T,s.k[0][0],1),new Array(10)),b=flow(s,cl(h+.12/s.T,0,1),new Array(10)),d=[6,7,8,9].map(c=>cl(b[c]-a[c],-1.5,1.5));if(!s.up&&s.n!=='kick')d[1]=Math.max(d[1],.22);d[2]-=d[0]*.10;d.push(s.n==='kick'?-.1:.2);return D[h]=d};
 const pose1={p:[-.3,1.6,.6],d:[0,.5,.8],x:[0,1,.2],l:0,r:1};
 const tP=V(0,0,0),tN=V(0,0,0),tH=V(0,0,0),q3=new THREE.Quaternion(),q4=new THREE.Quaternion(),tV=V(0,0,0),tA=V(0,0,0),tB=V(0,0,0),tC=V(0,0,0),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),qf=new THREE.Quaternion(),m4=new THREE.Matrix4();
 function reach(arm,target,pole,w){if(w<=.001)return;const R=arm.rest||(arm.rest=(()=>{const a=arm.joint.position.clone(),b=V(arm.end[0],arm.end[1],0);return{L1:a.length(),L2:b.length()-.03,a:a.normalize(),b:b.normalize()}})());
@@ -176,6 +179,13 @@ export function makeKing(king){const STEPS=makeSteps(king);const TN=96,tg=new TH
       const q=O.o;for(let i=0;i<9;i++)O.l[i]=N[i]+q[i];body.rotation.x+=q[0];body.rotation.y+=q[1];body.rotation.z+=q[2];body.position.x+=q[3];body.position.y+=q[4];body.position.z+=q[5];head.rotation.x+=q[6];head.rotation.y+=q[7];head.rotation.z+=q[8]}
     // sitting low: the hips go down, the knees bend by themselves, the back leans, the helm looks ahead
     st.dk=(st.dk||0)+((S.duck&&!S.sit&&!cn&&!(S.down>0)?1:0)-(st.dk||0))*(1-Math.exp(-dt*11));if(st.dk>.004){const d=st.dk;body.position.y-=.40*d;body.rotation.x+=.30*d;head.rotation.x-=.24*d}
+    {const Q=st.W=st.W||{x:[0,0,0,0,0],v:[0,0,0,0,0],t:[0,0,0,0,0],k:0,air:0,b:0},{x,v,t:to}=Q,on=!cn&&!hk&&!bw&&!S.sit&&!(S.down>0)&&!S.swim&&!S.aim&&!(S.vk>0);to.fill(0);Q.k*=Math.exp(-dt*13);
+      if(on&&swing&&!(swing.hit>1))for(const h of[swing.hit,swing.h2])if(h){const D=throwOf(swing,h),y=(t-h)*swing.T,m=h===swing.h2?.75:1,k=sm((y+.32)/.11)*(1-sm((y+.105)/.035))*m,g=sm((y+.10)/.035)*(1-sm((y-.06)/.06))*m;for(let j=0;j<5;j++)to[j]+=D[j]*([.20,.20,.24,.30,.32][j]*-k+[.20,.44,.44,.32,.62][j]*g);to[3]+=.045*k;Q.k=Math.max(Q.k,g,k*.4)}
+      const up=!!S.air||st.air>.05;if(Q.air&&!up){v[3]+=1.0;v[1]+=.7}Q.air=up;
+      if(on)for(let n=Math.ceil(dt/.009),h=dt/n;n-->0;)for(let j=0;j<5;j++){const w=lerp(j===3?10:7.4,23,Q.k),z=lerp(j===3?.42:.25,.86,Q.k);v[j]+=((to[j]-x[j])*w*w-v[j]*2*z*w)*h;x[j]=cl(x[j]+v[j]*h,-WL[j],WL[j])}else for(let j=0;j<5;j++){x[j]*=Math.exp(-dt*14);v[j]=0}
+      // on his guard he never stands still: the weight goes from foot to foot, the point of the sword draws slow rings
+      Q.b+=((on&&!swing&&st.alert>0&&!(S.dash>0)&&S.slamT<=.12?1-a:0)-Q.b)*(1-Math.exp(-dt*6));const b=Q.b,T=time*2.5,r0=Math.sin(T)*b;
+      body.rotation.y+=x[0]+.035*r0;body.rotation.x+=x[1]+.014*Math.sin(T*2-.6)*b;body.rotation.z+=x[2]-.020*r0;body.position.y-=Math.max(-.04,x[3])+(.010+.012*Math.cos(T*2))*b;body.position.z+=x[4];body.position.x+=.030*r0-x[2]*.12;head.rotation.y-=x[0]*.7+.03*r0;head.rotation.x-=x[1]*.55;head.rotation.z-=x[2]*.6}
     // ---- from the waist down: the trunk bends at the belt, the hips keep level over the feet
     const free0=S.sit||S.down>0,F=S.sit?1:Math.max(sm(st.fly),st.air>0?sm(st.air*1.6)*.8:0,S.air||S.swim?.75:0,hk&&hk.leg?hk.leg[0]*.75:0);st.full=(st.full||0)+(F-(st.full||0))*Math.min(1,dt*(F>st.full?30:12));const fl_=S.sit?1:st.full;
     if(!free0){// the lean turns round the belt, not round the heels
@@ -226,6 +236,9 @@ export function makeKing(king){const STEPS=makeSteps(king);const TN=96,tg=new TH
     const p0_=st.p0_=st.p0_||V(0,0,0),q0_=st.q0_=st.q0_||new THREE.Quaternion();p0_.copy(st.p);q0_.copy(st.q);st.cr=(st.cr||0)+((swing||cn||hk||bw||S.vk>0||S.sit||S.down>0?0:st.alert>0?.55:1)-(st.cr||0))*(1-Math.exp(-dt*9));
     if(st.cr>.01){const k=st.cr,c2=Math.cos(w-.3)*mz_;st.p.z+=c2*(.045*slow+.085*R_)*k;st.p.y+=(.012*Math.cos(cp*Math.PI*2-.9)*slow+.022*fly*R_)*k+breath*.005*(1-a)*k*(st.planted?0:1);st.p.x+=.012*s*slow*k;q3.setFromAxisAngle(tH.set(1,0,0),(-c2*(.05*slow+.10*R_)-px_*.35)*k*(st.planted?0:1));st.q.premultiply(q3)}
     if(swing&&st.vk>.001){const k=st.vk,A=st.va;q3.setFromAxisAngle(tH.set(0,0,1),A[0]*k);tH.set(0,1.32,.3);st.p.sub(tH).applyQuaternion(q3).add(tH);st.p.y+=A[1]*k;st.q.premultiply(q3);q3.setFromAxisAngle(tH.set(1,0,0),A[2]*k);st.q.premultiply(q3)}
+    // the long blade has a weight of its own: it is late when the trunk gathers and runs on when the trunk has stopped
+    {const Q=st.W,b=Q.b,T=time*2.5,A=cl(Q.x[0]*.42-Q.v[0]*.012,-.2,.2);if(Math.abs(A)>.001){q3.setFromAxisAngle(tH.set(0,1,0),A);st.p.applyQuaternion(q3);st.q.premultiply(q3)}const L=cl(Q.x[1]*.30-Q.v[1]*.010,-.14,.14);if(Math.abs(L)>.001){q3.setFromAxisAngle(tH.set(1,0,0),L);st.q.premultiply(q3)}
+     if(b>.01){st.p.x+=.018*Math.sin(T-.5)*b;st.p.y+=.014*Math.sin(T*2-1.1)*b;q3.setFromAxisAngle(tH.set(Math.sin(T-.9),0,Math.cos(T-.9)),.055*b);st.q.premultiply(q3)}}
     sword.position.copy(st.p);sword.quaternion.copy(st.q);const free=S.throwT>0&&!hk;
     dv.set(0,1,0).applyQuaternion(st.q);const down=dv.y<-.7;hR.copy(st.p).addScaledVector(dv,down?-.1:.05);hL.copy(st.p).addScaledVector(dv,down?-.03:-.11);if(down){hR.x-=.03;hL.x+=.035;hR.z-=.02;hL.z-=.02}
     // the free hand: on the hip, along the blade, or on the grip
