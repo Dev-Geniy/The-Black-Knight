@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {foeAnim} from './foes.js';
 import {goal,noGoal} from './goal.js';
 import {makeStage,target,V,cl,sm,rnd,wrap,mix,std,ADD,own,solid,COWER,HANDSUP} from './act5.js';
-import {Kit,B,C,SP,K,T,planar,rockTex,woodTex,stoneTex,metalTex,dotTex} from './world.js';import {told} from './narr.js';
+import {Kit,B,C,SP,K,T,planar,rockTex,woodTex,stoneTex,metalTex,dotTex} from './world.js';import {told} from './narr.js';import {grip} from './ninja.js';import {ninjaBlade,bladeStuff} from './ninjablade.js';import {boulder} from './rock.js';
 const {sin,cos,hypot,PI,min,max,atan2,abs,sqrt,random}=Math,UP=V(0,1,0),COLD=0xa8d4ff,LOYAL=0xff4a30;
 // the wood lies west of the clearing: the trail goes through it to the ship
 const W0=-168,ZL=-461,trail=d=>[W0+d,ZL+3.2*sin(d*.055)],CAMP=[-30,-460];
@@ -72,12 +72,12 @@ export function makeAct6(X,A){const {S,hero,scene,cam,FX,fx,army}=X,st=makeStage
 
  // ---- Khaez: the leader. One set of meshes draws him and his false shadows alike
  function makeKhaez(n){const g=st.put(new THREE.Group()),M=new THREE.Matrix4(),L=new THREE.Matrix4(),mk=(G,m)=>{const o=new THREE.InstancedMesh(G,m,n);o.frustumCulled=false;o.castShadow=true;o.count=0;o.userData.own=1;g.add(o);return o};
-  const kin=army.twin(g,n),rest={tint:[.62,.3,.3],no:['gun','sc1','sc2','sd1','sd2','kat'],blades:.35},bare={...rest,blades:1};
-  const bl=new Kit().a(B(.022,.72,.075),0xffffff,[0,-.5,0]).a(K(.042,.24,4),0xffffff,[0,-.97,.01],[PI,0,0],[.35,1,1]).a(C(.022,.026,.3,8),0x302018,[0,-.05,0]).a(B(.05,.03,.2),0x8a8078,[0,-.17,0]).geo(),blades=[0,1].map(()=>mk(bl.clone(),std(0xc8ccd8,{vertexColors:true,metalness:.9,roughness:.22})));
+  const kin=army.twin(g,n),rest={tint:[.62,.3,.3],glow:1.35,no:['gun','sc1','sc2','sd1','sd2','kat'],blades:.35},bare={...rest,blades:1};
+  const bl=ninjaBlade(.66,.046),bm=bladeStuff(0xff2a10),blades=[0,1].map(()=>mk(bl.clone(),bm));
   const mask=mk(new Kit().a(K(.032,.42,6),0xffffff,[.11,1.97,.02],[-.35,0,-.42]).a(K(.032,.42,6),0xffffff,[-.11,1.97,.02],[-.35,0,.42]).a(K(.085,.24,5),0xffffff,[0,1.63,.12],[3.0,0,0]).a(K(.02,.12,4),0xffffff,[.05,1.63,.18],[3.4,0,.2]).a(K(.02,.12,4),0xffffff,[-.05,1.63,.18],[3.4,0,-.2]).geo(),std(0x34100e,{metalness:.75,roughness:.45}));const horn=mk(new Kit().a(SP(.14,10,6),0xffffff,[.27,1.5,0],[0,0,-.5],[1.2,.5,1]).a(SP(.14,10,6),0xffffff,[-.27,1.5,0],[0,0,.5],[1.2,.5,1]).a(K(.035,.26,5),0xffffff,[.38,1.58,0],[0,0,-.9]).a(K(.035,.26,5),0xffffff,[-.38,1.58,0],[0,0,.9]).geo(),mask.material);
-  const eyes=mk(new Kit().a(B(.05,.013,.02),0xffffff,[.05,1.745,.165],[0,0,.3]).a(B(.05,.013,.02),0xffffff,[-.05,1.745,.165],[0,0,-.3]).geo(),new THREE.MeshBasicMaterial({color:new THREE.Color(3,.25,.1)}));const cp=new THREE.PlaneGeometry(.75,1.25,6,8);{const p=cp.attributes.position;for(let i=0;i<p.count;i++){const v=.625-p.getY(i),x=p.getX(i);p.setXYZ(i,x*(.7+.5*v),1.5-v,-.17-.28*v*v-.05*sin(x*16)*v)}cp.computeVertexNormals()}const cape=mk(cp,std(0x2a0c0c,{side:THREE.DoubleSide,roughness:1}));
-  const hold=[0,1].map(i=>new THREE.Matrix4().makeTranslation(...kin.J(i?'fgR':'fgL')).multiply(new THREE.Matrix4().makeRotationX(-1.4)).multiply(new THREE.Matrix4().makeTranslation(0,.05,0)).multiply(new THREE.Matrix4().makeScale(.86,.8,.86)));
-  return{eyes,drop:()=>kin.drop(),draw(L_){kin.begin();let k=0;for(const f of L_){if(f.gone)continue;const r=kin.put(f.x,H(f.x,f.z)+(f.up||0),f.z,f.a,f.w||0,cl((f.v||0)/3),false,f.fall||0,1.22,f.kneel||0,0,f,f.aim!==0?bare:rest);if(r<0)continue;kin.at(r,'head',M);mask.setMatrixAt(k,M);eyes.setMatrixAt(k,M);kin.at(r,'chest',M);cape.setMatrixAt(k,M);horn.setMatrixAt(k,M);blades.forEach((b,i)=>b.setMatrixAt(k,L.multiplyMatrices(kin.at(r,i?'haR':'haL',M),hold[i])));k++}kin.end();for(const o of[mask,eyes,cape,horn,...blades]){o.count=k;o.instanceMatrix.needsUpdate=true}}}}
+  const cp=new THREE.PlaneGeometry(.75,1.25,6,8);{const p=cp.attributes.position;for(let i=0;i<p.count;i++){const v=.625-p.getY(i),x=p.getX(i);p.setXYZ(i,x*(.7+.5*v),1.5-v,-.17-.28*v*v-.05*sin(x*16)*v)}cp.computeVertexNormals()}const cape=mk(cp,std(0x2a0c0c,{side:THREE.DoubleSide,roughness:1}));
+  const hold=[0,1].map(grip);
+  return{drop:()=>kin.drop(),draw(L_){kin.begin();let k=0;for(const f of L_){if(f.gone)continue;const r=kin.put(f.x,H(f.x,f.z)+(f.up||0),f.z,f.a,f.w||0,cl((f.v||0)/3),false,f.fall||0,1.22,f.kneel||0,0,f,f.aim!==0?bare:rest);if(r<0)continue;kin.at(r,'head',M);mask.setMatrixAt(k,M);kin.at(r,'chest',M);cape.setMatrixAt(k,M);horn.setMatrixAt(k,M);blades.forEach((b,i)=>b.setMatrixAt(k,L.multiplyMatrices(kin.at(r,i?'haR':'haL',M),hold[i])));k++}kin.end();for(const o of[mask,cape,horn,...blades]){o.count=k;o.instanceMatrix.needsUpdate=true}}}}
 
  // the people of the camp: ten who are afraid, four who love the whip
  function crowd(){const L=[];for(let i=0;i<10;i++){const s=i<5?-1:1,k=i%5;L.push({x:CAMP[0]-6+k*3.1,z:CAMP[1]+s*(5.6+.5*(k%2)),a:s<0?0:PI,s:1.05})}for(let i=0;i<4;i++)L.push({x:CAMP[0]+15+(i%2)*1.6,z:CAMP[1]+[-5,-3.6,3.6,5][i],a:-PI/2,loyal:1,s:1.12});return L}

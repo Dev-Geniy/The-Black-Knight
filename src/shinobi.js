@@ -5,7 +5,8 @@
 // and the breath of the blades (ki): kills fill it, and when it is full the Dance of blades goes from one foe to the next in slowed time.
 // The body is drawn by ninja.js (a crowd of one), the blades in his hands here.
 import * as THREE from 'three';
-import {Kit,B,C,K} from './world.js';
+import {grip} from './ninja.js';
+import {ninjaBlade,bladeStuff} from './ninjablade.js';
 const {sin,cos,abs,min,max,hypot,PI,atan2,random}=Math,mix_=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,wr=a=>atan2(sin(a),cos(a)),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),rnd=(a,b)=>a+random()*(b-a);
 // ---- his numbers. One blow is DMG times the share of it in ROW; everything that makes the king's blow grow makes his grow (game.js, hit)
 export const N={SPEED:1.25,DMG:62,
@@ -25,9 +26,7 @@ export function makeShinobi(X){const {S,hero}=X;let film=null,capE=null,broke=0,
  const M=new THREE.Matrix4(),L=new THREE.Matrix4(),v=V(),w=V();
  const good=z=>!z.dead&&!z.hide&&!z.cine&&!(z.born<1)&&z.g.visible;
  function build(){if(kin)return;kin=X.army.twin(X.scene,2);const g=new THREE.Group();X.scene.add(g);
-   const bl=new Kit().a(B(.02,.62,.07),0xffffff,[0,-.44,0]).a(K(.036,.2,4),0xffffff,[0,-.85,.01],[PI,0,0],[.35,1,1]).a(C(.02,.024,.24,8),0x2a1c16,[0,-.04,0]).a(B(.046,.026,.16),0x6a6058,[0,-.15,0]).geo();
-   blades=[0,1].map(()=>{const o=new THREE.InstancedMesh(bl.clone(),new THREE.MeshStandardMaterial({color:0xd0d4de,vertexColors:true,metalness:.92,roughness:.2}),2);o.frustumCulled=false;o.castShadow=true;o.count=0;g.add(o);return o});
-   hold=[0,1].map(i=>new THREE.Matrix4().makeTranslation(...kin.J(i?'fgR':'fgL')).multiply(new THREE.Matrix4().makeRotationX(-1.4)).multiply(new THREE.Matrix4().makeTranslation(0,.05,0)))}
+   const bl=ninjaBlade(.60),st=bladeStuff();blades=[0,1].map(()=>{const o=new THREE.InstancedMesh(bl,st,2);o.frustumCulled=false;o.castShadow=true;o.count=0;g.add(o);return o});hold=[0,1].map(grip)}
  // ---- the empty armour of the king, standing where he left it
  function mkHusk(){if(husk)return husk;const g=new THREE.Group();g.scale.setScalar(1.2);const k=X.buildKing();g.add(k.g);const r=X.makeKing(k);k.eyes.set(0,0);k.back.visible=false;X.scene.add(g);g.visible=false;
    husk={g,k,r,f:{amp:0,walk:0,slash:0,dash:0,dashAll:.4,swing:null,vk:0,down:0,sit:false,sitPose:1,nuke:null,room:false,cheer:0,slamT:0,throwT:0,rune:[0,0,0],sword:0}};return husk}
