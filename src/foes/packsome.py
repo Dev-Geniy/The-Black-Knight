@@ -26,6 +26,7 @@ for f in sorted(os.listdir('foes/raw')):
         im=Image.open(f'foes/raw/{n}_{k}.png');im=im.resize(size,Image.LANCZOS) if size else im;t=io.BytesIO();im.save(t,'WEBP',quality=q,method=6);return t.getvalue()
     A,N,R=(webp('a',62),webp('n',44,(3072,1536)),webp('r',38,(1728,576))) if n in('troll','queen','raven','sandk','siren','rootk','dragonb','dragonh') else (webp('a',58),webp('n',36,(1024,512)),webp('r',34,(768,256))) if n.startswith('p_') else (webp('a',64),webp('n',44,(1536,768)),webp('r',40,(1152,384)));e=lambda x:base64.b64encode(x).decode();u='data:image/webp;base64,'
     o[n]=dict(n=len(v),lod=c.tolist(),lo=[round(float(x),5) for x in lo],hi=[round(float(x),5) for x in hi],J=np.round(z['J'],4).tolist(),D=np.round(z['D'],4).tolist(),par=z['par'].tolist(),g=e(raw),a=u+e(A),m=u+e(N),r=u+e(R))
+    if os.path.exists(f'foes/raw/{n}_f.png'):t=io.BytesIO();Image.open(f'foes/raw/{n}_f.png').resize((640,640),Image.LANCZOS).save(t,'WEBP',quality=82,method=6,alpha_quality=90);o[n]['f']=u+e(t.getvalue());o[n]['face']=json.load(open(f'foes/raw/{n}_f.json'));print('face',len(t.getvalue())//1024)
     if n.startswith('dragon'):
         import sys as _s;_s.path.insert(0,'foes');import dragon as dg;o[n]['names']=dg.NAMES;o[n]['tips']=[[round(float(x),4) for x in t_] for t_ in dg.TIP]
     s=sum(map(len,(raw,A,N,R)));tot+=s;print(n,len(v),c//3,'geo',len(raw)//1024,'a',len(A)//1024,'n',len(N)//1024,'r',len(R)//1024)

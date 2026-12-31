@@ -4,7 +4,7 @@
 # Units are those of livface (q): x across (right is +), y up, measured from the middle of the head; the picture covers x -.08..08, y -.125..075.
 import math,numpy as np
 from PIL import Image,ImageDraw,ImageFilter
-N=1024;X0,X1,Y0,Y1=-.08,.08,-.125,.075
+SOFT=False;N=1024;X0,X1,Y0,Y1=-.08,.08,-.125,.075
 def px(x,y):return((x-X0)/(X1-X0)*N,(1-(y-Y0)/(Y1-Y0))*N)
 def rgb(h):return((h>>16)&255,(h>>8)&255,h&255)
 def mixc(a,b,t):return tuple(int(a[i]+(b[i]-a[i])*t) for i in range(3))
@@ -12,7 +12,10 @@ class Canvas:
     def __init__(s):s.im=Image.new('RGBA',(N,N),(0,0,0,0));s.rough=Image.new('L',(N,N),0)
     def layer(s,draw,blur=0,rough=None):
         L=Image.new('RGBA',(N,N),(0,0,0,0));draw(ImageDraw.Draw(L))
-        if blur:L=L.filter(ImageFilter.GaussianBlur(blur))
+        if blur and SOFT:# the colour is spread together with its share, so that no dark rim is left round a soft light
+            from scipy.ndimage import gaussian_filter as gf
+            q=np.asarray(L,np.float32);al=q[...,3:4]/255.;p=np.stack([gf(q[...,i]*al[...,0],blur) for i in range(3)],-1);b_=gf(al[...,0],blur)[...,None];L=Image.fromarray(np.concatenate([np.clip(p/np.maximum(b_,1e-4),0,255),b_*255],-1).astype(np.uint8),'RGBA')
+        elif blur:L=L.filter(ImageFilter.GaussianBlur(blur))
         s.im=Image.alpha_composite(s.im,L)
         if rough is not None:
             a=L.split()[3].point(lambda v:v);m=Image.new('L',(N,N),rough);s.rough=Image.composite(m,s.rough,a.point(lambda v:255 if v>60 else 0))
@@ -44,7 +47,7 @@ def paint(Z,tone):
         C.layer(lambda d:stroke(d,cr[4:-2],.0011,.0007,deep,.32),blur=4)
         C.layer(lambda d:ellipse(d,s*(EX+.0015),EY-.0085,.012,.0042,dark,.16),blur=14)
         # the white of the eye, darker in the corners and under the lid
-        C.layer(lambda d:poly(d,up+lo[::-1],(226,220,214),1.),blur=1.2,rough=40)
+        C.layer(lambda d:poly(d,up+lo[::-1],rgb(Z.get('white',0xe2dcd6)),1.),blur=1.2,rough=40)
         C.layer(lambda d:(ellipse(d,s*(EX-a*.82),base(-1)+.0003,.0032,.0028,(190,150,145),.8),ellipse(d,s*(EX+a*.85),base(1),.003,.0026,(200,185,180),.6)),blur=4)
         C.layer(lambda d:poly(d,up+[(x,y-.0022) for x,y in up[::-1]],(120,95,90),.35),blur=3)
         # the iris: a dark ring at its edge, the colour with fine spokes, a lighter ring round the pupil, the pupil, and the light of the sky in it

@@ -32,7 +32,9 @@ def livface(f,o,P0,r0,Z0):
         f.ell(o_,sc(R_,R_,R_),S,T,'head',layer='eye',k=.002*g)
         f.cut('ell',o_+Rl@A(s*.0005,.0022,R_*1.02)*g,sc(.0168,.0062*Z['open'],.0105),R=Rl,k=.0008*g)
     # the finer face is painted and laid on from the front (facepaint.py, sculpt.c decal)
-    import facepaint as FP;img=FP.paint(Z,o.tone);f.dec=(img,float(c[0]+FP.X0*W*g),float(c[1]+FP.Y0*g),float((FP.X1-FP.X0)*W*g),float((FP.Y1-FP.Y0)*g),float(c[2]+.045*g))
+    import facepaint as FP;FP.SOFT=bool(Z.get('soft'));img=FP.paint(Z,o.tone);f.dec=(img,float(c[0]+FP.X0*W*g),float(c[1]+FP.Y0*g),float((FP.X1-FP.X0)*W*g),float((FP.Y1-FP.Y0)*g),float(c[2]+.045*g))
+    f.eye=[.0312*W*g,float(c[1]+.0035*g),float(c[2]+.069*g),R_*g];f.face=dict(q=[1/(W*g),float(c[1]),1/g,float(c[2]+.045*g)],a=.0134*Z.get('ew',1.),op=Z.get('open',1.),tilt=Z.get('tilt',.0014),lid=o.tone)
+    if Z.get('soft'):f.dec=None;f.paint=img# laid on by the game from a picture of its own (foes.js)
     return
 def visage(f,o,hair=BROWN,cut='short',beard='',brow=1.,jw=1.,nose=1.,eye=0x4a5a5e,big=1.,lips=1.,old=0,fem=0,blind=0,k=1.,liv=None):
     S=o.mat;T=o.tone;dk=o.dark;h=o.head;c=f.J['head']+A(0,.075,.01);P=lambda x,y,z:c+A(x,y,z)*h;r=lambda *v:tuple(q*h for q in v)
