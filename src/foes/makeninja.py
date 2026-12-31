@@ -44,6 +44,7 @@ os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));v=v.astype
 # what shines must be seen from afar too: the far bodies keep it
 pix=alb[np.clip((uv[:,1]*S).astype(int),0,S-1),np.clip((uv[:,0]*S).astype(int),0,S-1)].astype(int);gl=((pix[:,2]>150)&(pix[:,2]-pix[:,0]>90)).astype('f4');print('shines',int(gl.sum()))
 open(tmp,'wb').write(np.array([len(v),T.size],'u4').tobytes()+np.concatenate([v,n,uv,gl[:,None]],1).astype('f4').tobytes()+T.astype('u4').tobytes());print(subprocess.check_output(['node','foes/lodn.mjs',tmp]).decode());l=np.fromfile(tmp+'.lod','u4');c=l[:4];idx=l[4:]
+import sys;sys.path.insert(0,'foes');from seams import mend;idx,sr,su=mend(idx.astype(int),c.astype(int),uv);v,b,w,ox=[np.concatenate([q,q[sr]]) for q in(v,b,w,ox)];uv=np.concatenate([uv,su]);print('mended',len(sr))
 u,first=np.unique(idx,return_index=True);order=u[np.argsort(first)];re=np.zeros(len(v),int);re[order]=np.arange(len(order));idx=re[idx].astype('<u2');assert len(order)<65536;v=v[order];lo=v.min(0);hi=v.max(0)
 il=np.zeros((len(v),20),'u1');il[:,:6]=np.round((v-lo)/(hi-lo)*65535).astype('<u2').view('u1').reshape(-1,6);il[:,6:10]=np.round(np.clip(uv[order],0,1)*65535).astype('<u2').view('u1').reshape(-1,4);il[:,10:12]=np.round(np.clip(ox[order],-1,1)*127).astype('i1').view('u1');il[:,12:16]=b[order];il[:,16:]=w[order]
 open(tmp,'wb').write(np.array([len(v),len(idx)],'u4').tobytes()+il.tobytes()+idx.tobytes());subprocess.check_output(['node','enc.mjs',tmp]);raw=open(tmp+'.enc','rb').read()
