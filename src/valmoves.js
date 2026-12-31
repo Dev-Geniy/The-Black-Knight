@@ -14,6 +14,16 @@ const spr=(s,to,dt,w,z)=>{const n=Math.ceil(min(dt,.1)/.012)||1,h=min(dt,.1)/n;f
 const sp0=()=>({a:0,v:0}),foot=()=>({x:0,z:0,r:0,ax:0,ay:0,az:0,th:0,sw:0,st:0,T:.3,h:.04,x0:0,y0:0,z0:0,p0:0,r0:0,g:1,bx:0,by:0,bz:0,ps:0,lx:0,lz:0});
 const fresh=()=>({ok:0,x:0,z:0,vx:0,vz:0,yw:0,ph:0,go:0,rk:0,mv:0,F:[foot(),foot()],om:0,ac:[sp0(),sp0()],push:[sp0(),sp0()],roll:sp0(),drop:0,ch:{},hd:[null,null],hw:[0,0],D:[0,1,0],tyL:0,fr:[0,0],wt:1,wT:4,air:0,air0:0,ls:0,bk:0,stp:0,dst:0,land:sp0(),hq:0,sp:{},cal:0});
 const Qa=[0,0,0,1],Qb=[0,0,0,1],Qc=[0,0,0,1],A=[0,0],B=[0,0];
+// half the thickness of what each hand holds: left, right (the fists in foes/mercs.py are closed round just this much)
+export const GRIP={m_axe:[.0205,.0205],m_shield:[.0135,.0190],m_spear:[.0142,.0142]};const NZ=[0,0,0];
+// a long thing held at C along D, from ext[0] behind the hand to ext[1] ahead of it: where it would go into the body it is turned about the hand, or taken aside with the hand
+const BP=[0,0,0],BQ=[0,0,0];
+function clear(R,k,C,D,ext){const {PW,QW}=R,fat=(ext[2]||0)+.012,U=PW[PEL],hipY=(PW[THL][1]+PW[THR][1])/2,cap=(p,a,b,r0,r1,o)=>{const x=PW[b][0]-PW[a][0],y=PW[b][1]-PW[a][1],z=PW[b][2]-PW[a][2],t=cl(((p[0]-PW[a][0])*x+(p[1]-PW[a][1])*y+(p[2]-PW[a][2])*z)/(x*x+y*y+z*z)),dx=p[0]-PW[a][0]-x*t,dy=p[1]-PW[a][1]-y*t,dz=p[2]-PW[a][2]-z*t,l=hypot(dx,dy,dz)||1e-4,r=lerp(r0,r1,t)+fat;if(l<r){const k_=(r-l)/l;o[0]+=dx*k_;o[1]+=dy*k_;o[2]+=dz*k_;return 1}return 0},
+  drum=(p,b,cy,h,rx,rz,o)=>{const q=QW[b],a=BP;R.rotv(a,[-q[0],-q[1],-q[2],q[3]],p[0]-PW[b][0],p[1]-PW[b][1],p[2]-PW[b][2]);const y=abs(a[1]-cy)/h;if(y>1)return 0;const f=sqrt(1-y*y*y*y),X=(rx+fat)*f,Z=(rz+fat)*f,e=hypot(a[0]/X,a[2]/Z);if(e<1){const m=1/(e||1e-3)-1;R.rotv(BQ,q,a[0]*m,0,a[2]*m);o[0]+=BQ[0];o[1]+=BQ[1];o[2]+=BQ[2];return 1}return 0};
+ for(let it=0;it<8;it++){let hit=0;const tn=[0,0,0],mv=[0,0,0];let bt=0,bm=0;const n=Math.ceil((ext[1]-ext[0])/.055);for(let i=0;i<=n;i++){const t=ext[0]+(ext[1]-ext[0])*i/n;if(abs(t)<.05)continue;const p=[C[0]+D[0]*t,C[1]+D[1]*t,C[2]+D[2]*t],o=[0,0,0];let h=0;
+   h+=drum(p,PEL,.02,.15,.176,.140,o);h+=drum(p,CHE,-.03,.17,.128,.115,o);h+=cap(p,THL,SHL,.092,.056,o);h+=cap(p,THR,SHR,.092,.056,o);h+=cap(p,SHL,FTL,.058,.044,o);h+=cap(p,SHR,FTR,.058,.044,o);h+=cap(p,CHE,NEC,.07,.052,o);h+=cap(p,NEC,HEA,.052,.085,o);h+=cap(p,UAL,NEC,.058,.05,o);h+=cap(p,UAR,NEC,.058,.05,o);
+   if(h){hit=1;const l=hypot(...o);if(abs(t)<.2){if(l>bm){bm=l;for(let j=0;j<3;j++)mv[j]=o[j]}}else if(l/abs(t)>bt){bt=l/abs(t);for(let j=0;j<3;j++)tn[j]=o[j]/t}}}
+  if(!hit)break;for(let j=0;j<3;j++){C[j]+=cl(mv[j],-.05,.05);D[j]+=cl(tn[j],-.5,.5)}const m=1/(hypot(...D)||1);for(let j=0;j<3;j++)D[j]*=m}}
 export function womanPose(R,z,dt,o,b,t){const {Q,QW,PW,RT,E,SETQ,qm,qe,carry,reach,after,fr,hOf}=R,k=b.k,W=WAY[k.n],p=z.g.position,s=z.g.scale.x||1,yaw=z.g.rotation.y,cp=z.cp||null,S=b.wm||(b.wm=fresh()),c=cos(yaw),n=sin(yaw),d_=max(dt,.004),soft=!!(cp&&cp.soft),air=(z.air||0)/s;b.quick=1e5;
  const ank=k.J[FTL][1],LL=(k.l1+k.l2)*.996,out=(x,y,O)=>{O[0]=p.x+(x*c+y*n)*s;O[1]=p.z+(-x*n+y*c)*s;return O},inn=(x,y,O)=>{const a=(x-p.x)/s,e=(y-p.z)/s;O[0]=a*c-e*n;O[1]=a*n+e*c;return O};
  // how high the ground is under a place, told from where her own soles are
@@ -104,13 +114,30 @@ export function womanPose(R,z,dt,o,b,t){const {Q,QW,PW,RT,E,SETQ,qm,qe,carry,rea
   G[i]=[x,y_,zz,th,r]}
  S.dp=S.dp||sp0();S.drop=max(0,spr(S.dp,min(.16,drop),dt,drop>S.dp.a?30:15,1));if(S.drop>.0004)for(const P of PW)P[1]-=S.drop;
  for(const i of[0,1]){const [x,y_,zz,th,r]=G[i],q=i?1:-1,fre=S.fr[i],pr_=r*.55+hip*.35+py*.4-q*.12*fre;reach(k,TH[i],SK[i],FT[i],k.l1,k.l2,x,y_,zz,sin(pr_)+q*.03,0,cos(pr_),.9985);qe(Qa,0,r,0);qe(Qb,th,0,0);qm(QW[FT[i]],Qa,Qb)}
- // ---- the hands: each goes to its place on what she holds, and comes there on an arc of its own; while she walks they live with the step
+ // ---- the hands: each goes to its place on what she holds, and comes there on an arc of its own; while she walks they live with the step.
+ // The haft lies in the middle of the closed fist (GRIP) and along it: where the hand is and how it is turned are found together. The right hand carries the thing,
+ // the left one, when it holds the same haft, takes it where the haft really is. Before that the thing itself is led clear of the hips, the legs, the trunk and the head
  {const g=cp&&cp.hold,kh=ek(dt,soft?48:cp&&cp.qk?32:16),kD=g&&g.d;if(kD){const l=1/(hypot(...kD)||1);for(let j=0;j<3;j++)S.D[j]+=(kD[j]*l-S.D[j])*kh;const m=1/(hypot(...S.D)||1);for(let j=0;j<3;j++)S.D[j]*=m}
-  for(const i of[0,1]){const T=g?i?g.b:g.a:null,q=i?1:-1,U=i?UAR:UAL,Fo=i?FAR:FAL,Ha=i?HAR:HAL;S.hw[i]+=((T?g.w??1:0)-S.hw[i])*ek(dt,soft?20:T?9:6);if(T){const P=S.hd[i]||(S.hd[i]=(()=>{const o_=PW[Ha];return[o_[0],o_[1],o_[2]]})());for(let j=0;j<3;j++)P[j]+=(T[j]+(j===1?k.up:0)-P[j])*kh}const w=S.hw[i];if(w<.01){S.hd[i]=null;continue}const P=S.hd[i];if(!P)continue;
-   const two=S.hw[0]>.4&&S.hw[1]>.4,am=go*(two?.026:.05+.05*rk),cs=cos(f-.35);let hz0=(two?-cs:q*cs)*am,hy0=(.012*cos(2*(f-PI*D)-.6)*(1-2.4*rk))*go+(two?0:.02*abs(cs)*go*rk)+yh*.35-S.drop*.6+brk*.5,hx0=-q*(two?0:.012*cs*go)+RX*.4+(two?0:-pr*.12);if(b.hzH&&(b.hzH[0]===i||b.hzH[0]===2)){hx0+=b.hzH[1];hy0+=b.hzH[2];hz0+=b.hzH[3]}hz0+=S.push[1].a*.5;if(kn>0){hx0*=1-kn;hy0*=1-kn}
-   const s0=PW[U],o_=PW[Ha],fx=o_[0],fy=o_[1],fz=o_[2],l=1/(hypot(P[0]-s0[0],P[1]-s0[1],P[2]-s0[2])||1),tx_=P[0]-(P[0]-s0[0])*l*.055+hx0,ty_=P[1]-(P[1]-s0[1])*l*.055+hy0,tz_=P[2]-(P[2]-s0[2])*l*.055+hz0;for(let j=0;j<4;j++)Qc[j]=QW[Ha][j];
+  const am2=S.hw[0]>.4&&S.hw[1]>.4;for(const i of[0,1]){const T=g?i?g.b:g.a:null,Ha=i?HAR:HAL;S.hw[i]+=((T?g.w??1:0)-S.hw[i])*ek(dt,soft?20:T?9:6);if(T){const P=S.hd[i]||(S.hd[i]=(()=>{const o_=PW[Ha];return[o_[0],o_[1],o_[2]]})());for(let j=0;j<3;j++)P[j]+=(T[j]+(j===1?k.up:0)-P[j])*kh}if(S.hw[i]<.01)S.hd[i]=null}
+  const sway_=i=>{const q=i?1:-1,two=am2,am=go*(two?.026:.05+.05*rk),cs=cos(f-.35);let z0=(two?-cs:q*cs)*am,y0=(.012*cos(2*(f-PI*D)-.6)*(1-2.4*rk))*go+(two?0:.02*abs(cs)*go*rk)+yh*.35-S.drop*.6+brk*.5,x0=-q*(two?0:.012*cs*go)+RX*.4+(two?0:-pr*.12);if(b.hzH&&(b.hzH[0]===i||b.hzH[0]===2)){x0+=b.hzH[1];y0+=b.hzH[2];z0+=b.hzH[3]}z0+=S.push[1].a*.5;if(kn>0){x0*=1-kn;y0*=1-kn}return[x0,y0,z0]};
+  const Gr=GRIP[k.n]||GRIP.m_axe,Dv=[S.D[0],S.D[1],S.D[2]],cor=S.cor||(S.cor=[0,0,0,0,0,0]),P1=S.hd[1],s1=P1?sway_(1):null;
+  if(P1&&g&&g.ext&&S.hw[1]>.3){const C=[P1[0]+s1[0],P1[1]+s1[1],P1[2]+s1[2]],D_=Dv.slice();clear(R,k,C,D_,g.ext);const e=ek(dt,soft?100:18);for(let j=0;j<3;j++){cor[j]+=(C[j]-P1[j]-s1[j]-cor[j])*e;cor[3+j]+=(D_[j]-Dv[j]-cor[3+j])*e}}else for(let j=0;j<6;j++)cor[j]*=1-ek(dt,8);
+  for(let j=0;j<3;j++)Dv[j]+=cor[3+j];{const m=1/(hypot(...Dv)||1);for(let j=0;j<3;j++)Dv[j]*=m}
+  let hr=null;// the middle of the right fist and the way the haft goes through it
+  for(const i of[1,0]){const P=S.hd[i],w=S.hw[i];if(!P||w<.01)continue;const q=i?1:-1,U=i?UAR:UAL,Fo=i?FAR:FAL,Ha=i?HAR:HAL,s0=PW[U],o_=PW[Ha],fx=o_[0],fy=o_[1],fz=o_[2],sw=sway_(i),G=[P[0]+sw[0],P[1]+sw[1],P[2]+sw[2]],off=[-q*(.010+Gr[i]),-.068,0];for(let j=0;j<4;j++)Qc[j]=QW[Ha][j];
+   let A_=Dv,on=0;if(i)for(let j=0;j<3;j++)G[j]+=cor[j];else{
+    if(P1&&hr&&k.n!=='m_shield'){const t0=(P[0]-P1[0])*S.D[0]+(P[1]-P1[1])*S.D[1]+(P[2]-P1[2])*S.D[2],off_=hypot(P[0]-P1[0]-S.D[0]*t0,P[1]-P1[1]-S.D[1]*t0,P[2]-P1[2]-S.D[2]*t0),want=g&&g.on!==undefined?g.on:off_<.115&&g&&g.a?1:0;S.on=(S.on??want)+(want-(S.on??want))*ek(dt,soft?30:10);on=S.on;
+     if(on>.01){const [C,H_]=hr,L_=(k.a1+k.a2)*.97;let t=t0;const at=t=>[C[0]+H_[0]*t,C[1]+H_[1]*t,C[2]+H_[2]*t],far=t=>{const a=at(t);return hypot(a[0]-s0[0],a[1]-s0[1],a[2]-s0[2])};if(abs(t)<.13)t=t<0?-.13:.13;if(far(t)>L_){const c_=(s0[0]-C[0])*H_[0]+(s0[1]-C[1])*H_[1]+(s0[2]-C[2])*H_[2],m=sqrt(max(0,L_*L_-far(c_)**2));t=cl(t,c_-m,c_+m);if(abs(t)<.13)t=t<0?-.13:.13}const a=at(t);for(let j=0;j<3;j++)G[j]=lerp(G[j],a[j],on);A_=H_}}else S.on=0;
+    if(on<.5){const a=g&&g.da;if(a)A_=a;else if(!(P1&&hr&&on>.01)){R.rotv(NZ,Qc,0,0,1);A_=NZ.slice()}}}
    // the elbow hangs beside the ribs; the higher the hand, the farther out it goes
-   const hi=cl((ty_-s0[1]+.12)/.4);reach(k,U,Fo,Ha,k.a1,k.a2,lerp(fx,tx_,w),lerp(fy,ty_,w),lerp(fz,tz_,w),q*lerp(.62,.98,hi),lerp(-.8,-.42,hi),lerp(-.34,.05,hi));
-   const Dv=S.D;let ax=PW[Ha][0]-PW[Fo][0],ay=PW[Ha][1]-PW[Fo][1],az=PW[Ha][2]-PW[Fo][2];const e=(ax*Dv[0]+ay*Dv[1]+az*Dv[2])*.85;ax-=Dv[0]*e;ay-=Dv[1]*e;az-=Dv[2]*e;const m=1/(hypot(ax,ay,az)||1);fr(Qa,ax*m,ay*m,az*m,Dv[0],Dv[1],Dv[2]);const g_=sm((w-.15)/.55),dt_=Qa[0]*Qc[0]+Qa[1]*Qc[1]+Qa[2]*Qc[2]+Qa[3]*Qc[3]<0?-1:1;let L=0;for(let j=0;j<4;j++){Qb[j]=Qc[j]*(1-g_)*dt_+Qa[j]*g_;L+=Qb[j]*Qb[j]}L=1/sqrt(L);for(let j=0;j<4;j++)QW[Ha][j]=Qb[j]*L;after(k,Ha)}}
+   const hi=cl((G[1]-s0[1]+.12)/.4),V_=[0,0,0];let tx_=G[0],ty_=G[1]-off[1],tz_=G[2];const lt=1/(hypot(G[0]-s0[0],G[1]-s0[1],G[2]-s0[2])||1);tx_=G[0]-(G[0]-s0[0])*lt*.068;ty_=G[1]-(G[1]-s0[1])*lt*.068;tz_=G[2]-(G[2]-s0[2])*lt*.068;
+   for(let n_=0;n_<4;n_++){reach(k,U,Fo,Ha,k.a1,k.a2,lerp(fx,tx_,w),lerp(fy,ty_,w),lerp(fz,tz_,w),q*lerp(.62,.98,hi),lerp(-.8,-.42,hi),lerp(-.34,.05,hi));
+    let ax=PW[Ha][0]-PW[Fo][0],ay=PW[Ha][1]-PW[Fo][1],az=PW[Ha][2]-PW[Fo][2];const al=1/(hypot(ax,ay,az)||1),dd=(ax*A_[0]+ay*A_[1]+az*A_[2])*al,e=dd*al**-1*lerp(1,.93,sm((abs(dd)-.75)/.2));ax-=A_[0]*e;ay-=A_[1]*e;az-=A_[2]*e;const m=1/(hypot(ax,ay,az)||1);fr(Qa,ax*m,ay*m,az*m,A_[0],A_[1],A_[2]);
+    R.rotv(V_,Qa,off[0],off[1],off[2]);if(n_<3){tx_=G[0]-V_[0];ty_=G[1]-V_[1];tz_=G[2]-V_[2]}}
+   // the inner side of the elbow looks away from where the elbow points: so the shoulder is not wrung and what she wears on it stays outside
+   {const ex=-q*lerp(.62,.98,hi),ey=lerp(.8,.42,hi),ez=lerp(.34,-.05,hi),u=PW[U],e=PW[Fo],h_=PW[Ha],l1=1/k.a1,l2=1/k.a2;fr(QW[U],(e[0]-u[0])*l1,(e[1]-u[1])*l1,(e[2]-u[2])*l1,ex,ey,ez);fr(QW[Fo],(h_[0]-e[0])*l2,(h_[1]-e[1])*l2,(h_[2]-e[2])*l2,ex,ey,ez)}
+   const g_=sm((w-.15)/.55),dt_=Qa[0]*Qc[0]+Qa[1]*Qc[1]+Qa[2]*Qc[2]+Qa[3]*Qc[3]<0?-1:1;let L=0;for(let j=0;j<4;j++){Qb[j]=Qc[j]*(1-g_)*dt_+Qa[j]*g_;L+=Qb[j]*Qb[j]}L=1/sqrt(L);for(let j=0;j<4;j++)QW[Ha][j]=Qb[j]*L;after(k,Ha);
+   if(i){R.rotv(V_,QW[Ha],off[0],off[1],off[2]);const C=[PW[Ha][0]+V_[0],PW[Ha][1]+V_[1],PW[Ha][2]+V_[2]];R.rotv(V_,QW[Ha],0,0,1);hr=[C,V_.slice()]}}
+ }
  // what the game asks about the step: dust under the feet
  b.w_=S}

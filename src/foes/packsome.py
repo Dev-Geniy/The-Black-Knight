@@ -29,5 +29,6 @@ for f in sorted(os.listdir('foes/raw')):
     if os.path.exists(f'foes/raw/{n}_f.png'):t=io.BytesIO();Image.open(f'foes/raw/{n}_f.png').resize((640,640),Image.LANCZOS).save(t,'WEBP',quality=82,method=6,alpha_quality=90);o[n]['f']=u+e(t.getvalue());o[n]['face']=json.load(open(f'foes/raw/{n}_f.json'));print('face',len(t.getvalue())//1024)
     if n.startswith('dragon'):
         import sys as _s;_s.path.insert(0,'foes');import dragon as dg;o[n]['names']=dg.NAMES;o[n]['tips']=[[round(float(x),4) for x in t_] for t_ in dg.TIP]
+    if os.path.exists(f'foes/raw/{n}_gear.json'):o[n]['gear']=json.load(open(f'foes/raw/{n}_gear.json'))
     s=sum(map(len,(raw,A,N,R)));tot+=s;print(n,len(v),c//3,'geo',len(raw)//1024,'a',len(A)//1024,'n',len(N)//1024,'r',len(R)//1024)
 json.dump(o,open('foes/foes.json','w'),separators=(',',':'));print('total KB',tot//1024,os.path.getsize('foes/foes.json')//1024)

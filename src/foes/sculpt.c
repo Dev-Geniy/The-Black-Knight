@@ -248,3 +248,8 @@ void view2(unsigned char*o,float*dp,int W,int Ht,float yaw,float pitch,float cx,
 void trace(float*p,const float*d,int n){
  #pragma omp parallel for schedule(dynamic,32)
  for(int i=0;i<n;i++){actAll();v3 o=V(p[i*3],p[i*3+1],p[i*3+2]),q=V(d[i*3],d[i*3+1],d[i*3+2]);float t=0;int k=0;for(;k<160&&t<.6f;k++){float e=field(add(o,mul(q,t)),0,0,0);if(e<.0004f)break;t+=e*.85f;}if(t>=.6f||k>=160)p[i*3]=1e9f;else{o=add(o,mul(q,t));p[i*3]=o.x;p[i*3+1]=o.y;p[i*3+2]=o.z;}}}
+
+// how far some points are from the clay
+void dist(const float*p,int n,float*o){
+ #pragma omp parallel for schedule(dynamic,64)
+ for(int i=0;i<n;i++){v3 c=V(p[i*3],p[i*3+1],p[i*3+2]);actAt(c,.12f);o[i]=field(c,0,0,0);actAll();}}
