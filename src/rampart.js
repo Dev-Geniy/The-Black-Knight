@@ -7,7 +7,7 @@ const {sin,cos,hypot,atan2,min,max,abs,PI,floor,ceil,round}=Math;
 // the four sides: which way each looks. A place u along the side runs from -HS to HS
 export const N=[[0,1],[1,0],[0,-1],[-1,0]];
 const TONE=[0xa9a397,0x9c968b,0xb3ada0,0x948e84];
-export function makeRampart({Hl,CX=0,CZ=0,HS=36,TH=4,HW=8.4,TR=4.6,GW=7,gates=[0],names=['южной','восточной','северной','западной']}){
+export function makeRampart({Hl,CX=0,CZ=0,HS=36,TH=4,HW=8.4,TR=4.6,GW=7,GE=3,gates=[0],names=['южной','восточной','северной','западной']}){
  const at=(i,u,v=0)=>{const [nx,nz]=N[i],d=HS+v;return[CX+nx*d-nz*u,CZ+nz*d+nx*u]},ry=i=>i%2?PI/2:0,parts=[],HALF=['левая','правая'],tw=GW/2+3.2;/* the gate with its two square towers takes the wall as far as this */
  // the ground under a block: the lowest and the highest point of it, so that its foot never hangs in the air on a slope or over water
  const under=(i,u,L)=>{let lo=1e9,hi=-1e9;for(const a of[-L/2,0,L/2])for(const v of[-TH/2,TH/2]){const h=Hl(...at(i,u+a,v));lo=min(lo,h);hi=max(hi,h)}return[lo-1,hi]};
@@ -27,7 +27,7 @@ export function makeRampart({Hl,CX=0,CZ=0,HS=36,TH=4,HW=8.4,TR=4.6,GW=7,gates=[0
    p.B.forEach((b,j)=>{const h=b.top-b.base,g=Hl(b.x,b.z);bx(b,b.L+.02,h,TH,0,b.base+h/2,0,co(j));/* the foot is wider, a belt of darker stone runs under the walk */bx(b,b.L+.02,g+1.1-b.base,TH+.5,0,(b.base+g+1.1)/2,0,0x7f7a72);bx(b,b.L+.02,.3,TH+.32,0,b.top-.3,0,0x857f76);bx(b,b.L+.02,.06,TH-.9,0,b.top+.03,-.05,0x8c867c);
     const m=max(1,round(b.L/2.1));for(let i=0;i<m;i++){const u=((i+.5)/m-.5)*b.L;bx(b,1.15,1.15,.55,u,b.top+.57,TH/2-.28,co(j+i))}bx(b,b.L+.02,.5,.55,0,b.top+.25,TH/2-.28,co(j+1));bx(b,b.L+.02,.62,.36,0,b.top+.31,-TH/2+.18,co(j+2));
     /* slits to look and shoot through, and a pier against the wall every third block */if(j%3!==1)bx(b,.16,1,.06,0,g+HW*.55,TH/2+.02,0,'dark');else bx(b,1.3,HW*.72,.8,0,g+HW*.36,TH/2+.35,0x8f897f);
-    /* a round floor of planks for a gun on every third block */if(j%3===1){const [x,z]=q(b,0,.45);s.a('wood',C(1.15,1.15,.12,14),0x6a4e34,[x,b.top+.1,z]);s.a('metal',new THREE.TorusGeometry(1.12,.045,5,20),0x3a3a40,[x,b.top+.15,z],[PI/2,0,0])}});
+    /* a round floor of planks for a gun on every GE-th block */if(j%GE===1){const [x,z]=q(b,0,.45);s.a('wood',C(1.15,1.15,.12,14),0x6a4e34,[x,b.top+.1,z]);s.a('metal',new THREE.TorusGeometry(1.12,.045,5,20),0x3a3a40,[x,b.top+.15,z],[PI/2,0,0])}});
    if(p.stairs)for(const t of steps(p))s.a('stone',B(t.L+.04,t.y-t.y0,2.3),t.j%2?0x9a948a:0x8c867c,[t.x,(t.y+t.y0)/2,t.z],[0,r,0]);}
   else if(p.k==='tower'){const h=p.top-p.base;s.a('stone',C(TR,TR*1.1,h,22),0xa39d92,[p.x,p.base+h/2,p.z]).a('stone',C(TR*1.13,TR*1.16,1.9,22),0x7f7a72,[p.x,p.base+1,p.z]).a('stone',C(TR+.35,TR+.05,.7,22),0x857f76,[p.x,p.top-.35,p.z]);
    for(let j=0;j<14;j++){const a=(j+.5)/14*PI*2;s.a('stone',B(1.25,j%2?1.25:.5,.6),co(j),[p.x+sin(a)*(TR-.02),p.top+(j%2?.62:.25),p.z+cos(a)*(TR-.02)],[0,a,0])}for(let j=0;j<6;j++){const a=j*1.047;s.a('dark',B(.16,1.1,.06),0,[p.x+sin(a)*(TR*1.05+.02),p.top-3.4,p.z+cos(a)*(TR*1.05+.02)],[0,a,0])}
@@ -66,5 +66,5 @@ export function makeRampart({Hl,CX=0,CZ=0,HS=36,TH=4,HW=8.4,TR=4.6,GW=7,gates=[0
    if(p.k==='gate'){if(abs(u)>tw+.05||y<p.top-.9)continue}else{const b=p.B.find(b=>abs(u-b.u)<=b.L/2+.05);if(!b||y<b.top-.9)continue;if(v<I&&p.stairs){const t=steps(p),e=t[t.length-1],ue=-(e.x-CX)*nz+(e.z-CZ)*nx;if(abs(u-ue)<1.3)return null}}
    const w=min(out,max(I,v));if(w!==v)return[lx+nx*(w-v),lz+nz*(w-v)];return null}return null}
  // the places for guns on a half of a wall
- const guns=p=>p.k==='half'?p.B.filter((b,j)=>j%3===1).map(b=>{const [nx,nz]=N[p.side];return{x:b.x+nx*.45,z:b.z+nz*.45,y:b.top+.16,side:p.side,u:b.u}}):[];
+ const guns=p=>p.k==='half'?p.B.filter((b,j)=>j%GE===1).map(b=>{const [nx,nz]=N[p.side];return{x:b.x+nx*.45,z:b.z+nz*.45,y:b.top+.16,side:p.side,u:b.u}}):[];
  return{parts,at,N,HS,TH,HW,TR,GW,CX,CZ,shape,leaves,catapult,collide,deck,rail,guns,steps}}

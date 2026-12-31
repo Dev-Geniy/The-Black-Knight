@@ -26,7 +26,7 @@ export function makeSack(X){const {S,hero,scene}=X,H=(x,z)=>X.ISL.H(x,z);
  let T=0,chk=0,band=[],logs=[],dog=null,pl0=null,on0=0,vents=[],fl=0,said={};
  const say=(...l)=>X.say(...l);
  // ---- when it may begin: the castle has been held once, a whole day has passed since, it is morning, he is in the village and nothing else is going on
- const raid=()=>X.raid()||{},calm=()=>S.isle&&!S.human&&(!S.tale0||S.tale0>=99)&&S.deed>=4&&!S.ev&&!S.cine&&!S.bossOn&&!S.room&&!S.taleNight&&!S.campOn&&S.down<=0&&!X.story()&&!X.film()&&!X.woe()&&hero.visible;
+ const raid=()=>X.raid()||{},calm=()=>S.isle&&!S.human&&(!S.tale0||S.tale0>=99)&&S.deed>=6&&!S.townRaid&&!S.ev&&!S.cine&&!S.bossOn&&!S.room&&!S.taleNight&&!S.campOn&&S.down<=0&&!X.story()&&!X.film()&&!X.woe()&&hero.visible;
  function arm(){const s=st(),r=raid();if(s.p||!S.isle)return;if((r.n||0)<1)return;if(s.d0==null){s.d0=floor(S.clock||0)+1;X.save();return}
   const day=floor(S.clock||0),h=(S.clock||0)-day;if(day<s.d0||h<.2||h>.5)return;/* a raid is on its way: then later */if(r.on||r.d>0&&(S.clock||0)>r.d-1.1)return;if(!calm()||fromC()>60)return;begin()}
  // ---- the cellar by the well: a frame of stones in the ground, two doors of planks over dark steps
@@ -72,7 +72,9 @@ export function makeSack(X){const {S,hero,scene}=X,H=(x,z)=>X.ISL.H(x,z);
  function fire(dt){const P=X.pl(),r=P&&P.rvil;if(!r)return;const s=st(),k=s.p===2||s.p===3?1:s.p===4?max(0,1-(s.t4||0)/90):0;if(k<=0||fromC()>130)return;const [ox,oz]=X.VC(),oy=H(ox,oz);fl+=dt*k*(fromC()<60?60:24);while(fl>1){fl--;const [x,y,z,w]=r.burn[(random()*r.burn.length)|0];X.flame(ox+x+rnd(-w,w),oy+y+rnd(0,.6),oz+z+rnd(-w,w),rnd(-.3,.3),rnd(1.2,2.8),rnd(-.3,.3),rnd(.5,1.05),rnd(.5,.95),.9,.4)}
   if(fromC()<45&&(said.c=(said.c||0)-dt)<0){said.c=rnd(.6,1.8);foley(random()<.7?'flame':'creak',.25,rnd(.7,1.1))}}
  // ---- the ruins stand from the moment it burns until it is chosen what to do with Solvik
- function ruinStep(){const P=X.pl();if(!P||!P.ruin)return;const s=st(),want=!(s.p>=2)?0:s.built?2:1;if(P!==pl0||want!==on0){pl0=P;on0=want;P.ruin(want);burnOn(want===1&&!s.calm)}}
+ function ruinStep(){const P=X.pl();if(!P||!P.ruin)return;const s=st(),want=!(s.p>=2)?0:s.built?2:s.mend?0:1;if(P!==pl0||want!==on0){pl0=P;on0=want;P.ruin(want);burnOn(want===1&&!s.calm)}}
+ /* they live at the castle now, but the old Solvik is not left to rot: a day later its houses stand again. People work there by day, and what the story has to tell there finds a village */
+ function mend(){const s=st();if(s.p!==5||s.choice!=='castle'||!s.moved||s.mend)return;if(!s.old){s.old=1;X.save()}if((S.clock||0)<(s.mv||0)+.9&&!X.story()&&!X.woe())return;if(fromC()<130&&!X.story())return;s.mend=1;X.save()}
  // ---- the stages
  function free(){const s=st();s.free=1;foley('chop',.8,.9);X.dust(...s.dog,8,1);s.p=2;s.t2=0;X.save();foley('bark',.8,1.2);say('Эйрик: «Тише, тише. Вот так. Пойдём домой».');X.banner('Клык свободен')}
  function alarm(){const s=st();s.alarm=1;X.save();ruinStep();X.horn(.9);setTimeout(()=>foley('bell',.7,.9),600);setTimeout(()=>foley('bell',.6,.9),2100);X.banner('Над Сольвиком дым! Беги назад');say('Голос в доспехах: «Слышишь колокол? Сольвик горит. Беги!»');X.quest()}
@@ -99,7 +101,7 @@ export function makeSack(X){const {S,hero,scene}=X,H=(x,z)=>X.ISL.H(x,z);
  function decide(k){const s=st();s.choice=k;s.p=5;s.t5=0;X.save();for(const z of X.folk()||[])if(z.vt){z.vt=null;z.wait=1}setTimeout(()=>pyres(false),20000);
   if(k==='castle')say('Голос в доспехах: «Решено. Сольвик уходит за стены твоего замка».','Хакон: «В замке дети будут спать спокойно».','Тора: «Первый дом здесь ставил мой дед… Что ж. Дом там, где люди».','Торстейн: «Камни заберём с собой. Пригодятся».');
   else say('Голос в доспехах: «Решено. Сольвик будет стоять, и стена его будет вдвое выше».','Торстейн: «Камень найдём. Стену поставим такую, что бревном не прошибёшь».','Хакон: «Хоть бы на этот раз устояла».','Кари: «Сольвик стоял и будет стоять».');X.banner(k==='castle'?'Жители уходят в замок':'Сольвик отстроят');X.quest()}
- function tick(dt){T+=dt;const s=st();hatchStep(dt);if(!S.isle){bandDrop();dogDrop();return}if((chk-=dt)<0){chk=.5;if(!s.p)arm();ruinStep()}if(!s.p)return;
+ function tick(dt){T+=dt;const s=st();hatchStep(dt);if(!S.isle){bandDrop();dogDrop();return}if((chk-=dt)<0){chk=.5;if(!s.p)arm();mend();ruinStep();if(s.mend===1&&fromC()<45&&calm()){s.mend=2;X.save();X.banner('Старый Сольвик');say('Кари: «Дома подлатали, князь. Днём работаем здесь, у горна и в поле, а ночуем за вашей стеной».')}}if(!s.p)return;
   if(s.p>=1&&s.p<=3&&!D&&!loading&&(s.p>1||far(...s.dog)<160)){const h=hero.position;if(s.p===1&&!s.free)dogMake(s.dog[0],s.dog[1],rnd(0,6),'lie');else{const a=hero.rotation.y+PI;dogMake(h.x+sin(a)*3,h.z+cos(a)*3,hero.rotation.y,'stand')}}
   if(s.p===4&&!D&&!loading&&!s.dg&&fromC()<60){const [hx,hz]=cell();dogMake(hx+2.6,hz+1.6,1,'lie')}
   dogStep(dt);fire(dt);voteStep(dt);

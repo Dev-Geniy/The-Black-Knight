@@ -56,7 +56,7 @@ export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
  let R=null;function rig(){if(!R)R=makeRig(scene,ISL.U,{phone:X.touch()});return R}
  const pk=X.peak||[650,520];
  function startDawn(id,seen){const c=C0(),v=list.find(z=>z.p.id===id),a=Math.atan2(pk[0]-c[0],pk[1]-c[1]);dawn={id,seen,t:0,a,v,c,grab:0};if(!seen)return;
-  rig();R.show(true);const C=R.c;Object.assign(C,{fly:1,open:1,jaw:.04,lookK:0,heat:.3});X.roar(.7,2.4,.8);X.banner('На рассвете над Сольвиком тень дракона');
+  rig();R.show(true);const C=R.c;Object.assign(C,{fly:1,open:1,jaw:.04,lookK:0,heat:.3});X.roar(.7,2.4,.8);X.banner(home().H?'На рассвете над двором замка тень дракона':'На рассвете над Сольвиком тень дракона');
   for(const z of list){z.fear=1;z.home=1;if(z===v){z.home=0;z.tx=c[0]+1+sin(a+1.6)*7;z.tz=c[1]+1+cos(a+1.6)*7}}}
  // the path: from the mountains, down over the one he wants, and back up with him
  const path=(t,d,o)=>{const {c,a}=d,k=t/12,dx=sin(a),dz=cos(a),T=d.v?d.v.g.position:V(c[0],0,c[1]);let x,y,z;
@@ -112,12 +112,12 @@ export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
  const rootG=new THREE.CylinderGeometry(.08,.5,3,7),rootM=new THREE.MeshStandardMaterial({color:0x4a2a1a,roughness:1});
  function grab(z){const r=new THREE.Group();for(let i=0;i<3;i++){const m=new THREE.Mesh(rootG,rootM),a=i*2.1;m.position.set(sin(a)*.4,0,cos(a)*.4);m.rotation.set(sin(a)*.25,0,cos(a)*.25);m.castShadow=true;r.add(m)}const p=z.g.position;r.position.set(p.x,H(p.x,p.z)-1.5,p.z);scene.add(r);z.grab=r;z.grabT=9;z.fear=1;X.banner(`Корни схватили: ${z.p.n}!`);X.sfx('wraith',.35,1.7,.2);X.thud(.8,36)}
  function rootsStep(dt,D){const c=C0();if(!roots){if(D>100)return;roots=1;knots=[];for(let i=0;i<3;i++){let x,q;for(let k=0;k<20;k++){const a=i*2.094+rnd(-.5,.5),r=rnd(7,15);x=c[0]+1+sin(a)*r;q=c[1]+1+cos(a)*r;if(!blocked(x,q))break}const z=X.foe('knot',x,q,{now:1,keep:13});z.bar.visible=false;z.g.scale.setScalar(2.3);z.own[1].color.setRGB(.8,.55,.45);knots.push(z);S.shake=Math.max(S.shake,.5);X.thud(1,30)}
-   X.banner('Корни под Сольвиком');X.talk('Корни лезут из-под земли, князь! Они ломают колодцы и хватают людей.','Рубите три узла, из которых они растут. И вырывайте из корней тех, кого схватили.')}
+   X.banner(home().H?'Корни во дворе замка':'Корни под Сольвиком');X.talk('Корни лезут из-под земли, князь! Они ломают колодцы и хватают людей.','Рубите три узла, из которых они растут. И вырывайте из корней тех, кого схватили.')}
   if(D>220){for(const z of knots)if(!z.dead){scene.remove(z.g);const i=X.zombies.indexOf(z);if(i>=0)X.zombies.splice(i,1)}knots=[];roots=null;for(const z of list)if(z.grab)free(z,0);return}
   for(const z of list)if(z.grab){z.grabT-=dt;const p=z.g.position;z.grab.position.set(p.x,H(p.x,p.z)-1.5+1.6*min(1,(9-z.grabT)/1.2),p.z);if(z.grabT<=0)free(z,0)}
   if((grabT-=dt)<0){grabT=7;const c2=list.filter(z=>z.g.visible&&!z.grab&&!z.home&&!z.flee);if(c2.length)grab(c2[Math.random()*c2.length|0])}
   if((stumpT-=dt)<0){stumpT=12;const live=knots.filter(k=>!k.dead);if(live.length&&X.zombies.filter(q=>q.rtv&&!q.dead).length<5)for(let i=0;i<2;i++){const k=live[Math.random()*live.length|0].g.position,a=rnd(0,6.28),o=X.foe('stump',k.x+sin(a)*3,k.z+cos(a)*3,{now:1});o.rtv=1}}
-  if(knots.length&&knots.every(k=>k.dead)){S.undroot=1;roots=null;for(const z of list)if(z.grab)free(z,1);X.save();X.banner('Корни ушли из Сольвика');X.talk('Корни ушли вниз, туда, где их хозяин: на Красную поляну под Древом мира.','Король-Корень там, князь. Он не поднимется к нам сам, значит, мы спустимся к нему.')}}
+  if(knots.length&&knots.every(k=>k.dead)){S.undroot=1;roots=null;for(const z of list)if(z.grab)free(z,1);X.save();X.banner('Корни ушли');X.talk('Корни ушли вниз, туда, где их хозяин: на Красную поляну под Древом мира.','Король-Корень там, князь. Он не поднимется к нам сам, значит, мы спустимся к нему.')}}
  const knot={step(dt,D,z){if(!z||z.dead)return;const t=performance.now()/1000;z.cp={w:1,ax:[-2.5+.3*sin(t*1.3),-2.5+.3*cos(t*1.1)],az:[-.6,.6],el:[-.2,-.2],tilt:.1*sin(t*.7),hx:-.3,jaw:.4,y:0};foeAnim(z,dt,{})},hurt:(n)=>n,get on(){return!!roots&&knots.some(k=>!k.dead)},frac(){let a=0;for(const k of knots)a+=k.dead?0:max(0,k.hp)/k.max;return knots.length?a/knots.length:0}};
  const night_=()=>ISL.U.uNight.value>.55;
  let live0=null;
