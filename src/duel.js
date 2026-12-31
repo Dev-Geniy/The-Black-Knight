@@ -4,14 +4,14 @@ const {sin,cos,atan2,hypot,min,max,abs,PI,sign}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b
 export const TICK=1/60,RING=11.5,ROUND=120,WINS=2;
 // the three ways. rate: how fast the light blows are, guard: what a caught blow costs him
 export const WAYS={
- blade:{n:'Меч',bot:'Сигурд Семь Ран',t:'Быстрые удары и четвёртый удар в серии. После парирования следующий удар сильнее.',pn:'Выпад',hp:102,sp:1.06,rate:1.15,guard:1,chain:['l1','l2','l3','l4'],arrows:3},
+ blade:{n:'Меч',bot:'Сигурд Семь Ран',t:'Быстрые удары, четыре в серии. Ответ после парирования сильнее.',pn:'Выпад',hp:99,sp:1.05,rate:1.13,guard:1,chain:['l1','l2','l3','l4'],arrows:3},
  fire:{n:'Огонь',bot:'Ивар Уголёк',t:'Пять горящих стрел. Тяжёлый удар поджигает врага и землю.',pn:'Кольцо огня',hp:100,sp:1,rate:1,guard:1,chain:['l1','l2','l3'],arrows:5},
  stone:{n:'Стойкость',bot:'Торгрим Скала',t:'Больше здоровья и крепче блок. Тяжёлый удар нельзя сбить.',pn:'Каменная кожа',hp:109,sp:.95,rate:.95,guard:.6,chain:['l1','l2','l3'],arrows:3}};
 // the ways of those who are not kings: the guard of the castle, the sister with two blades, the queen with a revolver. gun: he strikes from afar only, mag: how many rounds
 export const OTHERS={
  guard:{n:'Тень',t:'Быстрые ноги, катана и метательные ножи. Умеет исчезнуть и ударить из-за спины.',pn:'Шаг в тень',hp:101,sp:1.12,rate:1.12,guard:1.1,chain:['l1','l2','l3'],arrows:4},
  liv:{n:'Два клинка',t:'Самые быстрые удары и четыре в серии. Кружится вихрем двух клинков.',pn:'Вихрь клинков',hp:98,sp:1.08,rate:1.2,guard:1.1,chain:['l1','l2','l3','l4'],arrows:3},
- olga:{n:'Револьвер',t:'Не дерётся вблизи: шесть выстрелов, меткий тяжёлый выстрел и две копии рядом с ней.',pn:'Две копии',hp:92,sp:.86,rate:1,guard:1.35,chain:['r1'],arrows:0,gun:1,mag:6}};
+ olga:{n:'Револьвер',t:'Не дерётся вблизи: шесть выстрелов, меткий тяжёлый выстрел и две копии рядом с ней.',pn:'Две копии',hp:90,sp:.86,rate:1,guard:1.35,chain:['r1'],arrows:0,gun:1,mag:6}};
 export const EVERY={...WAYS,...OTHERS};
 // what a fighter has learned (skills.js turns his tree into these numbers); nothing learned: all zeros and the fight is the one it always was
 export const NONE={hp:0,vit:0,might:0,sp:0,light:0,reach:0,combo:0,rate:0,bleed:0,end:0,chip:0,heavy:0,breaker:0,quake:0,leap:0,stagger:0,kick:0,rage:0,armor:0,guard:0,steady:0,mend:0,thorn:0,last:0,dash:0,breath:0,ghost:0,dcut:0,edge:0,gust:0,quiver:0,arrow:0,burn:0,draw:0,frost:0,ash:0,rain:0,pow:0,start:0,power:0,drain:0,parry:0,answer:0,crown:0};
