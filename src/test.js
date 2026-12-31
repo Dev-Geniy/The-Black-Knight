@@ -429,6 +429,7 @@ woe('graves','Камни у дверей','После дракона: камен
 ['spyglass','Подзорная труба','Звёзды и предзнаменования, управление',()=>rest(),async t=>{await room('eye',1.6,4.8)(t);await t.wait(.3);t.G.gaze()},{still:1}],
 ['room-balcony','Балкон короля','Вид на двор сверху, выход и вход',()=>rest(),async t=>{await room('balc',1.4,4.8)(t);t.G.leaveRoom(true)},{still:1}],
 ['room-brew','Башня рун: зелья','Сварить зелье на следующую волну',()=>rest(),room('brew',0,4.8)],
+['room-warden','Начальник охраны','Сидит за столом в темнице, встаёт, выходит к арке и докладывает о пленных',()=>rest({cap:1}),async t=>{await room('dunout',0,-4.8)(t)}],
 ['room-cells','Темница','Пленники: допросить или обратить',()=>rest({cap:1}),async t=>{await room('cells',1.8,-4.8)(t)}],
 ['shop','Магазин','Оружие и снаряжение, цены и описания',()=>rest(),async t=>{await t.show(.3);t.G.openShop()},{still:1}],
 ['contract','Контракт на волну','Две сделки и отказ, понятен ли риск',()=>rest(),async t=>{await t.show(.5);t.G.contract()},{still:1}],

@@ -126,7 +126,7 @@ for(const k of['m_axe','m_shield','m_spear']){LIVE.add(k);LOOK[k]={glow:1,env:.5
 // Sigrun walks heavy and sure: a wide base, the shoulders roll with the step, the weight comes down
 // Hild walks slow and steady behind her shield: short steps, a wide base, the arms held
 GAIT.m_shield={st:.92,cr:.045,ln:.06,arm:.24,lift:.085,roll:.085,up:.02,wide:-.006};GAIT.m_axe={st:.98,cr:.04,ln:.08,arm:.34,lift:.1,roll:.095,up:.03,wide:-.012};GAIT.m_spear={st:1.04,cr:.02,ln:.05,arm:.3,lift:.09,roll:.13,up:.024,wide:-.03}
-let hOf=flat;export const groundIs=f=>hOf=f;
+let hOf=flat;export const groundIs=f=>hOf=f;/* the floors of the castle are level, whatever land lies outside */export const indoors=f=>{const k=hOf;hOf=flat;try{f()}finally{hOf=k}};
 // ---- the working body: turns of the bones here, then all of them are carried over in one go
 const Q=Array.from({length:NB},()=>[0,0,0,1]),QW=Array.from({length:NB},()=>[0,0,0,1]),PW=Array.from({length:NB},()=>[0,0,0]),SETQ=new Array(NB).fill(null),SETP=new Array(NB).fill(null),RT={y:0,x:0,z:0,sx:1,sy:1};
 const E=(b,x,y=0,z=0)=>qe(Q[b],x,y,z),A2=(b,x,y=0,z=0)=>{qe(T1,x,y,z);const c=Q[b].slice();qm(Q[b],c,T1)};
