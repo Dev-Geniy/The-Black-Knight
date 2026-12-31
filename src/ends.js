@@ -27,7 +27,7 @@ export const S_={
  two:flurry([['right',.3,.8],['left',.85,.9]],'Крест-накрест',{k:'l2'}),
  leap:{n:'Прыжок с небес',T:LP+3.8,D:2.3,kneel:1,h:LP,W:seq([['leap',.45,1.35]]),slow:slow([LP,.04,.12,.05],[LP,0,.5,.3]),ev:[[.2,c=>c.roar(.35)],[.6,c=>c.dust(4,1)],[LP,c=>{c.cut('leap',2.6);c.kill();c.quake(1.2)}]],fall:LP+.1,dir:1,cam:view(LP,LP+3.8,{a:'two'})},
  // the king's own three
- seven:flurry(five,'Семь ран',{s:'Счёт закрыт'}),
+ seven:flurry(five,'Пять ран',{s:'Счёт закрыт'}),
  pyre:{n:'Погребальный костёр',s:'Огонь забирает своё',T:SL+5.2,D:2.6,kneel:1,h:SL,W:seq([['slam',.4,1.5]]),slow:slow([SL,.04,.12,.06]),ev:[[.2,c=>c.roar(.4)],[SL,c=>{c.quake(1);c.burn=3.4;c.ring();foley('flame',1,.8)}],[SL+1.0,c=>c.gasp()],[SL+1.5,c=>c.kill(1)]],fall:SL+1.6,dir:-1,cam:view(SL,SL+5.2,{a:'two'})},
  slam:{n:'Молот гор',s:'Земля помнит удар',T:SL+4.0,D:1.9,kneel:1,h:SL,W:seq([['slam',.4,1.5]]),slow:slow([SL,.04,.14,.05],[SL,0,.5,.3]),ev:[[.2,c=>c.roar(.4)],[SL,c=>{c.cut('heavy',2.6);c.kill();c.quake(1.8);c.wave(8,0xa8b4c4)}]],fall:SL+.06,dir:1,cam:view(SL,SL+4,{})},
  // the guard: out of the shadow, through him, knives, and a shadow on every side
@@ -100,7 +100,7 @@ export function makeEnds(X){const {cam,gore,FX,box,puff,add}=X;let c=null,row=nu
   if(c.burn>0){c.burn-=dt;c.burnt=1;for(let i=0;i<2;i++)if(random()<dt*30){const h=c.lie,o=puff(V(lp.x+rnd(-.3,.3)+sin(f0)*s.dir*h*rnd(0,1.8),rnd(.2,1.9*(1-h)+.3),lp.z+rnd(-.3,.3)+cos(f0)*s.dir*h*rnd(0,1.8)),random()<.5?0xff6a18:0xffb040,rnd(.3,.7),.85,true);add(o,.6,(k,d)=>{o.position.y+=d*2;o.material.opacity=.85*(1-k)})}}
   for(;c.n<s.ev.length&&s.ev[c.n][0]<=t;c.n++)s.ev[c.n][1](c);X.D().slow=s.slow(t);if(t>s.T&&!c.over){c.over=1;X.result(c.kind)}}
  // ===== the eye
- const aimAt=(n,o)=>{const W=c.W,L=c.L,wp=W.g.position,lp=L.g.position,lie=c.lie*(c.S?c.S.dir:1),kn=c.st!=='play'||c.S.kneel?1:0,ly=1.35-(kn?.25:0);if(n==='wf')return o.set(wp.x,tallOf(W)-.08,wp.z);if(n==='w')return o.set(wp.x,1.45,wp.z);
+ const aimAt=(n,o)=>{const W=c.W,L=c.L,wp=W.g.position,lp=L.g.position,lie=c.lie*(c.S?c.S.dir:1),kn=c.st!=='play'||c.S.kneel?1:0,ly=1.35-(kn?.25:0);if(n==='wf'){if(W.kind==='king')return W.k.head.localToWorld(o.set(0,.05,.05));return o.set(wp.x,tallOf(W)-.08,wp.z)}if(n==='w')return o.set(wp.x,1.45,wp.z);
   o.set(lp.x+sin(c.f)*1.1*lie,ly*(1-c.lie)+.35*c.lie,lp.z+cos(c.f)*1.1*lie);if(n==='lf'){o.y=(tallOf(L)-.1-(kn?.62:0))*(1-c.lie)+.35*c.lie;return o}if(n==='two'){o.x=(o.x+wp.x)/2;o.z=(o.z+wp.z)/2;o.y=1.2-.25*c.lie}return o},v5=V();
  function eye(raw){const D=X.D(),tall=cam.aspect<1;let q,u,i;if(c.st!=='play'){i=c.st==='pick'?-2:-3;const a=c.st==='pick'?c.pt:0;q=[0,'two',1.2+a*.03,1.2+a*.03,.02,.02,olga(c.W)?5.4:4.6,olga(c.W)?5.4:4.6,46];u=0}else{const l=c.S.cam;i=0;while(i<l.length-1&&c.t>=l[i+1][0])i++;q=l[i];const t0=max(-.75,q[0]);u=cl((c.t-t0)/((l[i+1]?l[i+1][0]:c.S.T)-t0))}
   const cut=c.sh!==i&&!(c.sh===-3&&i===-2);c.sh=i;const mix=(a,b)=>a+(b-a)*(u*.45+(1-(1-u)*(1-u))*.55);aimAt(q[1],v5);if(cut)c.look.copy(v5);else c.look.lerp(v5,1-Math.exp(-raw*9));
