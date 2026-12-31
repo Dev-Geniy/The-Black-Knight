@@ -123,7 +123,7 @@ function build(kind,q,lite){const D=kind,g=new THREE.Group(),rn=seeded(D.id.leng
  PA.forEach((a,i)=>{const r=RI-1.13,o=new THREE.Group();o.position.set(sin(a)*r,2.55,cos(a)*r);o.rotation.y=a+PI;g.add(o);near.push(o);spots.push([o.position.x,2.8,o.position.z]);put(bg,dark,o,q>0);const c=put(lid,coal,o);c.rotation.x=-PI/2;c.position.y=.1;c.receiveShadow=false;
   for(const [u,v,s] of[[0,0,1.05],[.18,.1,.75],[-.16,.06,.8]]){const f=new THREE.Mesh(flameG,flameM);f.position.set(u,.06,v);f.scale.setScalar(s);f.s=s;f.renderOrder=4;f.frustumCulled=false;o.add(f);flames.push(f)}const h=new THREE.Sprite(halo);h.scale.setScalar([4,4.4,6,6][q]);h.position.y=.6;o.add(h)});
  // ---- banners of the two kings over the gates
- const cloths=[],drapes=[];for(const s of[1,-1]){const m=clothMat(true);cloths.push(m);for(const q of[-1,1]){const o=put(dropG,m,g);if(s>0)drapes.push(o);o.scale.set(1.05,1.5,1.2);o.position.set(q*2.3,4.95,s*(GZ-.5));o.rotation.y=s>0?PI:0;near.push(o);const r=put(C(.035,.035,1.2,6),dark.clone(),g);r.geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(r.geometry.attributes.position.count*3).fill(1),3));r.material=dark;r.position.set(q*2.3,4.97,s*(GZ-.5));r.rotation.z=PI/2}}
+ const cloths=[],drapes=[];for(const s of[1,-1]){const m=clothMat(true);cloths.push(m);for(const q of[-1,1]){const o=put(dropG,m,g);drapes.push(o);o.scale.set(1.05,1.5,1.2);o.position.set(q*2.3,4.95,s*(GZ-.5));o.rotation.y=s>0?PI:0;near.push(o);const r=put(C(.035,.035,1.2,6),dark.clone(),g);r.geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(r.geometry.attributes.position.count*3).fill(1),3));r.material=dark;r.position.set(q*2.3,4.97,s*(GZ-.5));r.rotation.z=PI/2}}
  // ---- skulls: one over each arch, some in heaps under the wall, and broken stones
  {const L=[];if(D.crest==='skull')for(const s of[1,-1])L.push([0,SPR+R1y(),s*(GZ-.42),s>0?PI:0,1.5,0xa89c84]);const heap=(a,r,n)=>{for(let i=0;i<n;i++)L.push([sin(a)*r+pick(-.5,.5),i>n*.75?.1:-.02,cos(a)*r+pick(-.3,.3),[pick(-.3,1.2),pick(0,6),pick(-.9,.9)],pick(.62,.78),0x8c8068])};if(D.bones)for(const a of[.55,1.6,2.35,3.75,4.9,5.7])heap(a,13.45,q?7:3);if(L.length){const o=propMesh('skull',L,cutMat(propMat.clone()),q<2);o.frustumCulled=false;g.add(o)}}
  if(D.rubble){const l=[],M=new THREE.Matrix4(),Q=new THREE.Quaternion(),e=new THREE.Euler(),R=[1,2,3,4].map(s=>boulder(1,s+6,q?2:1));for(let i=0;i<(q?64:26);i++){let a=rn()*2*PI;if(abs(wrap(a))<.28||abs(wrap(a-PI))<.28)continue;const s=pick(.07,rn()<.2?.42:.2),r=13.95-s*.6-rn()*rn()*1.5,x=R[i%4].clone();x.applyMatrix4(M.compose(V(sin(a)*r,s*.25,cos(a)*r),Q.setFromEuler(e.set(rn()*6,rn()*6,rn()*6)),V(s*1.25,s*.85,s)));l.push(soil(x))}
@@ -187,7 +187,7 @@ export function makeArena(X){const {scene,lite}=X,lvl=()=>min(X.gfx(),phone?1:3)
   show(on){if(cur)cur.g.visible=on;for(const l of lamps)l.visible=on},
   colors(a,b){cur.cloths.forEach((m,i)=>m.color.set(i?b:a).multiplyScalar(2.4))},
   // the banners over the near gate hang between the camera and the hero while he is only shown
-  drapes(on){if(cur&&cur.drapes)for(const o of cur.drapes)o.visible=on},
+  drapes(on){if(cur&&cur.drapes)for(const o of cur.drapes){o.visible=on;o.hush=!on}},
   mood(k,now){blood=k;if(now)AU.uRed.value=k},
   // the light of the sky for this moment: the last round is fought under a red moon
   light(sun,fog){const k=AU.uRed.value,D=cur.D;sun.color.copy(c1.set(D.sun[0]).lerp(red,k*.85));sun.intensity=D.sun[1]*(1-.1*k);fog.color.copy(c1.set(D.fog[2]).lerp(c2.setRGB(.022,.004,.003),k))},
@@ -197,7 +197,7 @@ export function makeArena(X){const {scene,lite}=X,lvl=()=>min(X.gfx(),phone?1:3)
   roar(k){pulse=max(pulse,k)},
   // c: the eye, p, q: the kings
   part(c,p,q,at){const o=AU.uSee.value.set((p.x+q.x)/2,1.3,(p.z+q.z)/2);if(at)o.copy(at);AU.uCone.value.set(at?2.6:min(4.2,2.3+hypot(p.x-q.x,p.z-q.z)*.45),A.way?0:sm(RI-1,RI-.2,hypot(c.x,c.z)));AU.uK0.value.copy(p);AU.uK1.value.copy(q);
-   const x=o.x-c.x,z=o.z-c.z,L=x*x+z*z||1,out=AU.uCone.value.y>.2;for(const b of cur.near){const a=b.position.x-c.x,d=b.position.z-c.z,k=cl((a*x+d*z)/L);b.visible=hypot(a,d)>(out?4.6:2.6)&&!(out&&k>0&&k<.9&&hypot(a-x*k,d-z*k)<2.4)}},
+   const x=o.x-c.x,z=o.z-c.z,L=x*x+z*z||1,out=AU.uCone.value.y>.2;for(const b of cur.near){const a=b.position.x-c.x,d=b.position.z-c.z,k=cl((a*x+d*z)/L);b.visible=!b.hush&&hypot(a,d)>(out?4.6:2.6)&&!(out&&k>0&&k<.9&&hypot(a-x*k,d-z*k)<2.4)}},
   step(dt,x,z,walk){t+=dt;A.way=walk;AU.uTime.value=t;flagT.value=t;pulse*=Math.exp(-dt*1.6);AU.uPulse.value=pulse;AU.uRed.value+=(blood-AU.uRed.value)*min(1,dt*.8);const k=AU.uRed.value,f=.82+.1*sin(t*9.1)+.08*sin(t*13.7+1);
    // the lamps stand at the gates while the kings come in, then at the sides
    lamps.forEach((l,i)=>{const s=i?-1:1;l.position.set(s*(walk?1.2:12),walk?3.1:4.4,walk?s*12.6:0);if(lite)l.position.set(0,4.6,0);l.intensity=(lite?95:walk?46:84)*(cur.D.lamp||1)*(f+.06*sin(t*17+i*2)+pulse*.7)});
