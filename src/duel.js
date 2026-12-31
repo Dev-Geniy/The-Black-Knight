@@ -11,7 +11,7 @@ export const WAYS={
 export const OTHERS={
  guard:{n:'Тень',t:'Быстрые ноги, катана и метательные ножи. Умеет исчезнуть и ударить из-за спины.',pn:'Шаг в тень',hp:101,sp:1.12,rate:1.12,guard:1.1,chain:['l1','l2','l3'],arrows:4},
  liv:{n:'Два клинка',t:'Самые быстрые удары и четыре в серии. Кружится вихрем двух клинков.',pn:'Вихрь клинков',hp:98,sp:1.08,rate:1.2,guard:1.1,chain:['l1','l2','l3','l4'],arrows:3},
- olga:{n:'Револьвер',t:'Не дерётся вблизи: шесть выстрелов, меткий тяжёлый выстрел и две копии рядом с ней.',pn:'Две копии',hp:90,sp:.86,rate:1,guard:1.35,chain:['r1'],arrows:0,gun:1,mag:6}};
+ olga:{n:'Револьвер',t:'Шесть выстрелов: с разворота, с колена, веером и вальсом. Вблизи бьёт рукоятью и каблуком.',pn:'Две копии',hp:95,sp:.86,rate:1,guard:1.35,chain:['r1','r2','r3'],arrows:0,gun:1,mag:6}};
 export const EVERY={...WAYS,...OTHERS};
 // what a fighter has learned (skills.js turns his tree into these numbers); nothing learned: all zeros and the fight is the one it always was
 export const NONE={hp:0,vit:0,might:0,sp:0,light:0,reach:0,combo:0,rate:0,bleed:0,end:0,chip:0,heavy:0,breaker:0,quake:0,leap:0,stagger:0,kick:0,rage:0,armor:0,guard:0,steady:0,mend:0,thorn:0,last:0,dash:0,breath:0,ghost:0,dcut:0,edge:0,gust:0,quiver:0,arrow:0,burn:0,draw:0,frost:0,ash:0,rain:0,pow:0,start:0,power:0,drain:0,parry:0,answer:0,crown:0};
@@ -35,6 +35,8 @@ export const MOVES={
  copies:{T:.8,hit:.4,cost:0},
  // the revolver: a shot, a shot with care, a step back with a shot, a new drum
  r1:{T:.5,hit:.12,dmg:5,guard:9,stun:.2,cost:3,gun:1},aim:{T:1.25,hit:.8,dmg:17,guard:52,stun:.55,cost:16,push:2,big:1,gun:1},hop:{T:.78,hit:.3,dmg:6,guard:14,stun:.34,cost:15,push:1.6,gun:1,away:6.4},load:{T:1.35,hit:1.2,cost:0},
+ // the second quick shot and the third, out of a full turn; a shot from the knee out of a dash; the grip of the gun in his temple after a caught blow; three shots in a waltz round him
+ r2:{T:.5,hit:.12,dmg:5,guard:9,stun:.2,cost:3,gun:1},r3:{T:.78,hit:.36,dmg:7,guard:15,stun:.34,cost:5,push:.8,gun:1},slide:{T:.72,hit:.2,dmg:8,guard:16,stun:.34,cost:7,push:.8,gun:1,side:3},whip:{T:.74,hit:.26,dmg:9,reach:2.5,arc:.9,step:1,guard:16,stun:.5,cost:4,push:2.2},dance:{T:1.3,hit:.22,hits:[.22,.62,1.04],dmg:6,guard:12,stun:.26,cost:15,push:.5,gun:1,side:2.6},
  // her two answers to the blade: the fan, three shots off the hip with the palm on the hammer after two quick ones; and the shot in the face of one who has come too close
  fan:{T:.86,hit:.16,hits:[.16,.33,.5],dmg:5.2,guard:9,stun:.22,cost:12,gun:1},blank:{T:.82,hit:.3,dmg:13,guard:34,stun:.62,cost:12,push:2.8,gun:1,big:1},
  // what grows out of the other moves: a cut and a leap out of a dash, the answer after a parry, a kick, and the end of a row, his own for each way
@@ -64,7 +66,7 @@ const LIGHT=/^[lfr]\d/,GUN=k=>!!(MOVES[k]&&MOVES[k].gun),AFAR=k=>k==='shoot'||GU
 const FCH=['f1','f2','f3'],PW={blade:'lunge',fire:'ring',stone:'skin',guard:'shadow',liv:'storm',olga:'copies'},DASH={T:.3,len:4.3,from:.02,to:.25,cost:24};
 export const LOOK=.14;// this long before the blow lands he can no longer turn after the other one
 export const attack=k=>!!MOVES[k]&&k!=='skin'&&k!=='copies'&&k!=='load'&&k!=='jump';
-const POWER={lunge:1,ring:1,shadow:1,storm:1},PART={dcut:'dcut',leap:'leap',ram:'leap',twin:'end',sweep:'end',scissor:'end',flash:'end',heavy:'heavy',fheavy:'heavy',aim:'heavy',fan:'end',blank:'heavy',shoot:'arrow',answer:'answer'};
+const POWER={lunge:1,ring:1,shadow:1,storm:1},PART={dcut:'dcut',slide:'dcut',whip:'answer',dance:'end',leap:'leap',ram:'leap',twin:'end',sweep:'end',scissor:'end',flash:'end',heavy:'heavy',fheavy:'heavy',aim:'heavy',fan:'end',blank:'heavy',shoot:'arrow',answer:'answer'};
 export const LOCK={T:1.7,step:.13};// two blades caught in each other: how long, and what one push is worth
 export function makeFight(wa,wb,rnd=Math.random){const F={t:0,state:'fight',left:ROUND,win:-1,wins:[0,0],round:0,ev:[],arrows:[],fires:[],men:[wa,wb].map((w,i)=>{const q=typeof w==='string'?{way:w}:w,k={...NONE,...q.k},W=EVERY[q.way];return{i,way:q.way,k,id:0,saved:false,ult:0,ultN:0,W:{...W,hp:Math.round((W.hp+k.hp)*(1+k.vit)),sp:W.sp*(1+k.sp),rate:W.rate*(1+k.rate),guard:W.guard*(1-k.guard),arrows:W.arrows+(W.gun?0:k.quiver),mag:(W.mag||0)+(W.gun?k.quiver:0)}}})};
  const say=(k,o)=>F.ev.push({k,...o});
@@ -77,7 +79,7 @@ export function makeFight(wa,wb,rnd=Math.random){const F={t:0,state:'fight',left
  // the last will: his power gathers faster when little life is left
  const will=m=>(m.hp<m.max*.25?1.5:1)*(1+m.k.pow);
  // what his skills add to a blow
- const might=(by,k)=>{const q=by.k;let f=1+q.might+(LIGHT.test(k)?q.light+q.combo*min(4,by.line):0)+(PART[k]?q[PART[k]]:0)+(k==='r1'||k==='hop'?q.arrow*.5:0)+(POWER[k]||k==='copy'?q.power:0)+q.rage*by.rage;if(by.hp<by.max*.3)f+=q.crown;return f};
+ const might=(by,k)=>{const q=by.k;let f=1+q.might+(LIGHT.test(k)?q.light+q.combo*min(4,by.line):0)+(PART[k]?q[PART[k]]:0)+(/^r\d/.test(k)||k==='hop'||k==='slide'?q.arrow*.5:0)+(POWER[k]||k==='copy'?q.power:0)+q.rage*by.rage;if(by.hp<by.max*.3)f+=q.crown;return f};
  const hurt=(m,by,n,k,a,o={})=>{if(by&&!(MOVES[k]&&MOVES[k].ult))by.ult=min(100,by.ult+n*(o.blocked?.6:1.5));m.ult=min(100,m.ult+n*.5);if(m.skin>0)n*=.6;if(m.imm>0)n*=.8;n*=1-m.k.armor;m.calm=0;const o2=foe(m);if(o2.burn>0||o2.cold>0)n*=1-m.k.ash;m.hp=max(0,m.hp-n);if(!o.blocked){m.line=0;if(m.k.rage){m.rage=min(5,m.rage+1);m.rageT=5}if(by){by.line++;by.lineT=1.9;if(by.k.drain)by.hp=min(by.max,by.hp+n*by.k.drain)}}
   if(m.hp<=0&&m.k.last&&!m.saved){/* the last breath, once in a fight */m.saved=true;m.hp=m.k.last;m.imm=1.2;say('last',{who:m.i})}m.pow=min(100,m.pow+n*.65*will(m));if(by)by.pow=min(100,by.pow+n*.95*will(by));say('hit',{who:m.i,move:k,n,a,...o})};
  // what comes of a blow that has reached him: caught in time, taken on the blade, or let through
@@ -116,9 +118,10 @@ export function makeFight(wa,wb,rnd=Math.random){const F={t:0,state:'fight',left
   if(m.stun>0){m.stun-=dt;m.block=false}
   // out of a dash straight into a blow
   else if(m.act==='dash'&&!m.W.gun&&m.at>.13&&m.sword&&(m.want==='hit'||m.want==='heavy')&&d<5.6&&m.st>5){begin(m,m.want==='hit'?'dcut':'leap')}
+  else if(m.act==='dash'&&m.W.gun&&m.at>.16&&m.want==='hit'&&m.mag>0&&m.st>5){begin(m,'slide');m.ss=m.dx*cos(a)-m.dz*sin(a)<0?-1:1}
   else{const M=MOVES[m.act];let free=!m.act;
    // a heavy blow may be only shown: the block pressed early takes it back
-   if((m.act==='heavy'||m.act==='fheavy'||m.act==='aim'||m.act==='blank')&&m.at>.08&&m.at<M.hit*.58&&I.block&&!m.wb){m.act='';m.at=0;m.st=max(0,m.st-4);free=true;say('feint',{who:m.i})}if(M){const t=m.at;if(t>M.hit+.2&&(m.want==='dash'||I.block))free=true;if(t>M.hit+(m.held?.34:.17)&&(m.want==='hit'||m.want==='heavy'&&m.ch>1&&m.sword)&&LIGHT.test(m.act)&&m.ch)free=true}
+   if((m.act==='heavy'||m.act==='fheavy'||m.act==='aim'||m.act==='blank')&&m.at>.08&&m.at<M.hit*.58&&I.block&&!m.wb){m.act='';m.at=0;m.st=max(0,m.st-4);free=true;say('feint',{who:m.i})}if(M){const t=m.at;if(t>M.hit+.2&&(m.want==='dash'||I.block))free=true;if(t>M.hit+(m.held?.34:.17)&&(m.want==='hit'||m.want==='heavy'&&(m.ch>1||m.rr>2)&&m.sword)&&LIGHT.test(m.act)&&(m.ch||m.rr>2&&m.want==='heavy'))free=true}
    if(m.act==='jump'&&m.at>.06&&m.at<.5&&m.sword&&(m.want==='hit'||m.want==='heavy')&&m.st>5){begin(m,m.want==='hit'?'jcut':'leap');m.want=''}
    if(free){const w=m.want,C=m.sword?m.W.chain:FCH;
     if(w==='ult'&&m.ult>=100&&m.ultN<2&&ULT[m.way]){m.ult=0;m.ultN++;m.want='';begin(m,ULT[m.way]);say('ult',{who:m.i,move:ULT[m.way],n:m.ultN})}
@@ -127,16 +130,17 @@ export function makeFight(wa,wb,rnd=Math.random){const F={t:0,state:'fight',left
     else if(m.W.gun&&(m.mag<=0||w==='shoot'&&m.mag<m.W.mag)&&(w!=='power'||m.pow<100)){begin(m,'load')}
     else if(w==='power'&&m.pow>=100&&(m.sword||m.way==='fire'||m.way==='stone')){m.pow=0;begin(m,PW[m.way])}
     else if(w==='shoot'&&m.arrows>0){m.arrows--;begin(m,'shoot')}
-    else if(w==='kick'&&m.st>8)begin(m,m.W.gun?'hop':'kick');
-    else if(w==='heavy'&&m.W.gun&&m.st>8){begin(m,d<2.5?'blank':m.rr>=2&&m.rrT>0&&m.mag>=2?'fan':'aim');m.rr=0}
+    else if(w==='kick'&&m.st>8)begin(m,m.W.gun&&d>2.4?'hop':'kick');
+    else if(w==='heavy'&&m.W.gun&&m.st>8){begin(m,d<2.5?'blank':m.rr>=3&&m.rrT>0&&m.mag>=3?'dance':m.rr>=2&&m.rrT>0&&m.mag>=2?'fan':'aim');m.rr=0}
     else if(w==='heavy'&&m.st>8){const e=m.sword&&m.ch>1&&(m.chT>0||m.act);begin(m,e?ENDS[m.way]:m.sword?'heavy':'fheavy');if(e){m.ch=0;m.chT=0}}
+    else if(w==='hit'&&m.ans>0&&m.W.gun&&d<3.2){m.ans=0;begin(m,'whip')}
     else if(w==='hit'&&m.st>4&&m.ans>0&&m.sword&&!m.W.gun&&d<4.2){m.ans=0;begin(m,'answer');m.ch=1;m.chT=1.1}
     else if(w==='hit'&&m.st>4){const n=m.chT>0||m.act?m.ch%C.length:0;begin(m,C[n]);if(m.W.gun){m.rr=(m.rrT>0?m.rr||0:0)+1;m.rrT=1.4}m.ch=n+1;m.chT=1.1;if(m.ch>=C.length){m.ch=0;m.chT=0}}
     else if(w&&w!=='power'&&!(m.weak>0)&&(w!=='shoot'||!m.arrows)){m.weak=.6;m.want='';say('weak',{who:m.i,what:w})}
     else if(m.act&&MOVES[m.act]&&I.block)m.act=''}}m.wb=!!I.block;
   const bl=!m.act&&m.stun<=0&&!!I.block&&m.st>0;if(bl&&!m.block){m.bt=m.pc>0?1:0;m.pc=.85/* tapping the block again and again catches nothing */}if(bl)m.bt+=dt;m.block=bl;
   if(m.act==='dash'){m.at+=dt;const v=DASH.len/DASH.T*(1.35-.7*m.at/DASH.T);vx=m.dx*v;vz=m.dz*v;turn=9;if(m.at>=DASH.T){m.act='';m.at=0}}
-  else if(m.act){const M=MOVES[m.act];m.at+=dt*m.rate;const t=m.at;turn=t<M.hit-(M.gun?.05:LOOK)?9:M.hit2&&t>M.hit+.04&&t<M.hit2-.1||M.hits&&t<1.4?6:0;if(M.tele){const h=t>M.tele-.14&&t<M.tele+.12;m.hid=h?1:0;if(t>=M.tele&&!m.done2){m.done2=true;m.x=o.x-sin(o.yaw)*1.9;m.z=o.z-cos(o.yaw)*1.9;m.yaw=dir(m,o);say('blink',{who:m.i})}}if(M.run&&t<1.5&&d>1.7){vx=sin(m.yaw)*M.run;vz=cos(m.yaw)*M.run}if(M.away&&t<.42){vx=-sin(m.yaw)*M.away;vz=-cos(m.yaw)*M.away}if(M.step&&t>M.hit*.35&&t<M.hit&&d>1.65){const v=M.step/(M.hit*.65)*m.rate;vx=sin(m.yaw)*v;vz=cos(m.yaw)*v}if(M.hits){while(m.act&&m.hn<M.hits.length&&t>=M.hits[m.hn]){if(M.tele3){const s_=m.hn%2?1:-1,b=o.yaw+PI+s_*.9;m.x=o.x+sin(b)*1.8;m.z=o.z+cos(b)*1.8;m.yaw=dir(m,o);say('blink',{who:m.i})}m.hn++;land(m,m.act)}m.done=m.hn>=M.hits.length}else if(!m.done&&t>=M.hit){m.done=true;land(m,m.act)}if(M.hit2&&!m.done2&&m.act&&t>=M.hit2){m.done2=true;land(m,m.act)}if(t>=M.T){m.act='';m.at=0;m.hid=0}}
+  else if(m.act){const M=MOVES[m.act];m.at+=dt*m.rate;const t=m.at;turn=t<M.hit-(M.gun?.05:LOOK)?9:M.hit2&&t>M.hit+.04&&t<M.hit2-.1||M.hits&&t<1.4?6:0;if(M.tele){const h=t>M.tele-.14&&t<M.tele+.12;m.hid=h?1:0;if(t>=M.tele&&!m.done2){m.done2=true;m.x=o.x-sin(o.yaw)*1.9;m.z=o.z-cos(o.yaw)*1.9;m.yaw=dir(m,o);say('blink',{who:m.i})}}if(M.run&&t<1.5&&d>1.7){vx=sin(m.yaw)*M.run;vz=cos(m.yaw)*M.run}if(M.side&&t<(M.hits?1:.3)){const s=(m.ss||1)*M.side;vx=cos(m.yaw)*s;vz=-sin(m.yaw)*s}if(M.away&&t<.42){vx=-sin(m.yaw)*M.away;vz=-cos(m.yaw)*M.away}if(M.step&&t>M.hit*.35&&t<M.hit&&d>1.65){const v=M.step/(M.hit*.65)*m.rate;vx=sin(m.yaw)*v;vz=cos(m.yaw)*v}if(M.hits){while(m.act&&m.hn<M.hits.length&&t>=M.hits[m.hn]){if(M.tele3){const s_=m.hn%2?1:-1,b=o.yaw+PI+s_*.9;m.x=o.x+sin(b)*1.8;m.z=o.z+cos(b)*1.8;m.yaw=dir(m,o);say('blink',{who:m.i})}m.hn++;land(m,m.act)}m.done=m.hn>=M.hits.length}else if(!m.done&&t>=M.hit){m.done=true;land(m,m.act)}if(M.hit2&&!m.done2&&m.act&&t>=M.hit2){m.done2=true;land(m,m.act)}if(t>=M.T){m.act='';m.at=0;m.hid=0}}
   else if(m.stun<=0){turn=12;const l=hypot(I.mx,I.mz);if(l>.08){const k=min(1,l),f=(I.mx*sin(a)+I.mz*cos(a))/l,v=(f>.5?4.5:f<-.5?3.3:3.8)*m.W.sp*(m.block?.45:1)*(m.cold>0?1-m.ck:1)*(m.gust>0?1+m.k.gust:1)*k;vx=I.mx/l*v;vz=I.mz/l*v}}
   if(turn)m.yaw+=wrap(a-m.yaw)*min(1,dt*turn);m.vx*=Math.exp(-dt*9);m.vz*=Math.exp(-dt*9);m.run=hypot(vx,vz);m.x+=(vx+m.vx)*dt;m.z+=(vz+m.vz)*dt}
  // the blades are locked: every push counts, breath runs out, and the one who gives way is thrown open
@@ -183,7 +187,7 @@ export function makeBot(F,i,level='even',rnd=Math.random){const L=LEVELS[level]|
   if(!me.act&&me.stun<=0&&me.ult>=100&&me.ultN<2&&d<(me.W.gun?9:3.2)&&rnd()<dt*1.6){I.ult=true;return I}
   // ---- the queen: from afar, aside, and a step back when he is near
   if(me.W.gun){if(me.act||me.stun>0){go(-.2,side);return I}if(me.pow>=100&&cd<=0&&rnd()<dt*4){I.power=true;cd=.3;return I}if(d<2.9&&me.st>20&&rnd()<dt*4.5*min(1.5,L.bite)){I.kick=true;cd=.25;return I}go(d<5?-1:d>8.5?.7:0,side*.85);
-   if(cd<=0){if(me.st>30&&(shut>.45&&rnd()<.5||S.stun>.25&&rnd()<.6||rnd()<.1)){I.heavy=true;cd=R(.4,.8)}else{I.hit=true;cd=R(.1,.38)}}if(d<3.2&&rnd()<dt*1.2)guard=R(.2,.45);return I}
+   if(cd<=0){if(me.st>30&&(shut>.45&&rnd()<.5||S.stun>.25&&rnd()<.6||rnd()<.1)){I.heavy=true;cd=R(.4,.8)}else if(me.rr>=2&&me.rrT>.3&&me.mag>=2&&me.st>35&&rnd()<.3*L.tr){I.heavy=true;cd=R(.4,.8)}else{I.hit=true;cd=R(.1,.38)}}if(d<3.2&&rnd()<dt*1.2)guard=R(.2,.45);return I}
   // against the queen there is no use in standing off
   if(o.W.gun&&mood!=='press'&&me.st>25){mood='press';moodT=3}
   // ---- the sword is on the ground

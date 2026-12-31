@@ -5,6 +5,7 @@ import {makeShade} from './possess.js';
 import {LADY} from './lady.js';
 import {makeGunner} from './olga.js';
 import {QPOSE,QST,SC} from './consort.js';
+import {queenAt} from './arts.js';
 import {CAPE,TAB,paintCrest,crestMap} from './crest.js';
 const {sin,cos,atan2,hypot,PI,min,max,abs,random}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=x=>{x=cl(x);return x*x*(3-2*x)},V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),QT=()=>new THREE.Quaternion(),wrap=a=>atan2(sin(a),cos(a));
 const UP=V(0,1,0),M4=new THREE.Matrix4();
@@ -82,7 +83,8 @@ export function makeFighters(X){let crowd=null;const CR=()=>crowd=crowd||X.army.
  function queen(m,q,dt,film,foe){const G=m.gun,p=m.g.position;m.k.g.visible=false;const down=film&&film.down>0,dash=!film&&q&&q.act==='dash',gone=dash&&q.at<.24;if(gone!==!!m.gone){m.gone=gone;smoke(p,12,0x4a2430);G.show(!gone);if(!gone){G.swirl.start(()=>{});G.O.gown&&G.O.gown.reset()}}else if(!gone)G.show(m.g.visible);
   if(gone){m.px2=p.x;return}let to=null;G.load=q&&q.act==='load'?1:0;G.aim=0;G.pose=null;G.sink+=((down?.30:q&&q.stun>0?.06:0)-G.sink)*min(1,dt*6);
   if(m.laid){m.laid=0;G.O.g.rotation.set(0,0,0)}if(down)G.pose='curtsey';else if(film&&film.aim){to=v.set(foe.x,film.low?1.2:1.45,foe.z);G.aim=1}else if(film&&film.pose)G.pose=film.pose==='heart'?'heart':null;else if(film&&film.cheer)G.pose='heart';else if(q&&!film){G.pose=q.block?'ward':null;if(!q.block&&!G.load){to=v.set(foe.x,1.45,foe.z);G.aim=1}}
-  G.draw(dt,p.x,p.y,p.z,m.g.rotation.y,to,null,!!film&&!film.spd);if(q&&q.stun>0&&!film){const s=sm(q.stun/.25);G.O.g.rotation.x=-.16*s;G.O.g.rotation.z=.07*s}if(down){G.O.g.rotation.x=.16*min(1,G.sink/.3)}if(m.lie){m.laid=1;G.O.g.rotation.set(0,m.g.rotation.y,0);G.O.g.quaternion.multiply(QT().setFromAxisAngle(w.set(1,0,0),-PI/2*m.lie*(m.lieD||1)));G.O.g.position.y+=.13*m.lie}if(m.bO)m.bO.on(G.O.P[LADY.B.chest],G.O.Q[LADY.B.chest]);
+  /* every shot has a body of its own (arts.js) */const A_=q&&!film&&q.stun<=0&&!q.block?queenAt(q.act,q.at):null;G.o.kick=A_?A_.leg:null;G.o.snap=A_?q.act==='fan'||q.act==='uolga'?1100:420:q&&!film?120:0;if(A_){to=v.set(foe.x,1.45,foe.z);G.pose=A_.pose==='aim'?null:A_.pose;if(!G.pose)G.aim=1;G.sink=A_.sink}
+  G.draw(dt,p.x,p.y+(A_?A_.up:0),p.z,m.g.rotation.y+(A_?A_.yaw:0),to,null,!!film&&!film.spd);if(A_){G.O.g.rotation.x=A_.lean;G.O.g.rotation.z=A_.roll}if(q&&q.stun>0&&!film){const s=sm(q.stun/.25);G.O.g.rotation.x=-.16*s;G.O.g.rotation.z=.07*s}if(down){G.O.g.rotation.x=.16*min(1,G.sink/.3)}if(m.lie){m.laid=1;G.O.g.rotation.set(0,m.g.rotation.y,0);G.O.g.quaternion.multiply(QT().setFromAxisAngle(w.set(1,0,0),-PI/2*m.lie*(m.lieD||1)));G.O.g.position.y+=.13*m.lie}if(m.bO)m.bO.on(G.O.P[LADY.B.chest],G.O.Q[LADY.B.chest]);
   // her two copies
   const on=film?!!film.twins:q&&q.twins>0;if(on&&!m.twin)m.twin=[makeGunner(X.scene),makeGunner(X.scene)];if(m.twin)m.twin.forEach((T,i)=>{const s=(i?1:-1)*1.7,y=m.g.rotation.y,x=p.x+cos(y)*s,z=p.z-sin(y)*s;if(on&&T.O.off){T.wear(X.look(m.i));T.show(true);smoke({x,z},9,0x6a5030)}else if(!on&&!T.O.off){smoke(T.at,9,0x6a5030);T.show(false)}if(on){T.aim=1;T.draw(dt,x,0,z,atan2(foe.x-x,foe.z-z),w.set(foe.x,1.4,foe.z),null,false)}})}
  // where a shot comes from
