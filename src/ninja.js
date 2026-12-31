@@ -136,8 +136,8 @@ function pose(s,dt,x,y,z,ry,run,aim,fall,scale,kneel,kick,o){const t=performance
    const hot=max(kick,(o.cut||0)>0?.9:0);y[3]+=(hot-y[3])*(hot>y[3]?1-exp(-dt*40):1-exp(-dt*3.2));if(F>0){const u=cl(F/1.5);s.gl=u>=1?0:(1-u)*(sin(F*61)+sin(F*37)>-.4+u*1.2?1:.15);y[0]=max(y[0],.55*sm(F/1.4))}else s.gl=1}
   const br=sin(t*1.55),wt=sin(t*.42+sin(t*.17)*2),/* what he does with his head while nothing happens */gl=(s.hx||0)*1.25,cast=o.look||0;
   // ---- what he is busy with: he stands with the gun low, lays it on his shoulder, looks it over, listens. Each of them comes and goes by its own share
-  const w=s.w||(s.w=[0,0,0,0,0]);s.jt=(s.jt??rnd(2,9))-dt;if(s.jt<=0){const r=Math.random();s.jb=s.jb?0:r<.40?1:r<.68?2:r<.86?3:4;s.jt=s.jb===0?rnd(4,11):s.jb===2?rnd(3.2,4.6):s.jb===3?rnd(2,3.4):rnd(6,14)}
-  {const calm=id>.75&&!o.blades&&fall<=0&&!o.still,e=1-exp(-dt*4.2);for(let i=1;i<5;i++)w[i]+=((calm&&s.jb===i?1:0)-w[i])*e*(calm?1:2.2)}const onS=sm(w[1]),chk=sm(w[2]),ear=sm(w[3]),belt=sm(w[4]);
+  const empty=!!(o.no&&!o.blades&&o.no.includes('gun'));const w=s.w||(s.w=[0,0,0,0,0]);s.jt=(s.jt??rnd(2,9))-dt;if(s.jt<=0){const r=Math.random();s.jb=s.jb?0:r<.40?1:r<.68?2:r<.86?3:4;s.jt=s.jb===0?rnd(4,11):s.jb===2?rnd(3.2,4.6):s.jb===3?rnd(2,3.4):rnd(6,14)}
+  {const calm=id>.75&&!o.blades&&fall<=0&&!o.still,e=1-exp(-dt*4.2);for(let i=1;i<5;i++)w[i]+=((calm&&s.jb===i&&(!empty||i>3)?1:0)-w[i])*e*(calm?1:2.2)}const onS=sm(w[1]),chk=sm(w[2]),ear=sm(w[3]),belt=sm(w[4]);
   // the head turns as his eyes do: quickly, a touch too far, and is still
   {const h_=min(dt,.034);s.hv=(s.hv||0)+(((s.ex||0)*(ai>.5?.1:.62)-(s.hx||0))*210-(s.hv||0)*17)*h_;s.hx=cl((s.hx||0)+s.hv*h_,-.9,.9)}
   // ---- hips: the height comes from the legs, the turn from the stride
@@ -192,6 +192,9 @@ function pose(s,dt,x,y,z,ry,run,aim,fall,scale,kneel,kick,o){const t=performance
       const c=o.cut&&(o.cs===2||o.cs===i)?o.cut:0;if(c>0){const k=sm(min(1,c*7))*sm(min(1,(1-c)*3.4)),dn=c<.24?-.20*sm(c/.24):sm((c-.24)/.36)*1.08-.08,u=c<.24?dn:dn,wd=o.cs===2?1:0,a=mix(1.25,-1.15,u)*(wd?.75:1),R1=.50+.05*sin(PI*cl(u)),ly=mix(.26,-.30,cl(u))*(wd?.25:1)+.05*sin(PI*cl(u));
         rv(v0,cq,q*(.10+sin(a)*R1*.92),ly,.06+cos(a)*R1);gx=mix(gx,C0[0]+v0[0],k);gy=mix(gy,C0[1]+v0[1],k);gz=mix(gz,C0[2]+v0[2],k);const lag=mix(1.35,-1.75,sm((c-.29)/.34)),la=mix(a,lag,.75);
         lay(h2,q*sin(a-.35),-.18,cos(a-.35),q*sin(la),mix(.55,-.30,cl(u))*(wd?.3:1),cos(la),cq);nl(Hq,Hq,h2,k)}ex=.15}
+    else if(empty){// no gun (those at the catapults): the arms hang and swing, rest on the belt, and turn the winch when he bends to it
+      const w=sm(kn*3.2)*(1-ai),b_=w>.01?0:belt,r_=run_,sw=(i?-1:1)*SW*go,u=t*5+i*PI,X_=mix(mix(mix(.300,.205,b_),.27,r_),.15,w),Y_=mix(mix(mix(-.500,-.325,b_),-.30+.10*abs(sw),r_),-.24+.10*sin(u),w),Z_=mix(mix(mix(.050,.150,b_),.11+.27*sw,r_)+.11*sw*(1-r_),.36+.09*cos(u),w);rv(v0,cq,q*X_,Y_+.008*br,Z_);gx=C0[0]+v0[0];gy=C0[1]+v0[1];gz=C0[2]+v0[2];
+      lay(Hq,q*mix(mix(.10,-.70,b_),-.35,r_),mix(mix(-1,-.55,b_),-.25,r_),mix(.12+.2*sw,.9,r_),q*-.15,mix(mix(.12,.45,b_),.9,r_),mix(1,.3,r_),cq);if(w>.01){lay(h2,q*-.15,-.20,1,q*-.95,.35,.05,cq);nl(Hq,Hq,h2,w)}fg=mix(mix(.40,.75,r_),1.02,w);f2=mix(mix(.55,1,r_),1.3,w);ft=mix(.25,.72,max(r_,w))}
     else if(i){// the right hand never leaves the grip, but for the oath: then the fist goes to the heart
       lay(Hq,.02,-.10,1,-.06,1,.26,gq);rv(v1,gq,0,-.014,-.006);const x0=gp[0]+v1[0],y0=gp[1]+v1[1],z0=gp[2]+v1[2];if(free>0&&!dead){lay(h2,.96,.30,.02,-.30,.95,.05,cq);nl(Hq,Hq,h2,free)}wrist(x0,y0,z0);
       if(free>0&&!dead){rv(v0,cq,-.035,.045,.262);gx=mix(gx,C0[0]+v0[0]-.02,free);gy=mix(gy,C0[1]+v0[1],free);gz=mix(gz,C0[2]+v0[2]+.05*sin(PI*free),free)}fg=mix(1.02,1.30,free);f2=mix(1.30,1.62,free);ft=mix(.72,.95,free)}
