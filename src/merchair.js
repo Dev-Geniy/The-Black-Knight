@@ -57,5 +57,5 @@ export function mercHair(scene,z,low){const n=z.b.k.n;if(!KIND[n])return null;co
        // it does not go into the back or the breast: told in the measures of the chest
        b.copy(q.w).applyMatrix4(IM);const y=b.y-UP,rz=front?(y>1.40?.050:.112):y>1.42?.108:y>1.18?.128:.140,rx=.150,hh=hypot(b.x/rx,b.z/rz);if(front?b.z<rz:b.z>-rz&&hh<1.25){b.z=front?mix(b.z,rz,.8):mix(b.z,-rz,.8);b.applyMatrix4(MC);q.w.copy(b)}}}
     for(let i=0;i<C.L.length;i++){const q=P[i],nx=P[i+1],B_=bones[C.L[i]];const k=min(1,.25+.35*i);q0.copy(qH).slerp(q1,k);c.copy(nx.r).sub(q.r).normalize().applyQuaternion(q0);d.copy(nx.w).sub(q.w).normalize();B_.quaternion.setFromUnitVectors(c,d).multiply(q0);B_.matrixWorld.compose(q.w,B_.quaternion,sc.set(s,s,s))}}
-   first=false;const f=far>22?.34:far>12?.6:1;o.geometry.setDrawRange(0,floor(g.cards*f*(low?.45:1))*CARD);o.visible=far<60},
+   first=false;const f=far>22?.34:far>12?.6:1;o.geometry.setDrawRange(0,floor(g.cards*f*(low?far<6.5?.45:.32:1))*CARD);o.visible=far<60},
    gone(){scene.remove(o);o.skeleton.dispose()}}}

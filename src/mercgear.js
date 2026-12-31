@@ -30,7 +30,7 @@ function furs(F,kd){const R=dice(41+kd),SG=4,PER=kd?4:3,n=F.length*PER,N=n*(SG+1
    for(let i=0;i<=SG;i++){const t=i/SG;Q.copy(P).addScaledVector(D,L*t).addScaledVector(N3,.010*sin(t*2.2)-.012*t*t);Q.y-=.010*t*t;T.copy(D).addScaledVector(N3,-.2*t).normalize();for(let e=0;e<2;e++,v++){const s=e?1:-1,k=w*(1-.55*t)*s;p[v*3]=Q.x+X.x*k;p[v*3+1]=Q.y+X.y*k;p[v*3+2]=Q.z+X.z*k;nn[v*3]=N3.x+X.x*s*.4;nn[v*3+1]=N3.y+X.y*s*.4;nn[v*3+2]=N3.z+X.z*s*.4;tn[v*3]=T.x;tn[v*3+1]=T.y;tn[v*3+2]=T.z;uv[v*2]=(col+(e?.985:.015))/4;uv[v*2+1]=.10+.88*t;hs[v*3]=.15+.85*t;hs[v*3+1]=r;hs[v*3+2]=.5+t;fl[v]=.7;si[v*4]=f[11];si[v*4+1]=f[12];sw[v*4]=1-f[13];sw[v*4+1]=f[13]}
     if(i){const o=v0+(i-1)*2;ix.set([o,o+1,o+2,o+1,o+3,o+2],m);m+=6}}}
   const g=new THREE.BufferGeometry(),A=(q,a,z)=>g.setAttribute(q,new THREE.BufferAttribute(a,z));A('position',p,3);A('normal',nn,3);A('tn',tn,3);A('uv',uv,2);A('hs',hs,3);A('skinIndex',si,4);A('skinWeight',sw,4);A('fl',fl,1);g.setIndex(new THREE.BufferAttribute(ix,1));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),3);g.n=n;g.per=SG*6;return g}
-const PELT={m_shield:[[.085,.055,.034],[.260,.185,.115],[.400,.310,.200]],m_spear:[[.080,.055,.036],[.270,.200,.130],[.450,.360,.250]],m_axe:[[.060,.026,.012],[.200,.095,.045],[.320,.170,.085]],m_shield1:[[.090,.006,.005],[.330,.024,.016],[.520,.060,.035]]/* the crest: red horsehair */},FUR={};
+const PELT={m_shield:[[.085,.055,.034],[.260,.185,.115],[.400,.310,.200]],m_spear:[[.045,.029,.018],[.150,.102,.062],[.290,.215,.140]],m_axe:[[.060,.026,.012],[.200,.095,.045],[.320,.170,.085]],m_shield1:[[.090,.006,.005],[.330,.024,.016],[.520,.060,.035]]/* the crest: red horsehair */},FUR={};
 // z: the body of foes.js that wears it
 export function mercGear(scene,z,low){const n=z.b.k.n,d=z.b.k.d;if(!d.gear)return null;const G=build(n,d),mat=stuff(low),nb=G.bones,sk=new THREE.Skeleton(Array.from({length:nb},()=>new THREE.Bone()),Array.from({length:nb},()=>new THREE.Matrix4())),BM=(sk.computeBoneTexture(),sk.boneMatrices)/* the texture takes an array of its own: ask for it after */;sk.update=function(){if(this.boneTexture)this.boneTexture.needsUpdate=true};
   const mk=(g,m)=>{const o=new THREE.SkinnedMesh(g,m);o.bind(sk,new THREE.Matrix4());o.frustumCulled=false;o.matrixAutoUpdate=false;o.castShadow=!low;o.receiveShadow=!low;scene.add(o);return o};
@@ -45,13 +45,13 @@ export function mercGear(scene,z,low){const n=z.b.k.n,d=z.b.k.d;if(!d.gear)retur
     return hit};
   const X=[0,0,0],Y=[0,0,0],Z=[0,0,0];
   return{o,f,S,step(dt,far){const B=z.b,M=B.M;if(!M)return;const s=z.g.scale.x||1,s2=s*s,t=performance.now()/1000-t0,gy=z.g.position.y-(z.air||0);
-    const vis=far<70;o.visible=vis;for(const q of f)q.visible=far<(q.kd?70:45);if(!vis){fresh=true;return}
-    o.geometry=G.geos[low?(far<14?1:2):far<6?0:far<17?1:2];for(const q of f){const g=G.fur[q.kd];g.setDrawRange(0,floor(g.n*(low?.5:1)*(far>18?.4:far>9?.65:1))*g.per)}
+    const vis=far<70;o.visible=vis;for(const q of f)q.visible=far<(q.kd?70:45);if(!vis){fresh=true;return}o.castShadow=!low&&far<4.5;
+    o.geometry=G.geos[low?(far<6.5?1:2):far<4.5?0:far<12?1:2];for(const q of f){const g=G.fur[q.kd];g.setDrawRange(0,floor(g.n*(low?far<6.5?.45:.28:1)*(far>18?.4:far>9?.65:1))*g.per)}
     for(let i=0;i<NB;i++){const a=i*12,b=i*16;BM[b]=M[a];BM[b+1]=M[a+4];BM[b+2]=M[a+8];BM[b+3]=0;BM[b+4]=M[a+1];BM[b+5]=M[a+5];BM[b+6]=M[a+9];BM[b+7]=0;BM[b+8]=M[a+2];BM[b+9]=M[a+6];BM[b+10]=M[a+10];BM[b+11]=0;BM[b+12]=M[a+3];BM[b+13]=M[a+7];BM[b+14]=M[a+11];BM[b+15]=1}
     // where everything would hang
     for(const C of S){const c=C.c,k=c.b*12;for(let i=0;i<C.P.length;i++){const P=C.P[i],r=c.j[i];X[0]=X[1]=X[2]=0;fwd(M,k,X,r[0],r[1],r[2]);P[6]=X[0];P[7]=X[1];P[8]=X[2];if(!i&&hypot(P[0]-X[0],P[1]-X[1],P[2]-X[2])>.9*s)fresh=true}}
     if(fresh)for(const C of S)for(const P of C.P)for(let j=0;j<3;j++)P[j]=P[j+3]=P[j+6];
-    const h=min(dt,.05),ns=far>26?1:h>.022?3:2,e=h/ns,w=B.sway||[0,0,0,0];
+    const h=min(dt,.05),ns=far>26||low&&far>6.5&&h<.022?1:low||h<=.022?2:3,e=h/ns,w=B.sway||[0,0,0,0];
     for(let it=0;it<ns;it++){const u=(it+1)/ns;
       for(const C of S){const c=C.c,K=c.k||30,P=C.P,D=exp(-e*(c.rigid?3.5:4.4)),A=exp(-e*1.3),r0=P[0],mx=3.2*s*e;
         for(let i=0;i<P.length;i++){const p=P[i];if(!i){for(let j=0;j<3;j++){p[3+j]=p[j];p[j]+=(p[6+j]-p[j])*(1/(ns-it))}continue}
@@ -59,6 +59,7 @@ export function mercGear(scene,z,low){const n=z.b.k.n,d=z.b.k.d;if(!d.gear)retur
           p[1]-=9*e*e;p[0]+=wx*.5*g*e*e;p[2]+=wz*.4*g*e*e}}
       for(let r=0;r<2;r++){
         const R=G.ring,nR=R.length;if(nR>2)for(let k=1;k<S[R[0]].P.length;k++)for(let i=0;i<nR;i++){const A=S[R[i]],B_=S[R[(i+1)%nR]],a=A.P[k],b=B_.P[k],ra=A.c.j[k],rb=B_.c.j[k],l0=hypot(ra[0]-rb[0],ra[2]-rb[2])*s,dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=hypot(dx,dy,dz)||1e-4,L=l<l0*.80?l0*.80:l>l0*1.32?l0*1.32:l;if(L!==l){const f=(L-l)/l*.5,g=f*.8;a[0]-=dx*f;a[1]-=dy*f;a[2]-=dz*f;b[0]+=dx*f;b[1]+=dy*f;b[2]+=dz*f;a[3]-=dx*g;a[4]-=dy*g;a[5]-=dz*g;b[3]+=dx*g;b[4]+=dy*g;b[5]+=dz*g}}
+        for(const C of S)if(C.c.mate!==undefined){/* the two sides of one cloth */const E=S[C.c.mate];for(let i=1;i<C.P.length;i++){const p=C.P[i],q_=E.P[i],r1=C.c.j[i],r2=E.c.j[i],l0=hypot(r1[0]-r2[0],r1[1]-r2[1],r1[2]-r2[2])*s,dx=q_[0]-p[0],dy=q_[1]-p[1],dz=q_[2]-p[2],l=hypot(dx,dy,dz)||1e-4,L=l<l0*.86?l0*.86:l>l0*1.04?l0*1.04:l;if(L!==l){const f=(L-l)/l*.5,g=f*.8;p[0]-=dx*f;p[1]-=dy*f;p[2]-=dz*f;q_[0]+=dx*f;q_[1]+=dy*f;q_[2]+=dz*f;p[3]-=dx*g;p[4]-=dy*g;p[5]-=dz*g;q_[3]+=dx*g;q_[4]+=dy*g;q_[5]+=dz*g}}}
         for(const C of S){const c=C.c,P=C.P;for(let i=1;i<P.length;i++){const p=P[i],a=P[i-1],l0=c.seg[i-1].l*s,cl_=(c.out||.010);Y[0]=p[0];Y[1]=p[1];Y[2]=p[2];if(dodge(M,p,cl_,s2)|(p[1]<gy+.014)){if(p[1]<gy+.014)p[1]=gy+.014;for(let j=0;j<3;j++)p[3+j]+=(p[j]-Y[j])*.92}
           if(c.long){X[0]=(p[0]+a[0])/2;X[1]=(p[1]+a[1])/2;X[2]=(p[2]+a[2])/2;const x=X[0],y=X[1],z_=X[2];if(dodge(M,X,cl_,s2)){p[0]+=(X[0]-x)*1.8;p[1]+=(X[1]-y)*1.8;p[2]+=(X[2]-z_)*1.8}}
           const dx=p[0]-a[0],dy=p[1]-a[1],dz=p[2]-a[2],l=hypot(dx,dy,dz)||1e-4,f=l0/l;p[0]=a[0]+dx*f;p[1]=a[1]+dy*f;p[2]=a[2]+dz*f}}}}

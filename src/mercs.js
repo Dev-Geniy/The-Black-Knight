@@ -240,10 +240,10 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
  // what she carries: the spear in the right hand, the little axe hanging in the left, the spears left on her back across the sling
  const q0=new THREE.Quaternion(),Y=V(0,1,0);
  function randiGear(m,o,p){const sc=o.g.scale.x,dead=m.hp<=0;q0.identity();
-  if(m.arm==='axe'){m.Sp.visible=false;const a=gripAt(o,BONE.HAR,v);m.Ax.visible=!dead;m.Ax.scale.setScalar(1);HM.place(m.Ax,m.hd,p,m.ry,sc,a);inFist(o,BONE.HAR,m.Ax,HM.LEN*(m.hd.P?m.hd.P.s:.5)*sc)}
+  if(m.arm==='axe'){m.Sp.visible=false;const a=gripAt(o,BONE.HAR,v);m.Ax.visible=!dead;m.Ax.scale.setScalar(1);HM.place(m.Ax,m.hd,p,m.ry,sc,a);inFist(o,BONE.HAR,m.Ax,(HM.LEN*(m.hd.P?m.hd.P.s:.5)-slid(m))*sc)}
   else{m.Sp.visible=m.inHand&&!dead;if(m.Sp.visible){const a=gripAt(o,BONE.HAR,v),T=m.thr,run=m.run;
     if(T&&T.t<T.R)w.set(sin(m.ry),.25,cos(m.ry));else if(m.stab)w.set(sin(m.ry),.05,cos(m.ry));else if(m.leap)w.set(sin(m.ry)*.45,-.9,cos(m.ry)*.45);else if(m.rest&&m.cp0&&m.cp0.hold&&m.cp0.hold.d){const d=m.cp0.hold.d,c=cos(m.ry),n=sin(m.ry);w.set(d[0]*c+d[2]*n,d[1],-d[0]*n+d[2]*c)}else{const f=run>.55?1:run>.08?.35:.04;w.set(sin(m.ry)*f,run>.55?.15:1,cos(m.ry)*f)}
-    m.Sp.quaternion.setFromUnitVectors(Y,w.normalize());m.Sp.scale.setScalar(sc);inFist(o,BONE.HAR,m.Sp,0);aloft(m,m.Sp,a)}else m.spOk=0
+    m.Sp.quaternion.setFromUnitVectors(Y,w.normalize());m.Sp.scale.setScalar(sc);inFist(o,BONE.HAR,m.Sp,-slid(m)*sc);aloft(m,m.Sp,a)}else m.spOk=0
    // the axe hangs from the left hand, its head down
    // when the left hand is wanted for something else (the spear, the hip, the hair), the axe goes under the belt at the left hip, its head up behind the hip
    const L_=o.cp&&o.cp.hold&&o.cp.hold.a||m.thr||m.draw||m.pick||m.dodge||m.leap?1:0;m.axh=(m.axh??L_)+(L_-(m.axh??L_))*min(1,(m.dt||1/60)*7);const k_=m.axh*m.axh*(3-2*m.axh),b=gripAt(o,BONE.HAL,V()),e=boneDir(o,BONE.HAL,0,0,1,V()).normalize(),e2=boneDir(o,BONE.PEL,-.10,.96,-.26,V()).normalize(),b2=boneAt(o,BONE.PEL,V()).add(boneDir(o,BONE.PEL,-.178,.02,-.035,V()).multiplyScalar(sc));
@@ -321,6 +321,8 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
  const atRest=m=>m.hp>0&&m.run<.12&&m.st!=='back'&&!(m.thr||m.stab||m.leap||m.draw||m.pick||m.spin||m.dodge||m.hit||m.hd&&m.hd.b)&&!foes().some(z=>hypot(z.g.position.x-m.x,z.g.position.z-m.z)<11);
  // the weapon where a stance puts it: in the hand, along d turned with her body, held g from its end; it turns there smoothly
  const qT=new THREE.Quaternion();
+ // where the end of the haft would go into her in a wide swing, the haft slides through the fists (valmoves.js says how far)
+ const slid=m=>m.o.b.wm&&m.o.b.wm.sl||0;
  // thrown up from the hand and caught again: how high, and how much of a full turn
  function aloft(m,W,a){const f=m.rest&&m.cp0&&m.cp0.hold&&m.cp0.hold.fly;if(!f||f[0]<=0)return;W.position.y+=f[0];if(f[1]){qA.setFromAxisAngle(w.set(cos(m.ry),0,-sin(m.ry)),f[1]*2*PI);const c=V(a.x,a.y+f[0],a.z);W.position.sub(c).applyQuaternion(qA).add(c);W.quaternion.premultiply(qA)}}
  // how far what she holds reaches behind the hand and ahead of it, how thick her clothes are there: the pose keeps it out of the body; and how the handle of the shield lies
@@ -403,8 +405,8 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   m.wear=max((m.wear||0)-dt*.025,1-m.hp/m.max);if(o.own&&o.own[1]){const w_=cl(m.wear*1.15);o.own[1].color.setRGB(1,1-.04*w_,1-.25*w_)}
   m.ad=(m.ad||0)+dt;const far=hypot(cam.position.x-m.x,cam.position.z-m.z)>26;if(!far||(m.af=!m.af)){foeAnim(o,m.ad,{at:m.lk});m.ad=0}
   m.dt=dt;if(m.merc==='spear')randiGear(m,o,p);
-  else if((m.rest||m.march||m.pw>.05)&&m.cp0&&m.cp0.hold){const a=gripAt(o,BONE.HAR,v),h=m.cp0.hold,sc=o.g.scale.x;m.wg=(m.wg??(h.g??.1))+((h.g??.1)-(m.wg??(h.g??.1)))*min(1,dt*6);holdAt(m.W,a,h.d,m.wg,m,sc,min(1,dt*6));inFist(o,BONE.HAR,m.W,m.wg*sc);aloft(m,m.W,a);m.wr=1}
-  else{const a=gripAt(o,BONE.HAR,v),sc=o.g.scale.x,q_=m.wr?m.W.quaternion.clone():null,g=m.merc==='shield'?.09:HM.LEN*(m.hd.P?m.hd.P.s:.5);HM.place(m.W,m.hd,p,m.ry,sc,a);if(q_){const t_=m.W.quaternion.clone();m.W.quaternion.copy(q_).slerp(t_,min(1,dt*8));if(q_.angleTo(t_)<.05)m.wr=0}m.wg=(m.wg??g)+(g-(m.wg??g))*(m.wr?min(1,dt*10):1);inFist(o,BONE.HAR,m.W,m.wg*sc)}
+  else if((m.rest||m.march||m.pw>.05)&&m.cp0&&m.cp0.hold){const a=gripAt(o,BONE.HAR,v),h=m.cp0.hold,sc=o.g.scale.x;m.wg=(m.wg??(h.g??.1))+((h.g??.1)-(m.wg??(h.g??.1)))*min(1,dt*6);holdAt(m.W,a,h.d,m.wg,m,sc,min(1,dt*6));inFist(o,BONE.HAR,m.W,(m.wg-slid(m))*sc);aloft(m,m.W,a);m.wr=1}
+  else{const a=gripAt(o,BONE.HAR,v),sc=o.g.scale.x,q_=m.wr?m.W.quaternion.clone():null,g=m.merc==='shield'?.09:HM.LEN*(m.hd.P?m.hd.P.s:.5);HM.place(m.W,m.hd,p,m.ry,sc,a);if(q_){const t_=m.W.quaternion.clone();m.W.quaternion.copy(q_).slerp(t_,min(1,dt*8));if(q_.angleTo(t_)<.05)m.wr=0}m.wg=(m.wg??g)+(g-(m.wg??g))*(m.wr?min(1,dt*10):1);inFist(o,BONE.HAR,m.W,(m.wg-slid(m))*sc)}
   if(m.Bs){const want=m.st==='back'&&m.hp>0?1:0;m.bsb=(m.bsb||0)+(want-(m.bsb||0))*min(1,dt*5);const k=m.bsb*m.bsb*(3-2*m.bsb);const A_=gripAt(o,BONE.HAL,V()).add(V(sin(m.ry)*.06,0,cos(m.ry)*.06)),c=boneAt(o,BONE.CHE,V()).add(boneDir(o,BONE.CHE,0,-.06,-.24,V()).multiplyScalar(o.g.scale.x)),n=boneDir(o,BONE.CHE,0,0,-1,V());m.Bs.position.lerpVectors(c,A_,k);m.Bs.lookAt(m.Bs.position.clone().add(n));const qa=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,m.ry,0));m.Bs.quaternion.slerp(qa,k);m.Bs.visible=m.hp>0||m.fall<.2}
   if(m.Sh){const a=gripAt(o,BONE.HAL,w),b=(m.sb=max(0,(m.sb||0)-dt))>0?sin(m.sb/.35*PI):0;// it hangs on her forearm: before her in a fight, at her side when she walks; it turns with her trunk and swings with the step
    const sy=(m.rest||m.march)&&m.cp0&&m.cp0.sy||0;m.shy=(m.shy||0)+(sy-(m.shy||0))*min(1,dt*(sy?4.5:9));const q_=o.b.sway||[0,0,0,0],W_=m.wq?m.wq.x:[0,0],yw=m.ry+m.shy+W_[0]*.55,sd=cl(-m.shy),of=.055*o.g.scale.x;
