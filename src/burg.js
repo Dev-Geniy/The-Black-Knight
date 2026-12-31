@@ -8,6 +8,7 @@ import {makeVillage} from './village.js';
 import {Places} from './isleplaces.js';
 import {makeRampart,N} from './rampart.js';
 import {foley} from './foley.js';
+import {armoury,bell} from './halls.js';
 const {sin,cos,hypot,min,max,abs,PI,random,floor}=Math,H2=PI/2;
 export const HALF=60;
 // the middle of the street; four houses of the people about it, as folk.js knows them: whose house, place from the middle of the street, turn, width, depth, height, kind
@@ -26,18 +27,12 @@ export function makeBurg(X){const {S,hero,scene}=X,ISL=X.ISL;
  // the ground of the houses: heights are counted from the middle of the street
  const houses=(L,i0,extra)=>{const [a,b]=O(),ox=a+MID[0],oz=b+MID[1],Y=ISL.H(ox,oz);return[makeVillage({...Places.VD,only:L,i0,extra,H:(x,z)=>ISL.H(ox+x,oz+z)-Y}),ox,oz,Y]};
  function build(){const pl=X.pl(),[ox,oz]=O();pl0=pl;R=makeRampart({Hl,HS:HALF,GW:8,gates:[0,1,2,3],names:['южной','восточной','северной','западной']});wall=pl.bag();const s=new Places.VD.Set_();for(const p of R.parts){R.shape(p,s);R.collide(p,wall,ox,oz)}
-  armoury(s);const g=wall.add({e:-ox,n:oz,y:0},s,1600);gates=R.parts.filter(p=>p.k==='gate').map(p=>{const l=R.leaves(p);for(const o of l.o)g.add(o);l.set(0);l.side=p.side;return l});cats=R.parts.filter(p=>p.k==='tower').map(p=>{const c=R.catapult(p);g.add(c.g);c.p=p;return c});
+  {const x=MID[0]+ARMS[0],z=MID[1]+ARMS[1];armoury(s,x,z,ARMS[2],Hl(x,z));wall.wall(ox+x,oz+z,3.8,2.6,ARMS[2]);/* the bell on the square, where they gather */const bx=MID[0]+7,bz=MID[1]-3;bell(s,bx,bz,.4,Hl(bx,bz));for(const q of[-1,1])wall.post(ox+bx+cos(.4)*q*1.3,oz+bz-sin(.4)*q*1.3,.3)}const g=wall.add({e:-ox,n:oz,y:0},s,1600);gates=R.parts.filter(p=>p.k==='gate').map(p=>{const l=R.leaves(p);for(const o of l.o)g.add(o);l.set(0);l.side=p.side;return l});cats=R.parts.filter(p=>p.k==='tower').map(p=>{const c=R.catapult(p);g.add(c.g);c.p=p;return c});
   town=pl.bag();const k=st().moved?ALL.length:0;if(k)settled();clear()}
  // the whole town at once: as it is found on coming back
  function settled(){const [v,ox,oz,Y]=houses(ALL,0,EXTRA);town.village(v,ox,oz,Y,900)}
  // no trees and no big stones inside the wall
  function clear(){const [ox,oz]=O(),pl=X.pl();pl.clear=(pl.clear||[]).filter(q=>q.k!=='burg');pl.clear.push({k:'burg',x:ox,z:oz,r:HALF+7})}
- // the armoury: a low house of stone with a roof of planks; spears and axes stand in a rack by its door
- function armoury(s){const {B,C}=Places.VD,[ax,az,r]=ARMS,x0=MID[0]+ax,z0=MID[1]+az,y=Hl(x0,z0),f=(u,v)=>[x0+u*cos(r)+v*sin(r),z0-u*sin(r)+v*cos(r)],b=(m,w,h,d,u,yy,v,c,rx=0)=>{const g=new THREE.BoxGeometry(w,h,d);if(rx)g.rotateX(rx);const [x,z]=f(u,v);s.a(m,g,c,[x,y+yy,z],[0,r,0])};
-  b('stone',7.4,3.6,5,0,1.5,0,0x9c968b);b('stone',7.8,.7,5.4,0,.1,0,0x7f7a72);for(const q of[-1,1])b('wood',8.2,.16,3.4,0,3.95,q*1.45,0x5a4230,q*.5);b('wood',8.3,.2,.3,0,4.75,0,0x4a3626);b('wood',1.5,2.3,.14,0,1.25,2.53,0x4a3626);for(const q of[-1,1])b('metal',.12,2.3,.1,q*.6,1.25,2.62,0x3a3a40);
-  for(const q of[-1,1]){b('wood',2.3,.1,.12,q*2.2,1.35,2.95,0x5a4230);for(let j=0;j<6;j++){const [x,z]=f(q*2.2+(j-2.5)*.36,3),w=(j+(q>0))%2;s.a('wood',C(.028,.032,w?1.15:2.3,6),0x8a6a45,[x,y+(w?.75:1.2),z],[-.14*cos(r),0,.14*sin(r)]);const [tx,tz]=f(q*2.2+(j-2.5)*.36,2.86);if(w)s.a('metal',B(.05,.22,.3),0x9aa0a8,[tx,y+1.22,tz],[0,r,0]);else s.a('metal',new THREE.ConeGeometry(.06,.26,6),0x9aa0a8,[tx,y+2.42,tz])}}
-  for(const [u,c] of[[-3.2,0x7a2a20],[3.2,0x2c4488]]){const [x,z]=f(u,2.72);s.a('wood',C(.5,.5,.08,18),c,[x,y+2.4,z],[0,r,0].map((q,i)=>i?q:H2)).a('metal',new THREE.SphereGeometry(.13,8,6),0xa8acb4,[x+.06*sin(r),y+2.4,z+.06*cos(r)])}
-  const [cx,cz]=O();wall.wall(cx+x0,cz+z0,3.8,2.6,r)}
  // ---- it stands only for this campaign: on the island and in the raids of it
  function show(v){v=!!v;const pl=X.pl();if(!pl)return;if(v&&(!R||pl!==pl0))build();if(shown===v||!R)return;shown=v;wall.on(v);town.on(v);for(const u of ups)u.b.on(v);for(const q of pl.clear||[])if(q.k==='burg')q.off=!v;X.fresh()}
  // ---- one house after another grows out of the ground in dust and the ring of hammers
