@@ -26,6 +26,9 @@ def band(f,n,y,d,h,mat,col,layer):loft(f,n,y+h,y-h,d,mat,col,layer,k=.002);loft(
 def footb(f,n):
     "a foot that is always in a shoe"
     q=-1 if n=='L' else 1;a=f.J['ft'+n];E=lambda c,r,k=.03:f.ell(a+A(q*c[0],c[1],c[2]),r,f.S_,f.T_,'ft'+n,k=k);E((0,-.036,-.022),(.0265,.034,.0300));f.cap(a+A(0,.012,-.002),a+A(q*.003,-.040,.066),.0290,.0265,f.S_,f.T_,'ft'+n,k=.03);E((.004,-.0600,.080),(.0315,.0240,.0410));E((.005,-.0640,.120),(.0240,.0180,.0300),.025)
+def hose(f,y,col):
+    "what the skin wears under the sewn boots, so that from afar, where they are coarse, no skin looks through"
+    wear(f,['thL','thR','shL','shR','ftL','ftR'],.0014,LEATHER,col,'hose',k=.03);f.cut('box',(0,y+.60,0),(.4,.60,.4),layer='hose',k=.003)
 def shoe(f,n,mat,col,sole,d=.006):
     "a boot on a low heel: narrow, the toe rounded"
     q=-1 if n=='L' else 1;a=f.J['ft'+n];b='ft'+n
@@ -209,6 +212,7 @@ def m_axe():
     f.cut('box',(0,.90,0),(.4,.085,.3),layer='coat',k=.006)
     # what she wears over it is sewn piece by piece: gear.py
     for n in'LR':footb(f,n)
+    hose(f,0.618,0x4a2a1a)
     # the face: strong and calm, green eyes, freckles; a band of gold round the brow; the red hair itself is laid in ribbons by the game (src/merchair.js)
     hair=0x7a2f14
     P,r=visage(f,o,hair,'bare',fem=1,liv=dict(soft=1,**FACES['m_axe']))
@@ -229,6 +233,7 @@ def m_shield():
     f.cut('box',(0,.90,0),(.4,.085,.3),layer='coat',k=.006)
     # what she wears over it is sewn piece by piece: gear.py
     for n in'LR':footb(f,n)
+    hose(f,.440,0x8a7f6c)
     # the face, and over it the helmet: a bowl with a ridge, a brow of brass with rivets, cheek guards that follow the jaw, a crest of red horsehair
     hair=0xa8824e
     P,r=visage(f,o,hair,'bare',fem=1,liv=dict(soft=1,**FACES['m_shield']));skullcap(f,P,r,hair)
@@ -246,6 +251,7 @@ def m_spear():
     for q in(-1,1):f.cut('ell',(q*.165,1.41,-.02),(.076,.100,.15),layer='bra',k=.010);f.cut('box',(q*.0,1.46,-.14),(.3,.146,.085),layer='bra',k=.008)
     # what she wears over it is sewn piece by piece: gear.py
     for n in'LR':footb(f,n)
+    hose(f,0.572,0x7a6a4e)
     # the face: high cheeks, full lips, dark lines round amber eyes; dark hair, laid by the game
     hair=0x2e1c12
     P,r=visage(f,o,hair,'bare',fem=1,liv=dict(soft=1,**FACES['m_spear']));skullcap(f,P,r,hair)

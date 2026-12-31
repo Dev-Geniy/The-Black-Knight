@@ -45,13 +45,13 @@ export function mercGear(scene,z,low){const n=z.b.k.n,d=z.b.k.d;if(!d.gear)retur
     return hit};
   const X=[0,0,0],Y=[0,0,0],Z=[0,0,0];
   return{o,f,S,step(dt,far){const B=z.b,M=B.M;if(!M)return;const s=z.g.scale.x||1,s2=s*s,t=performance.now()/1000-t0,gy=z.g.position.y-(z.air||0);
-    const vis=far<70;o.visible=vis;for(const q of f)q.visible=far<(q.kd?70:45);if(!vis){fresh=true;return}
-    o.geometry=G.geos[low?(far<14?1:2):far<6?0:far<17?1:2];for(const q of f){const g=G.fur[q.kd];g.setDrawRange(0,floor(g.n*(low?.5:1)*(far>18?.4:far>9?.65:1))*g.per)}
+    const vis=far<70;o.visible=vis;for(const q of f)q.visible=far<(q.kd?70:45);if(!vis){fresh=true;return}o.castShadow=!low&&far<4.5;
+    o.geometry=G.geos[low?(far<6.5?1:2):far<4.5?0:far<12?1:2];for(const q of f){const g=G.fur[q.kd];g.setDrawRange(0,floor(g.n*(low?far<6.5?.45:.28:1)*(far>18?.4:far>9?.65:1))*g.per)}
     for(let i=0;i<NB;i++){const a=i*12,b=i*16;BM[b]=M[a];BM[b+1]=M[a+4];BM[b+2]=M[a+8];BM[b+3]=0;BM[b+4]=M[a+1];BM[b+5]=M[a+5];BM[b+6]=M[a+9];BM[b+7]=0;BM[b+8]=M[a+2];BM[b+9]=M[a+6];BM[b+10]=M[a+10];BM[b+11]=0;BM[b+12]=M[a+3];BM[b+13]=M[a+7];BM[b+14]=M[a+11];BM[b+15]=1}
     // where everything would hang
     for(const C of S){const c=C.c,k=c.b*12;for(let i=0;i<C.P.length;i++){const P=C.P[i],r=c.j[i];X[0]=X[1]=X[2]=0;fwd(M,k,X,r[0],r[1],r[2]);P[6]=X[0];P[7]=X[1];P[8]=X[2];if(!i&&hypot(P[0]-X[0],P[1]-X[1],P[2]-X[2])>.9*s)fresh=true}}
     if(fresh)for(const C of S)for(const P of C.P)for(let j=0;j<3;j++)P[j]=P[j+3]=P[j+6];
-    const h=min(dt,.05),ns=far>26?1:h>.022?3:2,e=h/ns,w=B.sway||[0,0,0,0];
+    const h=min(dt,.05),ns=far>26||low&&far>6.5&&h<.022?1:low||h<=.022?2:3,e=h/ns,w=B.sway||[0,0,0,0];
     for(let it=0;it<ns;it++){const u=(it+1)/ns;
       for(const C of S){const c=C.c,K=c.k||30,P=C.P,D=exp(-e*(c.rigid?3.5:4.4)),A=exp(-e*1.3),r0=P[0],mx=3.2*s*e;
         for(let i=0;i<P.length;i++){const p=P[i];if(!i){for(let j=0;j<3;j++){p[3+j]=p[j];p[j]+=(p[6+j]-p[j])*(1/(ns-it))}continue}

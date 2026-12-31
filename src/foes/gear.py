@@ -35,8 +35,9 @@ class Kit:
             U=np.broadcast_to(np.asarray(U,float),(n,m));V=np.asarray(V,float);V=np.broadcast_to(V[:,None] if V.ndim==1 else V,(n,m));dm=o.pop('dim',None);dm=None if dm is None else np.broadcast_to(np.asarray(dm).reshape(-1) if np.size(dm)==n*m else np.repeat(np.broadcast_to(dm,n),m),n*m);tt=np.asarray(tint,float) if np.ndim(tint)==2 else None
             if w is not None and not isinstance(w,(str,int)):w=[np.repeat(np.asarray(x)[:,None],m,1).reshape(n*m,-1) if len(x)==n else np.asarray(x).reshape(n*m,-1) for x in w]
             if tt is not None and len(tt)==n:tt=np.repeat(tt[:,None],m,1).reshape(-1,3)
+            ring=m>8 and np.abs(P[:,0]-P[:,-1]).max()<1e-4;dr=P-P[:,:-1].mean(1,keepdims=True) if ring else None;P0=P;dr=None if dr is None else dr/np.maximum(np.linalg.norm(dr,axis=-1,keepdims=True),1e-6)
             for l in range(0,lod+1):
-                st=(1,2,3)[l];ri=np.unique(np.round(np.linspace(0,n-1,max(min(n,3 if n>4 else 2),int(math.ceil((n-1)/st))+1))).astype(int));ci=np.asarray(cols) if cols is not None and l else np.unique(np.round(np.linspace(0,m-1,max(min(m,5 if m>5 else m),int(math.ceil((m-1)/st))+1))).astype(int));ix=(ri[:,None]*m+ci[None]).reshape(-1);sb=lambda x:None if x is None else x.reshape(n*m,-1)[ix]
+                P=P0+dr*(0,.0008,.0045)[l] if ring else P0;st=(1,2,3)[l];ri=np.unique(np.round(np.linspace(0,n-1,max(min(n,3 if n>4 else 2),int(math.ceil((n-1)/st))+1))).astype(int));ci=np.asarray(cols) if cols is not None and l else np.unique(np.round(np.linspace(0,m-1,max(min(m,5 if m>5 else m),int(math.ceil((m-1)/st))+1))).astype(int));ix=(ri[:,None]*m+ci[None]).reshape(-1);sb=lambda x:None if x is None else x.reshape(n*m,-1)[ix]
                 s.grid(P[np.ix_(ri,ci)],U[np.ix_(ri,ci)],V[np.ix_(ri,ci)],tile,tint if tt is None else tt[ix],w if w is None or isinstance(w,(str,int)) else [x[ix] for x in w],flip,core,lod=0 if l==0 else -l,**(o if dm is None else {**o,'dim':dm[ix]}))
             return
         o['lod']=lod
@@ -78,10 +79,10 @@ class Kit:
         for i in range(m):a,b=1+i,1+(i+1)%m;t+=[[a,a+m,b],[b,a+m,b+m]]
         P=np.array(P);s.add(P,.5+.4*np.stack([(P-c)@x,(P-c)@y],1)/r,t,'steel',tint,w,lod=0,at=c,**o)
         if lod:Q=np.array([c+n*r*h]+[c+(x*cos(a)+y*sin(a))*r for a in(0,PI/2,PI,PI*1.5)]);W=w if isinstance(w,(str,int)) else [np.asarray(v).reshape(len(P),-1)[:5] for v in w];s.add(Q,.5+.4*np.stack([(Q-c)@x,(Q-c)@y],1)/r,[[0,1,2],[0,2,3],[0,3,4],[0,4,1]],'steel',tint,W,lod=-1,at=c,**o)
-    def buckle(s,c,t,n,hw,hl,r=.0020,tint=0xc09a50,w='body',prong=1,**o):
+    def buckle(s,c,t,n,hw,hl,r=.0020,tint=0xc09a50,w='body',prong=1,lod=1,**o):
         "a frame that a strap runs through, and its tongue"
-        t,x,n=frame(t,n);c=np.asarray(c,float);k=.35;q=[(a,b) for a,b in((-1,-1+k),(-1,1-k),(-1+k,1),(1-k,1),(1,1-k),(1,-1+k),(1-k,-1),(-1+k,-1),(-1,-1+k))];s.tube([c+x*a*hw+t*b*hl+n*r*.6 for a,b in q],r,'steel',tint,w,m=5,closed=True,at=c,**o)
-        if prong:s.tube([c-t*hl+n*r*1.6,c+n*r*2.0,c+t*hl*1.05+n*r*1.4],[r*.8,r*.75,r*.5],'steel',tint,w,m=4,at=c,**o)
+        t,x,n=frame(t,n);c=np.asarray(c,float);k=.35;q=[(a,b) for a,b in((-1,-1+k),(-1,1-k),(-1+k,1),(1-k,1),(1,1-k),(1,-1+k),(1-k,-1),(-1+k,-1),(-1,-1+k))];s.tube([c+x*a*hw+t*b*hl+n*r*.6 for a,b in q],r,'steel',tint,w,m=5,closed=True,at=c,lod=lod,**o)
+        if prong:s.tube([c-t*hl+n*r*1.6,c+n*r*2.0,c+t*hl*1.05+n*r*1.4],[r*.8,r*.75,r*.5],'steel',tint,w,m=4,at=c,lod=lod,**o)
     def box(s,c,R,h,tile,tint,w='body',b=.0015,**o):
         c=np.asarray(c,float);h=np.asarray(h,float)
         for ax in range(3):
@@ -214,7 +215,7 @@ def boot(k,n,tint,edge=0x2a1a10,sole=0x3a2a1c,strap=1,metal=0xb08a44,laces=0,cap
     st=[(-.022,-1.56),(-.022,-1.25),(-.022,-.80),(-.022,-.38),(-.018,0),(0,0),(.022,0),(.044,0),(.064,0),(.084,0),(.104,.12),(.116,.38),(.122,.72),(.124,1.10),(.124,1.4),(.124,1.56)];al=np.linspace(0,2*PI,17);G=[];ZN=[]
     for z,be in st:
         r=[ray(z,x,0,be) for x in al];g=np.array([x[0] for x in r]);fl=.0125+.010*float(sm(.045,-.01,z));g[:,1]=np.maximum(g[:,1],fl);G.append(g)
-    fb_=k.f;k.f.on();G=np.array(G);top=al[:]
+    fb_=k.f;k.f.on();G=np.array(G);G[10:,:,2]+=np.linspace(.0010,.0042,len(G)-10)[:,None];top=al[:]
     k.grid(G,al/(2*PI)*1.,np.linspace(0,.9,len(st)),'leather',tint,w=b,flip=q<0)
     # the sole: as wide as the shoe at each place and a little more
     q2=G.reshape(-1,3);q2=q2[q2[:,1]<.050];z0,z1=q2[:,2].min()-.0024,q2[:,2].max()+.0024;zs=np.linspace(z0,z1,41);lo_,hi_=[],[]
