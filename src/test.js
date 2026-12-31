@@ -139,6 +139,8 @@ function makeRun(idx,opt,secret){const G=window.game,S=G.S;let key,name,check,st
 
 // raids on the castle of the king: r is what bk-raid holds (src/raidrule.js)
 const raid=(r,o={})=>{const q=king(6,{wood:60,stone:40,souls:320,clock:4.6,...o});q.ls={'bk-raid':JSON.stringify({n:1,ok:1,...r})};return q};
+// Solvik sacked and what became of it (src/ruin.js, town.js, burg.js): k is what S.sack holds
+const WALL18=Array.from({length:18},(_,i)=>i),sacked=(k,o={},r={d:99})=>raid(r,{...o,sack:{d0:3,...k}}),newTown=(k={},o={})=>sacked({p:5,choice:'stay',built:1,old:1,hb:3,hn:7,nn:10,wv:3,wb:WALL18,wt:1,rs:{n:0,d:99},...k},o);
 const duel=(me,foe)=>({duel:[me,foe]});
 // the end of a duel: who falls (0 the bot, 1 the player), and which scene plays at once
 const duelEnd=(me,foe,w,kind)=>async t=>{const P=t.G.PVP;P.open(me,foe);await t.until(()=>P.D.ph==='go',15,16);const F=P.D.F;F.wins[w]=1;F.men[1-w].hp=1;F.men[1-w].burn=2;if(kind){await t.until(()=>P.doom.c&&P.doom.c.st==='pick',15,16);P.doom.play(kind)}else if(w)await t.until(()=>P.doom.on,15,16);await t.show()};
@@ -430,6 +432,16 @@ woe('graves','Камни у дверей','После дракона: камен
 ['room-cells','Темница','Пленники: допросить или обратить',()=>rest({cap:1}),async t=>{await room('cells',1.8,-4.8)(t)}],
 ['shop','Магазин','Оружие и снаряжение, цены и описания',()=>rest(),async t=>{await t.show(.3);t.G.openShop()},{still:1}],
 ['contract','Контракт на волну','Две сделки и отказ, понятен ли риск',()=>rest(),async t=>{await t.show(.5);t.G.contract()},{still:1}],
+['Разорение Сольвика'],
+['sack-dog','Клык в лесу','Пса держат корни: слышно ли лай, понятно ли, что рубить',()=>sacked({p:1,dog:[600,-780]}),async t=>{t.to([600,-780],16);await t.show(2)}],
+['sack-ruins','Сольвик горит','Руины, громилы с брёвнами, дым. Люди в погребе у колодца',()=>sacked({p:2,free:1,alarm:1,dog:[600,-780]}),async t=>{t.to(VIL,74);await t.show(2)}],
+['sack-choice','Судьба Сольвика','Решить самому или дать людям голос, замок или стройка',()=>sacked({p:4,t4:20,out:1}),async t=>{t.to(VIL,7);await t.show(2)}],
+['town-houses','Стройка с нуля','Жители поднимают сгоревшие дома один за другим',()=>sacked({p:5,choice:'stay',hb:4.6,hn:2,nn:0}),async t=>{t.to(VIL,14);await t.show(3)}],
+['town-wall','Новая стена','Светлые контуры, цены, ниндзя носят камень и дерево',()=>newTown({wb:[0,1,2,8,14],wt:0},{wood:900,stone:900}),async t=>{t.to(VIL,24);await t.show(2)}],
+['town-whole','Новый Сольвик','Лестница, ход по стене, башни с катапультами, места для пушек',()=>newTown({guns:{'6.0':1,'7.0':2}},{wood:600,stone:600}),async t=>{t.to(VIL,24);await t.show(2)}],
+['town-raid','Набег на Сольвик','Ворота, таран, лестницы, жители с копьями и топорами, ниндзя на стене',()=>newTown({guns:{'6.0':1,'6.1':1,'7.0':1,'7.1':1},rs:{n:2,d:4.605,warned:1}},{wood:200,stone:200}),async t=>{t.to(VIL,20);await t.show(8)}],
+['yard-town','Сольвик у замка','Двор за второй стеной, улица, колокол, оружейная',()=>sacked({p:5,choice:'castle',mv:3,moved:1,seen:1}),async t=>{t.to(at_(t,'castle'),48);await t.show(2)}],
+['yard-raid','Осада: жители на стене','Встать на оборону: люди берут оружие и идут к воротам и на стену',()=>sacked({p:5,choice:'castle',mv:3,moved:1,seen:1},{},{d:4,on:1,T:300,t:200}),async t=>{t.to(at_(t,'castle'),64);await t.show()}],
 ['Арена'],
 ['duel-blade','Дуэль: Сигурд Семь Ран, путь меча','Быстрые серии бота, парирование, читается ли замах',()=>duel('fire','blade'),0,{still:1}],
 ['duel-fire','Дуэль: Ивар Уголёк, путь огня','Стрелы издали, кольцо огня, горящая земля',()=>duel('blade','fire'),0,{still:1}],

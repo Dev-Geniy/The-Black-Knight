@@ -8,7 +8,7 @@ import {makeVillage} from './village.js';
 import {Places} from './isleplaces.js';
 import {makeRampart,N} from './rampart.js';
 import {foley} from './foley.js';
-import {armoury} from './halls.js';
+import {armoury,bell} from './halls.js';
 const {sin,cos,hypot,min,max,abs,PI,random,floor}=Math,H2=PI/2;
 export const HALF=60;
 // the middle of the street; four houses of the people about it, as folk.js knows them: whose house, place from the middle of the street, turn, width, depth, height, kind
@@ -27,7 +27,7 @@ export function makeBurg(X){const {S,hero,scene}=X,ISL=X.ISL;
  // the ground of the houses: heights are counted from the middle of the street
  const houses=(L,i0,extra)=>{const [a,b]=O(),ox=a+MID[0],oz=b+MID[1],Y=ISL.H(ox,oz);return[makeVillage({...Places.VD,only:L,i0,extra,H:(x,z)=>ISL.H(ox+x,oz+z)-Y}),ox,oz,Y]};
  function build(){const pl=X.pl(),[ox,oz]=O();pl0=pl;R=makeRampart({Hl,HS:HALF,GW:8,gates:[0,1,2,3],names:['южной','восточной','северной','западной']});wall=pl.bag();const s=new Places.VD.Set_();for(const p of R.parts){R.shape(p,s);R.collide(p,wall,ox,oz)}
-  {const x=MID[0]+ARMS[0],z=MID[1]+ARMS[1];armoury(s,x,z,ARMS[2],Hl(x,z));wall.wall(ox+x,oz+z,3.8,2.6,ARMS[2])}const g=wall.add({e:-ox,n:oz,y:0},s,1600);gates=R.parts.filter(p=>p.k==='gate').map(p=>{const l=R.leaves(p);for(const o of l.o)g.add(o);l.set(0);l.side=p.side;return l});cats=R.parts.filter(p=>p.k==='tower').map(p=>{const c=R.catapult(p);g.add(c.g);c.p=p;return c});
+  {const x=MID[0]+ARMS[0],z=MID[1]+ARMS[1];armoury(s,x,z,ARMS[2],Hl(x,z));wall.wall(ox+x,oz+z,3.8,2.6,ARMS[2]);/* the bell on the square, where they gather */const bx=MID[0]+7,bz=MID[1]-3;bell(s,bx,bz,.4,Hl(bx,bz));for(const q of[-1,1])wall.post(ox+bx+cos(.4)*q*1.3,oz+bz-sin(.4)*q*1.3,.3)}const g=wall.add({e:-ox,n:oz,y:0},s,1600);gates=R.parts.filter(p=>p.k==='gate').map(p=>{const l=R.leaves(p);for(const o of l.o)g.add(o);l.set(0);l.side=p.side;return l});cats=R.parts.filter(p=>p.k==='tower').map(p=>{const c=R.catapult(p);g.add(c.g);c.p=p;return c});
   town=pl.bag();const k=st().moved?ALL.length:0;if(k)settled();clear()}
  // the whole town at once: as it is found on coming back
  function settled(){const [v,ox,oz,Y]=houses(ALL,0,EXTRA);town.village(v,ox,oz,Y,900)}
