@@ -1,8 +1,8 @@
 import * as THREE from 'three';import {thru} from './thru.js';
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js';
 import {makeTable} from './wartable.js';
-import {makeLady} from './lady.js';import {CHAIR} from './consort.js';import {makeBedroom} from './bedroom.js';import {STAGE} from './fitting.js';import {makeChambers,chambersPlain} from './chambers.js';import {buildWay,through,AT} from './ways.js';import {stag,arms} from './stag.js';import {royalPlain} from './royal.js';import {archway,archFace} from './archway.js';import {makeDungeon,dunFree,dunCam,DUNLAMPS} from './dungeon.js';
-import {propMesh} from './props.js';import {aged,tx,roomEnv,V,scene,cam,M,basic,mesh,puff,buildGun,buildLeaf,Kit,B,C,SP,K,T,CP,O,D,H,rnd,sheet,planar,plateTex,noiseTex,woodTex,plateB,plateR,woodB,metalTex,metalN,metalR,gritN,weaveTex,weaveN,stoneTex,stoneN,rockTex,rockN,dotTex,ember,hemi,sun,flameG,flameM} from './world.js';
+import {makeLady} from './lady.js';import {CHAIR} from './consort.js';import {makeBedroom} from './bedroom.js';import {STAGE} from './fitting.js';import {makeChambers,chambersPlain} from './chambers.js';import {buildWay,through,AT,world} from './ways.js';import {hound} from './houndking.js';import {stag,arms} from './stag.js';import {royalPlain} from './royal.js';import {archway,archFace} from './archway.js';import {makeDungeon,dunFree,dunCam,DUNLAMPS} from './dungeon.js';
+import {propMesh} from './props.js';import {aged,tx,roomEnv,V,scene,cam,prepare,M,basic,mesh,puff,buildGun,buildLeaf,Kit,B,C,SP,K,T,CP,O,D,H,rnd,sheet,planar,plateTex,noiseTex,woodTex,plateB,plateR,woodB,metalTex,metalN,metalR,gritN,weaveTex,weaveN,stoneTex,stoneN,rockTex,rockN,dotTex,ember,hemi,sun,flameG,flameM} from './world.js';
 const PI=Math.PI,L=(pts,n=12)=>new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x,y)),n);
 // places where the king can do something
 export const ROOM={wall:[7,6.2,2.3],throne:[0,-11.6,1.9],table:[7.2,-25.2,4.5],advisor:[10.95,-21.7,2.3],rune:[-9.4,-38.6,2.7],eye:[-4.1,-42.6,2.5],brew:[-12.1,-42,1.6],dunout:[-34.7,-27.5,1.6],troph:[-10.6,-21.8,2.6],cells:[[-20.6,-30.4],[-25,-30.4],[-29.4,-30.4],[-20.6,-24.6],[-25,-24.6],[-29.4,-24.6]],gold:[-5.6,-4.2,3],exit:[0,15.4,3.2],balc:[-1.2,-38.2,1.7],balcIn:[-3.2,4.8,-38.2],guns:[0,1,2,3].map(i=>[-13.6-i*3.3,-3.6,1.75]),forge:[-23.4,5.2,3],store:[-24.5,-.4,2.3],arms:[-15.6,6.2,3],egg:[23.6,1,3.4],vault:[AT.vault.x+22,AT.vault.z,3.2],doorV:[-6.5,AT.vault.z,1.15],doorK:[-8.4,-30.2,1.7],doorL:[-12.4,-28.9,1.5]};
@@ -351,6 +351,8 @@ export function buildRoom(){
       if(x>=7.9&&x<17.6&&Math.abs(z-1)<1.5)return true;const d=Math.hypot(x-CX,z-CZ),n=Math.hypot(x-NEST[0],z-NEST[2]);return x>=17&&d<7.7&&(n>4.5||(x<NEST[0]&&Math.abs(z-1)<.62&&n>2.45))},
     floorY:(x,z=0,y)=>{const c=y===undefined?null:HALLS.of(x,z,y);return c?HALLS.floor(c,x,z):room.floorOld(x,z)},
     floorOld:(x,z)=>z<-19&&x<.6?(z<=-31.2&&(x<-12||z<=-32)?4.8+(Math.hypot(x-STAGE[0],z-STAGE[1])<1?.075:0):x<=-17.2?-4.8:Math.abs(z-SZ)<1.5&&x<-9.2?-4.8*(-9.2-x)/8:Math.abs(x+3.75)<1.6&&z<-24?4.8*(-24-z)/8:0):x<9.9?dais(x,z):-Math.min(4,Math.max(0,(x-9.9)*.625)),
+    // the step itself under a paw of the hound: floorY is a smooth slope over the steps
+    tread(x,z,y){const c=HALLS.of(x,z,y);if(c)return HALLS.tread(c,x,z);const f=room.floorOld(x,z);if(z<-19&&x<.6){if(f>0&&f<4.8)return .3*Math.ceil((-24-z)/.5);if(f<0&&f>-4.8)return-.3*Math.ceil((-9.2-x)/.5);return f}if(x>9.9&&z>-19)return Math.max(-4,-.25*Math.max(0,Math.ceil((x-10.2)/.4)));if(f>0&&z>-19){const r=Math.hypot(x,(z+13.6)/.78);let n=0;while(n<5&&r<(5.5-n*.5)*.92)n++;return .26*n}return f},
     zone(x,z=0,y){const c=y===undefined?null:HALLS.of(x,z,y);return c?HALLS.zone(c,x,z):room.zoneOld(x,z)},
     zoneOld:(x,z)=>z<-18.3?(x>0?'war':z<-31.2&&x<-14.1?'bed':x<-15.5&&z>-36.5&&x<-14.2?'dun':z<-31.5?'tower':'steps'):x<-9.6?'arm':x>10.5?'cave':'hall',
     // d: {k: kind, p: 0..1 grown}
@@ -371,6 +373,9 @@ export function buildRoom(){
       const near=LM.filter(q=>q[5]?HALLS.lit(q[5]):!cur||out&&q[0]>-14&&q[0]<-.5&&q[2]>-31.6&&q[2]<-18&&q[1]<8).sort((p,q)=>Math.hypot(p[0]-h.x,(p[1]-h.y-2)*.5,p[2]-h.z)-Math.hypot(q[0]-h.x,(q[1]-h.y-2)*.5,q[2]-h.z)).slice(0,5);
       for(const q of lamps){if(q.a&&!near.includes(q.a)){q.k-=dt*4;if(q.k<=0)q.a=null}if(!q.a){const n=near.find(o=>!lamps.some(l=>l.a===o));if(n){q.a=n;q.k=0;q.l.position.set(n[0],n[1],n[2]);q.l.color.set(n[3])}}else if(near.includes(q.a))q.k=Math.min(1,q.k+dt*4);q.l.intensity=q.a?q.a[4]*(q.a[0]===-24?room.heat:1)*Math.max(0,q.k)*(1+.09*Math.sin(t*12+q.a[0])+.06*Math.sin(t*19)):0}
       if(egg.visible){const d=egg.userData,p=d.p,b=Math.pow(Math.max(0,Math.sin(t*(2.2+p*2.5))),8),wob=p>.75?(p-.75)*4*Math.max(0,Math.sin(t*.9))*Math.sin(t*23)*.05:0;const s=.6+p*1.75;egg.scale.setScalar(s*(1+b*.012*(1+p*2)));egg.rotation.set(wob,.4,.1-p*.06+wob*.7);shellO.material.emissiveIntensity=Math.max(0,p-.12)*2.6*(.55+.45*b)+b*.12;eggGlow.position.y=FY+.3+s*.6;eggGlow.scale.setScalar(s*(2.5+b*.5));eggGlow.material.opacity=.16+p*.3+b*.14;room.beat=b}}};
+  // the king's hound: he goes with him everywhere (houndking.js), but his bed and his favourite places are in the king's chambers
+  {const q=AT.king,W=(x,z)=>world(q,x,z);room.hound=hound(room,{s:1.12,bed:[...W(-10.2,-8.9),.25+q.r,q.y],spots:[[11.2,-8.2,[13,2.6,-7.4],'watch'],[0,-14.6,[0,.4,-15.9],'sniff'],[-5.4,-17.6,[-7,.6,-18.4],'sniff'],[8.2,-18.6,[9.8,1,-20.2],'sniff'],[0,-2.4,[0,1.2,0],'guard'],[4.3,-9.6,[8,1,-9],'watch']].map(([x,z,[a,b,c],h])=>{const p=W(x,z),l=W(a,c);return[...p,[l[0],b+q.y,l[1]],h]}),
+    lit:z=>z in AT?HALLS.lit(z):room.shows(z),ready:o=>prepare(new Set(scene.children.filter(c=>c!==g).concat(g.children.filter(c=>c!==o))),1500).catch(e=>console.warn(e))})}
   return room}
 const bannerM=M(0xffffff,{map:tx('drop',1),normalMap:tx('drop_n'),side:THREE.DoubleSide,roughness:.92,envMapIntensity:.25,alphaTest:.5});
 

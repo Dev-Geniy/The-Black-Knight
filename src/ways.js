@@ -16,6 +16,8 @@ for(const n in AT){const q=AT[n];q.c=cos(q.r);q.q=sin(q.r);
 export const local=(q,x,z)=>{x-=q.x;z-=q.z;return[x*q.c-z*q.q,x*q.q+z*q.c]},world=(q,u,v)=>[q.x+u*q.c+v*q.q,q.z-u*q.q+v*q.c];
 // the floor of the passage in the metres of the room: y0 at the threshold, the floor of the hall at the mouth
 export const wayY=(q,v)=>q.y0+(q.n0-q.y0)*min(1,max(0,(v-q.b)/(q.a-q.b)));
+// the very step under a paw, not the slope over all of them
+export const wayTread=(q,v)=>{if(v<=q.b)return q.y0;if(v>=q.a)return q.n0;const up=(q.n0-q.y0)/q.n;return q.y0+up*(min(q.n-1,Math.floor((v-q.b)/(q.a-q.b)*q.n))+(up<0?0:1))};
 const archY=(q,u)=>q.s+q.h*sqrt(max(0,1-(u/q.w)**2));
 export const inWay=(q,u,v,m=0)=>v>-.5&&v<q.len+.7&&abs(u)<q.w+m;
 export const wayFree=(q,u,v)=>inWay(q,u,v)&&abs(u)<q.w-.30;
