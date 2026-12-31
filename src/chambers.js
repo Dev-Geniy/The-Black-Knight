@@ -1,6 +1,5 @@
 // ===== three great rooms behind the doors of the hall of stairs: the treasury, the chambers of the king, the chambers of Liv.
-// They stand far away from the castle (AT), so each may be as wide and high as it likes; a door is a passage: hall.js draws the door, game.js carries the king over
-// under the dark of the fade. A room is built when the king comes into the hall of stairs, and only the one he is in is drawn.
+// Each stands where its arch leads (ways.js); a room is built when the king comes into the hall of stairs, and it is drawn only while it can be seen.
 // Inside its own group the door of every room is at 0,0 in the south wall, and the room goes to -z
 import * as THREE from 'three';
 import {finery,wall,coffers,frame,swag,twisted,quilt,chandelier,seat,urn,candelabrum,crown,rose,lathe,portal,GOLD,MARB,DARKM} from './royal.js';
@@ -9,9 +8,9 @@ import {stag,arms,taper} from './stag.js';
 import {inlay,kingRug} from './inlay.js';
 import {hound,houndPlain} from './houndking.js';
 import {sconce,motes,cat,harp,telescope,spout,goldTree,lights} from './roomlife.js';
-import {Kit,B,C,SP,K,T,O,D,H,M,mesh,basic,V,sheet,planar,weaveN,dotTex,tx} from './world.js';
+import {AT,local,world,wayY,inWay,wayFree,waySees,through} from './ways.js';
+import {Kit,B,C,SP,K,T,O,D,H,M,mesh,basic,V,sheet,planar,weaveN,dotTex,tx,scene,cam,prepare} from './world.js';
 const PI=Math.PI,{sin,cos,abs,min,max,hypot,sqrt,pow}=Math;
-export const AT={vault:[0,-60],king:[-60,-60],liv:[60,-60]};
 const WINE=0x640e1e,WINE2=0x460a16,IVORY=0xf0e6d2,MAH=0x5a2616,MAH2=0x3c180e,EBON=0x241812,BLACKM=0x4a4150,BLUE=0x274a6e,BLUE2=0x1a3450,STEEL=0x9aa4b4;
 let sd=11;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
 let plain=false,coins=[];export const chambersPlain=f=>{plain=f;houndPlain(f);for(const o of coins)o.count=f?Math.round(o.userData.n*.4):o.userData.n};
@@ -55,12 +54,10 @@ const linenM=()=>M(0xffffff,{vertexColors:true,normalMap:weaveN,roughness:.9,env
 const stuff=()=>Sx=Sx||{linen:linenM(),coin:M(0xffffff,{map:coinT(),roughness:.34,metalness:.72,envMapIntensity:1.5,emissive:0x8a5008,emissiveIntensity:.22}),disc:M(0xffffff,{roughness:.26,metalness:.85,envMapIntensity:1.9,emissive:0x8a5008,emissiveIntensity:.24}),king:M(0xffffff,{map:kingT(),roughness:.45,envMapIntensity:.4}),draw:M(0xffffff,{map:drawT(),roughness:.9,envMapIntensity:.2}),fur:M(0xffffff,{vertexColors:true,map:tx('hide',1),normalMap:tx('hide_n'),roughness:.95,envMapIntensity:.2}),iron:M(0xffffff,{vertexColors:true,roughness:.34,metalness:.85,envMapIntensity:1.5}),water:M(0x3a8a8a,{roughness:.05,metalness:.1,transparent:true,opacity:.86,envMapIntensity:1.6,emissive:0x0e4a4a,emissiveIntensity:.5}),
   jewel:M(0xffffff,{vertexColors:true,roughness:.03,metalness:.25,envMapIntensity:2.8,emissive:0xffffff,emissiveIntensity:.05})};
 // one room: its finery, the kits only these rooms have, flames, free places
-function room(R,name,Wd,Dp){const g=new THREE.Group(),[ox,oz]=AT[name];g.position.set(ox,0,oz);R.g.add(g);const Q=finery(g,0),S=stuff();const extra={linen:new Kit(),fur:new Kit(),iron:new Kit(),jewel:new Kit(),ember:new Kit()};
-  const r={Q,g,k:{...Q.k,...extra},F:[],box:[],round:[],name,Wd,Dp,ox,oz,tick:null,floor:null};
+function room(R,name,Wd,Dp){const g=new THREE.Group(),A=AT[name];g.position.set(A.x,A.y,A.z);g.rotation.y=A.r;R.g.add(g);const Q=finery(g,0),S=stuff();const extra={linen:new Kit(),fur:new Kit(),iron:new Kit(),jewel:new Kit(),ember:new Kit()};
+  const r={Q,g,k:{...Q.k,...extra},F:[],box:[],round:[],name,Wd,Dp,A,tick:null,floor:null};
   r.taper=Q.taper;r.flame=(x,y,z,s)=>r.F.push([x,y,z,s,g]);r.pool=(x,z,s,c,o,y=.05)=>R.pool(x,z,s,c,o,g,y);
-  r.shell=(style,hi,medals)=>{inlay(Q,style,{x0:-Wd/2,x1:Wd/2,z0:-Dp,z1:0,medals});const w=R.kits(),W=0x6a6470;w.wallM.a(B(.5,hi,Dp+1),W,[-Wd/2-.25,hi/2,-Dp/2]).a(B(.5,hi,Dp+1),W,[Wd/2+.25,hi/2,-Dp/2]).a(B(Wd+1,hi,.5),W,[0,hi/2,-Dp-.25]).a(B(Wd+1,hi,.5),W,[0,hi/2,.27]);R.flush(w,g);
-    // the door he came through: two leaves of dark wood shut behind him
-    const D=kitsOf();for(const s_ of[-1,1]){D.polish.a(B(.88,2.95,.07),MAH2,[s_*.45,1.48,-.03]);for(const [y,h]of[[.72,1.0],[2.02,1.2]])D.gold.a(B(.66,.03,.03),GOLD,[s_*.46,y-h/2,-.075]).a(B(.66,.03,.03),GOLD,[s_*.46,y+h/2,-.075]).a(B(.03,h,.03),GOLD,[s_*.46-.32,y,-.075]).a(B(.03,h,.03),GOLD,[s_*.46+.32,y,-.075]).a(O(.13),GOLD,[s_*.46,y,-.07],[0,0,0],[1,1.6,.25]);D.gold.a(T(.07,.016,7,18),GOLD,[s_*.10,1.32,-.10])}set(r,D,[0,r.y0||0,0])};
+  r.shell=(style,hi,medals)=>{inlay(Q,style,{x0:-Wd/2,x1:Wd/2,z0:-Dp,z1:0,medals});const w=R.kits(),W=0x6a6470,y0=A.y0,x1=Wd/2+.5,y1=y0+3.4;w.wallM.a(B(.5,hi,Dp+1),W,[-Wd/2-.25,hi/2,-Dp/2]).a(B(.5,hi,Dp+1),W,[Wd/2+.25,hi/2,-Dp/2]).a(B(Wd+1,hi,.5),W,[0,hi/2,-Dp-.25]);/* the south wall has a hole where the passage comes in */for(const e of[-1,1])w.wallM.a(B(x1-1.2,hi,.5),W,[e*(x1+1.2)/2,hi/2,.27]);w.wallM.a(B(2.4,hi-y1,.5),W,[0,(hi+y1)/2,.27]);if(y0)w.wallM.a(B(2.4,y0,.5),W,[0,y0/2,.27]);R.flush(w,g)};
   r.flushAll=()=>{Q.flush();const sc={linen:.9,fur:.9,iron:1,jewel:1,ember:1};for(const n in extra)if(extra[n].l.length){const o=mesh(planar(extra[n].geo(),sc[n]),n==='ember'?R.ember:S[n],0,0,0,g);if(n==='ember')o.castShadow=false}};
   return r}
 // a square of floor nobody can stand on
@@ -110,8 +107,8 @@ function wardrobe(col=MAH,dk=MAH2,w=2.6,h=3){const o=kitsOf();o.polish.a(B(w+.1,
 const roundTable=(rr,h,top=0x2a2028)=>{const o=kitsOf();o.marble.a(C(rr,rr-.02,.05,40),top,[0,h,0]);o.gold.a(T(rr,.022,6,44),GOLD,[0,h,0],[H,0,0]).a(lathe([[.03,.04],[.06,.10],[.035,.3],[.10,.42],[.05,.52],[rr*.45,h-.03]],18),GOLD,[0,0,0]);for(let i=0;i<3;i++){const a=i*2.094;o.gold.a(new THREE.TorusGeometry(rr*.40,.028,7,14,PI*.6),GOLD,[sin(a)*rr*.3,.02,cos(a)*rr*.3],[0,a-H,0]).a(SP(.04,7,5),GOLD,[sin(a)*rr*.68,.04,cos(a)*rr*.68])}return o};
 
 // ===================================================================== the treasury
-function vault(R){sd=11;const r=room(R,'vault',22,30),{Q,g,k}=r,G=k.gold,hi=7.4;r.y0=2.1;r.shell('vault',10,[[0,-14.4,2.9],[0,-8.9,1.15],[0,-19.9,1.15]]);
-  const wl=o=>wall(Q,G,'gild',{hi,top:.75,low:1.5,mar:BLACKM,...o});wl({at:-10.98,ry:H,a:-30,b:0,pil:[-28.6,-23.4,-18.2,-13,-7.8,-2.6]});wl({at:10.98,ry:-H,a:-30,b:0,pil:[-28.6,-23.4,-18.2,-13,-7.8,-2.6]});wl({at:-29.98,ry:0,a:-11,b:11,pil:[-9.6,-5.6,5.6,9.6],no:[0]});wl({at:.0,ry:PI,a:-11,b:11,pil:[-9.6,-6,-2.4,2.4,6,9.6],no:[0]});
+function vault(R){sd=11;const r=room(R,'vault',22,30),{Q,g,k}=r,G=k.gold,hi=7.4;r.shell('vault',10,[[0,-14.4,2.9],[0,-8.9,1.15],[0,-19.9,1.15]]);
+  const wl=o=>wall(Q,G,'gild',{hi,top:.75,low:1.5,mar:BLACKM,...o});wl({at:-10.98,ry:H,a:-30,b:0,pil:[-28.6,-23.4,-18.2,-13,-7.8,-2.6]});wl({at:10.98,ry:-H,a:-30,b:0,pil:[-28.6,-23.4,-18.2,-13,-7.8,-2.6]});wl({at:-29.98,ry:0,a:-11,b:11,pil:[-9.6,-5.6,5.6,9.6],no:[0]});wl({at:.0,ry:PI,a:-11,b:11,pil:[-9.6,-6,-2.4,2.4,6,9.6],no:[0],door:[2.1,5.4]});
   coffers(Q,G,{x0:-11.2,x1:11.2,z0:-30.2,z1:.2,y:8.3,xs:[-11,-8.2,-5.4,-2.7,0,2.7,5.4,8.2,11],zs:[-30,-27,-24,-21,-18,-15,-12,-9,-6,-3,0],hole:[-2.7,2.7,-21,-15],back:0x2a0c14,mar:BLACKM});Q.ceiling(0,-18,2.55,8.42,G);
   {const p={k:Q.k,Y:2.1};portal(p,0,-.05,PI)}
   // the landing and the stair down between two golden rails
@@ -163,13 +160,13 @@ function vault(R){sd=11;const r=room(R,'vault',22,30),{Q,g,k}=r,G=k.gold,hi=7.4;
   // dragons on the walls pour gold on the hills, trees of gold grow behind the dragon
   for(const s of[-1,1]){const x=s*8.9,z=-10.4;spout(r,R,gild,stuff().disc,coins,-s,s*10.9,4.7,z,[x,top(x,z)]);goldTree(r,s*5.5,top(s*5.5,-28.0)-.2,-28.0,4.3,s+2);for(const Z of[-7.8,-13,-18.2,-23.4])sconce(r,s*10.72,3.7,Z,-s*H,1.15)}
   motes(r,110,-6,6,.4,6,-26,-4,0xffd890);
-  r.spawn=[0,-1.3,PI];r.flushAll();return r}
+  r.flushAll();return r}
 
 // ===================================================================== the chambers of the king
 function king(R){sd=23;const W=26,Dp=23,r=room(R,'king',W,Dp),{Q,g,k}=r,G=k.gold,hi=6.7;r.shell('king',9,[[0,-2.75,1.35],[9.8,-20.6,1.35]]);
   const wl=o=>wall(Q,G,'wine',{hi,top:.7,low:1.25,mar:BLACKM,...o});
   wl({at:-12.98,ry:H,a:-Dp,b:0,pil:[-22.5,-15.2,-12.3,-5.8,-.6],no:[-9]});wl({at:12.98,ry:-H,a:-Dp,b:0,pil:[-22.4,-17.2,-12.8,-8.4,-4.0,-.6],no:[-15,-10.6,-6.2]});
-  wl({at:-Dp+.02,ry:0,a:-13,b:13,pil:[-12.5,-6.3,-3.5,3.5,6.3,12.5],no:[0]});wl({at:-.01,ry:PI,a:-13,b:13,pil:[-12.5,-9.0,-5.6,-1.75,1.75,5.6,9.0,12.5],no:[0,-7.3,7.3]});portal(Q,0,-.06,PI);
+  wl({at:-Dp+.02,ry:0,a:-13,b:13,pil:[-12.5,-6.3,-3.5,3.5,6.3,12.5],no:[0]});wl({at:-.01,ry:PI,a:-13,b:13,pil:[-12.5,-9.0,-5.6,-1.75,1.75,5.6,9.0,12.5],no:[0,-7.3,7.3],door:[0,3.3]});portal(Q,0,-.06,PI);
   coffers(Q,G,{x0:-13.2,x1:13.2,z0:-Dp-.2,z1:.2,y:7.52,xs:[-13,-10.4,-7.8,-5.2,-2.6,0,2.6,5.2,7.8,10.4,13],zs:[-23,-20.3,-17.6,-14.9,-12.2,-9.5,-6.8,-4.1,-2,0],hole:[-5.2,5.2,-14.9,-4.1],back:0x240a12,mar:BLACKM});Q.ceiling(0,-9.5,4.6,7.64,G);
   kingRug(Q,-5.4,5.4,-13.2,-5.2);for(const s of[-1,1])for(let i=0;i<100;i++)k.gold.a(B(.17,.014,.022),i%2?0xd8a848:0xb8842c,[s*5.47,.018,-13.16+i*.0798]);chandelier(Q,G,0,5.1,-9.3,1.9,7.55);
   // ---- the bed on its dais, dragons of black iron on both sides
@@ -215,11 +212,11 @@ function king(R){sd=23;const W=26,Dp=23,r=room(R,'king',W,Dp),{Q,g,k}=r,G=k.gold
   // his hound sleeps before the fire, wakes and goes with him (houndking.js); a telescope looks at the stars
   r.hound=hound(r,{bed:[-10.2,-8.9,.25],s:1.12,spots:[[11.2,-8.2,[13,2.6,-7.4],'watch'],[0,-14.6,[0,.4,-15.9],'sniff'],[-5.4,-17.6,[-7,.6,-18.4],'sniff'],[8.2,-18.6,[9.8,1,-20.2],'sniff'],[0,-2.4,[0,1.2,0],'guard'],[4.3,-9.6,[8,1,-9],'watch']]});telescope(r,R,10.3,-12.6,.12,1.12);for(const z of[-12.8,-8.4,-4.0])sconce(r,12.72,3.3,z,-H,1.15);for(const z of[-12.3,-5.8])sconce(r,-12.72,3.3,z,H,1.15);for(const x of[-5.6,5.6])sconce(r,x,3.3,-.27,PI,1.1);
   motes(r,70,6,12.4,.3,5,-17,-3,0xb8c4ff);motes(r,50,-11,4,.4,5,-15,-3);
-  r.spawn=[0,-1.2,PI];r.flushAll();return r}
+  r.flushAll();return r}
 
 // ===================================================================== the chambers of Liv
 function liv(R){sd=37;const W=16,Dp=14,r=room(R,'liv',W,Dp),{Q,g,k}=r,G=k.gold,hi=4.7,x1=W/2-.02;r.shell('liv',7,[[0,-7.1,2.35],[0,-2.4,.95]]);
-  const wl=o=>wall(Q,G,'azure',{hi,top:.5,low:1.05,...o});wl({at:-x1,ry:H,a:-Dp,b:0,pil:[-13.6,-8.9,-5.0,-.5],no:[-7,-3]});wl({at:x1,ry:-H,a:-Dp,b:0,pil:[-13.6,-9.8,-5.4,-.5],no:[-7.6]});wl({at:-Dp+.02,ry:0,a:-8,b:8,pil:[-7.6,-1.6,1.9,7.5],no:[4.7]});wl({at:-.01,ry:PI,a:-8,b:8,pil:[-7.6,-4.6,-1.65,1.65,4.6,7.6],no:[0]});portal(Q,0,-.06,PI);
+  const wl=o=>wall(Q,G,'azure',{hi,top:.5,low:1.05,...o});wl({at:-x1,ry:H,a:-Dp,b:0,pil:[-13.6,-8.9,-5.0,-.5],no:[-7,-3]});wl({at:x1,ry:-H,a:-Dp,b:0,pil:[-13.6,-9.8,-5.4,-.5],no:[-7.6]});wl({at:-Dp+.02,ry:0,a:-8,b:8,pil:[-7.6,-1.6,1.9,7.5],no:[4.7]});wl({at:-.01,ry:PI,a:-8,b:8,pil:[-7.6,-4.6,-1.65,1.65,4.6,7.6],no:[0],door:[0,3.3]});portal(Q,0,-.06,PI);
   coffers(Q,G,{x0:-8.2,x1:8.2,z0:-Dp-.2,z1:.2,y:5.32,xs:[-8,-5.4,-2.7,0,2.7,5.4,8],zs:[-14,-11.6,-9.4,-7,-4.6,-2.4,0],hole:[-2.7,2.7,-9.4,-4.6],back:0x16304a});Q.ceiling(0,-7,2.2,5.42,G);chandelier(Q,G,0,3.75,-7,1.1,5.35);
   // her bed: white and blue, a light tent, plush friends of childhood on it
   set(r,bed({l:2.45,hw:1.05,h:2.75,main:BLUE,dark:BLUE2,silk:'azure',post:0x8a6a4a,s2:0xc08a98,pelt:0xe4e0d8,bench:0}),[-5.0,0,-13.72],-H);block(r,-6.25,-3.75,-Dp,-11.0);
@@ -252,11 +249,29 @@ function liv(R){sd=37;const W=16,Dp=14,r=room(R,'liv',W,Dp),{Q,g,k}=r,G=k.gold,h
   cat(r,-7.50,.495,-7.05,-.5,1.35);harp(r,R,4.3,-2.5,-2.5,1.05);for(const [x,y,z,ry]of[[-7.76,2.75,-5.0,H],[7.76,2.75,-9.8,-H],[7.76,2.75,-5.4,-H],[1.9,2.75,-13.74,0],[-1.6,2.75,-13.74,0]])sconce(r,x,y,z,ry,.9);
   lights(r,[[-7.8,4.15,-13.75],[-5.0,4.35,-13.75],[-1.6,4.15,-13.75],[1.9,4.15,-13.75],[4.7,4.35,-13.75],[7.8,4.15,-13.75]],9,.32);
   motes(r,60,-7,-2,.3,4,-11,-2,0xb8c8ff);motes(r,40,0,7,.4,4,-11,-2);
-  r.spawn=[0,-1.2,PI];r.flushAll();return r}
+  r.flushAll();return r}
 
 // ===== all three: built when first needed, one at a time
-export function makeChambers(R){const made={},mk={vault,king,liv};let cur='';const of=(x,z)=>{if(z>-55)return null;for(const n in AT){const [a,b]=AT[n];if(abs(x-a)<20&&z<b+3&&z>b-34)return n}return null},L=(n,x,z)=>[x-AT[n][0],z-AT[n][1]];
-  const api={of,build(n){if(!made[n]){const r=made[n]=mk[n](R);r.g.visible=false;R.addFlames(r.F);R.addLamps(r.lamps.map(([x,y,z,c,p])=>[x+r.ox,y,z+r.oz,c,p]))}return made[n]},ready:n=>!!made[n],
-    free(x,z){const n=of(x,z);return!!made[n]&&made[n].free(...L(n,x,z))},floor(x,z){const n=of(x,z);return made[n]?made[n].floor(...L(n,x,z)):0},inside(x,y,z){const n=of(x,z);if(!made[n])return false;const [a,b]=L(n,x,z);return made[n].inside(a,y,b)},
-    spawn(n){const r=api.build(n),[x,z,ry]=r.spawn;return[x+r.ox,r.floor(x,z),z+r.oz,ry]},atDoor(x,z){const n=of(x,z);if(!n)return false;const [a,b]=L(n,x,z);return b>-.95&&abs(a)<1.0},
-    tick(t,x,z){cur=of(x,z);for(const n in made){const r=made[n];r.g.visible=n===cur;if(r.g.visible){if(r.tick)r.tick(t);if(r.live)for(const f of r.live)f(t,x-r.ox,z-r.oz)}}}};return api}
+export function makeChambers(R){const made={},mk={vault,king,liv},vis={},was={},veils={},
+  // the light of a room as it is seen from afar: warm in the middle, dim to the walls and the ceiling
+  veil=n=>{if(veils[n])return veils[n];const q=AT[n],w=q.w*2+.5,h=q.s+q.h+.35,g=new THREE.PlaneGeometry(w,h,10,12),p=g.attributes.position,c=[],a=new THREE.Color({vault:0xffc860,king:0xf0a060,liv:0xf0b0a0}[n]),b=new THREE.Color({vault:0x5a3c14,king:0x4a2018,liv:0x4a2430}[n]),e=new THREE.Color();
+    for(let i=0;i<p.count;i++){const x=p.getX(i)/w*2,y=p.getY(i)/h*2,d=min(1,hypot(x*.8,(y+.1)*.75));e.copy(a).lerp(b,d*d*(3-2*d));if(y<-.55)e.multiplyScalar(1-(-.55-y)*.9);c.push(e.r,e.g,e.b)}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false})),[X,Z]=world(q,0,-.10);m.position.set(X,q.y+q.y0+h/2-.12,Z);m.rotation.y=q.r;m.visible=false;R.g.add(m);return veils[n]={m,k:1}};let cur=null;const N=Object.keys(AT),
+  // is this place, at this height, in the room n or in the passage to it?
+  here=(n,x,z,y)=>{const q=AT[n],[u,v]=local(q,x,z);let f;if(v>-.02){if(!inWay(q,u,v,.45)||v>q.len+.02&&cur!==n)return false;f=wayY(q,v)}else{if(abs(u)>q.W/2+1.5||v<-q.D-1.5)return false;f=made[n]?made[n].floor(u,v):q.y0}f+=q.y;return y>f-1.6&&y<f+(cur===n?3.4:1.9)};
+  const api={get cur(){return cur},of(x,z,y){if(cur&&here(cur,x,z,y))return cur;for(const n of N)if(n!==cur&&here(n,x,z,y))return n;return null},
+    build(n){if(!made[n]){const r=made[n]=mk[n](R),q=AT[n];r.g.visible=false;R.addFlames(r.F);R.addLamps(r.lamps.map(([x,y,z,c,p])=>{const [X,Z]=world(q,x,z);return[X,y+q.y,Z,c,p,n]}));/* its materials go to the video card at once, before anybody looks in */prepare(new Set(scene.children.filter(o=>o!==R.g).concat(R.g.children.filter(o=>o!==r.g))),1500).catch(e=>console.warn(e))}return made[n]},ready:n=>!!made[n],
+    dist:(n,h)=>{const [x,z]=world(AT[n],0,AT[n].len);return hypot(h.x-x,h.z-z)},
+    free(n,x,z){const q=AT[n],[u,v]=local(q,x,z);return wayFree(q,u,v)&&(v>-.4||!!made[n])||v<-.3&&!!made[n]&&made[n].free(u,v)},
+    floor(n,x,z){const q=AT[n],[u,v]=local(q,x,z);return q.y+(v>-.3||!made[n]?wayY(q,v):made[n].floor(u,v))},
+    // the upper half of the passage still belongs to the hall
+    zone(n,x,z){const v=local(AT[n],x,z)[1];return v<AT[n].len*.45?n:'steps'},
+    inside(n,x,y,z){const q=AT[n],[u,v]=local(q,x,z);y-=q.y;return waySees(q,u,y,v)||!!made[n]&&made[n].inside(u,y,v)},
+    // the last step before an arch, still in the hall of stairs
+    mouth:(x,z,y)=>abs(y)<1.3&&N.some(n=>{const q=AT[n],[u,v]=local(q,x,z);return v>q.len-.3&&wayFree(q,u,v)}),
+    wayIn:(x,y,z)=>N.some(n=>{const q=AT[n],[u,v]=local(q,x,z);return waySees(q,u,y-q.y,v)}),
+    step(x,z,y){return cur=api.of(x,z,y)},
+    // is the hall of stairs seen from the room he is in?
+    out(n,h){const q=AT[n];return local(q,h.x,h.z)[1]>q.len*.4||through(q)},eyeOut(n){const q=AT[n];return local(q,cam.position.x,cam.position.z)[1]>q.len-.3},lit:n=>n===cur||!!vis[n],
+    // steps: he is in the hall of stairs, so the rooms are seen through their arches
+    show(t,h,steps){for(const n of N){const r=made[n],q=AT[n];if(!r){const V_=veil(n);V_.m.visible=steps&&through(q);continue}const near=n===cur||api.dist(n,h)<(plain?4.6:7.2),V_=veil(n),dv=min(.1,max(0,t-was[n]||0));was[n]=t;/* a room is drawn when he comes near its arch; from afar only its warm light is seen there */vis[n]=n===cur||steps&&(near||V_.k<1)&&through(q);V_.k=min(1,max(0,V_.k+(near?-dv:dv)*2.6));V_.m.visible=steps&&n!==cur&&V_.k>0&&through(q);V_.m.material.opacity=V_.k;V_.m.material.transparent=V_.k<1;r.g.visible=vis[n];if(vis[n]){if(r.tick)r.tick(t);if(r.live){const [u,v]=local(q,h.x,h.z);for(const f of r.live)f(t,u,v)}}}}};return api}
