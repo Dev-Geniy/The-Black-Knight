@@ -13,10 +13,14 @@ export function makeRampart({Hl,CX=0,CZ=0,HS=36,TH=4,HW=8.4,TR=4.6,GW=7,gates=[0
  const under=(i,u,L)=>{let lo=1e9,hi=-1e9;for(const a of[-L/2,0,L/2])for(const v of[-TH/2,TH/2]){const h=Hl(...at(i,u+a,v));lo=min(lo,h);hi=max(hi,h)}return[lo-1,hi]};
  for(let i=0;i<4;i++){const G=gates.includes(i);for(const h of[0,1]){const u0=h?(G?tw:0):-HS+TR-.5,u1=h?HS-TR+.5:(G?-tw:0),n=max(1,round((u1-u0)/4)),L=(u1-u0)/n,B=[];
    for(let j=0;j<n;j++){const u=u0+(j+.5)*L,[x,z]=at(i,u),[base]=under(i,u,L);B.push({x,z,u,L,base,top:Hl(x,z)+HW})}
-   const e=h?u1:u0,dir=h?-1:1,Ls=min(15,abs(u1-u0)-2),b0=B[h?B.length-1:0];let stairs=null;if(Ls>6){const f=e+dir*Ls,lo=Hl(...at(i,f,-TH/2-1.15));stairs={i,from:f,to:e+dir*2.6,n:ceil((b0.top-lo)/.42)}}
+   const e=h?u1:u0,dir=h?-1:1,Ls=min(15,abs(u1-u0)-2),b0=B[h?B.length-1:0];let stairs=null;if(Ls>6){const f=e+dir*Ls,lo=Hl(...at(i,f,-TH/2-1.15));stairs={i,from:f,to:e+dir*2.6,b0,lo}}
    parts.push({k:'half',side:i,h,n:`Стена, ${names[i]} стороны ${HALF[h]} половина`,B,stairs,a:at(i,(u0+u1)/2,-TH/2-3),ry:ry(i)})}}
  for(let i=0;i<4;i++){const [x,z]=at(i,-HS),g=Hl(x,z);let lo=g;for(let j=0;j<8;j++)lo=min(lo,Hl(x+sin(j*.785)*TR,z+cos(j*.785)*TR));parts.push({k:'tower',i,n:`Башня с катапультой, ${['юго-западная','юго-восточная','северо-восточная','северо-западная'][i]}`,x,z,base:lo-1,top:g+HW,a:at(i,-HS+TR+3,-TH/2-3)})}
  for(const s of gates){const [x,z]=at(s,0),g=Hl(x,z);let lo=g;for(const u of[-tw,tw])for(const v of[-3,3])lo=min(lo,Hl(...at(s,u,v)));parts.push({k:'gate',side:s,n:'Большие ворота',x,z,g,base:lo-1,top:g+HW,ry:ry(s),a:at(s,0,-TH/2-4)})}
+ // the walk never steps up or down by more than half a metre from one block, tower or gate to the next: on a steep place the lower ones are built higher
+ const line=[0,1,2,3].flatMap(i=>{const T=j=>parts.find(p=>p.k==='tower'&&p.i===j),Hf=h=>parts.find(p=>p.k==='half'&&p.side===i&&p.h===h).B,g=parts.find(p=>p.k==='gate'&&p.side===i),q=[T(i),...Hf(0),...(g?[g]:[]),...Hf(1),T((i+3)%4)];return q.slice(1).map((b,j)=>[q[j],b])});
+ for(let k=0,on=true;on&&k<60;k++){on=false;for(const [a,b] of line){if(a.top<b.top-.501){a.top=b.top-.5;on=true}else if(b.top<a.top-.501){b.top=a.top-.5;on=true}}}
+ for(const p of parts)if(p.stairs)p.stairs.n=ceil((p.stairs.b0.top-p.stairs.lo)/.42);
  // ---- the stones of one part, all of the island's own materials, so they go into one mesh of each
  function shape(p,s){const {B,C,K,D}=Places.VD,co=j=>TONE[(j*7+(p.side||p.i||0)*3)&3];
   if(p.k==='half'){const r=p.ry,[nx,nz]=N[p.side],tx=-nz,tz=nx,q=(b,u,v)=>[b.x+tx*u+nx*v,b.z+tz*u+nz*v],bx=(b,L,h,d,u,y,v,c,m='stone')=>{const [x,z]=q(b,u,v);s.a(m,B(L,h,d),c,[x,y,z],[0,r,0])};

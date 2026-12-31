@@ -21,8 +21,6 @@ const {sin,cos,hypot,atan2,min,max,abs,PI,floor,round,random}=Math,wr=a=>atan2(s
 const CX=1.2,CZ=2,HS=40,GW=7;
 // what each part costs: stone, wood
 const COST={half:[40,15],tower:[30,25],gate:[30,40],arms:[20,30],bar:[15,45]},GUN=[[15,25],[25,35],[40,60]],GN=['Пулемёт','Пушка'];
-// those too young or too old to fight or to build
-export const HIDE=['arne','solveig','tora'];
 export function makeTown(X){const {S,hero,scene}=X,H=(x,z)=>X.ISL.H(x,z);
  const st=()=>S.sack||{},on=()=>{const s=st();return S.isle&&s.p>=5&&s.choice==='stay'&&!S.past},O=()=>X.VC(),Hl=(x,z)=>{const [a,b]=O();return H(a+x,b+z)};
  const far=()=>{const [a,b]=O();return hypot(hero.position.x-a-CX,hero.position.z-b-CZ)};
