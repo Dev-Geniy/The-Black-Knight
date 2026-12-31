@@ -281,6 +281,7 @@ const PLACES=[
 ['Глава первая. Сыновья Тролля'],
 woe('stone','Камни с неба','Держать крышу, пока выходят люди',{giants:0}),
 ['kings-giants','Три великана у Сольвика','Валуны летят, братья воют друг о друге',()=>king(5),task(30)],
+['kings-woods','Громилы ломают лес','Большие идут на короля прямо через деревья, стволы падают',()=>king(6),async t=>{t.to([360,-100],0);await t.skip(.4);const G=t.G,h=G.hero.position;for(let i=0;i<4;i++){const a=i*1.6,z=G.foe(i?'brute':'chief',h.x+Math.sin(a)*19,h.z+Math.cos(a)*19,{});z.prey=G.KING}await t.show()}],
 ['kings-giants-forge','После великанов: вторая ступень меча','Дорога к горну и цена ступени',()=>king(5,{giants:1,sword:1,wood:14,stone:10,souls:120}),task(12)],
 ['kings-gates','Каменные врата','Дорога к пещере Короля-Тролля',()=>king(6),task(60)],
 ['raid-omen','Набег: вороны над замком','День до набега: двор замка, кузница, укрепить стену, нанять стражу',()=>raid({d:5}),async t=>{t.to(at_(t,'castle'),22);await t.show()}],
