@@ -638,7 +638,7 @@ function squadStep(dt){squad.forEach((m,i)=>{m.kick=Math.max(0,m.kick-dt*7);if(m
 const troops=[],TMAX=24,troopCost=()=>S.freeSquad>0?0:Math.round((60+S.wave*11)/5)*5;
 const drill=()=>.28+.5*Math.min(1,S.wave/16),troopHp=n=>n*(1+RK()*.22)*armyMul()*drill();
 // the hired women of the barracks: they stand before the walls and fight in their own ways (mercs.js)
-const MERC=makeMercs({scene,troops,zombies,near:(x,z,r)=>nearestFoe(x,z,r),chest:z=>chest(z),damage:(z,n)=>damage(z,n,'tower'),hp:n=>Math.max(n*.6,troopHp(n)),dmg:()=>(9+hq.lv*4)*(1.3+RK()*.17)*armyMul(),sides:()=>ORDER.slice(0,S.sides),YO,ROT,toW,toL,hero,free:()=>!S.room&&!S.up,way:(a,b,x,z)=>wayRound(a,b,x,z),push:p=>castlePush(p,.4),gy:(x,z)=>GY(x,z),burst:(p,c,n,sp,l)=>burst(p,c,n,sp,l),sfx:(...a)=>sfx(...a),shake:k=>{S.shake=Math.max(S.shake,k)},S});
+const MERC=makeMercs({low:()=>phone||gp('foes')<1,scene,troops,zombies,near:(x,z,r)=>nearestFoe(x,z,r),chest:z=>chest(z),damage:(z,n)=>damage(z,n,'tower'),hp:n=>Math.max(n*.6,troopHp(n)),dmg:()=>(9+hq.lv*4)*(1.3+RK()*.17)*armyMul(),sides:()=>ORDER.slice(0,S.sides),YO,ROT,toW,toL,hero,free:()=>!S.room&&!S.up,way:(a,b,x,z)=>wayRound(a,b,x,z),push:p=>castlePush(p,.4),gy:(x,z)=>GY(x,z),burst:(p,c,n,sp,l)=>burst(p,c,n,sp,l),sfx:(...a)=>sfx(...a),shake:k=>{S.shake=Math.max(S.shake,k)},S});
 // «За мной»: the hired women run after the king into the field, and by the same press go back to the gate
 function callMercs(){if(!MERCB_.may()||!MERC.count())return;const on=MERC.call();banner(on?'Наёмницы идут за тобой':'Наёмницы возвращаются к воротам');sfx('horn',on?.22:.12,on?1.5:1.2,2)||beep(on?520:330,.18,'triangle',.06,1.4)}
 const MERCB_={may:()=>S.started&&!S.over&&!S.isle&&!GUEST()};

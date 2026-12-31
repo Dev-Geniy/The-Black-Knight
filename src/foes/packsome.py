@@ -16,7 +16,7 @@ for f in sorted(os.listdir('foes/raw')):
         for q in LO:
             m=(b[:,0]==q);b[m]=0;b[m,0]=q;w[m]=0;w[m,0]=255;x_=(b==q)&(w>0);x_[m]=False;w[x_]=0
         w[:]=np.where(w.sum(1,keepdims=True)>0,np.round(w*255/np.maximum(1,w.sum(1,keepdims=True))),0);w[:,0]+=255-w.sum(1);pr=np.where(np.isin(b[:,0],LO),b[:,0],-1)[t];z['t']=t[(pr[:,0]==pr[:,1])&(pr[:,1]==pr[:,2])]
-    v=z['v'].astype('f4');open('/tmp/w.bin','wb').write(np.array([len(v),z['t'].size],'u4').tobytes()+v.tobytes()+z['t'].astype('u4').tobytes());subprocess.check_output(['node','lod.mjs','/tmp/w.bin'])
+    v=z['v'].astype('f4');open('/tmp/w.bin','wb').write(np.array([len(v),z['t'].size],'u4').tobytes()+v.tobytes()+z['t'].astype('u4').tobytes()+(z['uv'].astype('f4').tobytes() if n.startswith('m_') else b''));print(subprocess.check_output(['node','lodm.mjs' if n.startswith('m_') else 'lod.mjs','/tmp/w.bin']).decode().split())
     l=np.fromfile('/tmp/w.bin.lod','u4');c=l[:3];idx=l[3:]
     # vertices in the order of use: better for the cache and for packing
     u,first=np.unique(idx,return_index=True);order=u[np.argsort(first)];re=np.zeros(len(v),int);re[order]=np.arange(len(order));idx=re[idx].astype('<u2')

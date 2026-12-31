@@ -45,8 +45,10 @@ const scratch=(x,w,h,r,n)=>{for(let i=0;i<n;i++){const a=r()*w,b=r()*h,l=8+r()*w
 // the picture is stretched over the shape: u and v go from edge to edge of it
 const fit=g=>{g.computeBoundingBox();const b=g.boundingBox,p=g.attributes.position,u=g.attributes.uv,w=b.max.x-b.min.x,h=b.max.y-b.min.y;for(let i=0;i<p.count;i++)u.setXY(i,(p.getX(i)-b.min.x)/w,(p.getY(i)-b.min.y)/h);return g};
 const lathe=(L,n=12)=>new THREE.LatheGeometry(L.map(q=>new THREE.Vector2(...q)),n);
+// on a phone and on low graphics the round pieces have fewer sides
+let LIGHT=false;const plain=g=>{const q=g.parameters||{};return g.type==='TorusGeometry'?new THREE.TorusGeometry(q.radius,q.tube,max(3,q.radialSegments>>1),max(6,q.tubularSegments*.6|0),q.arc):g.type==='SphereGeometry'&&q.radius<.05?new THREE.SphereGeometry(q.radius,max(5,q.widthSegments>>1),max(3,q.heightSegments>>1),q.phiStart,q.phiLength,q.thetaStart,q.thetaLength):g};
 // many small pieces become one for each material
-function pack(g){const by=new Map();g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh)return;const q=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();q.applyMatrix4(o.matrixWorld);for(const k in q.attributes)if(!['position','normal','uv'].includes(k))q.deleteAttribute(k);(by.get(o.material)||by.set(o.material,[]).get(o.material)).push(q)});g.clear();for(const [m,l] of by){const o=new THREE.Mesh(mergeGeometries(l),m);o.castShadow=true;g.add(o)}return g}
+function pack(g){const by=new Map();g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh)return;const G_=LIGHT?plain(o.geometry):o.geometry,q=G_.index?G_.toNonIndexed():G_.clone();q.applyMatrix4(o.matrixWorld);for(const k in q.attributes)if(!['position','normal','uv'].includes(k))q.deleteAttribute(k);(by.get(o.material)||by.set(o.material,[]).get(o.material)).push(q)});g.clear();for(const [m,l] of by){const o=new THREE.Mesh(mergeGeometries(l),m);o.castShadow=true;g.add(o)}return g}
 const put=(g,q,m,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(q,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);g.add(o);return o};
 const wrapOn=(g,m,y0,y1,r,n)=>{for(let i=0;i<n;i++)put(g,new THREE.TorusGeometry(r,.0048,5,12),m,0,y0+(y1-y0)*(i+.5)/n,0,PI/2+.16*(i%2?1:-1))};
 const HAFT=()=>mt('haft',0x6e5138,{roughness:.8}),GRIP=()=>mt('grip2',0x33241a,{roughness:.86}),IRON=()=>mt('iron2',0x5e626a,{metalness:.6,roughness:.46}),BRASS=()=>mt('brass2',0xa9874a,{metalness:.6,roughness:.4});
@@ -130,7 +132,7 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
   /* hired by the king himself she steps out of the barracks beside the ninja, kneels before him and swears; only then she goes to her post */const kn=troops.filter(q=>q.merc&&q.oath>0).length;if(from){/* from: [the door, where the commander stands]; they come out on the other side of the door, one beside the other */const h=X.hero.position,[D,C]=from,dx=D[0]-C[0],dz=D[1]-C[1],l=hypot(dx,dz)||1,o=.75+1.05*kn;x=D[0]+dx/l*o+dz/l*.5*(D[0]*dz<0?1:-1);z=D[1]+dz/l*o-dx/l*.5*(D[0]*dz<0?1:-1);ry=atan2(h.x-x,h.z-z)}
   const o=zombieModel(K.body,null,false);o.g.position.set(x,X.gy(x,z),z);scene.add(o.g);const hp=X.hp(130*K.hp);
   const m={unit:true,merc:k,o,x,z,ry,side:s,off,oath:from?OATH+kn*.35:0,nth:troops.filter(q=>q.merc===k&&q.hp>0).length,slow:from?1:0,hp,max:hp,cd:rnd(.2,.6),t:0,run:0,aim:0,fall:0,st:'go',hd:HM.makeHammer(),tt:0,bash:rnd(2,5),ki:0};o.cp=null;
-  if(k==='axe'){m.W=greatAxeMesh();m.Bs=backShieldMesh();m.Bs.scale.setScalar(.85);scene.add(m.W,m.Bs)}else if(k==='shield'){m.W=broadMesh();m.Sh=starShieldMesh();scene.add(m.W,m.Sh)}else{m.Sp=spearMesh();m.Ax=axeMesh();m.Bk=[spearMesh(),spearMesh()];m.W=m.Sp;m.inHand=true;m.back=2;m.arm='spear';scene.add(m.Sp,m.Ax,...m.Bk)}
+  LIGHT=!!(X.low&&X.low());if(k==='axe'){m.W=greatAxeMesh();m.Bs=backShieldMesh();m.Bs.scale.setScalar(.85);scene.add(m.W,m.Bs)}else if(k==='shield'){m.W=broadMesh();m.Sh=starShieldMesh();scene.add(m.W,m.Sh)}else{m.Sp=spearMesh();m.Ax=axeMesh();m.Bk=[spearMesh(),spearMesh()];m.W=m.Sp;m.inHand=true;m.back=2;m.arm='spear';scene.add(m.Sp,m.Ax,...m.Bk)}
   troops.push(m);X.burst(V(x,X.gy(x,z)+1,z),0xffc070,16,3,.5);return m}
  // ---- one step of the walk: she turns to where she goes and runs, the legs follow the speed
  function go(m,tx,tz,sp,dt){const D_=hypot(tx-m.x,tz-m.z);if(D_>.5){const q=via(m,tx,tz);if(q[0]!==tx||q[1]!==tz){step1(m,q[0],q[1],sp,dt,1);return D_}}return step1(m,tx,tz,sp,dt,0)}
@@ -413,6 +415,8 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
    if(!X.S.active)m.hp=min(m.max,m.hp+m.max*.05*dt);
    if(m.oath>0){m.oath-=dt;if(X.S.active&&m.oath>.9&&nearFoe(m,9))m.oath=min(m.oath,1.2);m.run+=(0-m.run)*min(1,dt*8);m.spd=0;pose(m,dt);strands(m,dt);edge(m);continue}
    m.gw=0;if(m.merc==='axe')axe(m,dt);else if(m.merc==='shield')shield(m,dt);else spear(m,dt);
+   // two of them do not walk in one another: near a friend she gives way a little to the side
+   for(const q of troops)if(q!==m&&q.merc&&q.hp>0&&!(q.oath>0)){const dx=m.x-q.x,dz=m.z-q.z,d=hypot(dx,dz);if(d<.95){const e=(.95-d)*min(1,dt*3.2),g=d<.02?(m.off||0)+troops.indexOf(m):atan2(dx,dz);m.x+=sin(g)*e;m.z+=cos(g)*e}}
    // she cannot stop dead: what is left of her speed carries her on for a step
    if(!m.gw&&m.gl>.05&&!m.dodge){m.gl*=Math.exp(-dt*9);m.x+=sin(m.wh)*m.gl*dt;m.z+=cos(m.wh)*m.gl*dt;if(X.push)X.push(m)}
    pose(m,dt);strands(m,dt);edge(m);feet(m,dt)}}
