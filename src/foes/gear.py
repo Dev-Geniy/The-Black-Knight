@@ -445,7 +445,7 @@ def tail(k,a,y0,ln,hw,cnt,seed,tone=(.2,1.),L=(.030,.055),cl=.010,tint=0x6a5640)
 def wraps(k,n,y0,y1,cnt,tint,seed,hw=.024,d=.0045):
     "bands of linen wound round the shin: each goes over the one below, aslant, no two alike, the edges stand off and are frayed"
     R=np.random.RandomState(seed);q=-1 if n=='L' else 1;an=np.linspace(0,2*PI,27);ys=np.linspace(y0-.004,y1-.004,18)
-    more=lambda y,a:.0100*np.exp(-((y-.518)/.050)**2)*np.maximum(0,np.cos(a))+.0085*sm(.215,.165,y)
+    more=lambda y,a:.0100*np.exp(-((y-.518)/.050)**2)*np.maximum(0,np.cos(a))+.0085*sm(.265,.215,y)
     k.grid([leg_pts(k,n,y,an,d+.0008+more(y,an))[0] for y in ys],np.linspace(0,2.4,27),np.linspace(0,4,18),'linen',_tone(tint,-.22),core=leg_pts(k,n,(y0+y1)/2,np.array([0.,PI]),0.)[0].mean(0));top=[]
     for i in range(cnt):
         y=y1+(y0-y1)*(i+.5)/cnt;tl=(.0105+.006*R.rand())*(-1)**i*(1 if R.rand()<.8 else -.4);ph=R.uniform(0,6.28);h=hw*R.uniform(.86,1.16);col=_tone(tint,R.uniform(-.16,.12));w1,w2=R.uniform(0,6.28,2);G=[]
@@ -524,7 +524,7 @@ def randi(k):
     for n in'LR':
         q=-1 if n=='L' else 1;s0=5+(n=='R');d=wraps(k,n,.098,.592,13,LIN,s0)
         for sg in(-1,1):
-            ys=np.linspace(.545,.128,38);as_=sg*(ys-.12)*13.+(.4 if n=='R' else 0);PN=[leg_pts(k,n,y,[a_],d+.0022*(sg>0)) for y,a_ in zip(ys,as_)];k.strap(np.array([x[0][0] for x in PN]),np.array([x[1][0] for x in PN]),.0040,.0022,'belt',LD,vk=9)
+            ys=np.linspace(.545,.128,38);as_=sg*(ys-.12)*13.+(.4 if n=='R' else 0);PN=[leg_pts(k,n,y,[a_],d+.0022*(sg>0)+.0085*float(sm(.265,.215,y))) for y,a_ in zip(ys,as_)];k.strap(np.array([x[0][0] for x in PN]),np.array([x[1][0] for x in PN]),.0040,.0022,'belt',LD,vk=9)
         for y,a0 in((.560,.75),(.330,2.2),(.126,.2)):leg_strap(k,n,y,d-.0004,.0056,.0024,LD,a0=a0)
         P_,N_=leg_pts(k,n,.560,[.95],d+.002);p,v=P_[0],N_[0];w_='th'+n;k.rivet(p,v,.0066,LD,lod=1,h=.9)
         for j,(dz,l) in enumerate(((-.006,.085),(.007,.066))):c=k.chain('th'+n,[p+v*.004,p+v*.010+A(0,-l*.5,dz),p+v*.010+A(0,-l,dz*1.6)],v,k=12,w=.005,out=.010);C=[k.ch[c]['J'][0]*(1-t)+k.ch[c]['J'][2]*t+v*.004*sin(t*PI) for t in np.linspace(0,1,7)];k.strap(C,[v]*7,[.0040]*6+[.0016],.0020,'belt',LD,w=k.hang(c,C,.010),vk=9,lod=1)
