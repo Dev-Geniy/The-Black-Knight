@@ -203,53 +203,18 @@ def skullcap(f,P,r,hair,low=-.03):
 def m_axe():
     f,o=amazon(71,0xce9070,0xa0684a,hip=1.0,waist=.78,thigh=1.02,arm=.98,sh=1.0,musc=1.1,bustk=1.02,grip=(.0205,.0205));J=f.J;S,T=o.mat,o.tone
     shorts(f,0x3a2519,y=.815)
-    # the corselet: hard leather shaped to the body from the waist to the breast, its upper edge cut like a heart, a plate of riveted leather down the belly, three belts with buckles over it
-    col=0x5e3420
-    wear(f,['spine','chest'],.0085,LEATHER,col,'coat',k=.022);f.cut('ell',(0,1.475,.10),(.062,.072,.09),layer='coat',k=.012);f.cut('box',(0,1.60,0),(.4,.170,.3),layer='coat',k=.012)
-    for q in(-1,1):f.cut('ell',(q*.195,1.41,-.02),(.062,.085,.12),layer='coat',k=.012)
+    # the ground of the corselet: hard leather shaped to the body from the waist to the breast, its upper edge cut like a heart
+    wear(f,['spine','chest'],.0085,LEATHER,0x5e3420,'coat',k=.022);f.cut('ell',(0,1.475,.10),(.058,.082,.09),layer='coat',k=.008);f.cut('box',(0,1.60,0),(.4,.190,.3),layer='coat',k=.008)
+    for q in(-1,1):f.cut('ell',(q*.165,1.42,-.02),(.076,.088,.15),layer='coat',k=.010)
     f.cut('box',(0,.90,0),(.4,.085,.3),layer='coat',k=.006)
-    f.path([(-.128,1.375,.03),(-.098,1.408,.078),(-.052,1.392,.112),(0,1.360,.100),(.052,1.392,.112),(.098,1.408,.078),(.128,1.375,.03)],[.0062]*7,LEATHER,0x2a1810,'chest',layer='edge',k=.004)
-    f.plate((0,1.115,.0),rot(),.115,.112,.108,LEATHER,0x43261a,'spine',ang=1.15,t=.0045,sz=.86,layer='belly',k=.004,b1='chest',ya=1.17,yb=1.24)
-    for i,y in enumerate((1.205,1.135,1.065)):
-        ring(f,(0,y,-.006),(.1130,.1030,.1080)[i],(.0950,.0900,.0900)[i],.0070,LEATHER,0x2a1810,'spine' if y<1.2 else 'chest',layer='sbelt',n=26,k=.003);f.box((0,y,(.098,.092,.090)[i]),(.0135,.0125,.0042),GOLD,0xb08a44,'spine' if y<1.2 else 'chest',layer='buckle',r=.003,k=0);f.box((0,y,(.1015,.0955,.0935)[i]),(.0075,.0068,.003),LEATHER,0x2a1810,'spine',layer='sbelt',r=.002,k=0)
-    for x in(-.055,.055):
-        for y in(1.10,1.17,1.235):f.ell((x,y,.090),(.0052,.0052,.0045),STEEL,0xa8aeb8,'spine',layer='studs',k=0)
-    for q in(-1,1):f.path([(q*.084,1.385,.098),(q*.092,1.440,.040),(q*.088,1.452,-.030),(q*.078,1.400,-.100)],[.0085]*4,LEATHER,0x43261a,'chest',layer='strap',k=.004)
-    # plates of steel over both shoulders, three each, one under the other, with a bead of brass along the edge
-    for n in'LR':lames(f,n,0x8a9098,rows=3)
-    # a broad belt with a clasp, a second one hanging aslant, plates of leather on the hips, a tail of fur behind, a knife and a pouch
-    ring(f,(0,.992,-.004),.152,.118,.0165,LEATHER,0x43261a,'pelvis',layer='belt',n=26,k=.003);f.tor((0,.992,.124),.021,.0055,GOLD,0xb08a44,'pelvis',R=rot(1.57,0,0),layer='boss',k=.002);f.ell((0,.992,.124),(.0135,.0135,.009),GOLD,0xc09a50,'pelvis',layer='boss',k=0)
-    ring(f,(0,.957,-.006),.164,.118,.0085,LEATHER,0x2a1810,'pelvis',layer='belt2',n=26,tilt=0,k=.003)
-    for q in(-1,1):
-        for a,l in((.95,.125),(1.60,.140),(2.25,.125)):
-            x,z=math.sin(a)*q,math.cos(a);f.path([(x*.158,.975,z*.118-.004),(x*.176,.975-l*.55,z*.136-.004),(x*.184,.975-l,z*.143-.004)],[.036,.039,.030],LEATHER,0x5e3420 if a!=1.6 else 0x4a2a1a,'pelvis',layer='tasset' if a!=1.6 else 'tasset2',k=.004,sx=1.,sz=.17,b1='skirt',ya=.95,yb=.83)
-            for y in(.94,.88):f.ell((x*(.170+.10*(.96-y)),y,z*(.129+.10*(.96-y))),(.0050,.0050,.0050),STEEL,0xa8aeb8,'pelvis',layer='tstud',b1='skirt',ya=.95,yb=.83,k=0)
-    R_=np.random.RandomState(71)
-    for i in range(16):
-        x=(i%8-3.5)*.016;y=.955-.055*(i//8);f.path([(x,y,-.116-.012*(i//8)),(x*1.25,y-.06,-.140-.008*(i//8)),(x*1.2,y-.115,-.138)],[.016,.014,.004],HAIR,_tone(0x6a4028,R_.uniform(-.2,.2)),'pelvis',layer='tail'+str(i%2),k=.008,b1='skirt',ya=.93,yb=.80)
-    knife(f,.150)
-    for n in'LR':
-        bracer(f,n,0x5e3420,studs=0);H=J['fa'+n];d=f.D['fa'+n];q=-1 if n=='L' else 1;out=A(q*math.cos(.46),math.sin(.46),0);f.ell(H+d*.135+out*.022+A(0,0,.004),(.016,.078,.034),STEEL,0x8a9098,'fa'+n,R=axis(d),layer='vamb',k=.004)
-        ring(f,J['ua'+n]+f.D['ua'+n]*.185,.0415,.0435,.0068,LEATHER,0x43261a,'ua'+n,layer='arm',n=18,R0=axis(f.D['ua'+n]))
-    # high boots up the thigh, laced and strapped; a cop of steel on each knee, a plate down the shin
-    for n in'LR':
-        q=-1 if n=='L' else 1;L_=lambda y,d=0.:legsec(f,y,d);c_=0x4c2c1c
-        loft(f,n,.646,.088,.0085,LEATHER,c_,'boot');band(f,n,.642,.0125,.0090,LEATHER,0x2a1810,'bstrap')
-        for y in(.152,.228,.304,.392,.592):
-            band(f,n,y,.0118,.0068,LEATHER,0x2a1810,'bstrap');x,z,rx,rz=L_(y,.0135);f.box((q*(x+rx),y,z+.004),(.0036,.0085,.0085),GOLD,0xb08a44,('sh' if y<.5 else 'th')+n,layer='buckle',r=.002,k=0)
-        x,z,rx,rz=L_(.512);f.ell((q*x,.514,z+rz-.0030),(.0355,.0500,.0210),STEEL,0x8a9098,'sh'+n,layer='knee',k=.006);f.ell((q*x,.514,z+rz+.0140),(.0130,.0190,.0085),STEEL,0xa8aeb8,'sh'+n,layer='knee',k=.006)
-        x,z,rx,rz=L_(.335);f.ell((q*x,.335,z+rz-.0005),(.0290,.1020,.0190),STEEL,0x8a9098,'sh'+n,R=rot(.13,0,0),layer='shinp',k=.006)
-        band(f,n,.742,.0032,.0060,LEATHER,0x43261a,'garter');x,z,rx,rz=L_(.742,.006);f.box((q*(x+.018),.742,z+rz*.975),(.0085,.0080,.0034),GOLD,0xb08a44,'th'+n,R=rot(0,q*.30,0),layer='buckle',r=.002,k=0)
-        shoe(f,n,LEATHER,c_,0x1e140c)
-    # the sling of the shield on her back
-    f.path([(-.105,1.445,-.070),(.0,1.29,-.122),(.095,1.11,-.092),(.140,1.0,-.02)],[.0095]*4,LEATHER,0x2a1810,'chest',layer='sling',k=.004,b1='spine',ya=1.2,yb=1.06)
-    ring(f,(0,1.29,-.130),.022,.018,.005,STEEL,0x8a8e96,'chest',layer='loop',n=12)
+    # what she wears over it is sewn piece by piece: gear.py
+    for n in'LR':footb(f,n)
     # the face: strong and calm, green eyes, freckles; a band of gold round the brow; the red hair itself is laid in ribbons by the game (src/merchair.js)
     hair=0x7a2f14
     P,r=visage(f,o,hair,'bare',fem=1,liv=dict(soft=1,**FACES['m_axe']))
     import heads;g_=o.head*1.05;c_=J['head']+A(0,.08,.012);bd=[c_+p*g_ for p in heads.band(FACES['m_axe']['human'],.046,.10)];f.path(bd,[.0030]*len(bd),GOLD,0xc09a50,'head',layer='diadem',k=.002);f.ell(bd[0]+A(0,-.001,.0022),(.0052,.0068,.0040),STEEL,0x2f7a4a,'head',layer='gem',k=0)
     skullcap(f,P,r,hair)
-    parts(f,split=('tasset','tasset2','tstud','tail0','tail1'))
+    parts(f)
     return f
 # ---- Hild with sword and shield: she holds the gate. Strong arms and thighs; a quilted bodice with a collar at the throat, a plate trimmed
 # with fur on the right shoulder and a band on the left arm; a broad belt with a round boss, fur under it, a skirt of riveted strips over
@@ -276,62 +241,20 @@ def m_shield():
 def m_spear():
     f,o=amazon(73,0xa4694a,0x804c34,hip=.98,waist=.77,thigh=.97,calf=.97,arm=.90,sh=.95,musc=1.08,bustk=1.04,grip=(.0142,.0142));J=f.J;S,T=o.mat,o.tone
     shorts(f,0x4a3020,y=.832)
-    # the top: tooled hard leather, high at the sides and low in the middle, bound with a lighter hide, a ring between; straps over the shoulders; the belly is bare
-    col=0x5c3a22
-    wear(f,['chest'],.0085,LEATHER,col,'bra',k=.022);f.cut('ell',(0,1.462,.10),(.060,.080,.09),layer='bra',k=.012);f.cut('box',(0,1.60,0),(.4,.222,.3),layer='bra',k=.010);f.cut('box',(0,1.00,0),(.4,.213,.3),layer='bra',k=.006)
-    for q in(-1,1):f.cut('ell',(q*.195,1.40,-.02),(.062,.095,.12),layer='bra',k=.012);f.cut('box',(q*.0,1.46,-.14),(.3,.13,.075),layer='bra',k=.010)
-    for pts,r_ in(([(-.124,1.335,.030),(-.092,1.372,.084),(-.052,1.352,.114),(0,1.312,.098),(.052,1.352,.114),(.092,1.372,.084),(.124,1.335,.030)],.0056),([(-.112,1.222,.020),(-.085,1.216,.066),(-.045,1.218,.092),(0,1.224,.092),(.045,1.218,.092),(.085,1.216,.066),(.112,1.222,.020)],.0068)):f.path(pts,[r_]*7,LEATHER,0x8a5f38,'chest',layer='edge',k=.003)
-    f.tor((0,1.272,.1035),.0135,.0034,GOLD,0xc09a50,'chest',R=rot(1.45,0,0),layer='knot',k=.001)
-    for q in(-1,1):
-        for x,y,z in((.040,1.262,.121),(.072,1.255,.119),(.100,1.262,.088),(.056,1.325,.128),(.084,1.330,.108)):f.ell((q*x,y,z),(.0048,.0048,.0048),GOLD,0xb08a44,'chest',layer='knot',k=0)
-        f.path([(q*.090,1.362,.090),(q*.097,1.432,.036),(q*.092,1.448,-.030),(q*.080,1.330,-.106)],[.0070]*4,LEATHER,0x8a5f38,'chest',layer='strap',k=.003)
-    # the pelt on both shoulders, a cord between them across the collar bones with a clasp
-    for n in'LR':furpad(f,n,0x86705a)
-    f.path([(-.140,1.438,.022),(-.080,1.418,.046),(0,1.404,.052),(.080,1.418,.046),(.140,1.438,.022)],[.0042]*5,LEATHER,0x6a4529,'chest',layer='cord',k=.002);f.ell((0,1.402,.056),(.0110,.0110,.0050),GOLD,0xc09a50,'chest',layer='knot',k=0)
-    # a belt low on the hips with a square clasp, a thinner one aslant; the loincloth before and behind, ragged at the end; tails of pelt on the hips
-    ring(f,(0,.986,-.004),.152,.118,.0140,LEATHER,0x5b3822,'pelvis',layer='belt',n=28,tilt=.05,k=.003);f.box((0,.981,.122),(.030,.024,.0060),GOLD,0xb08a44,'pelvis',layer='buckle',r=.004,k=0);f.box((0,.981,.1275),(.020,.0145,.0040),LEATHER,0x3a2414,'pelvis',layer='buckle2',r=.003,k=0);f.ell((0,.981,.131),(.0070,.0070,.0045),GOLD,0xd0aa60,'pelvis',layer='buckle',k=0)
-    ring(f,(0,.950,-.006),.166,.121,.0062,LEATHER,0x33231a,'pelvis',layer='belt2',n=28,k=.003)
-    for i in range(14):
-        a=(i+.5)/14*6.2832
-        if math.cos(a)<.96:f.ell((math.sin(a)*.1625,.983-.004*math.cos(a),math.cos(a)*.1225-.004),(.0048,.0048,.0048),STEEL,0xb0a898,'pelvis',layer='bstud',k=0)
-    for z,s_,l,c_1 in((.118,1,.285,0x7d5836),(-.150,-1,.275,0x70502f)):
-        for i,(x,dl) in enumerate(((-.040,-.03),(0,0),(.040,-.045))):f.path([(x*.80,.958,z*(.96 if s_>0 else .84)),(x*.95,.89,z+s_*.012),(x*1.0,.958-l*.7-dl*.5,z+s_*.020),(x*1.05,.958-l-dl,z+s_*.016)],[.026,.028,.025,.010],LEATHER,_tone(c_1,.08*(i-1)),'pelvis',layer='loin'+str(i%2),k=.005,sx=1.,sz=.15,b1='skirt',ya=.93,yb=.75)
-    R_=np.random.RandomState(73)
-    for q in(-1,1):
-        for i in range(12):
-            a=q*(1.10+.085*(i%6))+R_.uniform(-.04,.04);y=.952-.045*(i//6);x_,z_=math.sin(a),math.cos(a);L=R_.uniform(.07,.10);f.path([(x_*.164,y,z_*.124-.006),(x_*.186,y-L*.55,z_*.146-.006),(x_*.184,y-L,z_*.146-.006)],[.0145,.0125,.0025],HAIR,_tone(0x7a6048,R_.uniform(-.2,.2)),'pelvis',layer='tuft'+str(i%2),k=.007,b1='skirt',ya=.94,yb=.86)
-    # bands on both upper arms, bracers with studs
-    for n in'LR':
-        for t in(.190,.212):ring(f,J['ua'+n]+f.D['ua'+n]*t,.0405,.0425,.0044,LEATHER,0x5b3822,'ua'+n,layer='arm',n=18,R0=axis(f.D['ua'+n]))
-        bracer(f,n,0x5a3a20,studs=0xb0a898)
-    # bare thighs with straps; the shins bound to over the knee with bands of cloth, thongs crossing them; a plate on the left knee
-    for n in'LR':
-        q=-1 if n=='L' else 1;th=J['th'+n];sh=J['sh'+n]
-        L_=lambda y,d=0.:legsec(f,y,d);band(f,n,.745,.0032,.0058,LEATHER,0x5b3822,'garter')
-        if n=='L':band(f,n,.718,.0030,.0044,LEATHER,0x5b3822,'garter')
-        x,z,rx,rz=L_(.745,.006);f.box((q*(x+.018),.745,z+rz*.975),(.0080,.0076,.0034),GOLD,0xb08a44,'th'+n,R=rot(0,q*.30,0),layer='gbuck',r=.002,k=0)
-        loft(f,n,.560,.092,.0040,LCLOTH,0x8a7356,'shin')
-        for i in range(15):
-            y=.116+i*.0308;x,z,rx,rz=L_(y);g_=lambda v:legsec(f,min(.60,max(.095,v)))[2];f.plate((q*x,y,z),rot(.13*(-1)**i+R_.uniform(-.03,.03),0,.05*(-1)**i),.0225,g_(y+.02)+.0098,g_(y-.02)+.0062,LCLOTH,_tone(0x9a8462,.10*(-1)**i+R_.uniform(-.05,.05)),'sh'+n if y<.5 else 'th'+n,ang=3.2,t=.0052,sz=rz/rx,bead=.0012,layer='wrap'+str(i%2),k=.004)
-        for y,tl in((.200,.40),(.200,-.40),(.350,.42),(.350,-.42)):legring(f,n,y,.0150,.0030,LEATHER,0x3a2414,'thong',tilt=tl,k=.002)
-        legring(f,n,.566,.0060,.0060,LEATHER,0x5b3822,'wtop',k=.003);shoe(f,n,LEATHER,0x4a3020,0x24180e);legring(f,n,.112,.0100,.0085,HAIR,0x7a6048,'bfur',m=16)
-    x,z,rx,rz=legsec(f,.515,.0100);f.ell((-x,.515,z+rz-.0010),(.0380,.0520,.0210),STEEL,0x8a8e92,'shL',layer='kneep',k=.006);f.ell((-x,.515,z+rz+.0165),(.015,.026,.009),STEEL,0xa8aeb2,'shL',layer='kneep',k=.005)
-    # the sling on the back that holds the spare spears: a strap from the right shoulder to the left hip, two leather loops
-    f.path([(.118,1.435,.055),(.060,1.345,.130),(-.030,1.225,.100),(-.100,1.10,.066),(-.142,.995,.010)],[.0080]*5,LEATHER,0x3a2414,'chest',layer='sling',k=.003,b1='spine',ya=1.21,yb=1.07)
-    f.path([(.118,1.435,-.075),(.050,1.31,-.124),(-.060,1.15,-.096),(-.142,.995,-.030)],[.0080]*4,LEATHER,0x3a2414,'chest',layer='sling',k=.003,b1='spine',ya=1.21,yb=1.07)
-    for y,x in((1.345,.060),(1.10,-.090)):ring(f,(x,y,-.135),.026,.020,.0065,LEATHER,0x4a2e18,'chest' if y>1.2 else 'spine',layer='loop',n=12)
+    # the ground of the top: hard leather, high at the sides and low in the middle; the belly is bare
+    wear(f,['chest'],.0085,LEATHER,0x5c3a22,'bra',k=.022);f.cut('ell',(0,1.462,.10),(.056,.147,.09),layer='bra',k=.008);f.cut('box',(0,1.60,0),(.4,.246,.3),layer='bra',k=.008);f.cut('box',(0,1.00,0),(.4,.216,.3),layer='bra',k=.006)
+    for q in(-1,1):f.cut('ell',(q*.165,1.41,-.02),(.076,.100,.15),layer='bra',k=.010);f.cut('box',(q*.0,1.46,-.14),(.3,.146,.085),layer='bra',k=.008)
+    # what she wears over it is sewn piece by piece: gear.py
+    for n in'LR':footb(f,n)
     # the face: high cheeks, full lips, dark lines round amber eyes; dark hair, laid by the game
     hair=0x2e1c12
     P,r=visage(f,o,hair,'bare',fem=1,liv=dict(soft=1,**FACES['m_spear']));skullcap(f,P,r,hair)
     # the helmet: a round cap of iron under a cross of bands, a brow with rivets, a guard for the nose, two long horns that go out and turn up
-    hc=0x787c82;f.dome(P(0,.044,-.016),r(.0995,.0990,.1125),-.004,STEEL,hc,'head',layer='helm',t=.008);ring(f,P(0,.050,-.016),.0995*o.head,.1130*o.head,.0078,GOLD,0x8a6a34,'head',layer='rim',n=28,k=.003)
-    for a in(0,1.5708):f.path([P(math.sin(a)*.1035*math.cos(t),.046+.1035*math.sin(t),math.cos(a)*.1165*math.cos(t)-.016) for t in np.linspace(0,3.1416,13)],[.0068]*13,GOLD,0x8a6a34,'head',layer='band',k=.003,sz=1.)
-    for i in range(16):a=(i+.5)/16*6.2832;f.ell(P(math.sin(a)*.1085,.050,math.cos(a)*.1220-.016),(.0036,.0036,.0036),STEEL,0xd0d4da,'head',layer='hstud',k=0)
-    f.path([P(0,.052,.1010),P(0,.022,.1085),P(0,-.008,.1125)],[.0060,.0066,.0074],STEEL,hc,'head',layer='nasal',k=.003,sz=.6)
+    hc=0x787c82;f.dome(P(0,.044,-.016),r(.0995,.0990,.1125),-.004,STEEL,hc,'head',layer='helm',t=.008)
     for q in(-1,1):
         n_=17;pts=[P(q*(.088+.128*math.sin(t*1.62)**1.1*(1-.30*t*t)),.066+.030*t+.215*t*t,-.004+.045*t) for t in np.linspace(0,1,n_)];f.path(pts,[.0245*(1-t)**.75*(1+.05*math.sin(t*62))+.0016 for t in np.linspace(0,1,n_)],HORN,0xdccfae,'head',layer='horn',k=.004)
-        f.cap(P(q*.076,.062,-.006),P(q*.108,.070,-.003),.0265,.0250,GOLD,0x8a6a34,'head',layer='hbase',k=.003)
-    parts(f,split=('loin0','loin1','tuft0','tuft1'))
+    f.hP,f.hr=P,r# the brow, the bands, the guard for the nose and the collars of the horns are made in gear.py
+    parts(f)
     return f
 def _of(g):
     def h():fine();return g()
