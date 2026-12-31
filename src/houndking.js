@@ -6,7 +6,7 @@ const PI=Math.PI,{sin,cos,abs,min,max,hypot,sqrt,exp,atan2,floor,random}=Math,V=
 const cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,turn=a=>{a=(a+PI)%(2*PI);return a<0?a+PI:a-PI};
 const TIP=V(0,-.06,-.065),XX=V(1,0,0),YY=V(0,1,0),ZZ=V(0,0,1);
 let plain=false;export const houndPlain=f=>{plain=f;};const SH=12;
-let had=null;const pic=(n,srgb)=>new THREE.TextureLoader().loadAsync(new URL('models/'+n,document.baseURI).href).then(t=>{t.flipY=false;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t});
+let had=null;const pic=(n,srgb)=>new THREE.TextureLoader().loadAsync(new URL('models/'+n+'?v=2',document.baseURI).href).then(t=>{t.flipY=false;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t});
 export const fetchHound=()=>had=had||Promise.all([fetch(new URL('models/hound.bin',document.baseURI)).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}),pic('hound_c.webp',1),pic('hound_n.webp'),pic('hound_m.webp')]).then(([b,c,n,m])=>{const l=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,l)));let o=4+l;const B={};for(const [k,t,s]of h.bufs){const T={uint16:Uint16Array,int8:Int8Array,uint8:Uint8Array}[t];B[k]=new T(b,o,s);o+=s*T.BYTES_PER_ELEMENT;o=(o+3)&~3}return{h,B,c,n,m}}).catch(()=>{had=null;return null});
 // ---- hair: a small sheet of strands, each with its own height
 const strands=()=>{const n=128,d=new Uint8Array(n*n*4);for(let i=0;i<n*n*4;i+=4){d[i]=60+random()*195;d[i+1]=random()*255;d[i+3]=255}const t=new THREE.DataTexture(d,n,n);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t};
@@ -16,7 +16,7 @@ function skins(d){const U={br:{value:0},st:{value:null},sn:{value:SH}},o={map:d.
   const rim=`{float fz=1.-abs(dot(normalize(vViewPosition),normal));outgoingLight+=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*pow(fz,2.5)*1.4;}\n#include <opaque_fragment>`;
   const body=new THREE.MeshStandardMaterial(o);body.envMapIntensity=.35;body.onBeforeCompile=s=>{s.uniforms.br=U.br;s.vertexShader='uniform float br;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+breath);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',rim)};body.customProgramCacheKey=()=>'hound';
   const fur=new THREE.MeshStandardMaterial(o);fur.envMapIntensity=.35;fur.onBeforeCompile=s=>{U.st.value=U.st.value||strands();s.uniforms.br=U.br;s.uniforms.st=U.st;s.uniforms.sn=U.sn;s.uniforms.lm={value:d.m};
-    s.vertexShader='uniform float br,sn;uniform sampler2D lm;attribute float shell;attribute vec3 comb;varying float vS;varying float vL;varying vec2 vF;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+breath+`float sl=shell/sn;vS=sl;vF=uv*vec2(11.);vL=texture2D(lm,uv).b;transformed+=(normalize(objectNormal)*sl*.62+comb*sl*sl*1.15)*vL*.0165;`);
+    s.vertexShader='uniform float br,sn;uniform sampler2D lm;attribute float shell;attribute vec3 comb;varying float vS;varying float vL;varying vec2 vF;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+breath+`float sl=shell/sn;vS=sl;vF=uv*vec2(17.);vL=texture2D(lm,uv).b;transformed+=(normalize(objectNormal)*sl*.62+comb*sl*sl*1.15)*vL*.0100;`);
     s.fragmentShader='uniform sampler2D st;varying float vS;varying float vL;varying vec2 vF;\n'+s.fragmentShader.replace('#include <map_fragment>',`if(vL<.04)discard;vec4 fs=texture2D(st,vF);if(fs.r*(1.-.0)<vS*.93+.05)discard;\n#include <map_fragment>\ndiffuseColor.rgb*=mix(.62,1.5,vS)*mix(.75,1.25,fs.g);`).replace('#include <opaque_fragment>',rim)};fur.customProgramCacheKey=()=>'houndfur';
   return{body,fur,U}}
 // ---------------- how he holds himself. Turns are from the drawn pose, nose down is plus: hips, loin, back, chest, neck, neck, head. f: a fore paw, h: a hind paw (aside, ahead, turn of the pastern, height)
@@ -44,6 +44,11 @@ export function beast(d,gold){const {h,B}=d,I={},b=h.bones.map(([n,p,x,y,z],i)=>
   {const e=new THREE.SphereGeometry(.0160,28,22);e.rotateX(PI/2);const p=e.attributes.position,c=new Float32Array(p.count*3),K=new THREE.Color();for(let i=0;i<p.count;i++){const a=Math.acos(cl(p.getZ(i)/.0160,-1,1))*180/PI;K.set(a<22?0x040303:a<30?0x8a4e16:a<43?0x552a0a:a<50?0x140a06:0x2a201c);c.set([K.r,K.g,K.b],i*3)}e.setAttribute('color',new THREE.BufferAttribute(c,3));
    const em=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.06,metalness:0,envMapIntensity:1.4,emissive:0x6a2c06,emissiveIntensity:.10}),lm=new THREE.MeshStandardMaterial({color:0x1c1516,roughness:.55,envMapIntensity:.3,side:THREE.DoubleSide}),lg=new THREE.SphereGeometry(.0172,20,10,0,2*PI,0,PI*.5);
    for(const q of h.eyes){const s=q[0]>0?1:-1,o=hang('head',new THREE.Group(),q);o.rotation.y=s*.62;const y=new THREE.Mesh(e,em);o.add(y);eyes.push(y);const l=new THREE.Mesh(lg,lm);o.add(l);lids.push(l)}}
+  // ---- whiskers: stiff hairs in rows on the lips, a few over the eyes and under the chin
+  {const p=[],ii=[],W=(a,d,l,r=.00055)=>{const u=V(...d).normalize(),s=V(0,0,0).crossVectors(u,YY).normalize(),w=V(0,0,0).crossVectors(s,u),n0=p.length/3;for(let k=0;k<5;k++){const t=k/4,o=V(...a).addScaledVector(u,l*t);o.y-=l*.22*t*t;o.z-=l*.18*t*t;for(let e=0;e<3;e++){const f=e*2.094,q=r*(1.02-t);const v=o.clone().addScaledVector(s,cos(f)*q).addScaledVector(w,sin(f)*q);p.push(v.x-b[I.head].x,v.y-b[I.head].y,v.z-b[I.head].z)}if(k)for(let e=0;e<3;e++){const i=n0+k*3+e,j=n0+k*3+(e+1)%3;ii.push(i-3,j-3,i,i,j-3,j)}}};
+   const hit=(x,y,z)=>{let k=-1,m=1e9;for(let i=0;i<h.n;i++){const q=(P[i*3]-x)**2+(P[i*3+1]-y)**2+(P[i*3+2]-z)**2;if(q<m){m=q;k=i}}return[P[k*3],P[k*3+1],P[k*3+2]]};
+   const e=h.eyes[0],mz=h.hi[2];for(const s of[-1,1]){for(let r=0;r<3;r++)for(let i=0;i<4;i++)W(hit(s*.06,e[1]-.050-r*.013,mz-.040-i*.017),[s*(1.0+.1*i),-.10-.12*r,.42-.20*i],.034+.008*i-.003*r);for(let i=0;i<3;i++)W(hit(s*(.030+i*.009),e[1]+.026,e[2]+.004),[s*(.35+.25*i),.75,.55],.024)}
+   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setIndex(ii);G.computeVertexNormals();const m=new THREE.Mesh(G,new THREE.MeshStandardMaterial({color:0x2a2422,roughness:.35}));m.castShadow=false;bones[I.head].add(m)}
   // ---- the collar: it follows the neck as it was sculpted
   const tag=new THREE.Group();{const n0=b[I.nk1],ax=V(0,.79,.61),c=V(0,.806,.322),fw=V(0,-.61,.79),W=48,rr=new Float32Array(W),v=V(0,0,0);for(let i=0;i<h.n;i++){v.set(P[i*3],P[i*3+1],P[i*3+2]).sub(c);if(abs(v.dot(ax))>.016||v.lengthSq()>.03)continue;const x=v.x,z=v.dot(fw),a=atan2(x,z),k=((Math.round(a/(2*PI)*W)%W)+W)%W;rr[k]=max(rr[k],hypot(x,z))}
    for(let i=0;i<W;i++)if(!rr[i])rr[i]=rr[(i+W-1)%W]||.09;const r=k=>{let q=0;for(let j=-2;j<3;j++)q+=rr[(k+j+W)%W];return q/5+.006},at=(k,u,o)=>{const a=k/W*2*PI,R=r(k%W)+o;return c.clone().addScaledVector(XX,sin(a)*R).addScaledVector(fw,cos(a)*R).addScaledVector(ax,u).sub(n0)};
@@ -66,7 +71,7 @@ export function beast(d,gold){const {h,B}=d,I={},b=h.bones.map(([n,p,x,y,z],i)=>
   const cur=JSON.parse(JSON.stringify(POSE.stand)),vel=JSON.parse(JSON.stringify(POSE.stand));const zero=o=>{for(const k in o)if(typeof o[k]==='object')zero(o[k]);else o[k]=0};zero(vel);
   // each number of the pose goes to its goal like a weight on a spring
   const go=(c,v,t,dt,w)=>{for(const k in t){if(typeof t[k]==='object'){go(c[k],v[k],t[k],dt,w);continue}const a=w*w*(t[k]-c[k])-2*w*v[k];v[k]+=a*dt;c[k]+=v[k]*dt}};
-  const spr=(o,a,va,t,dt,w,z=1)=>{o[va]+=(w*w*(t-o[a])-2*z*w*o[va])*dt;o[a]+=o[va]*dt},Y={ph:0,sx:0,vx:0,by:0,vb:0,hy:0,vh:0,hp:0,vp:0,ly:0,vl:0,lp:0,vq:0,lr:0,vr:0,wt:0,br:0,blink:2,bl:0,cv:0,vc:0,tg:0,vt:0,jaw:0,vj:0,ay:0,lastw:0,lv:0,ac:0,va:0,t:0};
+  const spr=(o,a,va,t,dt,w,z=1)=>{o[va]+=(w*w*(t-o[a])-2*z*w*o[va])*dt;o[a]+=o[va]*dt},Y={ph:0,sx:0,vx:0,by:0,vb:0,hy:0,vh:0,hp:0,vp:0,ly:0,vl:0,lp:0,vq:0,lr:0,vr:0,wt:0,br:0,blink:2,bl:0,cv:0,vc:0,ln:0,vn:0,tg:0,vt:0,jaw:0,vj:0,ay:0,lastw:0,lv:0,ac:0,va:0,t:0};
   const toW=(x,z)=>[A.x+cos(A.ry)*x+sin(A.ry)*z,A.z-sin(A.ry)*x+cos(A.ry)*z],off4=(i,tr,ga)=>i===2?0:i===3?mix(.5,.16,ga):i===0?mix(mix(.25,.5,tr),.52,ga):mix(mix(.75,1,tr),.68,ga);
   const setFeet=()=>{const c=POSE[A.pose];for(const l of L){const q=l.hd?c.h:c.f,[x,z]=toW(l.s*q[0],q[1]);l.p.set(x,0,z);l.gy=A.fy?A.fy(x,z):0;l.sw=0;l.y=0}};
   // set him down at once, already in the pose
@@ -74,7 +79,7 @@ export function beast(d,gold){const {h,B}=d,I={},b=h.bones.map(([n,p,x,y,z],i)=>
   function step(dt){Y.t+=dt;{const k=1-exp(-dt*5.5);for(const q of['sniff','yawn','perk','pant'])M_[q]=mix(M_[q],A[q],k)}const t=Y.t,c=cur,SL=A.slope,TI=Math.atan(SL)*.85;if(A.bk>0)A.bk=max(0,A.bk-dt/.30);A.snarl=max(0,A.snarl-dt);A.whine=max(0,A.whine-dt);const BK=sin(PI*A.bk**1.6),SN=sm(0,.25,A.snarl);
     const w=A.pose==='stand'?5.2:A.pose==='bow'?4.2:3.6;go(c,vel,POSE[A.pose],dt,w*A.slow);const gt=cl(c.gt),v=A.v,tr=sm(1.5,2.2,v),ga=sm(3.1,4.2,v),mv=sm(.03,.35,abs(v)+abs(A.w)*.25);
     // ---- the paws. ph runs round once in a stride; a paw stands for a share of it (duty) and swings for the rest
-    const duty=mix(mix(.66,.50,tr),.36,ga),rate=max(mix(mix(.62+.42*v,1.62+.10*(v-2.2),tr),1.9+.12*(v-4),ga),abs(A.w)*.55,.95),Ts=(1-duty)/rate;let need=mv>.05;
+    const duty=mix(mix(.66,.50,tr),.36,ga),rate=max(mix(mix(.66+.44*v,1.80+.24*(v-2.2),tr),2.25+.16*(v-4),ga),abs(A.w)*.80,.95),Ts=(1-duty)/rate;let need=mv>.05;
     if(!need&&gt>.9)for(const l of L){const q=l.hd?POSE.stand.h:POSE.stand.f,[x,z]=toW(l.s*q[0],q[1]);if(l.sw||hypot(l.p.x-x,l.p.z-z)>.055)need=true}
     if(need&&gt>.3)Y.ph=(Y.ph+rate*dt)%1;let sup=0,sx=0;
     L.forEach((l,i)=>{const q=l.hd?c.h:c.f,e=(Y.ph+off4(i,tr,ga))%1,st=e<duty;
@@ -89,14 +94,14 @@ export function beast(d,gold){const {h,B}=d,I={},b=h.bones.map(([n,p,x,y,z],i)=>
     // ---- the weight goes over the paws that stand; the body rises and falls twice in a stride
     spr(Y,'sx','vx',(sup?sx/sup:0)*.42*gt*mix(1,.35,tr),dt,9,.8);const w2=4*PI*Y.ph,bob=(mix(.010*cos(w2+1.2),.021*cos(w2+PI*.9),tr)*(1-ga)+ga*.045*sin(2*PI*Y.ph+2.2))*mv*gt;const acc=(v-Y.lv)/max(dt,1e-4);Y.lv=v;spr(Y,'ac','va',cl(acc,-5,5),dt,7);
     const br=A.pose==='sleep'?.95+.12*sin(t*.2):mix(1.7,3,sm(0,3,v)),bs=sin(Y.br+=br*dt*(1+M_.pant*2.2)*1.6);S.U.br.value=(A.pose==='sleep'?.0085:.0055)*bs+M_.pant*.003;
-    const lead=cl(A.w,-2.5,2.5);spr(Y,'cv','vc',lead,dt,8);const yh=.060*sin(2*PI*Y.ph+.6)*mv*gt*(1-ga),fl=ga*.20*sin(2*PI*Y.ph+1.1),rl=.030*sin(2*PI*Y.ph-.4)*mv*gt*(1-ga*.7),sk=A.shake>0?sin(t*38)*A.shake:0;
-    const pc=[0,1,2,3].map(i=>c.a[i]+[-.02,0,.01,.02][i]*Y.ac*.5*gt),cy=Y.cv*.085*gt+c.curl;
-    gp[0].set(Y.sx*1.1,c.hy+bob-.016*mv*gt-.03*ga+SL*c.hz-abs(SL)*.03,c.hz);from(gq[0],pc[0]+fl-TI-.03*BK,-cy*1.4+yh,c.roll+rl+sk*.10);const pt=[pc[1]+fl*.4-TI,pc[2]-TI-.05*BK+M_.sniff*.14*gt-fl*.5,pc[3]-TI-.07*BK+M_.sniff*.24*gt-fl*.9+.020*cos(w2+2.6)*mv*gt],yw=[-cy*.5+yh*.3,cy*.5-yh*.5,cy*1.4-yh*1.05],ro=[c.roll*.75+rl*.4+sk*.16,c.roll*.40-rl*.3+sk*.22,c.roll*.12-rl*.8+sk*.28];
+    const lead=cl(A.w,-2.5,2.5);spr(Y,'cv','vc',lead,dt,6);/* he leans into a quick turn */spr(Y,'ln','vn',cl(-A.w*v*.055,-.16,.16)*gt,dt,7);const idle=(1-mv)*gt,wh=idle*.013*sin(t*.47)+idle*.006*sin(t*1.13+1),tw=A.wag*.055*sin(Y.wt+.7)*gt*(1-mv*.6);const yh=.060*sin(2*PI*Y.ph+.6)*mv*gt*(1-ga),fl=ga*.20*sin(2*PI*Y.ph+1.1),rl=.030*sin(2*PI*Y.ph-.4)*mv*gt*(1-ga*.7),sk=A.shake>0?sin(t*38)*A.shake:0;
+    const pc=[0,1,2,3].map(i=>c.a[i]+[-.02,0,.01,.02][i]*Y.ac*.5*gt),cy=Y.cv*mix(.150,.095,sm(1,3,v))*gt+c.curl;
+    gp[0].set(Y.sx*1.1+wh,c.hy+bob-.016*mv*gt-.03*ga+SL*c.hz-abs(SL)*.03,c.hz);from(gq[0],pc[0]+fl-TI-.03*BK,-cy*1.4+yh+tw,c.roll+rl+sk*.10+Y.ln+wh*1.6);const pt=[pc[1]+fl*.4-TI,pc[2]-TI-.05*BK+M_.sniff*.14*gt-fl*.5,pc[3]-TI-.07*BK+M_.sniff*.24*gt-fl*.9+.020*cos(w2+2.6)*mv*gt],yw=[-cy*.5+yh*.3+tw*.4,cy*.5-yh*.5,cy*1.4-yh*1.05],ro=[c.roll*.75+rl*.4+sk*.16+Y.ln,c.roll*.40-rl*.3+sk*.22+Y.ln*.9,c.roll*.12-rl*.8+sk*.28+Y.ln*.7];
     ['sp1','sp2','chest'].forEach((n,k)=>{const i=I[n];place(i);from(gq[i],pt[k],yw[k],ro[k])});
     // when the belly breathes against the floor the back goes up a little
     if(gt<.5)gp[I.chest].y+=.0025*bs;
     // ---- where he looks: the neck gives a part, the head the rest; it comes late and settles
-    let ly=0,lp=0;const hb=gp[I.head];if(A.look){const fx=A.look.x-A.x,fz=A.look.z-A.z,lx=cos(A.ry)*fx-sin(A.ry)*fz,lz=sin(A.ry)*fx+cos(A.ry)*fz-.5;ly=atan2(lx,lz);if(abs(ly)>2.3)ly=0;ly=cl(ly,-1.35,1.35);lp=cl(-atan2(A.look.y-hb.y,max(.4,hypot(lx,lz))),-.75,.6)}ly+=Y.cv*.16*gt;
+    let ly=0,lp=0;const hb=gp[I.head];if(A.look){const fx=A.look.x-A.x,fz=A.look.z-A.z,lx=cos(A.ry)*fx-sin(A.ry)*fz,lz=sin(A.ry)*fx+cos(A.ry)*fz-.5;ly=atan2(lx,lz);if(abs(ly)>2.3)ly=0;ly=cl(ly,-1.35,1.35);lp=cl(-atan2(A.look.y-hb.y,max(.4,hypot(lx,lz))),-.42,.6)}/* the head goes into a turn first, the body after it */ly+=cl((A.aim||0)*.55+Y.cv*.14,-.8,.8)*gt*(A.look?.35:1);
     const hw=A.pose==='sleep'?3:6.5;spr(Y,'ly','vl',ly,dt,hw,.9);spr(Y,'lp','vq',lp,dt,hw,.9);spr(Y,'lr','vr',A.tilt||0,dt,7,.7);const nod=(mix(.050*sin(w2+.4),.014*sin(w2),tr)*(1-ga)+ga*.10*sin(2*PI*Y.ph+.2))*mv*gt,low=.20*mv*gt*(1-tr*.5)+M_.sniff*1.30,sn_=M_.sniff*.05*sin(t*17);
     const na=[c.a[4]-TI*.5-.20*BK+.16*SN+low+nod+Y.lp*.35-.10*M_.perk,c.a[5]-TI*.2-.16*BK+.10*SN+low*1.20+nod*1.3+Y.lp*.55-.12*M_.perk],ha=c.a[6]-.12*BK-.08*sm(0,.3,A.whine)+Y.lp+nod*.5+low*.55+sn_-M_.yawn*.35;
     let i=I.nk1;place(i);from(gq[i],na[0],Y.ly*.30+yw[2]*.5,-rl*.3-sk*.45);i=I.nk2;place(i);from(gq[i],na[1],Y.ly*.62,-sk*.7);i=I.head;place(i);from(gq[i],ha,Y.ly,Y.lr-sk*1.05);
@@ -138,13 +143,13 @@ export function hound(room,{bed,spots=[],s=1,lit,ready}){const wrap=new THREE.Gr
     while(H_.length&&cnt++<3200){const q=pop();if(q.d)continue;q.d=1;const l=h(q.x,q.z,q.y);if(l<bh){bh=l;best=q}if(l<.5)break;const o=[];for(let e=0;e<8;e++){const u=[1,0,-1,0,1,1,-1,-1][e],v=[0,1,0,-1,1,-1,1,-1][e];if(e>3&&!(o[u>0?0:2]&&o[v>0?1:3]))continue;const i=q.i+u,j=q.j+v,x=i*C,z=j*C,y=walk(x,z,q.y);if(y===null)continue;o[e]=1;const k=key(i,j,y),g=q.g+hypot(u,v)*C;let w=seen.get(k);if(w&&w.g<=g+1e-6)continue;w={i,j,x,z,y,g,p:q,f:g+h(x,z,y)};seen.set(k,w);up(w)}}
     if(bh>1.6)return null;const L=[];for(let q=best;q.p;q=q.p)L.unshift([q.x,q.z,q.y]);if(L.length&&clear(L[L.length-1],b))L.push(b);const O=[];let p=a;for(let i=0;i<L.length;){let j=min(L.length-1,i+24);while(j>i&&!clear(p,L[j]))j--;O.push(p=L[j]);i=j+1}return O}
   // ---- legs that carry the wish: goTo comes nearer to a place, face turns him; both say true when it is done
-  let P=null,goal=null,tp=0,lost=0;const drive=(dt,v,w)=>{A.v+=cl(v-A.v,-4.6*dt,3.2*dt);A.w+=cl(w-A.w,-11*dt,11*dt);A.ry=turn(A.ry+A.w*dt);A.x+=sin(A.ry)*A.v*dt;A.z+=cos(A.ry)*A.v*dt},stay=dt=>drive(dt,0,0),pos=()=>[A.x*s,A.z*s,py];
+  let P=null,goal=null,tp=0,lost=0;const drive=(dt,v,w)=>{A.v+=cl(v-A.v,-4.6*dt,3.2*dt);A.w+=cl(w-A.w,-7.5*dt,7.5*dt);A.ry=turn(A.ry+A.w*dt);A.x+=sin(A.ry)*A.v*dt;A.z+=cos(A.ry)*A.v*dt},stay=dt=>drive(dt,0,0),pos=()=>[A.x*s,A.z*s,py];
   function goTo(dt,x,z,y,v,stop=.22){A.pose='stand';const me=pos(),[px,pz]=me;tp-=dt;if(!P||!goal||tp<0||hypot(goal[0]-x,goal[1]-z)>.5&&tp<.9){P=way(me,[x,z,y]);goal=[x,z];tp=1.2;lost=P?0:lost+1;P=P||[]}
     while(P.length>1&&(hypot(P[0][0]-px,P[0][1]-pz)<.40||hypot(P[1][0]-px,P[1][1]-pz)<hypot(P[1][0]-P[0][0],P[1][1]-P[0][1])))P.shift();const e=P[P.length-1];if(!e||hypot(e[0]-px,e[1]-pz)<stop&&P.length<2){P=null;tp=0;drive(dt,0,A.w*.8);return A.v<.15||!e}
     let left=hypot(P[0][0]-px,P[0][1]-pz);for(let i=1;i<P.length;i++)left+=hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);const a=turn(atan2(P[0][0]-px,P[0][1]-pz)-A.ry),c=cos(a);
     // on a stair he is careful, at a sharp corner too
-    let V_=min(v*(1-.35*cl(abs(sl)*1.6)),sqrt(2*1.7*max(0,left-stop*.5))+.18+(st==='follow'?kv*.95:0))*(c>.2?mix(.35,1,sm(.2,.95,c)):.12);drive(dt,V_/s,cl(a*4.2,-3.4,3.4));return false}
-  const face=(dt,a)=>{const d=turn(a-A.ry);drive(dt,0,abs(d)<.12?0:cl(d*3,-2.1,2.1));return abs(d)<.16},at=(x,y,z)=>({x:x/s,y:(y-py)/s,z:z/s});
+    let V_=min(v*(1-.35*cl(abs(sl)*1.6)),sqrt(2*1.7*max(0,left-stop*.5))+.18+(st==='follow'?kv*.95:0))*mix(.24,1,sm(-.1,.95,c));V_=max(V_,min(v,.42)*(c<.3?1:0));A.aim=a;drive(dt,V_/s,cl(a*3.6,-2.9,2.9));return false}
+  const face=(dt,a)=>{const d=turn(a-A.ry);A.aim=abs(d)<.12?0:d;drive(dt,abs(d)>.9?.16:0,abs(d)<.12?0:cl(d*3,-2.1,2.1));return abs(d)<.16},at=(x,y,z)=>({x:x/s,y:(y-py)/s,z:z/s});
   // ---- his voice: recorded barks, growls and whines that the game already had. He speaks seldom: every reason has its own long silence after it, and all of them one in common
   const said={};let clock=0,quiet=0,talk=[],zone='',war=false,seat=false,K=[0,9,9,0],eye=null;
   const loud=()=>{const d=hypot(A.x*s-K[0],A.z*s-K[1]);return cl(1.15-d/22,.12,1)},pan=()=>{if(!eye)return 0;const e=eye.matrixWorld.elements,x=A.x*s-e[12],z=A.z*s-e[14];return cl((x*e[0]+z*e[2])/max(2,hypot(x,z)),-.7,.7)},
@@ -185,7 +190,7 @@ export function hound(room,{bed,spots=[],s=1,lit,ready}){const wrap=new THREE.Gr
   // he is far behind, or the way is shut: he comes from where the king has passed and nobody looks
   const track=[];function behind(){for(let i=track.length-1;i>=0;i--){const q=track[i],d=hypot(q[0]-K[0],q[1]-K[1]);if(d<4.5)continue;if(d>13)break;if(eye){const e=eye.matrixWorld.elements,x=q[0]-e[12],z=q[1]-e[14];if(-(e[8]*x+e[10]*z)>.35*hypot(x,z))continue}set(q[0],q[1],q[2],atan2(K[0]-q[0],K[1]-q[1]),'stand');want('follow');return true}return false}
   const set=(x,z,y,ry,pose)=>{py=y;sl=0;rise=0;A.y=y/s;A.slope=0;D.put(x/s,z/s,ry,pose);P=null};let farT=0;
-  function mind(dt){const h=K,[px,pz]=pos(),d=hypot(h[0]-px,h[1]-pz)+max(0,abs(h[3]-py)-1.5)*2;T+=dt;const k=at(h[0],h[3]+1.75,h[1]);A.yawn=A.sniff=A.shut=A.pant=A.shake=0;plan=(plan+dt*.013)%1;
+  function mind(dt){const h=K,[px,pz]=pos(),d=hypot(h[0]-px,h[1]-pz)+max(0,abs(h[3]-py)-1.5)*2;T+=dt;const k=at(h[0],h[3]+1.75,h[1]);A.yawn=A.sniff=A.shut=A.pant=A.shake=A.aim=0;plan=(plan+dt*.013)%1;
     Y_=mix(Y_,A.v>2.4?1:0,1-exp(-dt*(A.v>2.4?.22:.12)));if(st!=='sleep')A.pant=Y_>.3&&A.v<3?sm(.3,.6,Y_):0;tilt-=dt;if(tilt<0){tilt=3+random()*6;A.tilt=(st==='sit'||st==='court')&&random()<.6?(random()<.5?-1:1)*.32:0}if(st==='sleep')A.tilt=.18;
     if(seat&&['sit','rest','court','roam'].includes(st))want('throne');
     DO[st](dt,k,d);speak(dt);
