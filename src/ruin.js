@@ -23,7 +23,7 @@ const BAND=[['brute',-11.5,5.5,1,[-14.4,6.2]],['brute',7.5,-10.5,1,[9.6,-13.3]],
 const HATCH=[1.2,-6.6],TURN=.12;
 export function makeSack(X){const {S,hero,scene}=X,H=(x,z)=>X.ISL.H(x,z);
  const st=()=>S.sack||(S.sack={p:0}),C=()=>{const c=X.VC();return[c[0]+1.2,c[1]+2]},far=(x,z)=>hypot(hero.position.x-x,hero.position.z-z),fromC=()=>far(...C());
- let T=0,chk=0,band=[],logs=[],dog=null,pl0=null,on0=false,vents=[],fl=0,said={};
+ let T=0,chk=0,band=[],logs=[],dog=null,pl0=null,on0=0,vents=[],fl=0,said={};
  const say=(...l)=>X.say(...l);
  // ---- when it may begin: the castle has been held once, a whole day has passed since, it is morning, he is in the village and nothing else is going on
  const raid=()=>X.raid()||{},calm=()=>S.isle&&!S.human&&(!S.tale0||S.tale0>=99)&&S.deed>=4&&!S.ev&&!S.cine&&!S.bossOn&&!S.room&&!S.taleNight&&!S.campOn&&S.down<=0&&!X.story()&&!X.film()&&!X.woe()&&hero.visible;
@@ -31,10 +31,11 @@ export function makeSack(X){const {S,hero,scene}=X,H=(x,z)=>X.ISL.H(x,z);
   const day=floor(S.clock||0),h=(S.clock||0)-day;if(day<s.d0||h<.2||h>.5)return;/* a raid is on its way: then later */if(r.on||r.d>0&&(S.clock||0)>r.d-1.1)return;if(!calm()||fromC()>60)return;begin()}
  // ---- the cellar by the well: a frame of stones in the ground, two doors of planks over dark steps
  const cell=()=>{const [x,z]=C();return[x+HATCH[0],z+HATCH[1]]};let hatch=null,hop=0,hwant=0;
+ const hatchDrop=()=>{if(!hatch)return;scene.remove(hatch.g);hatch.g.traverse(o=>{if(o.isMesh)o.geometry.dispose()});hatch=null};
  function hatchMake(){const {Set_,B}=Places.VD,s=new Set_(),g=new THREE.Group();for(const q of[-1,1])s.a('gran',B(.34,.5,2.5),0x8a857c,[q*1.05,.05,0]).a('gran',B(2.44,.5,.34),0x7f7a72,[0,.05,q*1.12]);s.a('dark',B(1.8,.04,2),0,[0,.13,0]);for(let i=0;i<3;i++)s.a('wood',B(1.7,.05,.3),0x4a3626,[0,.24-.05*i,.75-i*.42]);g.add(s.group());
   const leaf=[-1,1].map(q=>{const l=new Set_();for(let j=0;j<4;j++)l.a('wood',B(.22,.07,2.02),j%2?0x5c432c:0x6f5236,[-q*(.11+j*.225),0,0]);for(const e of[-.7,.7])l.a('metal',B(.84,.03,.1),0x3a3a40,[-q*.45,.05,e]);l.a('metal',new THREE.TorusGeometry(.09,.018,5,12),0x4a4a50,[-q*.74,.08,0],[PI/2,0,0]);const o=l.group();o.position.set(q*.92,.34,0);g.add(o);return o});
   const [x,z]=cell();g.position.set(x,H(x,z),z);g.rotation.y=TURN;scene.add(g);hatch={g,leaf,set(k){leaf.forEach((l,i)=>l.rotation.z=(i?-1:1)*2.0*k)}};hop=hwant;hatch.set(hop)}
- function hatchStep(dt){const s=st(),want=S.isle&&s.p>=1&&!S.past&&fromC()<200;if(!want){if(hatch){scene.remove(hatch.g);hatch=null}return}if(!hatch)hatchMake();if(hop!==hwant){hop=cl(hop+(hwant>hop?1.5:-1.2)*dt);hatch.set(hop*hop*(3-2*hop))}/* the dead beat on the doors: they jump */const j=hatch.jit=max(0,(hatch.jit||0)-dt);for(const l of hatch.leaf)l.position.y=.34+(j?abs(sin(j*40))*.09*j*4:0)}
+ function hatchStep(dt){const s=st(),want=S.isle&&s.p>=1&&!S.past&&fromC()<200;if(!want){hatchDrop();return}if(!hatch)hatchMake();if(hop!==hwant){hop=cl(hop+(hwant>hop?1.5:-1.2)*dt);hatch.set(hop*hop*(3-2*hop))}/* the dead beat on the doors: they jump */const j=hatch.jit=max(0,(hatch.jit||0)-dt);for(const l of hatch.leaf)l.position.y=.34+(j?abs(sin(j*40))*.09*j*4:0)}
  // ---- a place in the woods two hundred metres off: dry, not steep, away from the castle and from him
  function spot(){const [cx,cz]=C(),k=X.castle(),L=[];for(let i=0;i<32;i++)for(const R of[185,205,228]){const a=i/32*PI*2+.1,x=cx+sin(a)*R,z=cz+cos(a)*R,y=H(x,z);if(y-X.ISL.water(x,z)<1.2||abs(H(x+2,z)-H(x-2,z))>1.6||abs(H(x,z+2)-H(x,z-2))>1.6)continue;if(hypot(x-k[0],z-k[1])<120)continue;L.push([x,z])}return L.length?L[(random()*L.length)|0]:[cx+190,cz]}
  function begin(){const s=st();s.p=1;s.dog=spot();s.free=0;X.save();say('Арне: «Князь! Клык сорвался с верёвки и убежал в лес. Он там один пропадёт!»','Хакон: «Сходите за ним, князь. Мальчишка весь извёлся, а мы тут сами управимся».');X.banner('Найди Клыка');X.quest()}
@@ -71,7 +72,7 @@ export function makeSack(X){const {S,hero,scene}=X,H=(x,z)=>X.ISL.H(x,z);
  function fire(dt){const P=X.pl(),r=P&&P.rvil;if(!r)return;const s=st(),k=s.p===2||s.p===3?1:s.p===4?max(0,1-(s.t4||0)/90):0;if(k<=0||fromC()>130)return;const [ox,oz]=X.VC(),oy=H(ox,oz);fl+=dt*k*(fromC()<60?60:24);while(fl>1){fl--;const [x,y,z,w]=r.burn[(random()*r.burn.length)|0];X.flame(ox+x+rnd(-w,w),oy+y+rnd(0,.6),oz+z+rnd(-w,w),rnd(-.3,.3),rnd(1.2,2.8),rnd(-.3,.3),rnd(.5,1.05),rnd(.5,.95),.9,.4)}
   if(fromC()<45&&(said.c=(said.c||0)-dt)<0){said.c=rnd(.6,1.8);foley(random()<.7?'flame':'creak',.25,rnd(.7,1.1))}}
  // ---- the ruins stand from the moment it burns until it is chosen what to do with Solvik
- function ruinStep(){const P=X.pl();if(!P||!P.ruin)return;const s=st(),want=s.p>=2&&!s.built;if(P!==pl0||want!==on0){pl0=P;on0=want;P.ruin(want);burnOn(want)}}
+ function ruinStep(){const P=X.pl();if(!P||!P.ruin)return;const s=st(),want=!(s.p>=2)?0:s.built?2:1;if(P!==pl0||want!==on0){pl0=P;on0=want;P.ruin(want);burnOn(want===1&&!s.calm)}}
  // ---- the stages
  function free(){const s=st();s.free=1;foley('chop',.8,.9);X.dust(...s.dog,8,1);s.p=2;s.t2=0;X.save();foley('bark',.8,1.2);say('Эйрик: «Тише, тише. Вот так. Пойдём домой».');X.banner('Клык свободен')}
  function alarm(){const s=st();s.alarm=1;X.save();ruinStep();X.horn(.9);setTimeout(()=>foley('bell',.7,.9),600);setTimeout(()=>foley('bell',.6,.9),2100);X.banner('Над Сольвиком дым! Беги назад');say('Голос в доспехах: «Слышишь колокол? Сольвик горит. Беги!»');X.quest()}
@@ -111,4 +112,4 @@ export function makeSack(X){const {S,hero,scene}=X,H=(x,z)=>X.ISL.H(x,z);
   if(s.p===3){const n=BAND.length-(s.kl||[]).length,p=near(hero.position.x,hero.position.z);return{t:`<b>Отбей Сольвик</b><span>Мертвецов в деревне: ${n}</span>`,at:p?[p.x,p.z]:C()}}
   if(s.p===4&&(s.t4||0)<=14)return{t:'<b>Сольвик отбит</b><span>Люди выходят из погреба</span>',at:cell()};if(s.p===4)return vote?{t:'<b>Голосование</b><span>Жители встают к кострам</span>',at:null}:{t:'<b>Сольвик разорён</b><span>Жители ждут твоего слова у колодца</span>',at:well()};return null}
  function acts(add){const s=st();if(s.p===1&&!s.free&&s.dog){const [x,z]=D?dpos():s.dog;add([x,z],2.6,'Освободить Клыка',free)}if(s.p===4&&(s.t4||0)>14&&!vote&&!S.talkOn)add(well(),5,'Говорить с жителями',ask)}
- return{tick,quest,acts,pick,get busy(){const p=st().p;return p>=1&&p<=3},hide:()=>{const p=st().p;return p===2||p===3},get p(){return st().p},get dog(){return D},clear:()=>{bandDrop();dogDrop();pyres(false);vote=null;if(hatch){scene.remove(hatch.g);hatch=null}cry=0},cell}}
+ return{tick,quest,acts,pick,get busy(){const p=st().p;return p>=1&&p<=3},hide:()=>{const p=st().p;return p===2||p===3},get p(){return st().p},get dog(){return D},clear:()=>{bandDrop();dogDrop();pyres(false);vote=null;hatchDrop();cry=0},cell}}

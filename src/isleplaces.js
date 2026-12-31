@@ -44,11 +44,11 @@ export class Places{static VD=VD;constructor(fl){this.fl=fl;this.g=new THREE.Gro
   w(p,x,z){return[-p.e+x,H(-p.e+x,p.n+z),p.n+z]}
   add(p,s,ry=0,far=900,dy=0){const g=s.group?s.group():s;g.position.set(-p.e,(p.y??H(-p.e,p.n))+dy,p.n);g.rotation.y=ry;g.updateMatrixWorld(true);this.g.add(g);this.L.push({g,far,x:-p.e,z:p.n});return g}
   // walls the king cannot pass: centre, half sizes, turn
-  // Solvik sacked (ruin.js): the burnt village stands in place of the living one; it is built the first time it is wanted. Where the fence lies broken one walks through
-  ruin(on){const p=this.vilP;if(!p)return;if(on&&!this.rvG){const Y=H(-p.e,p.n),v=makeVillage({...VD,ruin:1,H:(x,z)=>H(-p.e+x,p.n+z)-Y});this.rvil=v;(this.rvG=this.add(p,v.all,0,700)).children.forEach(o=>{if(o.material===MAT.dirt){o.castShadow=false;o.renderOrder=1}})}
-   const a=this.L.find(l=>l.g===this.vilG),b=this.rvG&&this.L.find(l=>l.g===this.rvG);if(a){a.no=on;this.vilG.visible=!on}if(b){b.no=!on;this.rvG.visible=on}for(const [k,bx,x] of this.vfb||[])if(FENCE_BROKEN.has(k))bx[0]=on?1e7:x;this.roofs=on?[]:this.roofs0;this.ruined=on}
-  // the new streets of Solvik built again (town.js): more houses inside the new wall, with their walls to bump into and their chimneys smoking
-  houses2(L){const p=this.vilP;if(!p||this.h2G)return;const Y=H(-p.e,p.n),v=makeVillage({...VD,only:L,H:(x,z)=>H(-p.e+x,p.n+z)-Y});this.h2G=this.add(p,v.all,0,700);for(const [x,z,a,b,r] of v.walls)this.wall(-p.e+x,p.n+z,a,b,r);for(const [x,y,z,k] of v.vents)this.vents.push([-p.e+x,Y+y,p.n+z,k])}
+  // the looks of Solvik: 0 as it lived, 1 sacked and burnt (ruin.js), 2 built again without its rail fence, since a wall goes round it (town.js). Each is built the first time it is wanted;
+  // the burnt one is let go of when nobody needs it any more. Where the fence lies broken one walks through
+  ruin(k){k=+k;const p=this.vilP;if(!p)return;const G=this.looks||(this.looks={0:this.vilG});if(!G[k]){const Y=H(-p.e,p.n),v=makeVillage({...VD,ruin:k===1,open:k===2,H:(x,z)=>H(-p.e+x,p.n+z)-Y});if(k===1)this.rvil=v;(G[k]=this.add(p,v.all,0,700)).children.forEach(o=>{if(o.material===MAT.dirt){o.castShadow=false;o.renderOrder=1}if(o.material===MAT.pane)o.castShadow=false})}
+   for(const q in G){const l=this.L.find(l=>l.g===G[q]);l.no=+q!==k;G[q].visible=+q===k}if(k===2&&G[1]){const g=G[1];this.L.splice(this.L.findIndex(l=>l.g===g),1);this.g.remove(g);g.traverse(o=>o.isMesh&&o.geometry.dispose());delete G[1];this.rvil=null}
+   for(const [i,bx,x] of this.vfb||[])bx[0]=k===2||k===1&&FENCE_BROKEN.has(i)?1e7:x;this.roofs=k===1?[]:this.roofs0;this.ruined=k===1}
   // what stands for a time and can be taken away again with its walls: the outer yard of the castle (burg.js), the parts of a Solvik built again (town.js).
   // on(false) hides it: nobody bumps into it and nothing of it is drawn, as in a battle that has nothing to do with this campaign
   bag(){const P=this,fl=this.fl,b={box:[],solid:[],vents:[],L:[],roofs:[],live:true,wall(...a){P.wall(...a);b.box.push(P.box[P.box.length-1]);if(!b.live)P.box.pop();return b.box[b.box.length-1]},post(...a){P.post(...a);b.solid.push(fl.solid[fl.solid.length-1]);if(!b.live)fl.solid.pop()},vent(...a){b.vents.push(a);if(b.live)P.vents.push(a)},
