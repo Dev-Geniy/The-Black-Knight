@@ -15,7 +15,7 @@ export function makeRaid(X){const {S,hero}=X;let r=null,band=[],g=null,sm=[],fl=
  const R=()=>r||(r=X.store(KEY)||{n:0,d:0,on:0}),keep=()=>X.store(KEY,R()),at=()=>X.at(),far=()=>{const c=at();return Math.hypot(hero.position.x-c[0],hero.position.z-c[1])};
  // the castle as it stands; before the first raid it is the one he sees on the island
  const base=()=>{const o=X.store(BASE)||{v:6,map:0,s:{diff:1,gold:X.DIFF[1].gold+160},pads:[],slots:[],traps:[],kegs:[],squad:0},L=levels(o.slots.map(q=>q[0]));o.slots=L.map(l=>[l,1e9]);return o};
- const power=(b=base())=>{let n=0;b.slots.forEach(([l],i)=>n+=PLACES[i].t==='hq'?l*6:PLACES[i].t==='corner'?l*1.5:l);for(const p of b.pads)n+=2+1.5*p[3];for(const c of b.s.cats||[])n+=c*3;return round(n+(b.squad||0)*2+/* the outer wall and the people of Solvik on it */(X.outer&&X.outer()?16:0))},need=(n=R().n)=>26+12*n;
+ const power=(b=base())=>{let n=0;b.slots.forEach(([l],i)=>n+=PLACES[i].t==='hq'?l*6:PLACES[i].t==='corner'?l*1.5:l);for(const p of b.pads)n+=2+1.5*p[3];for(const c of b.s.cats||[])n+=c*3;for(const c of b.s.tops||[])n+=c*2;return round(n+(b.squad||0)*2+/* the outer wall and the people of Solvik on it */(X.outer&&X.outer()?16:0))},need=(n=R().n)=>26+12*n;
  // never while the story leads him by the hand; after the armour he first gets used to his new strength: the village must be saved, and then two more quiet days pass
  const may=()=>!S.human&&(!S.tale0||S.tale0>=99)&&S.deed>=4,calm=()=>!S.cine&&!S.bossOn&&!S.ev&&!S.campOn&&!X.busy()&&!S.room&&S.down<=0&&!S.taleNight;
  const omen=()=>!R().on&&R().d>0&&S.clock>=R().d-.2,left=()=>(R().d+DUSK-S.clock)*24;
@@ -26,7 +26,7 @@ export function makeRaid(X){const {S,hero}=X;let r=null,band=[],g=null,sm=[],fl=
   let ch=0;for(const q of band)if(q.z.dead&&!k.includes(q.i)){k.push(q.i);ch=1}if(ch)keep()}
  const count=L=>L.filter(([,,,n=0],i)=>n<=R().n&&!(R().kl||[]).includes(i)).length;
  // what the people of the island see: the walls as they were built, the guns, the men, the spoils at the gate
- function look(){const P=X.pl();if(!P||!P.castleSet)return;const b=base(),q=R();P.castleSet(b.slots.map(s=>s[0]));P.castleGuns(b.pads.map(p=>[p[0],p[1],p[2],p[3],p[4]||0,X.high(p[1],p[2])]));X.court({at:[at()[0],X.y(),at()[1]],lv:b.slots[16][0],cats:b.s.cats||[],held:S.raid===2});spoils(min(8,q.n))}
+ function look(){const P=X.pl();if(!P||!P.castleSet)return;const b=base(),q=R();P.castleSet(b.slots.map(s=>s[0]));P.castleGuns(b.pads.map(p=>[p[0],p[1],p[2],p[3],p[4]||0,X.high(p[1],p[2])]));X.court({at:[at()[0],X.y(),at()[1]],lv:b.slots[16][0],cats:b.s.cats||[],tops:b.s.tops||(b.slots[16][0]>1?[1,1,1,1]:[]),held:S.raid===2});spoils(min(8,q.n))}
  function spoils(n){const G=X.pl().castleG;if(!G)return;if(!tro){tro=new THREE.Group();const m=atmo(M(0xffffff,{vertexColors:true,roughness:.9,envMapIntensity:.2,side:THREE.DoubleSide}));for(let i=0;i<8;i++){const s=i%2?1:-1,a=new Kit(),h=3+i%3*.35;
    a.a(C(.05,.08,h,7),0x4a3626,[0,h/2,0]).a(B(.9,.07,.07),0x4a3626,[0,h-.55,0]).a(SP(.19,10,8),0xd8cfb8,[0,h+.1,.02],[0,0,0],[.9,1.1,1]).a(B(.17,.12,.16),0xcabfa5,[0,h-.07,.07]);for(const e of[-1,1])a.a(SP(.045,6,5),0x140d0a,[e*.07,h+.12,.17]).a(K(.05,.42,5),0x2a2422,[e*.2,h+.3,0],[0,0,-e*.6]);
    for(let j=0;j<4;j++)a.a(B(.19,.95+(j*7+i*3)%5*.16,.03),j%2?0x5a1414:0x2c1a1a,[-.3+j*.2,h-1.08-(j*7+i*3)%5*.08,.02],[.04*(j%3),0,.03*(j-1.5)]);
