@@ -1,6 +1,7 @@
 // ===== what the ground does before a blow, and the shock waves after it. No drawn circles, lines or arrows:
 // the place of a blow reads as cracking, rising earth, a falling shadow, water drawing in or sand running, with its own sound
 import * as THREE from 'three';
+import {makeShock} from './shock.js';
 const GL=`float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 h2(vec2 p){float n=h1(p);return vec2(n,h1(p+n+3.7));}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
@@ -14,12 +15,7 @@ void main(){
  float n=fb(vW*1.4),e=0.,dk=0.;vec3 c=vec3(0.);
  vec3 cold,hot;
  if(th<.5){cold=vec3(1.,.13,.015);hot=vec3(1.6,.78,.26);}else if(th<1.5){cold=vec3(.09,.3,.02);hot=vec3(.62,.95,.18);}else if(th<2.5){cold=vec3(.3,.08,.85);hot=vec3(1.15,.75,1.9);}else{cold=tint*.75;hot=tint*1.25+vec3(.35);}
- if(mode>.5&&mode<1.5){ // ---- a wave running outwards after a blow
-  float r=length(vQ),an=atan(vQ.y,vQ.x),d=(1.-r)*R,w=vn(vec2(an*(3.+R),R*.7))*.6+vn(vec2(an*17.,2.))*.4;d+=(w-.5)*min(1.,R*.22);
-  float wd=.35+R*.05,lead=exp(-pow(d/wd*(d<0.?4.:1.5),2.)),tr=step(0.,d)*exp(-d/(R*.24+.25)),v=smoothstep(.1,.0,crk(vW*.9+vec2(n,fb(vW*1.2+4.))*1.7))*smoothstep(.45,.75,n+w*.3);
-  e=lead*(.25+1.1*w*w)+tr*(v*.6+.18*pow(w,2.)+.06);dk=tr*.4+lead*.2;float mixh=clamp(lead*.75+v*.4,0.,1.);e*=smoothstep(1.12,1.02,r);dk*=smoothstep(1.12,1.02,r);
-  c=mix(cold,hot,mixh)*e;
- }else{ // ---- what comes before the blow
+ { // ---- what comes before the blow
   if(kind>3.5)discard;
   float ed,fl,r,along;
   if(mode<.5){r=length(vQ);float rr=r+(n-.5)*.55+(fb(vW*.45+3.)-.5)*.3;ed=1.-smoothstep(.35,1.05,rr);fl=smoothstep(k*1.15+.08,k*1.15-.3,rr);along=r;}
@@ -69,15 +65,16 @@ export function makeZones(X){const {scene,S,H}=X,A=56,RR=[0,.2,.4,.58,.74,.87,.9
   m.updateMatrixWorld=()=>{if(m.parent)m.matrixWorld.copy(m.parent.matrixWorld);u.a.value=m.material.opacity;u.k.value=m.T?Math.min(1,1-Math.max(0,m.t)/m.T):m.k};
   m.lay=(x,z,ux,uz,w,L)=>{u.R.value=w/2;u.asp.value=L;m.k=0;m.T=0;m.L={x,z,ux,uz,w,L};for(let i=0;i<SQ.length/2;i++){const c=SQ[i*2]*w/2,l=(SQ[i*2+1]-.5)*L,X_=x+uz*c+ux*l,Z_=z-ux*c+uz*l;P[i*3]=X_;P[i*3+1]=(S.isle||S.site?H(X_,Z_):0)+.17;P[i*3+2]=Z_}g.attributes.position.needsUpdate=true;m.visible=true;return m};
   all.push(m);scene.add(m);return m}
- // waves: a pool of rings that run out by themselves after the blow
- let lane0=null;const run=[],col=new THREE.Color();function wave(p,r,color,T=.4,flat){let w=run.find(q=>!q.m.visible);if(!w){if(run.length>23)w=run.sort((a,b)=>a.t-b.t)[0];else{w={m:disc(3,1,color,'earth')};run.push(w)}}const u=w.m.material.uniforms,g=S.isle||S.site?H(p.x,p.z):0;u.tint.value.copy(col.set(color));w.m.flat=flat??p.y-g>.55;w.m.position.set(p.x,p.y+(w.m.flat?.1:0),p.z);w.r=r;w.t=w.T=T;w.m.scale.setScalar(.05);w.m.visible=true;w.m.material.opacity=1}
+ // waves: they run through the air, not over the ground (shock.js). flat: the wave hangs at the height of p. crack: how long the cracks are that stay in the ground, 0 none
+ let lane0=null;const SH=makeShock({scene,cam:X.cam,H,flat:()=>!(S.isle||S.site),dry:X.dry,lv:X.lv});
+ function wave(p,r,color,T=.4,flat){const g=S.isle||S.site?H(p.x,p.z):0;SH.wave(p,r,color,T,flat??p.y-g>.55)}
  // what can be heard and seen above the place of a blow: dust, pebbles, bubbles, running sand
  const DUST=[0x5e5246,0x6e6050,0x4a4038],SND={},V3=new THREE.Vector3();
- const kOf=m=>m.material.uniforms.k.value,isWave=m=>m.material.uniforms.mode.value>.5&&m.material.uniforms.mode.value<1.5;
+ const kOf=m=>m.material.uniforms.k.value;
  function spot(m){if(m.L){const L=m.L,c=(Math.random()*2-1)*L.w/2*.8,l=(Math.random()*Math.min(1,kOf(m)+.1)-.5)*L.L;return[L.x+L.uz*c+L.ux*l,L.z-L.ux*c+L.uz*l,Math.sqrt(L.w*L.L)/2]}const a=Math.random()*6.283,r=Math.sqrt(Math.random())*m.scale.x*.85;return[m.position.x+Math.sin(a)*r,m.position.z+Math.cos(a)*r,m.scale.x]}
- function step(dt){for(const w of run)if(w.m.visible){w.t-=dt;const k=1-Math.max(0,w.t)/w.T,e=1-(1-k)*(1-k)*(1-k);w.m.scale.setScalar(Math.max(.05,w.r*e));w.m.material.opacity=1.15*Math.pow(1-k,.8);if(w.t<=0)w.m.visible=false}
+ function step(dt){SH.step(dt);
   const now=performance.now()/1000;
-  for(const m of all){if(isWave(m))continue;
+  for(const m of all){
    if(!m.visible){if(m.on){m.on=0;m.as(m.def)}continue}
    const kind=m.material.uniforms.kind.value;
    if(!m.on){m.on=1;if(kind<4&&X.omen){const L=m.L,p=L?V3.set(L.x,0,L.z):m.position,s=L?Math.sqrt(L.w*L.L)/2:m.scale.x;if(s>1&&!(now-(SND[kind]||0)<.3)){SND[kind]=now;X.omen(kind,Math.max(.35,Math.min(2.5,m.T||.9)),p,Math.min(1,.45+s*.06))}}}
@@ -87,4 +84,4 @@ export function makeZones(X){const {scene,S,H}=X,A=56,RR=[0,.2,.4,.58,.74,.87,.9
     if(k>.75&&m.material.uniforms.glow.value>0&&Math.random()<.35)X.fx.push({o:X.puff(new THREE.Vector3(x,y,z),m.material.uniforms.th.value<.5?0xff7a2a:0xffa050,.06+Math.random()*.06,.95,true),t:.4+Math.random()*.4,s:-.05,mat:1,v:new THREE.Vector3((Math.random()-.5)*.5,2+Math.random()*2,(Math.random()-.5)*.5)})}
    else if(kind===2)X.fx.push({o:X.puff(new THREE.Vector3(x,y-.05,z),0xcfe6ea,.06+Math.random()*.1,.8,false),t:.3+Math.random()*.4,s:.4,mat:1,v:new THREE.Vector3(0,.5+Math.random()*1.2,0)});
    else X.fx.push({o:X.puff(new THREE.Vector3(x,y,z),0xc8a46c,.3+Math.random()*.4,.5,false),t:.5+Math.random()*.5,s:.8,mat:1,v:new THREE.Vector3((Math.random()-.5)*1.4,.3+Math.random()*.8,(Math.random()-.5)*1.4)})}}
- return{disc,lane,wave,step,all,tick:()=>time.value=performance.now()/1000%1000,show(x,y,z){for(const m of[...all.slice(0,1),lane0||(lane0=lane(0))])if(m.lay)m.lay(x,z,0,1,3,6);else{m.position.set(x,y,z);m.scale.setScalar(2);m.material.opacity=1;m.visible=true}wave({x,y,z},3,0xff7030,.5)},hide(){for(const m of all)m.visible=false}}}
+ return{disc,lane,wave,step,all,crack:SH.crack,roller:SH.roller,shock:SH,tick:()=>{time.value=performance.now()/1000%1000;SH.bend()},show(x,y,z){for(const m of[...all.slice(0,1),lane0||(lane0=lane(0))])if(m.lay)m.lay(x,z,0,1,3,6);else{m.position.set(x,y,z);m.scale.setScalar(2);m.material.opacity=1;m.visible=true}wave({x,y,z},3,0xff7030,.5);SH.crack({x,y,z},2,{hot:1});SH.step(.05)},hide(){for(const m of all)m.visible=false;SH.clear()}}}
