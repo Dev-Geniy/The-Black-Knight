@@ -6,7 +6,7 @@ import {makeChains} from './chains.js';
 import {makeEyes} from './eye.js';
 import {scene,cam,puff,M,buildGun,R,MENV,onQuality,part} from './world.js';
 import {HDV} from './khdver.js';
-import {kingHands} from './kinghand.js';
+import {kingHands,PALM} from './kinghand.js';
 const D=window.KHERO,IX={},{yoke:YOKE,bar:BAR}=D.line;D.names.forEach((n,i)=>IX[n]=i);export const J=n=>D.J[IX[n]];const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Vj=n=>V(...J(n)),sub=(a,b)=>Vj(a).sub(Vj(b));
 const load=u=>{const t=new THREE.TextureLoader().load(u);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
 // ---- one skin for every king in the world
@@ -61,7 +61,7 @@ R.domElement.addEventListener('webglcontextrestored',()=>{if(HD.on){const w=HD.w
 // ===== the control skeleton: groups that the moves turn, and bones that the armour hangs on
 export function buildKing(){const g=new THREE.Group(),body=new THREE.Group(),hips=new THREE.Group();g.add(hips,body);const core={color:new THREE.Color(.6,.13,.01),frost:{value:0},bld:{value:new THREE.Vector4()}};
   const head=new THREE.Group();head.position.copy(Vj('head'));body.add(head);
-  const arm=q=>{const a=new THREE.Group(),j=new THREE.Group(),h=new THREE.Group();a.position.copy(Vj('ua'+q));a.home=a.position.clone();j.position.copy(sub('fa'+q,'ua'+q));h.position.copy(sub('ha'+q,'fa'+q));a.add(j);j.add(h);body.add(a);a.joint=j;a.hand=h;a.palm=V((q==='L'?1:-1)*.004,-.078,.004);a.end=h.position.clone().add(a.palm).toArray();a.spread=Math.atan2(Math.abs(j.position.x),-j.position.y);return a};
+  const arm=q=>{const a=new THREE.Group(),j=new THREE.Group(),h=new THREE.Group();a.position.copy(Vj('ua'+q));a.home=a.position.clone();j.position.copy(sub('fa'+q,'ua'+q));h.position.copy(sub('ha'+q,'fa'+q));a.add(j);j.add(h);body.add(a);a.joint=j;a.hand=h;a.palm=V((q==='L'?1:-1)*PALM[0],PALM[1],PALM[2]);a.end=h.position.clone().add(a.palm).toArray();a.spread=Math.atan2(Math.abs(j.position.x),-j.position.y);return a};
   const leg=q=>{const l=new THREE.Group(),j=new THREE.Group(),f=new THREE.Group(),t=new THREE.Group();l.position.copy(Vj('thg'+q));j.position.copy(sub('shn'+q,'thg'+q));f.position.copy(sub('ft'+q,'shn'+q));t.position.copy(sub('toe'+q,'ft'+q));l.add(j);j.add(f);f.add(t);hips.add(l);l.joint=j;l.foot=f;l.toe=t;l.end=f.position.toArray();l.spread=.03;l.exact=true;return l};
   const o={g,body,hips,head,armL:arm('L'),armR:arm('R'),legL:leg('L'),legR:leg('R'),core,ank:J('ftL')[1]};
   const bones=D.names.map((n,i)=>{const b=new THREE.Bone();b.matrixAutoUpdate=false;b.position.set(...D.J[i]);b.updateMatrix();g.add(b);return b}),inv=D.J.map(p=>new THREE.Matrix4().makeTranslation(-p[0],-p[1],-p[2])),sk=new THREE.Skeleton(bones,inv);
