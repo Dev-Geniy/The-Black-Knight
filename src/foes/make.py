@@ -33,7 +33,7 @@ def make(n,S=1024):
         if (np.cross(v2[t2_[:,1]]-v2[t2_[:,0]],v2[t2_[:,2]]-v2[t2_[:,0]])*(v2[t2_].mean(1)-v2.mean(0))).sum()<0:t2_=t2_[:,::-1].copy()
         cb=v[t].mean(1)[:,1]<yc+.002;t=t[cb];u,i=np.unique(t,return_inverse=True);v=v[u];t=i.reshape(-1,3).astype(np.int32)
         ch=v2[t2_].mean(1)[:,1]>yc-.004;t2_=t2_[ch];u,i=np.unique(t2_,return_inverse=True);v2=v2[u];t2_=i.reshape(-1,3).astype(np.int32);v2,t2_=crumbs(v2,t2_,40)
-        v,t=fs.simplify(v,t,target_count=11500,agg=5);v2,t2_=fs.simplify(v2,t2_,target_count=7500,agg=5)
+        v,t=fs.simplify(v,t,target_count=17000,agg=5);v2,t2_=fs.simplify(v2,t2_,target_count=8500,agg=5)
         t=np.concatenate([t,t2_+len(v)]);v=np.concatenate([v,v2]);full+=0
     else:v,t=fs.simplify(v,t,target_count=TRI.get(n,9400 if n.startswith('p_') else 15000 if n.startswith('m_') else 6200),agg=5)
     v=np.ascontiguousarray(v,np.float32);t=np.ascontiguousarray(t,np.int32)
@@ -41,10 +41,15 @@ def make(n,S=1024):
     nr=np.zeros_like(v);lib.normals(F(v),len(v),F(nr))
     # where the clay is thin its gradient can point inside: trust the triangles then
     gn=np.zeros_like(v);fn=np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]);[np.add.at(gn,t[:,j],fn) for j in range(3)];gn/=np.linalg.norm(gn,axis=1,keepdims=True)+1e-12;bad=(gn*nr).sum(1)<.35;nr[bad]=gn[bad]
-    at=xatlas.Atlas();at.add_mesh(v,t.astype(np.uint32),nr);co=xatlas.ChartOptions();co.max_cost=3.2;co.normal_deviation_weight=1.6;po=xatlas.PackOptions();po.padding=3;po.resolution=S;po.bilinear=True;po.create_image=False;at.generate(co,po);m,t2,uv=at[0]
+    va=v.copy()
+    if n[:2]=='m_':# the head gets three times the picture that its size would give it
+        hy=float(f.J['neck'][1])+.045;va=np.where((v[:,1:2]>hy),(v-A(0,hy,0))*1.9+A(0,hy,0),v).astype(np.float32)
+    at=xatlas.Atlas();at.add_mesh(va,t.astype(np.uint32),nr);co=xatlas.ChartOptions();co.max_cost=3.2;co.normal_deviation_weight=1.6;po=xatlas.PackOptions();po.padding=3;po.resolution=S;po.bilinear=True;po.create_image=False;at.generate(co,po);m,t2,uv=at[0]
     if at.atlas_count>1:raise Exception('atlas')
     v2=np.ascontiguousarray(v[m],np.float32);n2=np.ascontiguousarray(nr[m],np.float32);t2=np.ascontiguousarray(t2,np.int32);uv=np.ascontiguousarray(uv,np.float32)
     alb=np.zeros((S,S,3),np.uint8);nor=np.full((S,S,2),128,np.uint8);orm=np.zeros((S,S,3),np.uint8);mk=np.zeros((S,S),np.uint8);lib.bake(F(v2),F(n2),F(uv),F(t2),len(t2),S,F(alb),F(nor),F(orm),F(mk))
+    if n[:2]=='m_':# the finer clay writes the shade of the folds beside the glow: it goes into the colour, nothing on them glows
+        ao=orm[...,2].astype(np.float32)/127.;alb=np.where((mk>0)[...,None],np.clip(alb*(.52+.48*np.clip(ao,0,1))[...,None],0,255),alb).astype(np.uint8);orm[...,2]=0
     # colour runs out past the edges of the pieces, so that seams do not show from afar
     from scipy.ndimage import distance_transform_edt as edt
     ix=edt(mk==0,return_distances=False,return_indices=True);ds=edt(mk==0);cov=(mk>0).mean()
@@ -53,6 +58,12 @@ def make(n,S=1024):
     o=np.argsort(-bw,1)[:,:4];w=np.take_along_axis(bw,o,1);w[w<.03]=0;w/=w.sum(1,keepdims=True);wq=np.round(w*255).astype(int);wq[:,0]+=255-wq.sum(1)
     J=np.array([f.J.get(b,f.J['pelvis']) for b in BN]);D=np.array([f.D.get(b,A(0,-1,0)) for b in BN])
     n2[~np.isfinite(n2).all(1)]=0;z=np.abs(n2).sum(1)<1e-6;n2[z]=(0,1,0);n2/=np.linalg.norm(n2,axis=1,keepdims=True);l1=np.abs(n2).sum(1,keepdims=True);q=n2/l1;ox=np.where(q[:,2:]<0,(1-np.abs(q[:,1::-1]))*np.where(q[:,:2]>=0,1,-1),q[:,:2])
+    if n[:2]=='m_':# long legs: everything under the hips grows by a sixteenth, what is above goes up with them
+        up=lambda y:y+.055*np.minimum(y,.90)/.90
+        v2=v2.copy();v2[:,1]=up(v2[:,1]);J=J.copy();J[:,1]=up(J[:,1])
+    if getattr(f,'paint',None) is not None:# the painted face goes as a picture of its own, with its measures
+        import json;a_=f.paint;c_=np.clip(a_[...,:3],0,1);c_=np.where(c_<=.0031308,c_*12.92,1.055*np.maximum(c_,1e-6)**(1/2.4)-.055);Image.fromarray((np.concatenate([c_,a_[...,3:4]],-1)*255+.5).astype(np.uint8),'RGBA').save((os.makedirs('raw',exist_ok=True) or 'raw/')+n+'_f.png')
+        q_=dict(f.face);q_['q']=[q_['q'][0],q_['q'][1]+.055,q_['q'][2],q_['q'][3]];e_=list(map(float,f.eye));e_[1]+=.055;q_['eye']=e_;json.dump({k_:([round(float(x),5) for x in v_] if isinstance(v_,list) else round(float(v_),5)) for k_,v_ in q_.items()},open('raw/'+n+'_f.json','w'))
     os.makedirs('raw',exist_ok=True);np.savez('raw/'+n+'.npz',v=v2,uv=uv,t=t2,ox=ox,b=o,w=wq,J=J,D=D,par=np.array(f.par))
     Image.fromarray(alb).save('raw/'+n+'_a.png');Image.fromarray(np.concatenate([nor[...,0],nor[...,1]],1)).save('raw/'+n+'_n.png');Image.fromarray(np.concatenate([orm[...,0],orm[...,1],orm[...,2]],1)).save('raw/'+n+'_r.png')
     print(n,'full',full,'tri',len(t2),'vert',len(v2),'charts',at.chart_count,'cover %.2f'%cov,'bad',int(bad.sum()),'%.0fs'%(time.time()-t0),flush=True)
