@@ -16,4 +16,7 @@ export const HIDE={
  siren:HEAD+`float a_=n3(vRest*7.);diffuseColor.rgb*=.84+.28*a_;kR_=-.12*a_;vec3 q_=vRest*vec3(26.,26.,26.),i_=floor(q_),e_=fract(q_)-.5;float h_=fract(sin(dot(i_,vec3(12.9,78.2,37.7)))*43758.5),d_=length(vRest-vec3(0.,1.3,0.)),p_=pow(.5+.5*sin(d_*9.-uTime*(1.5+3.5*vKi.y)),3.);
   float s_=smoothstep(.34,.05,length(e_))*step(.80-.10*vKi.x,h_)*(1.-smoothstep(.45,.7,sa_));kE_=mix(vec3(.05,.75,.85),vec3(.45,.35,1.3),fract(h_*7.))*s_*(.25+1.5*p_)*(.35+1.5*vKi.y);
   float v_=smoothstep(.045,.0,abs(n3(vRest*6.5+4.)-.5))*vKi.x;kE_+=vec3(.05,.55,.62)*v_*(.25+.7*p_);}`,
+ // bark that grew over a man: moss on the side of the rain, the grain stands out in ridges, and the red sap goes up him with every beat, from the feet to the crown. Wounds do not close, they run with it
+ rootk:HEAD+`float a_=n3(vRest*vec3(38.,4.5,38.)),b_=n3(vRest*6.5),r_=n3(vRest*vec3(90.,9.,90.));diffuseColor.rgb*=.62+.52*a_+.22*(r_-.5);float m_=smoothstep(.56,.76,b_)*smoothstep(.5,1.4,vRest.y+.5*a_)*(1.-smoothstep(.35,.6,sa_));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.17,.045)*(.6+.8*r_),m_*.6);kR_=.10*a_-.05;
+  float w_=abs(n3(vRest*vec3(9.,2.4,9.)+5.)-.5)+.22*abs(r_-.5),o_=clamp(.12+vKi.x*.95+vKi.y*.35,0.,1.3),k_=smoothstep(.015+.035*o_,.0,w_)*o_,p_=pow(.5+.5*sin(vRest.y*5.2-uTime*(2.6+2.6*vKi.y)),3.);kE_=vec3(2.1,.10,.12)*k_*(.18+1.1*p_)+vec3(.45,.02,.03)*vKi.z*(1.-a_);diffuseColor.rgb*=1.-.65*min(1.,k_);kR_-=.35*k_;}`,
 };

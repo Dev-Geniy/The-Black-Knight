@@ -1,0 +1,61 @@
+// ===== how the King-Root moves. He grew into his land, so he does not walk: he stands, as an oak stands. Every move begins in the feet and goes up him: the hips, the trunk, and the crown comes last and swings on after all the rest.
+// He does not strike with his arms, he falls with his whole weight and the maul falls with him. The left arm is not an arm any more but a root: it goes into the ground, feels for you there and pulls. When he has to turn, he tears a foot out of the earth and plants it again
+import {tk} from './finish.js';
+import {makeBody,sm,cl} from './bossbody.js';
+const {sin,cos,max,min,abs,PI}=Math,L=(t,a,b)=>sm((t-a)/(b-a)),bump=(t,a,b,c,d)=>L(t,a,b)*(1-L(t,c,d));
+const P0=o=>({w:1,ax:[-.18,-.62],ay:[0,.1],az:[-.14,.12],el:[-.45,-.5],tilt:.12,tx:0,ty:0,tz:0,hx:0,hy:0,hr:0,nk:0,jaw:.1,y:0,px:0,pz:0,pv:0,pr:0,kneel:0,seat:0,wr:[1.4,0,0],ft:[-.05,0,.03,0,.05,0,-.03,0],...o});
+// the wind: two slow waves that never fall together
+const wind=t=>.6*sin(t*.53)+.4*sin(t*1.21+1.7);
+// ---- standing: the wind bends him from the feet to the crown; the root arm hangs to the ground and its fingers feel the soil; the more wounds, the more he leans on the maul
+export const idle=(t,ph=0)=>{const a=wind(t),b=wind(t-.55),c=wind(t-1.1),br=.5+.5*sin(t*.8),q=ph*.018*sin(t*17+sin(t*2.3)*3);return P0({px:.02*a,pr:.018*a,tz:.055*b+q,hr:.13*c,ty:.07*sin(t*.41),tilt:.10+.05*ph+.03*br,hx:.05-.09*br+.05*ph,hy:.16*sin(t*.33+2),nk:.03*c,jaw:.06+.10*br+.12*ph*max(0,sin(t*1.9)),y:-.012*br-.025*ph,ax:[-.10-.10*sin(t*.7),-.62-.06*ph+.03*b],ay:[.12*sin(t*.47),.1],az:[-.20-.05*b,.13],el:[-.22-.13*sin(t*.7+1),-.50-.10*ph],wl:[.25*sin(t*1.3),0,.25*sin(t*1.7)],wr:[1.4,0,0]})};
+// ---- turning on the spot: k the phase of one step (0..1), s the side he turns to (+1 to his left). First the crown and the shoulders go there, then one foot is torn out
+export const turnStep=(k,s,w)=>{const u=sin(PI*cl(k*2))*(k<.5?1:0),v=k>=.5?sin(PI*cl(k*2-1)):0,l=s>0?[u,v]:[v,u];return{px:-.09*(l[0]-l[1])*w,pr:-.06*(l[0]-l[1])*w,tz:.09*(l[0]-l[1])*w,ty:.26*s*w,hy:.30*s*w,y:.012*(u+v)*w,tilt:.05*(u+v)*w,ax:[-.12*l[1]*w,0],az:[-.16*l[0]*w,0],ft:[-.02*l[0]*w,.115*l[0]*w,.05*l[0]*w,.35*l[0]*w,.02*l[1]*w,.115*l[1]*w,.05*l[1]*w,.35*l[1]*w]}};
+export const plus=(a,b)=>{const o={...a};for(const n in b)o[n]=Array.isArray(b[n])?b[n].map((q,i)=>(a[n]?a[n][i]||0:0)+q):(a[n]||0)+b[n];return o};
+export const ATK={
+ // the maul goes up slowly, as a tree is felled: he leans back till he is about to fall, stands so for a moment, and then falls forward himself
+ slam:{T:2.7,H:t=>t>.9&&t<1.3?3.4:t<.85?1.5:1.1,K:t=>{const w=bump(t,.05,.8,.98,1.12),d=L(t,.98,1.15)*(1-L(t,1.95,2.6)),pl=bump(t,1.85,2.05,2.1,2.4);return P0({
+   y:.05*w-.24*d,pz:-.09*w+.14*d,pv:.14*w-.10*d,pr:.02*w,tilt:tk(t,[[0,.12],[.8,-.34],[.98,-.40],[1.15,.74,'i'],[1.95,.66],[2.3,.2],[2.7,.12]]),ty:tk(t,[[0,0],[.8,.36],[.98,.38],[1.15,-.22,'i'],[1.95,-.2],[2.7,0]]),tx:.035*sin(t*29)*bump(t,1.14,1.18,1.3,1.7),
+   hx:tk(t,[[0,0],[.8,.22],[1.1,-.45,'i'],[1.9,-.2],[2.7,0]]),jaw:tk(t,[[0,.1],[.9,.5],[1.05,1.15],[1.8,.2],[2.7,.1]]),
+   ax:[tk(t,[[0,-.18],[.8,-1.95],[.98,-2.05],[1.15,-.55,'i'],[1.95,-.5],[2.7,-.18]]),tk(t,[[0,-.62],[.45,-1.6],[.8,-2.82],[.98,-2.95],[1.15,-1.0,'i'],[1.95,-.98],[2.1,-1.3],[2.7,-.62]])],ay:[.2*w,.1],az:[tk(t,[[0,-.12],[.8,-.55],[1.15,-.35],[2.7,-.12]]),tk(t,[[0,.12],[.8,.22],[1.15,-.05,'i'],[2.7,.12]])],
+   el:[tk(t,[[0,-.45],[.8,-.7],[1.15,-.25,'i'],[2.7,-.45]]),tk(t,[[0,-.5],[.8,-1.0],[.98,-1.05],[1.15,-.08,'i'],[1.95,-.1],[2.1,-.55],[2.7,-.5]])],wr:[tk(t,[[0,1.4],[.6,.1],[.98,.15],[1.15,.95,'i'],[1.95,.95],[2.7,1.4]]),0,0],wl:[-.4*w+.3*pl,0,0],
+   ft:[-.07,0,.05+.12*d,0,.07,.05*w,-.05-.12*d,.45*w+.3*d]})}},
+ // the maul goes round him low over the grass, as the hand of a sower: the whole trunk is wound up as a rope and let go
+ mow:{T:2.6,H:t=>t>.98&&t<1.5?3:1.4,K:t=>{const y=tk(t,[[0,0],[.75,1.05],[1.02,1.14],[1.42,-1.25,'i'],[1.95,-1.2],[2.6,0]]),w=bump(t,.05,.7,1.0,1.15),s=bump(t,1.0,1.25,1.8,2.4);return P0({
+   y:-.16*(w+s),px:.05*w-.05*s,pv:.38*y,ty:.60*y,tilt:tk(t,[[0,.12],[.75,.28],[1.1,.46],[1.42,.40],[2.6,.12]]),tz:-.10*w+.12*s,hx:-.25*(w+s),hy:-.55*y,jaw:.1+.5*w+.6*s,
+   ax:[tk(t,[[0,-.18],[.75,-.9],[1.42,.5,'i'],[2.0,.4],[2.6,-.18]]),tk(t,[[0,-.62],[.75,-.30],[1.0,-.35],[1.35,-1.0,'i'],[1.95,-.92],[2.6,-.62]])],ay:[.4*w,tk(t,[[0,.1],[.75,-.55],[1.02,-.62],[1.42,.72,'i'],[1.95,.66],[2.6,.1]])],az:[-.2-.75*s,.12+.42*w],el:[-.45+.2*s,tk(t,[[0,-.5],[1.0,-.42],[1.2,-.04,'i'],[1.95,-.1],[2.6,-.5]])],wr:[tk(t,[[0,1.4],[.75,1.15],[1.0,1.3],[1.6,1.3],[2.6,1.4]]),0,0],
+   ft:[-.10,0,.05+.10*s,0,.10,.06*bump(t,1.0,1.1,1.2,1.35),-.05-.08*w,.3*s]})}},
+ // the root arm is lifted over the crown and driven down to the shoulder: the ground goes from him in a ring of thorns. Leap over it
+ wave:{T:2.3,H:t=>t>.78&&t<1.1?3.4:1.4,K:t=>{const u=bump(t,0,.66,.82,.95),d=L(t,.82,.97)*(1-L(t,1.6,2.15)),pu=bump(t,1.55,1.75,1.85,2.1);return P0({
+   y:.05*u-.30*d+.05*pu,pz:-.05*u+.10*d,px:-.03*d,pv:-.16*u+.14*d,tilt:tk(t,[[0,.12],[.66,-.28],[.82,-.32],[.97,.88,'i'],[1.6,.82],[1.8,.4],[2.3,.12]]),ty:-.36*u+.30*d,tz:-.10*u+.16*d,tx:.03*sin(t*31)*d,hx:.15*u-.45*d,jaw:.1+.9*u+.3*d,
+   ax:[tk(t,[[0,-.18],[.66,-2.75],[.82,-2.9],[.97,-.85,'i'],[1.6,-.8],[1.8,-1.3],[2.3,-.18]]),-.62-.35*u+.35*d],ay:[.1*d,.1],az:[-.12-.35*u+.22*d,.12+.45*u+.25*d],el:[tk(t,[[0,-.45],[.66,-1.0],[.82,-1.1],[.97,0,'i'],[1.6,0],[2.3,-.45]]),-.5],wl:[.6*u-.4*d,0,0],
+   ft:[-.06,0,.04+.18*d,0,.06,.05*u,-.05-.14*d,.3*u+.4*d]})}},
+ // he puts the hand into the ground as into water, up to the elbow, and turns it there: something finds your steps and runs after them
+ chase:{T:2.6,H:t=>t>.6&&t<.95?2.6:1.3,K:t=>{const u=bump(t,0,.55,.62,.8),d=L(t,.62,.84)*(1-L(t,2.0,2.5)),r=sin(t*8.5)*d,q=sin(t*8.5-.9)*d;return P0({
+   y:-.36*d,pz:.08*d,pv:.10*d,tilt:.12-.12*u+.74*d,ty:-.2*u+.34*d+.07*r,tz:.10*d+.04*q,tx:.012*sin(t*37)*d,hx:-.10*u-.60*d,hy:.12*q,hr:.22*d+.08*q,jaw:.1+.3*u+.35*d*(.5+.5*q),
+   ax:[-.18-1.35*u-.72*d,-.62-.12*d],ay:[.10*d+.13*r,.1],az:[-.12-.2*u+.10*d+.1*q,.12+.25*d],el:[-.45-.7*u*(1-d)+.45*d,-.5-.35*d],wl:[.5*u,0,.4*r],ft:[-.07,0,.05+.24*d,0,.07,0,-.05-.20*d,.6*d]})}},
+ // he pulls them out as weeds are pulled: the left arm and the trunk go up together, twice, hand over hand
+ whip:{T:2.8,H:t=>t<1?1.7:t>1.0&&t<1.4?2.8:1.2,K:t=>{const a=bump(t,.05,.42,.5,.75),b=bump(t,.68,.95,1.05,1.3),d=L(t,1.08,1.28)*(1-L(t,2.0,2.6)),s=bump(t,0,.3,1.0,1.2);return P0({
+   y:-.14*s+.10*(a+b)-.10*d,pz:-.04*(a+b)+.05*d,pv:-.10*a-.16*b+.12*d,tilt:.12+.26*s-.42*a-.52*b+.36*d,ty:-.25*b+.25*d-.12*a,tz:-.10*b+.08*d,hx:-.12*s+.10*(a+b)-.15*d,jaw:.1+.45*a+.95*b+.2*d,
+   ax:[-.18-.55*s-1.35*a-1.85*b-.75*d,-.62-.25*b],ay:[.10*s,.1],az:[-.12-.12*a-.35*b+.12*d,.12+.2*b],el:[-.45+.25*s-.65*a-.35*b+.35*d,-.5],wl:[.7*s-1.0*(a+b)+.6*d,0,0],ft:[-.06,0,.06+.08*d,0,.06,.03*b,-.05,.25*b]})}},
+ // the hand that has caught you by the foot under the ground: he hauls the net in, leaning back with all the crown
+ haul:{T:2.9,H:t=>t>1.05&&t<1.5?2.4:1.4,K:t=>{const u=bump(t,0,.35,.45,.6),d=L(t,.45,.65)*(1-L(t,1.05,1.3)),h=L(t,1.05,1.35)*(1-L(t,2.3,2.8)),j=sin((t-1.05)*7.5)*h;return P0({
+   y:-.32*d-.10*h,pz:.09*d-.14*h,pv:.08*d-.32*h,tilt:.12-.1*u+.68*d-.36*h+.10*j,ty:.30*d-.55*h-.07*j,tz:.10*d-.10*h,tx:.02*sin(t*33)*(d+.4*h),hx:-.4*d+.05*h,hy:.35*h,jaw:.1+.3*d+.8*h*(.6+.4*j),
+   ax:[-.18-1.3*u-.75*d-.62*h-.18*j,-.62-.75*h-.10*j],ay:[.10*d+.25*h,.1-.35*h],az:[-.12+.06*d-.05*h,.12-.05*h],el:[-.45-.6*u+.42*d-.95*h-.20*j,-.5-.35*h],wl:[.5*u-.5*h,0,0],ft:[-.07,0,.05+.22*(d+h),-.15*h,.07,0,-.05-.20*d-.10*h,.5*d]})}},
+ // a clod as big as a cart comes out of the ground with its roots: up to the shoulder, a look at you over it, and away
+ heave:{T:3.1,H:t=>t>1.42&&t<1.85?3:t<1.05?1.6:1.2,K:t=>{const d=bump(t,0,.38,.62,.92),c=L(t,.62,1.05)*(1-L(t,1.48,1.62)),f=L(t,1.48,1.68)*(1-L(t,2.2,2.9));return P0({
+   y:-.36*d+.05*c-.14*f,pz:.05*d-.10*c+.16*f,pv:.12*d-.40*c+.36*f,tilt:tk(t,[[0,.12],[.4,.92],[.62,.92],[1.05,-.26],[1.48,-.38],[1.68,.62,'i'],[2.2,.5],[3.1,.12]]),ty:.30*d-.70*c+.62*f,tz:.12*d-.18*c+.16*f,tx:.03*sin(t*35)*bump(t,.35,.45,.6,.75),hx:-.55*d+.10*c-.35*f,hy:.55*c-.35*f,jaw:tk(t,[[0,.1],[.5,.3],[.8,.9],[1.2,.35],[1.6,1.2],[2.2,.2],[3.1,.1]]),
+   ax:[tk(t,[[0,-.18],[.4,-1.0],[.62,-.95],[1.05,-2.35],[1.48,-2.55],[1.68,-1.05,'i'],[2.2,-.7],[3.1,-.18]]),-.62-.15*d-.25*c+.6*f],ay:[.10*d-.35*c+.55*f,.1],az:[tk(t,[[0,-.12],[.5,-.05],[1.05,-.55],[1.48,-.6],[1.68,-.1,'i'],[3.1,-.12]]),.12+.3*c+.4*f],el:[tk(t,[[0,-.45],[.4,-.05],[.62,-.1],[1.05,-1.35],[1.48,-1.5],[1.66,-.05,'i'],[2.2,-.2],[3.1,-.45]]),-.5],wl:[.3*d-.9*c+.7*f,0,0],
+   ft:[-.06,.10*bump(t,1.3,1.45,1.5,1.66),.05+.12*d+.26*f,-.3*bump(t,1.3,1.45,1.5,1.66),.07,0,-.05-.16*d-.12*f,.35*d+.5*f]})}},
+ // he shakes himself as a tree is shaken: the roots jerk, and the crown answers late
+ seed:{T:2.2,H:()=>2.6,K:t=>{const u=bump(t,0,.4,1.55,2.1),a=t*10.5;return P0({y:-.10*u+.03*abs(sin(a))*u,px:.05*sin(a)*u,pr:.05*sin(a)*u,pv:.10*sin(a-.4)*u,tilt:.12+.14*u,ty:.16*sin(a-.5)*u,tz:.15*sin(a-.6)*u,hx:-.12*u+.12*sin(2*a)*u,hr:.42*sin(a-1.3)*u,nk:.1*sin(a)*u,jaw:.1+.75*u,ax:[-.18-.55*u,-.62-.35*u],ay:[0,.1],az:[-.12-.50*u-.18*sin(a-.9)*u,.12+.42*u-.12*sin(a-.9)*u],el:[-.45-.35*u,-.5-.3*u],wl:[.5*sin(a-1.4)*u,0,.4*sin(a-1.4)*u],wr:[1.4-.5*u,0,0]})}},
+ // both arms go wide, and the fists come together before the breast, slowly, against the whole weight of the ground
+ cage:{T:2.1,H:t=>t>.55&&t<1.0?1.9:1.4,K:t=>{const u=bump(t,0,.5,1.4,2.0),d=L(t,.58,.86)*(1-L(t,1.4,2.0)),q=sin(t*30)*d;return P0({y:.03*u-.16*d,pz:.04*d,tilt:.12-.24*u+.52*d,tx:.018*q,ty:.02*q,hx:.10*u-.12*d,jaw:.1+.6*u+.3*d,ax:[-.18-1.35*u+.12*d,-.62-.95*u+.12*d],ay:[-.25*u+.95*d,.1+.2*u-.95*d],az:[-.12-.85*u+.95*d,.12+.8*u-.85*d],el:[-.45+.15*u-.95*d+.02*q,-.5+.15*u-.9*d+.02*q],wl:[-.6*u+1.0*d,0,0],wr:[1.4-.7*u,0,0],ft:[-.10*u,0,.05,0,.10*u,0,-.05-.10*d,.2*d]})}}};
+// ---- grown in: both hands in the ground to the elbow, the forehead almost on it. Something goes up the arms from the knots with every beat
+export const dig=t=>{const u=bump(t,0,.4,.5,.75),d=L(t,.5,.78);return P0({y:.06*u,kneel:d,tilt:-.28*u+.12+.70*d,hx:.2*u-.4*d,jaw:.3+.9*u,ax:[-.2-2.45*u-.75*d,-.6-2.1*u-.30*d],ay:[.1*d,-.1*d],az:[-.15-.2*u-.14*d,.15+.2*u+.14*d],el:[-.45-.3*u+.35*d,-.5-.3*u+.37*d],wr:[1.4-1.1*u-.3*d,0,0]})};
+export const hold=(t,ph=0)=>{const b=max(0,sin(t*5))**4,c=max(0,sin(t*5-.7))**4,s=wind(t*2.2);return P0({kneel:1,tilt:.80+.05*b,ty:.06*s,tz:.05*s,tx:.010*sin(t*31)*(1+.6*ph),px:.02*s,hx:-.34+.14*c,hy:.14*wind(t*1.4+3),hr:.10*s,jaw:.25+.65*c,y:-.015*b,ax:[-.92+.05*b,-.88+.05*b],ay:[.1,-.1],az:[-.28,.30],el:[-.10-.10*b,-.12-.10*b],wl:[.2*b,0,0],wr:[1.1,0,0]})};
+// ---- down: a tree that was cut and did not fall to the end. He holds on to the handle, the root arm drags on the ground and looks for something to hold
+export const down=(t,tired)=>{const b=sin(t*2.1),s=wind(t*1.6),g=tired?1:.55,r=max(0,sin(t*1.15));return P0({kneel:1,tilt:.62+.045*b,ty:.18+.08*s,tz:.16+.05*s,px:.03*s,hx:.24-.32*max(0,sin(t*.8+1))**3,hy:-.22*s,hr:.2+.1*s,jaw:.35+.3*(.5+.5*b),ax:[-.55-.55*g*r,-1.0],ay:[.2*s,-.2],az:[-.34+.12*s,.2],el:[-.15-.45*g*r,-.7],wl:[.5*r,0,.3*s],wr:[1.3,0,0]})};
+// ---- pain. Wood does not flinch: the blow goes into him and comes back up as a shudder of the crown. s: from which side
+const pain={0:{T:1.1,K:(t,s)=>{const k=bump(t,0,.10,.22,1.1);return{hx:-.55*k,hy:.55*s*k,hr:.50*s*k*cos(t*11),tilt:-.12*k,jaw:.9*k,az:[-.3*k,0]}}},1:{T:1.0,K:(t,s)=>{const k=bump(t,0,.09,.2,1.0);return{tilt:-.20*k,pz:-.05*k,ty:.24*s*k,hr:.16*s*sin(t*14)*k,hx:.2*k,jaw:.5*k,az:[-.35*k,.12*k]}}},2:{T:1.0,K:(t,s)=>{const k=bump(t,0,.12,.28,1.0);return{tilt:.34*k,y:-.09*k,pz:-.08*k,hx:-.2*k,ax:[-.55*k,0],ay:[.4*k,0],el:[-.7*k,0],jaw:.7*k}}},3:{T:.9,K:(t,s)=>{const k=bump(t,0,.08,.16,.9);return{ty:.40*s*k,tz:.12*s*k,az:[-.55*k,.25*k],el:[-.3*k,0],wl:[.5*sin(t*13)*k,0,0],jaw:.4*k}}},4:{T:1.0,K:(t,s)=>{const k=bump(t,0,.10,.24,1.0);return{y:-.13*k,px:-.09*s*k,pr:.07*s*k,tz:.22*s*k,hr:-.2*s*k,jaw:.6*k}}}};
+// wood: slow to start, and it goes on swinging, the higher the longer
+export const rootBody=()=>makeBody({pain,weight:{hip:[8.5,.9],trunk:[7.6,.60],head:[6.2,.42],jaw:[12,.8],arm:[8.2,.60],fore:[7.6,.5],hand:[6.6,.42],tool:[7,.6],foot:[15,.95]}});
