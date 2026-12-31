@@ -21,7 +21,7 @@ export function makeGiants(X){const {S,hero,scene,FX,fx,ISL}=X,H=(x,z)=>ISL.H(x,
  const vol=(x,q,r=70)=>cl(1.2-hypot(h.x-x,h.z-q)/r),few=()=>X.touch&&X.touch()?.5:1;
  const dust=(x,q,n,r,c=0x8a7a62,sz=1)=>{const y=H(x,q);n=max(2,n*few()|0);for(let i=0;i<n;i++){const a=i/n*6.283+rnd(0,.4),k=r*rnd(.4,1.1);fx.push({o:X.puff(V(x+sin(a)*k,y+.4,q+cos(a)*k),i%3?c:0x6a5c48,rnd(.8,1.9)*sz,.45),t:rnd(.5,1.1),s:2.2,mat:1,v:V(sin(a)*2.4,rnd(.3,1.4),cos(a)*2.4)})}};
  const bits=(p,n,c,sp=5,s=.12)=>{n=max(2,n*few()|0);for(let i=0;i<n;i++)fx.push({o:X.puff(V(p.x+rnd(-.5,.5),p.y+rnd(0,.6),p.z+rnd(-.5,.5)),c[i%c.length],rnd(.5,1.4)*s,.95),t:rnd(.4,.9),s:.05,mat:1,v:V(rnd(-sp,sp)*.6,rnd(.4,1)*sp,rnd(-sp,sp)*.6)})};
- const quake=(x,q,r,n=14)=>{const p=V(x,H(x,q),q);S.shake=max(S.shake,cl(1.1-p.distanceTo(h)/50,0,.85));X.thud(1,30);X.sfx('cannon',.4*vol(x,q),.5,.1);dust(x,q,n,r);bits(V(x,p.y+.3,q),8,[0x5a4a3a,0x8a857a],6,.16);X.Z.wave(p,r*1.3,0xffa050,.45)};
+ const quake=(x,q,r,n=14)=>{const p=V(x,H(x,q),q);S.shake=max(S.shake,cl(1.1-p.distanceTo(h)/50,0,.85));X.thud(1,30);X.sfx('cannon',.4*vol(x,q),.5,.1);dust(x,q,n,r);bits(V(x,p.y+.3,q),8,[0x5a4a3a,0x8a857a],6,.16);X.Z.wave(p,r*1.3,0xffa050,.45);if(r>=3.4)X.Z.crack(p,r*.95,{hot:.35})};
  // ---- marks on the ground: every blow is seen before it comes
  const discs=[],lanes=[];
  const disc=(x,q,r,T,kind='earth')=>{let m=discs.find(m=>!m.visible&&!m.busy);if(!m){m=X.Z.disc(3,0,0xff8a3a,kind);discs.push(m)}m.as(kind);m.position.set(x,H(x,q),q);m.scale.setScalar(r);m.T=T;m.t=T;m.material.opacity=1;m.visible=true;m.live=1;return m};
