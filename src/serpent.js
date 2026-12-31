@@ -181,7 +181,7 @@ export function makeSerpent(X){const {S,hero,scene,FX,fx,ISL}=X,H=(x,z)=>ISL.H(x
   // ---- the body
   if(st==='sleep'||!z)return;flinch=max(0,flinch-dt*3);shake=max(0,shake-dt*1.6);
   if(face){want.set(h.x-hp_.x,(h.y+1.2-hp_.y)*.62,h.z-hp_.z)}
-  want.normalize();lk.lerp(want,min(1,dt*lookK));if(lk.lengthSq()<.01)lk.copy(want);lk.normalize();if(neck)nk.dir.copy(lk).setY(lk.y*.5);
+  want.normalize();lk.lerp(want,min(1,dt*lookK));if(lk.lengthSq()<.01)lk.copy(want);lk.normalize();if(!neck){/* the skull turns only as far as the neck lets it */tmp.subVectors(P[0],P[3]).normalize();const c=lk.dot(tmp);if(c<.74){lk.addScaledVector(tmp,-c);if(lk.lengthSq()<1e-6)lk.set(tmp.z,0,-tmp.x);lk.normalize().multiplyScalar(.673).addScaledVector(tmp,.74)}}if(neck)nk.dir.copy(lk).setY(lk.y*.5);
   sp.solve(dt,{neck:neck?nk:null,tail,ring,shake,melt});hp_.copy(P[0]);show(dt,o);
   // the hot body hurts too, where it lies above ground
   if(cdBody<=0&&st!=='stun'&&st!=='tail'&&!(st==='ring'&&a.sq))for(let i=3;i<N;i+=2){const p=P[i],g=H(p.x,p.z),r=thick(i/(N-1));if(p.y>g-.5&&hypot(h.x-p.x,h.z-p.z)<r+.5&&h.y<p.y+r*.8&&h.y+1.8>p.y-r){cdBody=1;hitKing(10,p.x,p.z,5,.2);break}}
@@ -190,7 +190,7 @@ export function makeSerpent(X){const {S,hero,scene,FX,fx,ISL}=X,H=(x,z)=>ISL.H(x
  // the values run to where the state wants them, then the skin and the face take them
  function show(dt,o={}){const k=n=>1-Math.exp(-dt*n);M.hood+=(A.hood-M.hood)*k(6);M.rise+=(A.rise-M.rise)*k(5);M.hot+=(A.hot-M.hot)*k(5);M.mus+=(A.mus-M.mus)*k(4);M.gape+=(A.gape-M.gape)*k(13);M.tongue+=(A.tongue-M.tongue)*k(10);M.lid+=(A.lid-M.lid)*k(9);M.mad+=(A.mad-M.mad)*k(5);M.roll+=(A.roll-M.roll)*k(6);
   U.uHood.value=M.hood;U.uRise.value=M.rise;U.uHot.value=M.hot;U.uMus.value=M.mus;U.uWound.value+=(stage-U.uWound.value)*k(3);
-  BD.lay(P);const f=BD.head;f.position.copy(hp_);f.lookAt(tmp.copy(hp_).add(lk));f.rotateZ(M.roll+.10*shake*sin(now*37));f.rotateX(-.45*M.gape*(st==='stun'?.2:1)+.12*shake*sin(now*29));tmp.copy(hero.position).y+=1.4;BD.face(dt,{gape:M.gape+.03*sin(now*1.7),tongue:M.tongue,lid:M.lid,mad:M.mad,gaze:tmp,slack:o.slack,light:st==='stun'?6:15})}
+  BD.lay(P,lk);const f=BD.head;f.position.copy(hp_);f.lookAt(tmp.copy(hp_).add(lk));f.rotateZ(M.roll+.10*shake*sin(now*37));f.rotateX(-.45*M.gape*(st==='stun'?.2:1)+.12*shake*sin(now*29));tmp.copy(hero.position).y+=1.4;BD.face(dt,{gape:M.gape+.03*sin(now*1.7),tongue:M.tongue,lid:M.lid,mad:M.mad,gaze:tmp,slack:o.slack,light:st==='stun'?6:15})}
  // stones that fly out of the ground
  function rocks(x,q,n,v){for(let i=0;i<n;i++){const o=new THREE.Mesh(shardG,colM);o.scale.setScalar(rnd(.5,1.5));const an=rnd(0,6.28);o.position.set(x+sin(an)*rnd(0,3),H(x,q)+.5,q+cos(an)*rnd(0,3));o.castShadow=true;scene.add(o);shards.push({o,v:V(sin(an)*rnd(2,8),rnd(.5,1)*v,cos(an)*rnd(2,8)),w:V(rnd(-5,5),rnd(-5,5),rnd(-5,5)),t:3.6})}}
  const shardG=new THREE.DodecahedronGeometry(.8,0);
