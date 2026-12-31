@@ -23,7 +23,11 @@ function solid(R,fat){const {PW,QW}=R,cap=(p,a,b,r0,r1,o)=>{const x=PW[b][0]-PW[
  return(p,o)=>drum(p,PEL,.02,.15,.176,.140,o)+drum(p,CHE,-.03,.17,.128,.115,o)+cap(p,THL,SHL,.092,.056,o)+cap(p,THR,SHR,.092,.056,o)+cap(p,SHL,FTL,.058,.044,o)+cap(p,SHR,FTR,.058,.044,o)+cap(p,CHE,NEC,.07,.052,o)+cap(p,NEC,HEA,.052,.085,o)+cap(p,UAL,NEC,.058,.05,o)+cap(p,UAR,NEC,.058,.05,o)}
 // what of it is still in the body behind the hand: so far the haft slides up through the fist
 function slip(R,C,H,ext){const hit=solid(R,(ext[2]||0)+.004);for(let t=-.10;t>ext[0];t-=.03)if(hit([C[0]+H[0]*t,C[1]+H[1]*t,C[2]+H[2]*t],[0,0,0]))return min(.42,t-ext[0]);return 0}
-function clear(R,k,C,D,ext){const hit_=solid(R,(ext[2]||0)+.012);
+// dk: a shield she wears or holds, a round board in the measures of her body: [cx,cy,cz, nx,ny,nz, radius, half the thickness]. What she holds stays on the side of it where her hand is
+function clear(R,k,C,D,ext,dk){const body=solid(R,(ext[2]||0)+.012),th=dk?dk[7]+(ext[2]||0)+.006:0,sd=dk?(C[0]-dk[0])*dk[3]+(C[1]-dk[1])*dk[4]+(C[2]-dk[2])*dk[5]<0?-1:1:1;
+ const hit_=!dk?body:(p,o)=>{const a=body(p,o),x=p[0]-dk[0],y=p[1]-dk[1],z=p[2]-dk[2],h=x*dk[3]+y*dk[4]+z*dk[5],e=hypot(x-dk[3]*h,y-dk[4]*h,z-dk[5]*h);if(e>dk[6]||h*sd>=th||h*sd<-.45)return a;const q=min(.16,th-h*sd)*sd;if(!a)o[0]=o[1]=o[2]=0;o[0]+=dk[3]*q;o[1]+=dk[4]*q;o[2]+=dk[5]*q;return true};
+ // the fist itself is thicker than the haft: it goes in front of the board, behind it or past its edge, whichever is nearest
+ if(dk){const x=C[0]-dk[0],y=C[1]-dk[1],z=C[2]-dk[2],h=x*dk[3]+y*dk[4]+z*dk[5],lx=x-dk[3]*h,ly=y-dk[4]*h,lz=z-dk[5]*h,e=hypot(lx,ly,lz)||1e-4,a=.105-h*sd,b_=dk[6]+.075-e;if(a>0&&b_>0){if(a<b_){C[0]+=dk[3]*a*sd;C[1]+=dk[4]*a*sd;C[2]+=dk[5]*a*sd}else{C[0]+=lx/e*b_;C[1]+=ly/e*b_;C[2]+=lz/e*b_}}}
  for(let it=0;it<8;it++){let hit=0;const tn=[0,0,0],mv=[0,0,0];let bt=0,bm=0;const n=Math.ceil((ext[1]-ext[0])/.055);for(let i=0;i<=n;i++){const t=ext[0]+(ext[1]-ext[0])*i/n;if(abs(t)<.05)continue;const p=[C[0]+D[0]*t,C[1]+D[1]*t,C[2]+D[2]*t],o=[0,0,0],h=hit_(p,o);
    if(h){hit=1;const l=hypot(...o);if(abs(t)<.2){if(l>bm){bm=l;for(let j=0;j<3;j++)mv[j]=o[j]}}else if(l/abs(t)>bt){bt=l/abs(t);for(let j=0;j<3;j++)tn[j]=o[j]/t}}}
   if(!hit)break;for(let j=0;j<3;j++){C[j]+=cl(mv[j],-.05,.05);D[j]+=cl(tn[j],-.5,.5)}const m=1/(hypot(...D)||1);for(let j=0;j<3;j++)D[j]*=m}}
@@ -124,7 +128,7 @@ export function womanPose(R,z,dt,o,b,t){const {Q,QW,PW,RT,E,SETQ,qm,qe,carry,rea
   const am2=S.hw[0]>.4&&S.hw[1]>.4;for(const i of[0,1]){const T=g?i?g.b:g.a:null,Ha=i?HAR:HAL;S.hw[i]+=((T?g.w??1:0)-S.hw[i])*ek(dt,soft?20:T?9:6);if(T){const P=S.hd[i]||(S.hd[i]=(()=>{const o_=PW[Ha];return[o_[0],o_[1],o_[2]]})());for(let j=0;j<3;j++)P[j]+=(T[j]+(j===1?k.up:0)-P[j])*kh}if(S.hw[i]<.01)S.hd[i]=null}
   const sway_=i=>{const q=i?1:-1,two=am2,am=go*(two?.026:.05+.05*rk),cs=cos(f-.35);let z0=(two?-cs:q*cs)*am,y0=(.012*cos(2*(f-PI*D)-.6)*(1-2.4*rk))*go+(two?0:.02*abs(cs)*go*rk)+yh*.35-S.drop*.6+brk*.5,x0=-q*(two?0:.012*cs*go)+RX*.4+(two?0:-pr*.12);if(b.hzH&&(b.hzH[0]===i||b.hzH[0]===2)){x0+=b.hzH[1];y0+=b.hzH[2];z0+=b.hzH[3]}z0+=S.push[1].a*.5;if(kn>0){x0*=1-kn;y0*=1-kn}return[x0,y0,z0]};
   const Gr=GRIP[k.n]||GRIP.m_axe,Dv=[S.D[0],S.D[1],S.D[2]],cor=S.cor||(S.cor=[0,0,0,0,0,0]),P1=S.hd[1],s1=P1?sway_(1):null;
-  if(P1&&g&&g.ext&&S.hw[1]>.3){const C=[P1[0]+s1[0],P1[1]+s1[1],P1[2]+s1[2]],D_=Dv.slice();clear(R,k,C,D_,g.ext);const e=ek(dt,soft?100:34);for(let j=0;j<3;j++){cor[j]+=(C[j]-P1[j]-s1[j]-cor[j])*e;cor[3+j]+=(D_[j]-Dv[j]-cor[3+j])*e}}else for(let j=0;j<6;j++)cor[j]*=1-ek(dt,8);
+  if(P1&&g&&g.ext&&S.hw[1]>.3){const C=[P1[0]+s1[0],P1[1]+s1[1],P1[2]+s1[2]],D_=Dv.slice();clear(R,k,C,D_,g.ext,g.dk);const e=ek(dt,soft?100:34);for(let j=0;j<3;j++){cor[j]+=(C[j]-P1[j]-s1[j]-cor[j])*e;cor[3+j]+=(D_[j]-Dv[j]-cor[3+j])*e}}else for(let j=0;j<6;j++)cor[j]*=1-ek(dt,8);
   for(let j=0;j<3;j++)Dv[j]+=cor[3+j];{const m=1/(hypot(...Dv)||1);for(let j=0;j<3;j++)Dv[j]*=m}
   if(!P1)S.sl=(S.sl||0)*(1-ek(dt,9));let hr=null;// the middle of the right fist and the way the haft goes through it
   for(const i of[1,0]){const P=S.hd[i],w=S.hw[i];if(!P||w<.01)continue;const q=i?1:-1,U=i?UAR:UAL,Fo=i?FAR:FAL,Ha=i?HAR:HAL,s0=PW[U],o_=PW[Ha],fx=o_[0],fy=o_[1],fz=o_[2],sw=sway_(i),G=[P[0]+sw[0],P[1]+sw[1],P[2]+sw[2]],off=[-q*(.010+Gr[i]),-.068,0];for(let j=0;j<4;j++)Qc[j]=QW[Ha][j];
@@ -134,11 +138,13 @@ export function womanPose(R,z,dt,o,b,t){const {Q,QW,PW,RT,E,SETQ,qm,qe,carry,rea
     if(on<.5){const a=g&&g.da;if(a)A_=a;else if(!(P1&&hr&&on>.01)){R.rotv(NZ,Qc,0,0,1);A_=NZ.slice()}}}
    // the elbow hangs beside the ribs; the higher the hand, the farther out it goes
    const hi=cl((G[1]-s0[1]+.12)/.4),V_=[0,0,0];let tx_=G[0],ty_=G[1]-off[1],tz_=G[2];const lt=1/(hypot(G[0]-s0[0],G[1]-s0[1],G[2]-s0[2])||1);tx_=G[0]-(G[0]-s0[0])*lt*.068;ty_=G[1]-(G[1]-s0[1])*lt*.068;tz_=G[2]-(G[2]-s0[2])*lt*.068;
-   for(let n_=0;n_<4;n_++){reach(k,U,Fo,Ha,k.a1,k.a2,lerp(fx,tx_,w),lerp(fy,ty_,w),lerp(fz,tz_,w),q*lerp(.62,.98,hi),lerp(-.8,-.42,hi),lerp(-.34,.05,hi));
+   // a hand that holds a thing behind the shoulders (a haft across the neck): the elbow hangs under the hand and never goes behind the back; g.el says it outright
+   const EL=g&&g.el,bk_=EL?1:sm(cl((s0[2]+.02-G[2])/.09))*sm(cl((G[1]-s0[1]+.10)/.08))*(1-sm(cl((G[1]-s0[1]-.10)/.12)));const po=S.po||(S.po=[[0,-.8,-.3],[0,-.8,-.3]]),pT=[q*lerp(lerp(.62,.98,hi),EL?EL[0]:.42,bk_),lerp(lerp(-.8,-.42,hi),EL?EL[1]:-.90,bk_),lerp(lerp(-.34,.05,hi),EL?EL[2]:.12,bk_)],Po=po[i];{const e=ek(dt,soft?60:12);for(let j=0;j<3;j++)Po[j]+=(pT[j]-Po[j])*e}
+   for(let n_=0;n_<4;n_++){reach(k,U,Fo,Ha,k.a1,k.a2,lerp(fx,tx_,w),lerp(fy,ty_,w),lerp(fz,tz_,w),Po[0],Po[1],Po[2]);
     let ax=PW[Ha][0]-PW[Fo][0],ay=PW[Ha][1]-PW[Fo][1],az=PW[Ha][2]-PW[Fo][2];const al=1/(hypot(ax,ay,az)||1),dd=(ax*A_[0]+ay*A_[1]+az*A_[2])*al,e=dd*al**-1*lerp(1,.93,sm((abs(dd)-.75)/.2));ax-=A_[0]*e;ay-=A_[1]*e;az-=A_[2]*e;const m=1/(hypot(ax,ay,az)||1);fr(Qa,ax*m,ay*m,az*m,A_[0],A_[1],A_[2]);
     R.rotv(V_,Qa,off[0],off[1],off[2]);if(n_<3){tx_=G[0]-V_[0];ty_=G[1]-V_[1];tz_=G[2]-V_[2]}}
    // the inner side of the elbow looks away from where the elbow points: so the shoulder is not wrung and what she wears on it stays outside
-   {const ex=-q*lerp(.62,.98,hi),ey=lerp(.8,.42,hi),ez=lerp(.34,-.05,hi),u=PW[U],e=PW[Fo],h_=PW[Ha],l1=1/k.a1,l2=1/k.a2;fr(QW[U],(e[0]-u[0])*l1,(e[1]-u[1])*l1,(e[2]-u[2])*l1,ex,ey,ez);fr(QW[Fo],(h_[0]-e[0])*l2,(h_[1]-e[1])*l2,(h_[2]-e[2])*l2,ex,ey,ez)}
+   {const ex=-Po[0],ey=-Po[1],ez=-Po[2],u=PW[U],e=PW[Fo],h_=PW[Ha],l1=1/k.a1,l2=1/k.a2;fr(QW[U],(e[0]-u[0])*l1,(e[1]-u[1])*l1,(e[2]-u[2])*l1,ex,ey,ez);fr(QW[Fo],(h_[0]-e[0])*l2,(h_[1]-e[1])*l2,(h_[2]-e[2])*l2,ex,ey,ez)}
    const g_=sm((w-.15)/.55),dt_=Qa[0]*Qc[0]+Qa[1]*Qc[1]+Qa[2]*Qc[2]+Qa[3]*Qc[3]<0?-1:1;let L=0;for(let j=0;j<4;j++){Qb[j]=Qc[j]*(1-g_)*dt_+Qa[j]*g_;L+=Qb[j]*Qb[j]}L=1/sqrt(L);for(let j=0;j<4;j++)QW[Ha][j]=Qb[j]*L;after(k,Ha);
    if(i){R.rotv(V_,QW[Ha],off[0],off[1],off[2]);const C=[PW[Ha][0]+V_[0],PW[Ha][1]+V_[1],PW[Ha][2]+V_[2]];R.rotv(V_,QW[Ha],0,0,1);hr=[C,V_.slice()];const to=g&&g.ext&&w>.5&&(soft||am2)?slip(R,C,hr[1],g.ext):0;S.sl=to>(S.sl||0)?to:(S.sl||0)+(to-(S.sl||0))*ek(dt,9)}}
  }

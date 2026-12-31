@@ -5,9 +5,11 @@ import * as THREE from 'three';import {archway} from './archway.js';import {B,T,
 const PI=Math.PI,{sin,cos,abs,min,max,sqrt,hypot}=Math;
 // w: half of the passage, s and h: where its arch begins and how much it rises; y0: how high the threshold of the room lies over its floor; W, D: the size of the room
 export const AT={
-  vault:{x:.55,y:-4.2,z:-28.05,r:-H,len:6.21,cut:.3,w:.85,s:1.45,h:.66,y0:2.1,W:22,D:30,n:12},
-  king:{x:-8.4,y:-3.1,z:-37,r:0,len:5.5,cut:.78,w:1.08,s:2.3,h:1.0,y0:0,W:26,D:23,n:17},
-  liv:{x:-17.1,y:.36,z:-28.9,r:H,len:3.4,cut:.78,w:.95,s:1.95,h:.82,y0:0,W:16,D:14,n:2}};
+  vault:{x:.55,y:-4.2,z:-29.3,r:-H,len:6.21,cut:.3,col:.12,w:1.15,s:2.0,h:.92,y0:2.1,W:22,D:30,n:12},
+  king:{x:-8.4,y:-3.1,z:-37,r:0,len:5.5,cut:.78,w:1.40,s:2.6,h:1.25,y0:0,W:26,D:23,n:17},
+  liv:{x:-17.1,y:.36,z:-28.9,r:H,len:3.4,cut:.78,w:1.25,s:2.3,h:1.10,y0:0,W:16,D:14,n:2}};
+// the marble doorway in the room: a little narrower and lower than the vault behind it, so no stone of the passage hangs down into it
+export const doorOf=n=>{const q=AT[n];return{a:q.w-.05,h:q.s,e:q.h-.06}};
 for(const n in AT){const q=AT[n];q.c=cos(q.r);q.q=sin(q.r);
   // the steps: from the hall (a) to the room (b), a flat stone at both ends
   q.b=.35;q.a=n==='vault'?q.len-.02:n==='king'?q.len-.45:1.75;q.n0=-q.y}
@@ -30,7 +32,7 @@ export function buildWay(n,k,st,flame,candle){const q=AT[n],{w,s,h,len}=q,M4=new
   {const E_=len-q.cut,Z=[-.06,q.b,...(q.a<E_-.02?[q.a]:[]),E_],P=[],NN=[],U=[],V3=(p,z)=>[p[0],wayY(q,z)+p[1],z],add=(a,b,c)=>{const x1=b[0]-a[0],y1=b[1]-a[1],z1=b[2]-a[2],x2=c[0]-a[0],y2=c[1]-a[1],z2=c[2]-a[2],m=[y1*z2-z1*y2,z1*x2-x1*z2,x1*y2-y1*x2],l=hypot(...m)||1;for(const e of[a,b,c]){P.push(...e);NN.push(m[0]/l,m[1]/l,m[2]/l);U.push(0,0)}};
    for(let j=0;j<Z.length-1;j++)for(let i=0;i<prof.length-1;i++){const a=V3(prof[i],Z[j]),b=V3(prof[i+1],Z[j]),c=V3(prof[i],Z[j+1]),d=V3(prof[i+1],Z[j+1]);add(a,b,c);add(b,d,c)}
    // a collar of stone between the arch of the hall and the vault, so nothing shines in over it
-   {const y=wayY(q,E_),out=p=>{const u=p[0],v=p[1];if(v<=s)return[u+Math.sign(u)*.42,v];const l=hypot(u/(w*w),(v-s)/(h*h))||1;return[u+u/(w*w)/l*.42,v+(v-s)/(h*h)/l*.42]};for(let i=0;i<prof.length-1;i++){const a=prof[i],b=prof[i+1],c=out(a),d=out(b),f=e=>[e[0],e[1]+y,E_];add(f(a),f(b),f(c));add(f(b),f(d),f(c))}}
+   {const y=wayY(q,E_),col=q.col||.42,out=p=>{const u=p[0],v=p[1];if(v<=s)return[u+Math.sign(u)*col,v];const l=hypot(u/(w*w),(v-s)/(h*h))||1;return[u+u/(w*w)/l*col,v+(v-s)/(h*h)/l*col]};for(let i=0;i<prof.length-1;i++){const a=prof[i],b=prof[i+1],c=out(a),d=out(b),f=e=>[e[0],e[1]+y,E_];add(f(a),f(b),f(c));add(f(b),f(d),f(c))}}
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(NN,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));
    // rounded: the vault is smooth, the walls are flat
    {const p=g.attributes.position,m=g.attributes.normal;for(let i=0;i<p.count;i++){const u=p.getX(i),y=p.getY(i)-wayY(q,p.getZ(i))-s;if(y>.001&&(p.getZ(i)<E_-1e-4||abs(m.getZ(i))<.5)){const a=u/(w*w),b=y/(h*h),l=hypot(a,b);m.setXYZ(i,-a/l,-b/l,0)}}}

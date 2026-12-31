@@ -8,7 +8,7 @@ import {stag,arms,taper} from './stag.js';
 import {inlay,kingRug} from './inlay.js';
 import {hound,houndPlain} from './houndking.js';
 import {sconce,motes,cat,harp,telescope,spout,goldTree,lights} from './roomlife.js';
-import {AT,local,world,wayY,inWay,wayFree,waySees,through} from './ways.js';
+import {AT,doorOf,local,world,wayY,inWay,wayFree,waySees,through} from './ways.js';
 import {Kit,B,C,SP,K,T,O,D,H,M,mesh,basic,V,sheet,planar,weaveN,dotTex,tx,scene,cam,prepare} from './world.js';
 const PI=Math.PI,{sin,cos,abs,min,max,hypot,sqrt,pow}=Math;
 const WINE=0x640e1e,WINE2=0x460a16,IVORY=0xf0e6d2,MAH=0x5a2616,MAH2=0x3c180e,EBON=0x241812,BLACKM=0x4a4150,BLUE=0x274a6e,BLUE2=0x1a3450,STEEL=0x9aa4b4;
@@ -57,7 +57,7 @@ const stuff=()=>Sx=Sx||{linen:linenM(),coin:M(0xffffff,{map:coinT(),roughness:.3
 function room(R,name,Wd,Dp){const g=new THREE.Group(),A=AT[name];g.position.set(A.x,A.y,A.z);g.rotation.y=A.r;R.g.add(g);const Q=finery(g,0),S=stuff();const extra={linen:new Kit(),fur:new Kit(),iron:new Kit(),jewel:new Kit(),ember:new Kit()};
   const r={Q,g,k:{...Q.k,...extra},F:[],box:[],round:[],name,Wd,Dp,A,tick:null,floor:null};
   r.taper=Q.taper;r.flame=(x,y,z,s)=>r.F.push([x,y,z,s,g]);r.pool=(x,z,s,c,o,y=.05)=>R.pool(x,z,s,c,o,g,y);
-  r.shell=(style,hi,medals)=>{inlay(Q,style,{x0:-Wd/2,x1:Wd/2,z0:-Dp,z1:0,medals});const w=R.kits(),W=0x6a6470,y0=A.y0,x1=Wd/2+.5,y1=y0+3.4;w.wallM.a(B(.5,hi,Dp+1),W,[-Wd/2-.25,hi/2,-Dp/2]).a(B(.5,hi,Dp+1),W,[Wd/2+.25,hi/2,-Dp/2]).a(B(Wd+1,hi,.5),W,[0,hi/2,-Dp-.25]);/* the south wall has a hole where the passage comes in */for(const e of[-1,1])w.wallM.a(B(x1-1.2,hi,.5),W,[e*(x1+1.2)/2,hi/2,.27]);w.wallM.a(B(2.4,hi-y1,.5),W,[0,(hi+y1)/2,.27]);if(y0)w.wallM.a(B(2.4,y0,.5),W,[0,y0/2,.27]);R.flush(w,g)};
+  r.shell=(style,hi,medals)=>{inlay(Q,style,{x0:-Wd/2,x1:Wd/2,z0:-Dp,z1:0,medals});const w=R.kits(),W=0x6a6470,y0=A.y0,x1=Wd/2+.5,y1=y0+A.s+A.h+.20,hw=A.w+.14;w.wallM.a(B(.5,hi,Dp+1),W,[-Wd/2-.25,hi/2,-Dp/2]).a(B(.5,hi,Dp+1),W,[Wd/2+.25,hi/2,-Dp/2]).a(B(Wd+1,hi,.5),W,[0,hi/2,-Dp-.25]);/* the south wall has a hole where the passage comes in */for(const e of[-1,1])w.wallM.a(B(x1-hw,hi,.5),W,[e*(x1+hw)/2,hi/2,.27]);w.wallM.a(B(hw*2,hi-y1,.5),W,[0,(hi+y1)/2,.27]);if(y0)w.wallM.a(B(hw*2,y0,.5),W,[0,y0/2,.27]);R.flush(w,g)};
   r.flushAll=()=>{Q.flush();const sc={linen:.9,fur:.9,iron:1,jewel:1,ember:1};for(const n in extra)if(extra[n].l.length){const o=mesh(planar(extra[n].geo(),sc[n]),n==='ember'?R.ember:S[n],0,0,0,g);if(n==='ember')o.castShadow=false}};
   return r}
 // a square of floor nobody can stand on
@@ -108,9 +108,9 @@ const roundTable=(rr,h,top=0x2a2028)=>{const o=kitsOf();o.marble.a(C(rr,rr-.02,.
 
 // ===================================================================== the treasury
 function vault(R){sd=11;const r=room(R,'vault',22,30),{Q,g,k}=r,G=k.gold,hi=7.4;r.shell('vault',10,[[0,-14.4,2.9],[0,-8.9,1.15],[0,-19.9,1.15]]);
-  const wl=o=>wall(Q,G,'gild',{hi,top:.75,low:1.5,mar:BLACKM,...o});wl({at:-10.98,ry:H,a:-30,b:0,pil:[-28.6,-23.4,-18.2,-13,-7.8,-2.6]});wl({at:10.98,ry:-H,a:-30,b:0,pil:[-28.6,-23.4,-18.2,-13,-7.8,-2.6]});wl({at:-29.98,ry:0,a:-11,b:11,pil:[-9.6,-5.6,5.6,9.6],no:[0]});wl({at:.0,ry:PI,a:-11,b:11,pil:[-9.6,-6,-2.4,2.4,6,9.6],no:[0],door:[2.1,5.4]});
+  const wl=o=>wall(Q,G,'gild',{hi,top:.75,low:1.5,mar:BLACKM,...o});wl({at:-10.98,ry:H,a:-30,b:0,pil:[-28.6,-23.4,-18.2,-13,-7.8,-2.6]});wl({at:10.98,ry:-H,a:-30,b:0,pil:[-28.6,-23.4,-18.2,-13,-7.8,-2.6]});wl({at:-29.98,ry:0,a:-11,b:11,pil:[-9.6,-5.6,5.6,9.6],no:[0]});wl({at:.0,ry:PI,a:-11,b:11,pil:[-9.6,-6,-2.4,2.4,6,9.6],no:[0],door:[2.1,2.1+AT.vault.s+AT.vault.h+.12,AT.vault.w+.12]});
   coffers(Q,G,{x0:-11.2,x1:11.2,z0:-30.2,z1:.2,y:8.3,xs:[-11,-8.2,-5.4,-2.7,0,2.7,5.4,8.2,11],zs:[-30,-27,-24,-21,-18,-15,-12,-9,-6,-3,0],hole:[-2.7,2.7,-21,-15],back:0x2a0c14,mar:BLACKM});Q.ceiling(0,-18,2.55,8.42,G);
-  {const p={k:Q.k,Y:2.1};portal(p,0,-.05,PI)}
+  {const p={k:Q.k,Y:2.1};portal(p,0,-.05,PI,doorOf('vault'))}
   // the landing and the stair down between two golden rails
   k.marble.a(B(6.4,2.1,3.2),0x5a5060,[0,1.05,-1.6]).a(B(6.5,.10,3.3),MARB,[0,2.05,-1.62]);for(let i=0;i<12;i++){const y=2.1-(i+1)*.175,z=-3.2-(i+.5)*.317;k.marble.a(B(3.9,y+.001,.34),i%2?0x6a6070:0x7a7080,[0,y/2,z]).a(B(4.0,.05,.36),MARB,[0,y-.02,z]);G.a(B(3.9,.02,.02),GOLD,[0,y-.05,z-.185]);k.polish.a(B(3.72,.014,.29),i%2?0x7a4526:0x8a5230,[0,y+.010,z]);G.a(O(.07),GOLD,[0,y+.018,z],[0,0,0],[3,.12,1]);for(const s of[-1,1])G.a(O(.05),GOLD,[s*1.1,y+.018,z],[0,0,0],[3,.12,1])}inlay(Q,'vault',{x0:-3.0,x1:3.0,z0:-3.12,z1:0,y:2.102,w:.40,gap:.05,medals:[[0,-1.62,.95]]});
   const seg=(K_,a,b,w,h,c)=>R.seg(K_,a,b,w,h,c),rail=(a,b)=>{const L=hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=Math.round(L/.34);for(let i=0;i<=n;i++){const t=i/n;G.a(lathe([[.05,0],[.05,.04],[.025,.12],[.055,.28],[.022,.46],[.022,.60],[.05,.66],[0,.66]],8),GOLD,[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t])}seg(k.marble,[a[0],a[1]+.72,a[2]],[b[0],b[1]+.72,b[2]],.17,.12,MARB)};
@@ -166,7 +166,7 @@ function vault(R){sd=11;const r=room(R,'vault',22,30),{Q,g,k}=r,G=k.gold,hi=7.4;
 function king(R){sd=23;const W=26,Dp=23,r=room(R,'king',W,Dp),{Q,g,k}=r,G=k.gold,hi=6.7;r.shell('king',9,[[0,-2.75,1.35],[9.8,-20.6,1.35]]);
   const wl=o=>wall(Q,G,'wine',{hi,top:.7,low:1.25,mar:BLACKM,...o});
   wl({at:-12.98,ry:H,a:-Dp,b:0,pil:[-22.5,-15.2,-12.3,-5.8,-.6],no:[-9]});wl({at:12.98,ry:-H,a:-Dp,b:0,pil:[-22.4,-17.2,-12.8,-8.4,-4.0,-.6],no:[-15,-10.6,-6.2]});
-  wl({at:-Dp+.02,ry:0,a:-13,b:13,pil:[-12.5,-6.3,-3.5,3.5,6.3,12.5],no:[0]});wl({at:-.01,ry:PI,a:-13,b:13,pil:[-12.5,-9.0,-5.6,-1.75,1.75,5.6,9.0,12.5],no:[0,-7.3,7.3],door:[0,3.3]});portal(Q,0,-.06,PI);
+  wl({at:-Dp+.02,ry:0,a:-13,b:13,pil:[-12.5,-6.3,-3.5,3.5,6.3,12.5],no:[0]});wl({at:-.01,ry:PI,a:-13,b:13,pil:[-12.5,-9.0,-5.6,-2.15,2.15,5.6,9.0,12.5],no:[0,-7.3,7.3],door:[0,AT.king.s+AT.king.h+.12,AT.king.w+.12]});portal(Q,0,-.06,PI,doorOf('king'));
   coffers(Q,G,{x0:-13.2,x1:13.2,z0:-Dp-.2,z1:.2,y:7.52,xs:[-13,-10.4,-7.8,-5.2,-2.6,0,2.6,5.2,7.8,10.4,13],zs:[-23,-20.3,-17.6,-14.9,-12.2,-9.5,-6.8,-4.1,-2,0],hole:[-5.2,5.2,-14.9,-4.1],back:0x240a12,mar:BLACKM});Q.ceiling(0,-9.5,4.6,7.64,G);
   kingRug(Q,-5.4,5.4,-13.2,-5.2);for(const s of[-1,1])for(let i=0;i<100;i++)k.gold.a(B(.17,.014,.022),i%2?0xd8a848:0xb8842c,[s*5.47,.018,-13.16+i*.0798]);chandelier(Q,G,0,5.1,-9.3,1.9,7.55);
   // ---- the bed on its dais, dragons of black iron on both sides
@@ -216,7 +216,7 @@ function king(R){sd=23;const W=26,Dp=23,r=room(R,'king',W,Dp),{Q,g,k}=r,G=k.gold
 
 // ===================================================================== the chambers of Liv
 function liv(R){sd=37;const W=16,Dp=14,r=room(R,'liv',W,Dp),{Q,g,k}=r,G=k.gold,hi=4.7,x1=W/2-.02;r.shell('liv',7,[[0,-7.1,2.35],[0,-2.4,.95]]);
-  const wl=o=>wall(Q,G,'azure',{hi,top:.5,low:1.05,...o});wl({at:-x1,ry:H,a:-Dp,b:0,pil:[-13.6,-8.9,-5.0,-.5],no:[-7,-3]});wl({at:x1,ry:-H,a:-Dp,b:0,pil:[-13.6,-9.8,-5.4,-.5],no:[-7.6]});wl({at:-Dp+.02,ry:0,a:-8,b:8,pil:[-7.6,-1.6,1.9,7.5],no:[4.7]});wl({at:-.01,ry:PI,a:-8,b:8,pil:[-7.6,-4.6,-1.65,1.65,4.6,7.6],no:[0],door:[0,3.3]});portal(Q,0,-.06,PI);
+  const wl=o=>wall(Q,G,'azure',{hi,top:.5,low:1.05,...o});wl({at:-x1,ry:H,a:-Dp,b:0,pil:[-13.6,-8.9,-5.0,-.5],no:[-7,-3]});wl({at:x1,ry:-H,a:-Dp,b:0,pil:[-13.6,-9.8,-5.4,-.5],no:[-7.6]});wl({at:-Dp+.02,ry:0,a:-8,b:8,pil:[-7.6,-1.6,1.9,7.5],no:[4.7]});wl({at:-.01,ry:PI,a:-8,b:8,pil:[-7.6,-4.6,-1.95,1.95,4.6,7.6],no:[0],door:[0,AT.liv.s+AT.liv.h+.12,AT.liv.w+.12]});portal(Q,0,-.06,PI,doorOf('liv'));
   coffers(Q,G,{x0:-8.2,x1:8.2,z0:-Dp-.2,z1:.2,y:5.32,xs:[-8,-5.4,-2.7,0,2.7,5.4,8],zs:[-14,-11.6,-9.4,-7,-4.6,-2.4,0],hole:[-2.7,2.7,-9.4,-4.6],back:0x16304a});Q.ceiling(0,-7,2.2,5.42,G);chandelier(Q,G,0,3.75,-7,1.1,5.35);
   // her bed: white and blue, a light tent, plush friends of childhood on it
   set(r,bed({l:2.45,hw:1.05,h:2.75,main:BLUE,dark:BLUE2,silk:'azure',post:0x8a6a4a,s2:0xc08a98,pelt:0xe4e0d8,bench:0}),[-5.0,0,-13.72],-H);block(r,-6.25,-3.75,-Dp,-11.0);
