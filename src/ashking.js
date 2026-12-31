@@ -56,7 +56,7 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
     if(!this.w&&u>W.hit-.12){this.w=1;X.sfx('sword',.7,n==='verdict'?.42:.55,.06);X.rush&&X.rush(.4,.4,600)}
     if(!this.d&&u>=W.hit){this.d=1;const hy=h.y-Y;
      if(n==='mow'||n==='back'){if(d<6.5&&da<1.5&&hy<2.8)hitKing(n==='mow'?24:20,p.x,p.z,7,.35)}
-     else if(n==='verdict'){const x=p.x+sin(a)*4.4,q=p.z+cos(a)*4.4;X.Z.wave(V(x,Y,q),4.6,0xff8a3a,.45);dust(x,q,14);FX.sparks(V(x,Y+.4,q),34,[3,1.2,.3],8,.13,.9);X.thud(1,30);S.shake=max(S.shake,.7);if(hypot(h.x-x,h.z-q)<3.5&&hy<2.6)hitKing(32,p.x,p.z,9,.4);if(ph>2)for(const o of[-.5,0,.5])crack(x,q,a+o,9)}
+     else if(n==='verdict'){const x=p.x+sin(a)*4.4,q=p.z+cos(a)*4.4;X.Z.wave(V(x,Y,q),4.6,0xff8a3a,.45);X.Z.crack(V(x,Y,q),3.4,{hot:.8,y:Y});dust(x,q,14);FX.sparks(V(x,Y+.4,q),34,[3,1.2,.3],8,.13,.9);X.thud(1,30);S.shake=max(S.shake,.7);if(hypot(h.x-x,h.z-q)<3.5&&hy<2.6)hitKing(32,p.x,p.z,9,.4);if(ph>2)for(const o of[-.5,0,.5])crack(x,q,a+o,9)}
      else if(n==='wheel'){dust(p.x,p.z,16);FX.sparks(V(p.x,Y+.5,p.z),40,[3,1.2,.3],10,.12,.7);X.thud(.9,34);if(d<7.3&&hy<1.3)hitKing(26,p.x,p.z,8,.4)}
      else if(n==='boot'){if(d<4.9&&da<.9){hitKing(9,p.x,p.z,6,.62);X.sfx('hit',.6,.5,.05)}}
      else if(n==='bury')X.thud(1,28)}
@@ -67,7 +67,7 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
  function choose(d){if(d<3.6&&Math.random()<.5&&lastB!=='boot')return['boot'];const L=[];if(d<6.4){L.push(['mow'],['verdict']);if(ph>0)L.push(['mow','back']);if(ph>2)L.push(['back','mow'],['mow','back','verdict']);if(ph>4)L.push(['wheel'],['wheel'],['mow','wheel'])}if(d>5.4)L.push(['lunge'],['lunge']);if(ph>3&&d>5.4)L.push(['lunge','back']);const l=L.filter(q=>q[0]!==lastB||Math.random()<.35);return[...(l[Math.random()*l.length|0]||L[0]||['mow'])]}
  // ---- the seven gifts
  const rockG=boulder(1.3,3),rockM=rockMat().clone();rockM.color.setHex(0x6a5c52);
- function troll(){blow('bury');act.push({t:0,step(dt){this.t+=dt;if(this.t>.63&&!this.d){this.d=1;const p=P();X.Z.wave(V(p.x,Y,p.z),12,0xff8a3a,.6);S.shake=1;X.thud(1,30);dust(p.x,p.z,18);const h=hero.position;if(hypot(h.x-p.x,h.z-p.z)<7&&h.y-Y<1.5)hitKing(22,p.x,p.z,9,.3);
+ function troll(){blow('bury');act.push({t:0,step(dt){this.t+=dt;if(this.t>.63&&!this.d){this.d=1;const p=P();X.Z.wave(V(p.x,Y,p.z),12,0xff8a3a,.6);X.Z.crack(V(p.x,Y,p.z),5.6,{hot:.9,y:Y});S.shake=1;X.thud(1,30);dust(p.x,p.z,18);const h=hero.position;if(hypot(h.x-p.x,h.z-p.z)<7&&h.y-Y<1.5)hitKing(22,p.x,p.z,9,.3);
    for(let i=0;i<6;i++){const tx=h.x+rnd(-7,7),tz=h.z+rnd(-7,7);if(hypot(tx-C[0],tz-C[1])>R-2)continue;const m=mark();m.position.set(tx,Y,tz);m.scale.setScalar(3);m.T=1.4+i*.18;m.t=m.T;m.visible=true;const o=new THREE.Mesh(rockG,rockM);o.castShadow=true;o.position.set(tx,Y+40,tz);scene.add(o);
     act.push({t:0,T:m.T,o,m,tx,tz,step(dt){this.t+=dt;this.m.t=this.T-this.t;const k=min(1,this.t/this.T);this.o.position.y=Y+40*(1-k*k)+1;this.o.rotation.x+=dt*3;if(k>=1){this.gone();const hh=hero.position;X.Z.wave(V(this.tx,Y,this.tz),3.5,0xffa050,.4);dust(this.tx,this.tz,8,0x6a5a4a);X.thud(.7,40);if(hypot(hh.x-this.tx,hh.z-this.tz)<3.2&&hh.y-Y<2.4)hitKing(20,this.tx,this.tz,6,.25);return false}return true},gone(){scene.remove(this.o);this.m.visible=false}})}}return this.t<1}})}
  function queen(){// three of him glide round the king; only one of them is real, the others burst into bog water
