@@ -8,7 +8,8 @@ def bounds(f):
     for q in f._p:
         if q['op'] or q['type']==8:continue
         M=q['M'].reshape(3,4);R=M[:,:3];t=M[:,3];p=q['p'];ty=q['type'];c=np.zeros(3)
-        if ty in(0,10):c[1]=p[0]/2;e=A(max(p[1],p[2])*p[3],p[0]/2+max(p[1],p[2]),max(p[1],p[2])*p[4])
+        if ty==11:e=A(*p[:3])
+        elif ty in(0,10):c[1]=p[0]/2;e=A(max(p[1],p[2])*p[3],p[0]/2+max(p[1],p[2]),max(p[1],p[2])*p[4])
         elif ty in(1,7):e=A(*p[:3])+.012
         elif ty==2:e=A(p[0]*(1+abs(p[4]*p[1])),p[1],p[2]+abs(p[5])*p[0]**2)
         elif ty==3:e=A((p[0]+p[1])*p[2],p[1]*p[3]*1.1,p[0]+p[1])
@@ -28,12 +29,12 @@ def make(n,S=1024):
     if n[:2]=='m_':
         # the hired women: the head is grown again on a grid more than twice as fine, so the face keeps its eyes, lids, lips and brows;
         # the two meshes meet in a thin overlap at the neck
-        yc=float(f.J['neck'][1])+.02;h2=.0023;lo2=np.array([lo[0],yc-.02,lo[2]],np.float32);d2=np.ceil((hi-lo2)/h2).astype(int);g2=np.zeros(d2,np.float32);lib.grid(F(g2),*[int(x) for x in d2],fl(lo2[0]),fl(lo2[1]),fl(lo2[2]),fl(h2))
+        yc=float(f.J['neck'][1])+.02;h2=.0017;lo2=np.array([lo[0],yc-.02,lo[2]],np.float32);d2=np.ceil((hi-lo2)/h2).astype(int);g2=np.zeros(d2,np.float32);lib.grid(F(g2),*[int(x) for x in d2],fl(lo2[0]),fl(lo2[1]),fl(lo2[2]),fl(h2))
         v2,t2_,_,_=measure.marching_cubes(g2,0);v2=(v2*h2+lo2).astype(np.float32);t2_=t2_[:,::-1].astype(np.int32)
         if (np.cross(v2[t2_[:,1]]-v2[t2_[:,0]],v2[t2_[:,2]]-v2[t2_[:,0]])*(v2[t2_].mean(1)-v2.mean(0))).sum()<0:t2_=t2_[:,::-1].copy()
         cb=v[t].mean(1)[:,1]<yc+.002;t=t[cb];u,i=np.unique(t,return_inverse=True);v=v[u];t=i.reshape(-1,3).astype(np.int32)
-        ch=v2[t2_].mean(1)[:,1]>yc-.004;t2_=t2_[ch];u,i=np.unique(t2_,return_inverse=True);v2=v2[u];t2_=i.reshape(-1,3).astype(np.int32);v2,t2_=crumbs(v2,t2_,40)
-        v,t=fs.simplify(v,t,target_count=17000,agg=5);v2,t2_=fs.simplify(v2,t2_,target_count=8500,agg=5)
+        ch=v2[t2_].mean(1)[:,1]>yc-.004;t2_=t2_[ch];u,i=np.unique(t2_,return_inverse=True);v2=v2[u];t2_=i.reshape(-1,3).astype(np.int32);v2,t2_=crumbs(v2,t2_,80)
+        v,t=fs.simplify(v,t,target_count=17000,agg=5);v2,t2_=fs.simplify(v2,t2_,target_count=10500,agg=5)
         t=np.concatenate([t,t2_+len(v)]);v=np.concatenate([v,v2]);full+=0
     else:v,t=fs.simplify(v,t,target_count=TRI.get(n,9400 if n.startswith('p_') else 15000 if n.startswith('m_') else 6200),agg=5)
     v=np.ascontiguousarray(v,np.float32);t=np.ascontiguousarray(t,np.int32)
@@ -49,12 +50,46 @@ def make(n,S=1024):
     v2=np.ascontiguousarray(v[m],np.float32);n2=np.ascontiguousarray(nr[m],np.float32);t2=np.ascontiguousarray(t2,np.int32);uv=np.ascontiguousarray(uv,np.float32)
     alb=np.zeros((S,S,3),np.uint8);nor=np.full((S,S,2),128,np.uint8);orm=np.zeros((S,S,3),np.uint8);mk=np.zeros((S,S),np.uint8);lib.bake(F(v2),F(n2),F(uv),F(t2),len(t2),S,F(alb),F(nor),F(orm),F(mk))
     if n[:2]=='m_':# the finer clay writes the shade of the folds beside the glow: it goes into the colour, nothing on them glows
-        ao=orm[...,2].astype(np.float32)/127.;alb=np.where((mk>0)[...,None],np.clip(alb*(.52+.48*np.clip(ao,0,1))[...,None],0,255),alb).astype(np.uint8);orm[...,2]=0
+        ao=orm[...,2].astype(np.float32)/127.;
+        if getattr(f,'block',None) is not None:# the shade under the helmet and the chin is the game's own: here only a little of it stays on the skin of the neck and the face
+            import heads;bw0=np.zeros((len(v2),64),np.float32);l0=np.zeros(len(v2),np.int32);m0=np.zeros(len(v2),np.int32);lib.verts(F(v2),len(v2),F(bw0),F(l0),F(m0));y0=float(f.J['neck'][1]);kv=np.clip((v2[:,1]-(y0-.06))/.05,0,1)*(l0==f.L['body']);tt=t2[(kv[t2]>0).any(1)];_,id_,B_=heads.raster(np.column_stack([uv*S-.5,np.zeros(len(uv))]),tt,S,S);M_=id_>=0;kk=np.zeros((S,S),np.float32);kk[M_]=(kv[tt[id_[M_]]]*B_[M_]).sum(1);from scipy.ndimage import maximum_filter as mf;kk=np.where(M_,kk,mf(kk,7));ao=ao+(np.maximum(ao,.62+.38*ao)-ao)*kk
+        alb=np.where((mk>0)[...,None],np.clip(alb*(.52+.48*np.clip(ao,0,1))[...,None],0,255),alb).astype(np.uint8);orm[...,2]=0
     # colour runs out past the edges of the pieces, so that seams do not show from afar
     from scipy.ndimage import distance_transform_edt as edt
     ix=edt(mk==0,return_distances=False,return_indices=True);ds=edt(mk==0);cov=(mk>0).mean()
     mean=alb[mk==2].mean(0).astype(np.uint8);alb=alb[ix[0],ix[1]];nor=nor[ix[0],ix[1]];orm=orm[ix[0],ix[1]];fa=ds>6;alb[fa]=mean;nor[fa]=128;orm[fa]=(200,0,0)
+    side=np.zeros(len(v2),np.int8)
+    if getattr(f,'mouth',None) is not None:# the lips are cut apart along the line between them, with a dark strip behind: then the mouth can open
+        g_=1/f.face['q'][0];XC=.0178;Q=np.stack([v2[:,0]/g_,(v2[:,1]-f.face['q'][1])/g_,(v2[:,2]-f.face['q'][3])/g_+.004],1);ho=Q[:,1]-(f.mouth[0]+f.mouth[1]*np.minimum(Q[:,0]**2,.0006));ho[np.abs(ho)<1e-6]=1e-6
+        hd_=np.zeros(len(v2),bool);hd_[ho>0]=True;nv=[];E={};cut_=[];tn=[];n0=len(v2);L=[v2,n2,uv];new=[[],[],[]];sd=[]
+        def pt(a,b):
+            k=(a,b) if a<b else (b,a)
+            if k not in E:
+                a,b=k;t_=ho[a]/(ho[a]-ho[b]);p=Q[a]+(Q[b]-Q[a])*t_
+                if abs(p[0])<XC and p[2]>.055:
+                    E[k]=n0+len(sd)
+                    for s_ in(1,-1):[new[i].append(L[i][a]+(L[i][b]-L[i][a])*t_) for i in range(3)];sd.append(s_)
+                else:E[k]=None
+            return E[k]
+        cr=np.where(hd_[t2].any(1)&~hd_[t2].all(1))[0];cs=set(cr.tolist());keep_=[i for i in range(len(t2)) if i not in cs];tn=[t2[keep_]];ends=set();seg=[]
+        for i in cr:
+            t_=list(map(int,t2[i]));u_=[hd_[x] for x in t_];j=[k for k in range(3) if u_[k]!=u_[(k+1)%3] and u_[k]!=u_[(k+2)%3]][0];a,b,c=t_[j],t_[(j+1)%3],t_[(j+2)%3];p,q=pt(a,b),pt(a,c);o_=0 if hd_[a] else 1
+            if p is None and q is None:tn.append([[a,b,c]])
+            elif q is None:ends.add(p);tn.append([[a,p,c],[p,b,c]])
+            elif p is None:ends.add(q);tn.append([[a,b,q],[q,b,c]])
+            else:tn.append([[a,p+o_,q+o_],[p+1-o_,b,c],[p+1-o_,c,q+1-o_]]);seg.append((p,q))
+        sd=np.array(sd,np.int8);[sd.__setitem__(slice(e-n0,e-n0+2),0) for e in ends];tn=np.concatenate([np.array(x,np.int32) for x in tn]);r_=np.arange(n0+len(sd));[r_.__setitem__(e+1,e) for e in ends];tn=r_[tn]
+        vn_,nn_,un_=[np.concatenate([L[i],np.array(new[i],np.float32)]).astype(np.float32) for i in range(3)];side=np.concatenate([side,sd])
+        yy_,xx_=np.unravel_index(ds[8:-8,8:-8].argmax(),ds[8:-8,8:-8].shape);yy_+=8;xx_+=8;sl=(slice(yy_-7,yy_+8),slice(xx_-7,xx_+8));alb[sl]=(9,4,4);nor[sl]=128;orm[sl]=(225,0,0)
+        base=len(vn_);iv_=np.arange(n0,n0+len(sd));vi_=vn_[iv_].copy();vi_[:,2]-=np.where(np.arange(len(iv_))%2==0,.0012,.0020);vi_[:,1]+=.0015*sd;vn_=np.concatenate([vn_,vi_]);nn_=np.concatenate([nn_,nn_[iv_]]);un_=np.concatenate([un_,np.full((len(iv_),2),((xx_+.5)/S,(yy_+.5)/S),np.float32)]);side=np.concatenate([side,sd])
+        st=[]
+        for p,q in seg:
+            if vn_[p][0]>vn_[q][0]:p,q=q,p
+            p,q=[x-n0+base for x in(p,q)];st+=[[p,p+1,q+1],[p,q+1,q]]
+        t2=np.ascontiguousarray(np.concatenate([tn,np.array(st,np.int32)]),np.int32);v2,n2,uv=[np.ascontiguousarray(x,np.float32) for x in(vn_,nn_,un_)];print('mouth',len(seg),'ends',len(ends))
     bw=np.zeros((len(v2),64),np.float32);ly=np.zeros(len(v2),np.int32);ma=np.zeros(len(v2),np.int32);lib.verts(F(v2),len(v2),F(bw),F(ly),F(ma));bw=bw[:,:22]
+    if getattr(f,'block',None) is not None:# the chin goes with the jaw: under the line of the lips, and only before the ears
+        gq=1/f.face['q'][0];sm_=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1));qy=(v2[:,1]-f.face['q'][1])/gq;qz=(v2[:,2]-f.face['q'][3])/gq+.004;qx=v2[:,0]/gq;my=f.mouth[0]+f.mouth[1]*np.minimum(qx*qx,.0006);dy_=qy-my;cx_=.5*sm_(.0100,.0178,np.abs(qx));w_=np.where((side>0)|(side==0)&(dy_>0),cx_*sm_(.008,0,dy_),1-cx_*sm_(-.008,0,dy_));w_=w_*sm_(-.020,.030,qz)*sm_(-.150,-.112,qy)*(ly==f.L['body']);h_=bw[:,4].copy();bw[:,4]-=h_*w_;bw[:,5]+=h_*w_
     o=np.argsort(-bw,1)[:,:4];w=np.take_along_axis(bw,o,1);w[w<.03]=0;w/=w.sum(1,keepdims=True);wq=np.round(w*255).astype(int);wq[:,0]+=255-wq.sum(1)
     J=np.array([f.J.get(b,f.J['pelvis']) for b in BN]);D=np.array([f.D.get(b,A(0,-1,0)) for b in BN])
     n2[~np.isfinite(n2).all(1)]=0;z=np.abs(n2).sum(1)<1e-6;n2[z]=(0,1,0);n2/=np.linalg.norm(n2,axis=1,keepdims=True);l1=np.abs(n2).sum(1,keepdims=True);q=n2/l1;ox=np.where(q[:,2:]<0,(1-np.abs(q[:,1::-1]))*np.where(q[:,:2]>=0,1,-1),q[:,:2])
