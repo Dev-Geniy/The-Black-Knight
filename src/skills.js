@@ -90,8 +90,8 @@ export function wildTree(n,way,R=Math.random){const w={};for(const b in BRANCH)w
  for(let i=0;i<n;i++){const up=t.filter(q=>q.l<TOP),b=pick(Object.entries(w)),free=Object.keys(SKILLS).filter(id=>SKILLS[id].b===b&&!has(t,id)&&!idle(id));if(t.length>=3&&up.length&&(R()<.52||!free.length)){const q=pick(up.map(q=>[q,w[SKILLS[q.id].b]+.05]));q.l++}else if(free.length)t.push({id:free[R()*free.length|0],l:1});else i-=R()<.9?1:0;if(t.length>=Object.keys(SKILLS).length&&!t.some(q=>q.l<TOP))break}
  return t}
 // he: the hero of the career. The more he has won, the more the other one knows and the better he fights
-export function wildFoe(he,R=Math.random){const pickOf=l=>l[R()*l.length|0],kind=pickOf(['king','king','guard','guard','liv','olga']),way=pickOf(HEROES[kind].ways),f=HEROES[kind].f,p=points(he.tree),w=he.w||0,n=Math.max(3,Math.round(p*(.72+R()*.5)+R()*2.4)),gift={};for(const [k,,m] of GIFTS)gift[k]=+((R()*2-1)*m).toFixed(3);
- const s=w*.9+R()*5,lvl=s<4?'easy':s<13?'even':s<26?'hard':R()<.5?'hard':'mad';let color=R()*8|0;if(color===he.color)color=(color+1+(R()*6|0))%8;
+export function wildFoe(he,R=Math.random){const pickOf=l=>l[R()*l.length|0],kind=pickOf(['king','king','guard','guard','liv','olga']),way=pickOf(HEROES[kind].ways),f=HEROES[kind].f,p=points(he.tree),w=he.w||0,/* after two defeats in a row the next ones are easier, until he wins again */low=Math.min(3,Math.max(0,(he.fall|0)-1)),n=Math.max(low?2:3,Math.round((p*(.72+R()*.5)+R()*2.4)*(1-.1*low))),gift={};for(const [k,,m] of GIFTS)gift[k]=+((R()*2-1)*m).toFixed(3);
+ const s=w*.72+R()*5-low*6,lvl=s<4?'easy':s<13?'even':s<26?'hard':R()<.5?'hard':'mad';let color=R()*8|0;if(color===he.color)color=(color+1+(R()*6|0))%8;
  return{name:`${pickOf(f?HER:HIS)} ${pickOf(f?F_:M_)}`,hero:kind,way,color,crest:R()*8|0,tree:wildTree(n,way,R),gift,lvl}}
 // a name by chance, not longer than n letters
 export function anyName(f,n=99,R=Math.random){const p=l=>l[R()*l.length|0];for(let i=0;i<60;i++){const a=`${p(f?HER:HIS)} ${p(f?F_:M_)}`;if(a.length<=n)return a}return p(f?HER:HIS)}
