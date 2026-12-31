@@ -42,7 +42,7 @@ export function makeQueen(X){let slow=1;const SEEN=new Set();const dubs=[];let m
  function purgeD(melt){for(const g of dubs)if(!g.dead){if(melt){const q=g.g.position;splash(q.x,q.z,16,2);for(let i=0;i<10;i++)fx.push({o:X.puff(V(q.x+rnd(-.8,.8),q.y+rnd(.5,3),q.z+rnd(-.8,.8)),0x4a3a26,rnd(.3,.6),.8),t:rnd(.5,1),s:.6,mat:1,v:V(rnd(-1,1),rnd(-2,0),rnd(-1,1))})}g.dead=1;g.gone_=1;const j=X.zombies.indexOf(g);if(j>=0)X.zombies.splice(j,1);scene.remove(g.g)}dubs.length=0}
  function mire(){purgeD();go('mire');strike=false;z.f=0;X.sfx('wraith',.8,.6,.3);X.banner('Топь встала в её рост! Найди настоящую')}
  function hide(){go('dive');strike=false;z.f=9;hidT=0;X.sfx('wraith',.8,.6,.3);X.banner('Она лечится! Разруби три кокона');const c=place();[.6,2.7,4.8].forEach((a,i)=>{const q=c.at(Math.sin(a)*15,2+Math.cos(a)*14);const e=egg(q[0],q[1],coc,i);splash(q[0],q[1],12,1.4);e.k=0})}
- const canClimb=()=>ready&&st==='down'&&t>.6&&!S.cine&&hero.position.distanceTo(z.g.position)<9.5&&S.down<=0;
+ const canClimb=()=>ready&&!!z&&st==='down'&&t>.6&&!S.cine&&hero.position.distanceTo(z.g.position)<9.5&&S.down<=0;
  function climb(){if(!canClimb())return false;S.aim=false;S.vk=0;return X.CINE.start('queen'+(stage()+1),z,1)}
  // the sword reaches a cocoon
  function slash(h,f,r,all){let any=0;for(const L of[coc,outer])for(const c of[...L]){const dx=c.x-h.x,dz=c.z-h.z,D=Math.hypot(dx,dz);if(D>r+1.3||!all&&D>1.6&&Math.abs(wrap(Math.atan2(dx,dz)-f))>1.2)continue;any=1;c.hp-=all?2:1;c.hit=1;const p=V(c.x,c.g.position.y+1.4,c.z);FX.sparks(p,18,[.8,2.4,.4],6,.1,.6);glowBits(p,14,.7);X.sfx('hit',.5,.6,.1);X.thud(.5,60);S.shake=Math.max(S.shake,.22);if(c.hp<=0)pop(c)}return any}

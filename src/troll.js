@@ -110,7 +110,7 @@ export function makeTroll(X){let slow=1;const SEEN=new Set();const {S,hero,FX,fx
   const k=st==='knee'?1.5:st==='act'&&(A===ATK.smash&&t>1.45&&t<2.7||A===ATK.sit&&t>1.25&&t<3.1)?1.25:.6;n*=k*(by==='star'||by==='gun'?1:.5);if(k<1&&by==='star'&&Math.random()<.5)X.sfx('clang',.16,.55,.1);const floor=z.max*(1-(stage()+1)/3);n=Math.min(n,z.hp-floor-1);stag+=Math.max(0,n)/(k||1);
   if(z.hp-n<=floor+2){ready=true;fall();X.banner('Он на коленях! Взбирайся к короне');return Math.max(0,n)}if(st!=='knee'&&stag>z.max*.13&&performance.now()>(z.up_||0)){stag=0;fall()}return Math.max(.01,n)}
  function fall(){if(st==='knee'){t=Math.min(t,1);return}go('knee');hurls=0;if(held){logs.push(held);held.st='lie';held.a=Math.PI/2;held.f=.5;held=null}if(z.rm){z.rm.visible=false;z.rm=null}z.act=null;rock.visible=false;aim.visible=seatM.visible=false;const p=z.g.position;X.sfx('roar',vol(p,.6),.5,.3);setTimeout(()=>{if(z&&st==='knee')quake(z.g.position,16,4)},430)}
- const canClimb=()=>ready&&st==='knee'&&t>.6&&!S.cine&&hero.position.distanceTo(z.g.position)<13&&S.down<=0;
+ const canClimb=()=>ready&&!!z&&st==='knee'&&t>.6&&!S.cine&&hero.position.distanceTo(z.g.position)<13&&S.down<=0;
  function climb(){if(!canClimb())return false;S.aim=false;S.vk=0;return X.CINE.start('troll'+(stage()+1),z,1)}
  // the boulders of the gates: he goes round them
  const gate=(x,q)=>{const p=place(),a=x-p.x,b=q-p.z,n=a*Math.sin(p.a)+b*Math.cos(p.a),u=a*Math.cos(p.a)-b*Math.sin(p.a);return n<-6&&n>-29&&Math.abs(u)<23};
