@@ -36,7 +36,7 @@ export function makeGunner(scene){
       const k=cl(sp/.5);o.walk+=(k-o.walk)*(1-exp(-dt*8));if(o.walk<.004)o.walk=0;ph=(ph+sp*dt/SC/LEN)%1;
       for(let i=0;i<2;i++){const u=(ph+i*.5)%1,A=.29*LEN*cl(sp/1.05,.35,1),q=gait[i],e=u<.6?1-2*u/.6:2*sm((u-.6)/.4)-1,w=u<.6?0:(u-.6)/.4;q[0]=max(-.03,.026+.02*sin(PI*w)+(i?-1:1)*A*e*(G.fx||0)*.6);q[1]=A*e*(G.fz??1);q[2]=sin(PI*w);q[3]=(u<.6?.55*sm((u/.6-.72)/.28):.55*(1-sm(w*1.6)))*max(0,G.fz??1)}
       const arm=to||G.aim>0||G.load>0;o.sway=.74*sin(2*PI*(ph-.05));o.tw=(arm?.03:.105)*cos(2*PI*ph);o.swing[0]=-.088*cos(2*PI*ph)-.018;o.swing[1]=(arm?0:.080)*cos(2*PI*ph)-.018;o.dy=-.008*o.walk*(1-cos(4*PI*ph))-G.sink;o.dz=0;if(G.kick>=1&&!G.kd){rock.hit(G.burst?.62:1);G.kd=1}if(G.kick<1)G.kd=0;rock.step(dt,o);
-      const name=G.pose||(G.load>0?'low':to||G.aim>0?'aim':sp>.35?'walk':quiet?null:'low');if(name){if(M.name!==name)M.do(name,99)}else if(['aim','low','walk','ward','curtsey'].includes(M.name))M.do(pick(bag),rnd(7,11));
+      const name=G.pose||(G.load>0?'low':to||G.aim>0?'aim':sp>.35?'walk':quiet?null:'low');if(name){if(M.name!==name)M.do(name,99)}else if(!bag.includes(M.name)&&M.name!=='kiss')M.do(pick(bag),rnd(7,11));
       gun.g.visible=!!(name&&name!=='walk')||G.aim>-3;
       o.look=null;if(to){const a=wr(atan2(to.x-x,to.z-z)-ry),d=hypot(to.x-x,to.z-z);G.pit+=(cl(atan2(y+1.40*SC-to.y,d),-.7,1.1)-G.pit)*min(1,dt*14);if(abs(a)<1.7){lk[0]=cl(a,-1.25,1.25);lk[1]=cl(atan2(y+1.62*SC-to.y,d),-.4,.6);o.look=lk}}else{G.pit*=exp(-dt*3);if(look!==null&&look!==undefined){lk[0]=cl(look,-1.1,1.1);lk[1]=.03;o.look=lk}}
       swirl.step(dt);O.g.position.set(x,y,z);O.g.rotation.set(0,ry,0);O.lod();M.mind(dt,o);
