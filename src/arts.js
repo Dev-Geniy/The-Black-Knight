@@ -26,6 +26,8 @@ QST.fan2=QST.fan;
 // ---- the blows of the queen beat by beat: [time, pose, turn of the whole body, how deep she sinks, bend forward, bend aside, height above the stone]
 const W=2*PI,F_=[.16,.33,.5],flick=l=>l.flatMap(([t,...r])=>[[t-.075,'fan',...r],[t,'fan2',...r]]);
 export const QUEEN={
+ // it is over: the barrel by the lips, the smoke goes up
+ cool:[[0,'sky',.10,0,-.03,0],[.7,'sky',.16,.01,-.05,.04],[1.7,'sky',.12,0,-.03,.02]],
  r1:[[0,'aim',0,0,0,0],[.5,'aim',0,0,0,0]],
  // the second one from under the other shoulder: half a step aside and lower
  r2:[[0,'two',-.18,.02,0,0],[.12,'two',-.22,.05,.04,.04],[.5,'two',0,.01,0,0]],
