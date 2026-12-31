@@ -104,6 +104,7 @@ def wear(f,bones,d,mat,col,layer,src='body',k=.05,skip=()):
     "clothes: the body itself, a little thicker"
     L=f.L[src];B={BI[b] for b in bones}
     for q in list(f.P):
+        if q['layer']==L and q['op']==0 and int(q['b0']) in B and q['type']==12:c=q.copy();c['p'][3]+=d;c['mat']=mat;c['col']=lin(col);c['layer']=f.lay(layer);f.P.append(c);continue
         if q['layer']==L and q['op']==0 and int(q['b0']) in B and q['type'] in(0,1):
             c=q.copy();r=(1,2) if q['type']==0 else (0,1,2)
             if max(float(q['p'][i]) for i in r)<.0135:continue

@@ -47,6 +47,8 @@ class Fig:
         else:lib.decal(None,0,0,*[ctypes.c_float(0)]*5)
         B_=getattr(s,'block',None)
         if B_ is not None:s._bl=np.ascontiguousarray(B_[0],np.float32);lib.block(s._bl.ctypes.data_as(ctypes.c_void_p),*[int(x) for x in s._bl.shape],ctypes.c_float(B_[1]))
+        G_=getattr(s,'legs_',None)
+        if G_ is not None:s._lg=np.ascontiguousarray(G_[0],np.float32);lib.legs(s._lg.ctypes.data_as(ctypes.c_void_p),len(s._lg),ctypes.c_float(G_[1]),ctypes.c_float(G_[2]))
         s._p=np.array(s.P,PT);s._q=np.array(s.Q,QT) if s.Q else np.zeros(1,QT);o=np.ascontiguousarray(np.array(s.O,np.float32).reshape(-1,8));s._o=o;lib.orn(o.ctypes.data_as(ctypes.c_void_p),len(o));lib.setup(s._p.ctypes.data_as(ctypes.c_void_p),len(s._p),s._q.ctypes.data_as(ctypes.c_void_p),len(s.Q),max(1,len(s.L)),ctypes.c_float(s.seed*3.7))
     def view(s,W=360,H=640,yaw=.5,pitch=.08,c=(0,1,0),half=1.12):
         s.on();o=np.zeros((H,W,3),np.uint8);F=ctypes.c_float;lib.view(o.ctypes.data_as(ctypes.c_void_p),W,H,F(yaw),F(pitch),F(c[0]),F(c[1]),F(c[2]),F(half));return o
