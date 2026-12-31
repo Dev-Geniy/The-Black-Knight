@@ -10,7 +10,7 @@ export const WAYS={
 // the ways of those who are not kings: the guard of the castle, the sister with two blades, the queen with a revolver. gun: he strikes from afar only, mag: how many rounds
 export const OTHERS={
  guard:{n:'Тень',t:'Катана, ноги и ножи веером. Исчезает и падает на врага сверху или бьёт из-за спины.',pn:'Шаг в тень',hp:98,sp:1.12,rate:1.12,guard:1.1,chain:['l1','l2','l3','n4'],arrows:4},
- liv:{n:'Два клинка',t:'Самые быстрые удары и четыре в серии. Кружится вихрем двух клинков.',pn:'Вихрь клинков',hp:98,sp:1.08,rate:1.2,guard:1.1,chain:['l1','l2','l3','l4'],arrows:3},
+ liv:{n:'Два клинка',t:'Самые быстрые удары, четыре в серии. Перелетает через врага и кружится вихрем двух клинков.',pn:'Вихрь клинков',hp:95,sp:1.08,rate:1.2,guard:1.1,chain:['l1','l2','l3','l4'],arrows:3},
  olga:{n:'Револьвер',t:'Шесть выстрелов: с разворота, с колена, веером и вальсом. Вблизи бьёт рукоятью и каблуком.',pn:'Две копии',hp:95,sp:.86,rate:1,guard:1.35,chain:['r1','r2','r3'],arrows:0,gun:1,mag:6}};
 export const EVERY={...WAYS,...OTHERS};
 // what a fighter has learned (skills.js turns his tree into these numbers); nothing learned: all zeros and the fight is the one it always was
@@ -52,6 +52,8 @@ export const MOVES={
  flash:{T:1.1,hit:.46,dmg:16,reach:2.8,arc:.8,step:4.2,guard:40,stun:.5,cost:17,push:1.6,big:1},
  // the guard's fourth blow, a heel out of a turn; after three quick ones he is gone and falls on him from above; three knives out of one hand after a quick blow
  n4:{T:.9,hit:.46,dmg:6,reach:2.35,arc:.9,step:1,guard:16,stun:.42,cost:10,push:2.2},fall:{T:1.24,hit:.76,dmg:15,reach:2.8,arc:.9,step:.5,guard:44,stun:.55,cost:18,push:1.6,big:1,tele:.34},kunai:{T:.84,hit:.42,cost:9},
+ // the sister after three quick ones: over his shoulders, two cuts out of the air and both blades down behind him
+ rose:{T:1.3,hit:.42,hits:[.42,.62,.93],dmg:5.6,reach:2.9,arc:3.2,step:.6,guard:15,stun:.3,cost:18,push:.5,over:[.2,.84]},
  // a jump on command: up and forward; in the air a quick blow is a cut on the way down, a heavy one is the leap with the blade from above
  jump:{T:.66,hit:.64,cost:10,step:1.6,air:1},jcut:{T:.78,hit:.34,dmg:11,reach:2.7,arc:.9,step:1.6,guard:24,stun:.42,cost:6,push:1.3,air:1},
  // the last strike, once the bar of the ultimate is full: twice a fight at most
@@ -62,14 +64,14 @@ export const MOVES={
  uliv:{T:2.2,hit:.3,hits:[.3,.55,.8,1.05,1.3,1.55,1.8],dmg:6,reach:3.1,arc:3.2,step:1,run:2.8,guard:16,stun:.28,cost:0,ult:1},
  uolga:{T:1.6,hit:.3,hits:[.3,.48,.66,.84,1.02,1.2],dmg:5,guard:20,stun:.3,cost:0,gun:1,ult:1}};
 export const ULT={blade:'ublade',fire:'ufire',stone:'ustone',guard:'uguard',liv:'uliv',olga:'uolga'};
-const FRESH={fall:1,n4:1,dcut:1,leap:1,kick:1,twin:1,sweep:1,ram:1,scissor:1,flash:1,jcut:1,ublade:1,ufire:1,ustone:1,uguard:1,uliv:1};
+const FRESH={rose:1,storm:1,fall:1,n4:1,dcut:1,leap:1,kick:1,twin:1,sweep:1,ram:1,scissor:1,flash:1,jcut:1,ublade:1,ufire:1,ustone:1,uguard:1,uliv:1};
 export const ENDS={blade:'twin',fire:'sweep',stone:'ram',guard:'flash',liv:'scissor'};/* the heavy blow after two quick ones */
 const LIGHT=/^[lfrn]\d/,GUN=k=>!!(MOVES[k]&&MOVES[k].gun),AFAR=k=>k==='shoot'||k==='kunai'||GUN(k);
-export const ENDS3={guard:'fall'};/* and after three */
+export const ENDS3={guard:'fall',liv:'rose'};/* and after three */
 const FCH=['f1','f2','f3'],PW={blade:'lunge',fire:'ring',stone:'skin',guard:'shadow',liv:'storm',olga:'copies'},DASH={T:.3,len:4.3,from:.02,to:.25,cost:24};
 export const LOOK=.14;// this long before the blow lands he can no longer turn after the other one
 export const attack=k=>!!MOVES[k]&&k!=='skin'&&k!=='copies'&&k!=='load'&&k!=='jump';
-const POWER={lunge:1,ring:1,shadow:1,storm:1},PART={dcut:'dcut',slide:'dcut',whip:'answer',dance:'end',leap:'leap',ram:'leap',twin:'end',sweep:'end',scissor:'end',flash:'end',fall:'end',kunai:'arrow',heavy:'heavy',fheavy:'heavy',aim:'heavy',fan:'end',blank:'heavy',shoot:'arrow',answer:'answer'};
+const POWER={lunge:1,ring:1,shadow:1,storm:1},PART={dcut:'dcut',slide:'dcut',whip:'answer',dance:'end',leap:'leap',ram:'leap',twin:'end',sweep:'end',scissor:'end',flash:'end',fall:'end',rose:'end',kunai:'arrow',heavy:'heavy',fheavy:'heavy',aim:'heavy',fan:'end',blank:'heavy',shoot:'arrow',answer:'answer'};
 export const LOCK={T:1.7,step:.13};// two blades caught in each other: how long, and what one push is worth
 export function makeFight(wa,wb,rnd=Math.random){const F={t:0,state:'fight',left:ROUND,win:-1,wins:[0,0],round:0,ev:[],arrows:[],fires:[],men:[wa,wb].map((w,i)=>{const q=typeof w==='string'?{way:w}:w,k={...NONE,...q.k},W=EVERY[q.way];return{i,way:q.way,k,id:0,saved:false,ult:0,ultN:0,W:{...W,hp:Math.round((W.hp+k.hp)*(1+k.vit)),sp:W.sp*(1+k.sp),rate:W.rate*(1+k.rate),guard:W.guard*(1-k.guard),arrows:W.arrows+(W.gun?0:k.quiver),mag:(W.mag||0)+(W.gun?k.quiver:0)}}})};
  const say=(k,o)=>F.ev.push({k,...o});
@@ -144,7 +146,7 @@ export function makeFight(wa,wb,rnd=Math.random){const F={t:0,state:'fight',left
     else if(m.act&&MOVES[m.act]&&I.block)m.act=''}}m.wb=!!I.block;
   const bl=!m.act&&m.stun<=0&&!!I.block&&m.st>0;if(bl&&!m.block){m.bt=m.pc>0?1:0;m.pc=.85/* tapping the block again and again catches nothing */}if(bl)m.bt+=dt;m.block=bl;
   if(m.act==='dash'){m.at+=dt;const v=DASH.len/DASH.T*(1.35-.7*m.at/DASH.T);vx=m.dx*v;vz=m.dz*v;turn=9;if(m.at>=DASH.T){m.act='';m.at=0}}
-  else if(m.act){const M=MOVES[m.act];m.at+=dt*m.rate;const t=m.at;turn=t<M.hit-(M.gun?.05:LOOK)?9:M.hit2&&t>M.hit+.04&&t<M.hit2-.1||M.hits&&t<1.4?6:0;if(M.tele){const h=t>M.tele-.14&&t<M.tele+.12;m.hid=h?1:0;if(t>=M.tele&&!m.done2){m.done2=true;m.x=o.x-sin(o.yaw)*1.9;m.z=o.z-cos(o.yaw)*1.9;m.yaw=dir(m,o);say('blink',{who:m.i})}}if(M.run&&t<1.5&&d>1.7){vx=sin(m.yaw)*M.run;vz=cos(m.yaw)*M.run}if(M.side&&t<(M.hits?1:.3)){const s=(m.ss||1)*M.side;vx=cos(m.yaw)*s;vz=-sin(m.yaw)*s}if(M.away&&t<.42){vx=-sin(m.yaw)*M.away;vz=-cos(m.yaw)*M.away}if(M.step&&t>M.hit*.35&&t<M.hit&&d>1.65){const v=M.step/(M.hit*.65)*m.rate;vx=sin(m.yaw)*v;vz=cos(m.yaw)*v}if(M.hits){while(m.act&&m.hn<M.hits.length&&t>=M.hits[m.hn]){if(M.tele3){const s_=m.hn%2?1:-1,b=o.yaw+PI+s_*.9;m.x=o.x+sin(b)*1.8;m.z=o.z+cos(b)*1.8;m.yaw=dir(m,o);say('blink',{who:m.i})}m.hn++;land(m,m.act)}m.done=m.hn>=M.hits.length}else if(!m.done&&t>=M.hit){m.done=true;land(m,m.act)}if(M.hit2&&!m.done2&&m.act&&t>=M.hit2){m.done2=true;land(m,m.act)}if(t>=M.T){m.act='';m.at=0;m.hid=0}}
+  else if(m.act){const M=MOVES[m.act];m.at+=dt*m.rate;const t=m.at;turn=t<M.hit-(M.gun?.05:LOOK)?9:M.hit2&&t>M.hit+.04&&t<M.hit2-.1||M.hits&&t<1.4?6:0;if(M.tele){const h=t>M.tele-.14&&t<M.tele+.12;m.hid=h?1:0;if(t>=M.tele&&!m.done2){m.done2=true;m.x=o.x-sin(o.yaw)*1.9;m.z=o.z-cos(o.yaw)*1.9;m.yaw=dir(m,o);say('blink',{who:m.i})}}if(M.run&&t<1.5&&d>1.7){vx=sin(m.yaw)*M.run;vz=cos(m.yaw)*M.run}if(M.side&&t<(M.hits?1:.3)){const s=(m.ss||1)*M.side;vx=cos(m.yaw)*s;vz=-sin(m.yaw)*s}if(M.over&&d<4.6){/* half a circle round him while she is in the air */const [u0,u1]=M.over;if(t>=u0&&t<u1){if(!m.done2){m.done2=true;m.oa=atan2(m.x-o.x,m.z-o.z);m.or=d}const k=(t-u0)/(u1-u0),e=k*k*(3-2*k),b=m.oa+PI*e,r=m.or+(1.75-m.or)*min(1,k*2);m.x=o.x+sin(b)*r;m.z=o.z+cos(b)*r;m.yaw=dir(m,o)}}if(M.away&&t<.42){vx=-sin(m.yaw)*M.away;vz=-cos(m.yaw)*M.away}if(M.step&&t>M.hit*.35&&t<M.hit&&d>1.65){const v=M.step/(M.hit*.65)*m.rate;vx=sin(m.yaw)*v;vz=cos(m.yaw)*v}if(M.hits){while(m.act&&m.hn<M.hits.length&&t>=M.hits[m.hn]){if(M.tele3){const s_=m.hn%2?1:-1,b=o.yaw+PI+s_*.9;m.x=o.x+sin(b)*1.8;m.z=o.z+cos(b)*1.8;m.yaw=dir(m,o);say('blink',{who:m.i})}m.hn++;land(m,m.act)}m.done=m.hn>=M.hits.length}else if(!m.done&&t>=M.hit){m.done=true;land(m,m.act)}if(M.hit2&&!m.done2&&m.act&&t>=M.hit2){m.done2=true;land(m,m.act)}if(t>=M.T){m.act='';m.at=0;m.hid=0}}
   else if(m.stun<=0){turn=12;const l=hypot(I.mx,I.mz);if(l>.08){const k=min(1,l),f=(I.mx*sin(a)+I.mz*cos(a))/l,v=(f>.5?4.5:f<-.5?3.3:3.8)*m.W.sp*(m.block?.45:1)*(m.cold>0?1-m.ck:1)*(m.gust>0?1+m.k.gust:1)*k;vx=I.mx/l*v;vz=I.mz/l*v}}
   if(turn)m.yaw+=wrap(a-m.yaw)*min(1,dt*turn);m.vx*=Math.exp(-dt*9);m.vz*=Math.exp(-dt*9);m.run=hypot(vx,vz);m.x+=(vx+m.vx)*dt;m.z+=(vz+m.vz)*dt}
  // the blades are locked: every push counts, breath runs out, and the one who gives way is thrown open
