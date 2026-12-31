@@ -9,4 +9,11 @@ export const HIDE={
  queen:HEAD+`float a_=n3(vRest*7.),sk_=(1.-smoothstep(.3,.5,sa_))*smoothstep(.12,.3,mx_)*smoothstep(.78,.92,vRest.y);diffuseColor.rgb*=.8+.35*a_;float dr_=smoothstep(.55,.8,n3(vRest*vec3(26.,4.,26.)-vec3(0.,uTime*.12,0.)));kR_=-.34*max(sk_,.35)-.2*dr_;
   float d_=length(vRest-vec3(0.,1.25,0.)),v_=smoothstep(.055,.0,abs(n3(vRest*vec3(8.,8.,8.)+1.7)-.5)),p_=.5+.5*sin(d_*11.-uTime*(2.4+3.*vKi.y));kE_=vec3(.22,1.15,.16)*v_*sk_*(.10+.55*p_*p_)*(.45+.8*vKi.y+.5*vKi.x);
   float th_=smoothstep(.11,.02,length((vRest-vec3(0.,1.47,.05))*vec3(1.,.7,1.)));kE_+=vec3(.35,1.5,.2)*th_*vKi.y;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.95,.8),sk_*.5);}`,
+ // linen, dry skin and gold: sand never stops running down him; the wounds shine through as the sun through a torn tent
+ sandk:HEAD+`float a_=n3(vRest*8.),g_=smoothstep(.42,.6,sa_)*smoothstep(.2,.4,mx_),f_=smoothstep(.50,.78,n3(vec3(vRest.x*30.,vRest.y*5.+uTime*.55,vRest.z*30.)))*(1.-g_);diffuseColor.rgb*=.82+.3*a_;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.44,.22),f_*(.22+.30*vKi.x));kR_=-.16*g_+.1*f_;
+  float w_=abs(n3(vRest*6.+9.)-.5)+.3*abs(n3(vRest*17.)-.5),o_=clamp(vKi.x*1.1+vKi.y*.22,0.,1.2),k_=smoothstep(.02+.04*o_,.0,w_)*o_*(1.-g_);kE_=vec3(2.3,1.15,.22)*k_*(.7+.3*sin(uTime*1.7-vRest.y*5.))+vec3(.5,.24,.04)*g_*(.10+.5*vKi.y)*(.5+.5*sin(vRest.y*9.-uTime*4.));diffuseColor.rgb*=1.-.5*min(1.,k_);}`,
+ // she shines by herself, as deep things do: rows of small lights, and with her song a wave of them runs from the breast to the hands
+ siren:HEAD+`float a_=n3(vRest*7.);diffuseColor.rgb*=.84+.28*a_;kR_=-.12*a_;vec3 q_=vRest*vec3(26.,26.,26.),i_=floor(q_),e_=fract(q_)-.5;float h_=fract(sin(dot(i_,vec3(12.9,78.2,37.7)))*43758.5),d_=length(vRest-vec3(0.,1.3,0.)),p_=pow(.5+.5*sin(d_*9.-uTime*(1.5+3.5*vKi.y)),3.);
+  float s_=smoothstep(.34,.05,length(e_))*step(.80-.10*vKi.x,h_)*(1.-smoothstep(.45,.7,sa_));kE_=mix(vec3(.05,.75,.85),vec3(.45,.35,1.3),fract(h_*7.))*s_*(.25+1.5*p_)*(.35+1.5*vKi.y);
+  float v_=smoothstep(.045,.0,abs(n3(vRest*6.5+4.)-.5))*vKi.x;kE_+=vec3(.05,.55,.62)*v_*(.25+.7*p_);}`,
 };
