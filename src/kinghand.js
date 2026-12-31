@@ -70,7 +70,7 @@ const HILT=FING.map((_,f)=>Array.from({length:9},(_,i)=>wrapOf(f,HR,-.55+i*.1375
 const Q=(d,b)=>{const y=V(...d).normalize().negate(),x=V(...b);x.addScaledVector(y,-x.dot(y)).normalize();return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,V().crossVectors(x,y)))};
 // at ease it lies along the first finger, on a hilt it comes from the other side and shuts over the fingertips, in a fist it lies across two fingers like a bolt
 const TH={open:[Q([-.42,-.80,.42],[.3,.1,1]),Q([-.36,-.92,.10],[-.2,.2,1]),Q([-.34,-.94,-.04],[-.3,.2,1])],
- hilt:[Q([-.80,-.32,.30],[.1,.6,1]),Q([-.90,-.42,-.10],[-.5,.6,.8]),Q([-.40,-.68,-.62],[-1,.3,.5])],
+ hilt:[Q([-.93,.04,-.02],[-.2,.8,.7]),Q([-.82,-.54,-.20],[-.6,.75,.35]),Q([-.38,-.86,-.34],[-.95,.3,.15])],
  fist:[Q([-.86,-.30,.34],[.2,.4,1]),Q([-.56,-.70,-.34],[-.9,.1,.8]),Q([.06,-.44,-.88],[-1,.1,.1])]};
 export function kingHands(o,g){const bones=[],mesh=new THREE.SkinnedMesh(geoOf(),skin(o.core));for(let i=0;i<NB*2;i++){const b=new THREE.Bone();b.matrixAutoUpdate=false;g.add(b);bones.push(b)}mesh.bind(new THREE.Skeleton(bones,bones.map((_,i)=>{const r=REST[i%NB];return new THREE.Matrix4().makeTranslation(i<NB?-r[0]:r[0],-r[1],-r[2])})),new THREE.Matrix4());mesh.frustumCulled=false;mesh.castShadow=!lite;mesh.receiveShadow=true;mesh.onBeforeRender=()=>{mesh.material.envMap=MENV.v};g.add(mesh);o.fingers=mesh;
  const st={L:{c:[1,1,1,1,1],h:1},R:{c:[1,1,1,1,1],h:1}},one=V(1,1,1),none=V(1e-4,1e-4,1e-4),AZ=V(0,0,1),AX=V(1,0,0),p=V(),q=new THREE.Quaternion(),a=new THREE.Quaternion(),b=new THREE.Quaternion(),t=V(),v=V(),v2=V();let time=0;const put=(i,p,q,off)=>{const B=bones[i];B.matrix.compose(p,q,off?none:one);B.matrixWorldNeedsUpdate=true};
