@@ -30,6 +30,8 @@ static Prim*P;static int NP;static float BC[4096][4];static Paint*Q;static int N
 static inline float smin(float a,float b,float k);
 static inline float smin(float a,float b,float k){if(k<1e-5f)return fminf(a,b);float h=fmaxf(k-fabsf(a-b),0)/k;return fminf(a,b)-h*h*k*.25f;}
 static const float*GD=0;static int GX,GY,GZ;static float GH=1;void block(const float*d,int x,int y,int z,float h){GD=d;GX=x;GY=y;GZ=z;GH=h;}
+// a leg: at each height how far it goes outward, inward, ahead and back (mercs.py)
+static const float*LG=0;static int LGN=0;static float LY0=0,LDY=1;void legs(const float*o,int n,float y0,float dy){LG=o;LGN=n;LY0=y0;LDY=dy;}
 static float prim(const Prim*q,v3 w){const float*M=q->M,*a=q->p;v3 p=V(M[0]*w.x+M[1]*w.y+M[2]*w.z+M[3],M[4]*w.x+M[5]*w.y+M[6]*w.z+M[7],M[8]*w.x+M[9]*w.y+M[10]*w.z+M[11]);
  switch(q->type){
  case 0:{float sx=a[3],sz=a[4],mn=sx<sz?sx:sz;if(mn>1)mn=1;p.x/=sx;p.z/=sz;float h=a[0],r1=a[1],r2=a[2],b=(r1-r2)/h,A=sqrtf(fmaxf(0,1-b*b)),qx=sqrtf(p.x*p.x+p.z*p.z),qy=p.y,k=-b*qx+A*qy;float d=k<0?sqrtf(qx*qx+qy*qy)-r1:k>A*h?sqrtf(qx*qx+(qy-h)*(qy-h))-r2:qx*A+qy*b-r1;return d*mn;}
@@ -46,6 +48,10 @@ static float prim(const Prim*q,v3 w){const float*M=q->M,*a=q->p;v3 p=V(M[0]*w.x+
   if(e[3]>0){float gg=g+e[3]*.4f;d=smin(d,sqrtf(er*er+gg*gg)-e[3],.004f);}return d*.74f*mn;}
  case 10:{ // a forged spike: four flat sides that meet in sharp edges: length, half widths at both ends, share of it along x and z
   float h=a[0],t=cl(p.y/h,-.1f,1.1f),n=1/sqrtf(1/(a[3]*a[3])+1/(a[4]*a[4])),s=(a[1]-a[2])/h*n,x=fabsf(p.x)/a[3],z=fabsf(p.z)/a[4],r=mixf(a[1],a[2],t),d=(x+z-r)*n,ex=fmaxf(x-r,z-r)*fminf(a[3],a[4])*.9f;d=fmaxf(d,ex)/sqrtf(1+s*s);float y=fmaxf(-p.y,p.y-h)-.0014f,u=fmaxf(d,0),v=fmaxf(y,0);return sqrtf(u*u+v*v)+fminf(fmaxf(d,y),0)-.0004f;}
+ case 12:{ // a piece of the leg: half height, its middle, the side, how much thicker
+  float y=cl(p.y,-a[0],a[0]),t=cl((y+a[1]-LY0)/LDY,0,LGN-1.001f);int i=(int)t;t-=i;const float*A=LG+i*4,*B=A+4;float S[4];for(int j=0;j<4;j++)S[j]=A[j]+(B[j]-A[j])*t;
+  float X=a[2]*p.x+.09f-(S[0]+S[1])*.5f,Z=p.z-(S[2]+S[3])*.5f,rx=(S[0]-S[1])*.5f,rz=(S[2]-S[3])*.5f,ux=X/rx,uz=Z/rz,k0=sqrtf(ux*ux+uz*uz),k1=sqrtf(ux*ux/(rx*rx)+uz*uz/(rz*rz)),d=k1<1e-5f?-fminf(rx,rz):k0*(k0-1)/k1;
+  d=d*.98f-a[3];float e=fabsf(p.y)-a[0];return d>0&&e>0?sqrtf(d*d+e*e):fmaxf(d,e);}
  case 11:{ // a block of distances measured beforehand (heads.py): half sizes of the block
   v3 c=V(cl(p.x,-a[0],a[0]),cl(p.y,-a[1],a[1]),cl(p.z,-a[2],a[2]));float o=len(sub(p,c)),u=(c.x+a[0])/GH,v=(c.y+a[1])/GH,w=(c.z+a[2])/GH;int i=u,j=v,k=w;if(i>GX-2)i=GX-2;if(j>GY-2)j=GY-2;if(k>GZ-2)k=GZ-2;u-=i;v-=j;w-=k;
   #define GV_(I,J,K) GD[((I)*GY+(J))*GZ+(K)]
@@ -122,6 +128,7 @@ static float field(v3 p,int fine,Hit*H,float*bw){float L[MAXL],mw[MAXL];int lm[M
   if(bw){EACH const Prim*q=P+i;if(q->op||q->layer!=bl)continue;float w=expf(-(D[i]-mn)/(.006f+q->k*.42f));if(w<1e-3f)continue;
     if(q->b1==-2){ // a skirt: hips above, thighs below, by side
       float t=sst(q->ya,q->yb,p.y),s=sst(-.09f,.09f,p.x);W[q->b0]+=w*(1-t);W[15]+=w*t*s;W[12]+=w*t*(1-s);}
+    else if(q->type==12){float u=sst(.92f,.80f,p.y),t=sst(q->ya,q->yb,p.y);W[0]+=w*(1-u);W[q->b0]+=w*u*(1-t);W[q->b1]+=w*u*t;}
     else if(q->b1>=0){float t=sst(q->ya,q->yb,p.y);W[q->b0]+=w*(1-t);W[q->b1]+=w*t;}else W[q->b0]+=w;}
    memcpy(bw,W,sizeof W);}}
  return best;}
@@ -129,7 +136,7 @@ static Prim*A2;static int N2;static float B2[8192][4];static void bnd(Prim*p,int
 static __thread int EB[8192],EN=-1;static void envAt(v3 c,float R){EN=0;for(int i=0;i<N2;i++){float X=c.x-B2[i][0],Y=c.y-B2[i][1],Z=c.z-B2[i][2],r=R+B2[i][3];if(!A2[i].op&&X*X+Y*Y+Z*Z<r*r)EB[EN++]=i;}}
 static float occ(v3 p){float d=field(p,0,0,0);if(!A2)return d;const int EM=EN<0?N2:EN;for(int j=0;j<EM;j++){int i=EN<0?j:EB[j];float X=p.x-B2[i][0],Y=p.y-B2[i][1],Z=p.z-B2[i][2],lb=X*X+Y*Y+Z*Z,rr=B2[i][3]+.17f;if(lb>rr*rr||A2[i].op)continue;float e=prim(A2+i,p);if(e<d)d=e;}return d;}
 void setup(Prim*p,int np,Paint*q,int nq,int nl,float seed){P=p;NP=np;Q=q;NQ=nq;NL=nl;SEED=seed;bnd(p,np,BC);}
-static void bnd(Prim*p,int np,float(*BC)[4]){for(int i=0;i<np;i++){const Prim*e=p+i;const float*a=e->p,*M=e->M;v3 c=V(0,0,0);float R=1;switch(e->type){case 10:case 0:c.y=a[0]/2;R=a[0]/2+fmaxf(a[1],a[2])*fmaxf(1,fmaxf(a[3],a[4]));break;case 1:R=fmaxf(a[0],fmaxf(a[1],a[2]));break;case 11:R=sqrtf(a[0]*a[0]+a[1]*a[1]+a[2]*a[2]);break;case 2:R=sqrtf(a[0]*a[0]*(1+fabsf(a[4]*a[1]))*(1+fabsf(a[4]*a[1]))+a[1]*a[1]+a[2]*a[2])+fabsf(a[5])*a[0]*a[0];break;case 3:R=(a[0]+a[1])*fmaxf(1,fmaxf(a[2],a[3]));break;case 4:case 5:{float m=fmaxf(a[1],a[2])*fmaxf(1,a[4]);R=sqrtf(a[0]*a[0]+m*m)+a[3];break;}case 7:R=fmaxf(a[0],fmaxf(a[1],a[2]))+a[3];break;case 9:{float y=a[0]+fmaxf(e->e[0],e->e[4])+.01f,m=(fmaxf(a[1],a[2])*1.1f+fabsf(e->e[2])*1.6f+e->e[1]+a[3]+e->e[3])*fmaxf(1,a[4]);R=sqrtf(y*y+m*m);break;}default:R=1e3;}
+static void bnd(Prim*p,int np,float(*BC)[4]){for(int i=0;i<np;i++){const Prim*e=p+i;const float*a=e->p,*M=e->M;v3 c=V(0,0,0);float R=1;switch(e->type){case 10:case 0:c.y=a[0]/2;R=a[0]/2+fmaxf(a[1],a[2])*fmaxf(1,fmaxf(a[3],a[4]));break;case 1:R=fmaxf(a[0],fmaxf(a[1],a[2]));break;case 11:R=sqrtf(a[0]*a[0]+a[1]*a[1]+a[2]*a[2]);break;case 12:R=sqrtf(a[0]*a[0]+.0144f)+a[3];break;case 2:R=sqrtf(a[0]*a[0]*(1+fabsf(a[4]*a[1]))*(1+fabsf(a[4]*a[1]))+a[1]*a[1]+a[2]*a[2])+fabsf(a[5])*a[0]*a[0];break;case 3:R=(a[0]+a[1])*fmaxf(1,fmaxf(a[2],a[3]));break;case 4:case 5:{float m=fmaxf(a[1],a[2])*fmaxf(1,a[4]);R=sqrtf(a[0]*a[0]+m*m)+a[3];break;}case 7:R=fmaxf(a[0],fmaxf(a[1],a[2]))+a[3];break;case 9:{float y=a[0]+fmaxf(e->e[0],e->e[4])+.01f,m=(fmaxf(a[1],a[2])*1.1f+fabsf(e->e[2])*1.6f+e->e[1]+a[3]+e->e[3])*fmaxf(1,a[4]);R=sqrtf(y*y+m*m);break;}default:R=1e3;}
   v3 d=sub(c,V(M[3],M[7],M[11]));BC[i][0]=M[0]*d.x+M[4]*d.y+M[8]*d.z;BC[i][1]=M[1]*d.x+M[5]*d.y+M[9]*d.z;BC[i][2]=M[2]*d.x+M[6]*d.y+M[10]*d.z;BC[i][3]=R;}}
 int psize(){return sizeof(Prim);}
 void grid(float*o,int nx,int ny,int nz,float x0,float y0,float z0,float h){

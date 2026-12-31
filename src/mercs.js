@@ -18,7 +18,7 @@ export const KINDS=[
  {k:'axe',body:'m_axe',n:'Сигрун, воительница с топором',tag:'ближний бой',hp:1.45,base:150,d:'Бьётся лицом к лицу большим двусторонним топором: широкими ударами рубит нескольких врагов сразу, много физического урона. Когда её окружают трое и больше, раскручивается с топором и рубит всех вокруг. Жизней чуть больше, чем у ниндзя. Тяжело раненая снимает щит со спины и отходит под стену отдышаться, потом возвращается в бой. Добивание: прыжок и удар топором сверху.'},
  {k:'shield',body:'m_shield',n:'Хильд, щитоносица',tag:'танк',hp:3.4,base:180,d:'Держит ворота за круглым щитом со звездой. Коротким мечом бьёт слабее ниндзя, зато очень живучая и сама понемногу залечивает раны. Большую часть ударов принимает на щит. Удар щитом оглушает врагов рядом и заставляет их бить её, а не остальных. Добивание: удар краем щита, потом меч сверху.'},
  {k:'spear',body:'m_spear',n:'Ранди, метательница копий',tag:'дальний бой',hp:1,base:140,d:'Держится за спинами подруг и метает копья: одно в руке, два за спиной. Урон и жизни как у ниндзя. Подошедшего вплотную колет копьём, без копий рубится топориком, а после боя собирает брошенные копья. Добивание: прыжок и удар копьём сверху.'}];
-const MAXM=9;
+const MAXM=9,SC=.965;// SC: their long legs make them no taller than before
 // ---- what they hold
 // wood shows its grain, iron and steel their scratches and wear: the textures of the world, shared
 const WOODK=new Set(['ash','haft','plank','plank2','star','shaft']),IRONK=new Set(['steel','blade','iron','fuller','brass']);
@@ -130,7 +130,7 @@ export function makeMercs(X){const {scene,troops}=X,v=V(),w=V();let fly=[];
  function hire(k,from){if(count()>=MAXM)return'full';const K=KINDS.find(q=>q.k===k);const open=X.sides(),n=s=>troops.filter(m=>m.merc&&m.hp>0&&m.side===s).length,s=[...open].sort((a,b)=>n(a)-n(b))[0],same=troops.filter(m=>m.merc===k&&m.side===s&&m.hp>0).length;
   const off=k==='shield'?(same?(same%2?1:-1)*1.6:0):(same%2?1:-1)*(k==='axe'?2.4:1.6)*(1+(same>>1)*.8);/* she comes out of the gate of her side, not through the wall */let [x,z]=X.toW(s,off*.25,8.7+X.YO),ry=X.ROT[s];
   /* hired by the king himself she steps out of the barracks beside the ninja, kneels before him and swears; only then she goes to her post */const kn=troops.filter(q=>q.merc&&q.oath>0).length;if(from){/* from: [the door, where the commander stands]; they come out on the other side of the door, one beside the other */const h=X.hero.position,[D,C]=from,dx=D[0]-C[0],dz=D[1]-C[1],l=hypot(dx,dz)||1,o=.75+1.05*kn;x=D[0]+dx/l*o+dz/l*.5*(D[0]*dz<0?1:-1);z=D[1]+dz/l*o-dx/l*.5*(D[0]*dz<0?1:-1);ry=atan2(h.x-x,h.z-z)}
-  const o=zombieModel(K.body,null,false);o.g.position.set(x,X.gy(x,z),z);scene.add(o.g);const hp=X.hp(130*K.hp);
+  const o=zombieModel(K.body,null,false);o.g.position.set(x,X.gy(x,z),z);o.g.scale.setScalar(SC);scene.add(o.g);const hp=X.hp(130*K.hp);
   const m={unit:true,merc:k,o,x,z,ry,side:s,off,oath:from?OATH+kn*.35:0,nth:troops.filter(q=>q.merc===k&&q.hp>0).length,slow:from?1:0,hp,max:hp,cd:rnd(.2,.6),t:0,run:0,aim:0,fall:0,st:'go',hd:HM.makeHammer(),tt:0,bash:rnd(2,5),ki:0};o.cp=null;
   LIGHT=!!(X.low&&X.low());if(k==='axe'){m.W=greatAxeMesh();m.Bs=backShieldMesh();m.Bs.scale.setScalar(.85);scene.add(m.W,m.Bs)}else if(k==='shield'){m.W=broadMesh();m.Sh=starShieldMesh();scene.add(m.W,m.Sh)}else{m.Sp=spearMesh();m.Ax=axeMesh();m.Bk=[spearMesh(),spearMesh()];m.W=m.Sp;m.inHand=true;m.back=2;m.arm='spear';scene.add(m.Sp,m.Ax,...m.Bk)}
   troops.push(m);X.burst(V(x,X.gy(x,z)+1,z),0xffc070,16,3,.5);return m}

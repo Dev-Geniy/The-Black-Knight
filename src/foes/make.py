@@ -9,6 +9,7 @@ def bounds(f):
         if q['op'] or q['type']==8:continue
         M=q['M'].reshape(3,4);R=M[:,:3];t=M[:,3];p=q['p'];ty=q['type'];c=np.zeros(3)
         if ty==11:e=A(*p[:3])
+        elif ty==12:e=A(.12,p[0]+p[3],.12)
         elif ty in(0,10):c[1]=p[0]/2;e=A(max(p[1],p[2])*p[3],p[0]/2+max(p[1],p[2]),max(p[1],p[2])*p[4])
         elif ty in(1,7):e=A(*p[:3])+.012
         elif ty==2:e=A(p[0]*(1+abs(p[4]*p[1])),p[1],p[2]+abs(p[5])*p[0]**2)
@@ -16,6 +17,7 @@ def bounds(f):
         else:r=max(p[1],p[2])+p[3];e=A(r,p[0]+p[3],r*max(1,p[4]))
         w=R.T@(c-t);h=np.abs(R.T)@e;lo=np.minimum(lo,w-h);hi=np.maximum(hi,w+h)
     return lo-.03,hi+.03
+LONG=.135# how much longer the legs of the hired women are than they were modelled
 def make(n,S=1024):
     t0=time.time();f=ALL[n]();f.on();lo,hi=bounds(f);h=.0052 if n[:2] in('p_','m_') else .0062 if n not in('blob','stump','boss','troll') else .0075;d=np.ceil((hi-lo)/h).astype(int);g=np.zeros(d,np.float32);lib.grid(F(g),*[int(x) for x in d],fl(lo[0]),fl(lo[1]),fl(lo[2]),fl(h))
     v,t,_,_=measure.marching_cubes(g,0);v=(v*h+lo).astype(np.float32);t=t[:,::-1].astype(np.int32)
@@ -93,12 +95,13 @@ def make(n,S=1024):
     o=np.argsort(-bw,1)[:,:4];w=np.take_along_axis(bw,o,1);w[w<.03]=0;w/=w.sum(1,keepdims=True);wq=np.round(w*255).astype(int);wq[:,0]+=255-wq.sum(1)
     J=np.array([f.J.get(b,f.J['pelvis']) for b in BN]);D=np.array([f.D.get(b,A(0,-1,0)) for b in BN])
     n2[~np.isfinite(n2).all(1)]=0;z=np.abs(n2).sum(1)<1e-6;n2[z]=(0,1,0);n2/=np.linalg.norm(n2,axis=1,keepdims=True);l1=np.abs(n2).sum(1,keepdims=True);q=n2/l1;ox=np.where(q[:,2:]<0,(1-np.abs(q[:,1::-1]))*np.where(q[:,:2]>=0,1,-1),q[:,:2])
-    if n[:2]=='m_':# long legs: everything under the hips grows by a sixteenth, what is above goes up with them
-        up=lambda y:y+.055*np.minimum(y,.90)/.90
-        v2=v2.copy();v2[:,1]=up(v2[:,1]);J=J.copy();J[:,1]=up(J[:,1])
+    if n[:2]=='m_':# long legs: what lies between the ankle and the hips grows by a sixth, what is above goes up with it; the arms, which hang beside the hips, go up whole
+        up=lambda y:y+LONG*np.clip((y-.10)/.76,0,1)
+        wa=np.zeros(len(v2),np.float32);[wa.__iadd__(np.where((o[:,j]>=6)&(o[:,j]<=11),w[:,j],0)) for j in range(4)]
+        v2=v2.copy();v2[:,1]=up(v2[:,1])*(1-wa)+(v2[:,1]+LONG)*wa;J=J.copy();J[:,1]=[y+LONG if 6<=i<=11 else up(y) for i,y in enumerate(J[:,1])]
     if getattr(f,'paint',None) is not None:# the painted face goes as a picture of its own, with its measures
         import json;a_=f.paint;c_=np.clip(a_[...,:3],0,1);c_=np.where(c_<=.0031308,c_*12.92,1.055*np.maximum(c_,1e-6)**(1/2.4)-.055);Image.fromarray((np.concatenate([c_,a_[...,3:4]],-1)*255+.5).astype(np.uint8),'RGBA').save((os.makedirs('raw',exist_ok=True) or 'raw/')+n+'_f.png')
-        q_=dict(f.face);q_['q']=[q_['q'][0],q_['q'][1]+.055,q_['q'][2],q_['q'][3]];e_=list(map(float,f.eye));e_[1]+=.055;q_['eye']=e_;json.dump({k_:([round(float(x),5) for x in v_] if isinstance(v_,list) else round(float(v_),5)) for k_,v_ in q_.items()},open('raw/'+n+'_f.json','w'))
+        q_=dict(f.face);q_['q']=[q_['q'][0],q_['q'][1]+LONG,q_['q'][2],q_['q'][3]];e_=list(map(float,f.eye));e_[1]+=LONG;q_['eye']=e_;json.dump({k_:([round(float(x),5) for x in v_] if isinstance(v_,list) else round(float(v_),5)) for k_,v_ in q_.items()},open('raw/'+n+'_f.json','w'))
     os.makedirs('raw',exist_ok=True);np.savez('raw/'+n+'.npz',v=v2,uv=uv,t=t2,ox=ox,b=o,w=wq,J=J,D=D,par=np.array(f.par))
     Image.fromarray(alb).save('raw/'+n+'_a.png');Image.fromarray(np.concatenate([nor[...,0],nor[...,1]],1)).save('raw/'+n+'_n.png');Image.fromarray(np.concatenate([orm[...,0],orm[...,1],orm[...,2]],1)).save('raw/'+n+'_r.png')
     print(n,'full',full,'tri',len(t2),'vert',len(v2),'charts',at.chart_count,'cover %.2f'%cov,'bad',int(bad.sum()),'%.0fs'%(time.time()-t0),flush=True)
