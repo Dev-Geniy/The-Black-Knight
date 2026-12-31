@@ -197,17 +197,27 @@ if __name__=='__main__':
       S(.335,.235,y+ED*.09+(z-.2)*.0)*(z>0),S(.36,.25,y+ED*.10-(ax-.10)*.9*-1)*(z<0)*S(-.36,-.42,z+ED*.02)*.0+S(.300,.225,y+ED*.09)*(z<-.12)*(z>-.52)*(ax>.05),bp((.055,.50,-.33),(.030,.16,.07)),bp((0,.655,-.492),(.030,.040,.030))])
     tan=np.where((pcx==3)|(pcx==4),0,tan);tan=np.where(pcx==1,np.maximum(tan,S(.60,.66,z)),tan);tan*=1-S(.985,.998,y+ED*.01)*(z>.6)*(y<1.02)*1.;tan*=1-.75*(S(.034,.030,y)*(ax>.05)*S(.004,.0015,np.abs(np.abs(ax-.100)-.0098)))# the black pencil on the toes
     col=lambda a:np.array(a,float)/255
-    blk=col((41,37,38))[None]*(1+.10*low(.12)[:,None]*2)+col((16,9,4))[None]*np.clip(.35+low(.2,.5)*2,0,1)[:,None]*S(.72,.52,y)[:,None];tn=col((150,88,44))[None]*(1+.5*low(.05,.2)[:,None])*np.where(y<.12,.86,1)[:,None]
-    C=blk*(1-tan[:,None])+tn*tan[:,None];k=1+(.17*h1+.12*h2+.07*h3)*(1-.25*tan);C*=np.clip(k,.35,1.9)[:,None]
+    blk=col((32,29,31))[None]*(1+.10*low(.12)[:,None]*2)+col((16,9,4))[None]*np.clip(.35+low(.2,.5)*2,0,1)[:,None]*S(.72,.52,y)[:,None];tn=col((150,88,44))[None]*(1+.5*low(.05,.2)[:,None])*np.where(y<.12,.86,1)[:,None]
+    # short hair lies close: fine strands lead, tufts are hardly seen. Grooves between the muscles are darker, their tops catch the light
+    def relief(d):
+        m=np.full(len(v),9.)
+        for f in P[:1]+P[1:2]+P[3:5]:m=np.minimum(m,fieldc(f,v-n*d))
+        return m/d
+    cv=np.clip((relief(.022)+1),-.6,.9);cv=g((cv-np.median(cv))[:,None])[:,0]*FU;cv=np.clip(cv,-.35,.45)
+    edge=4*tan*(1-tan)# where black meets tan the hairs of both colours mix
+    tn=tn*(1+.30*S(.25,.95,tan)-.24)[:,None]*(1+np.array([.02,-.03,-.10])*edge[:,None]);tn=tn*(1-.22*S(.02,.0,y-.045)*0)[:,None]
+    back=S(.66,.80,y)*(z<.35);blk=blk*(1+np.array([-.05,-.01,.10])*back[:,None])
+    tan=np.clip(tan+edge*.35*np.sign(h1)*np.clip(np.abs(h1),0,1),0,1);C=blk*(1-tan[:,None])+tn*tan[:,None];C*=(1-.55*cv)[:,None]
+    k=1+(.23*h1+.10*h2+.025*h3)*(1-.30*tan);C*=np.clip(k,.35,1.9)[:,None]
     gry=(h1>1.9)*S(.60,.76,z)*S(.93,.95,y)*.34+(h1>2.7)*.20*S(.2,.5,z);C=C*(1-gry[:,None])+col((168,160,152))*gry[:,None]# an old warrior: grey hairs on the muzzle
     for a,b,w in(((.036,1.012,.655),(.046,.972,.700),.0019),((.030,1.008,.672),(.043,.985,.690),.0014),((.106,.70,.20),(.112,.60,.27),.0030),((.110,.69,.225),(.112,.625,.262),.0022)):# scars, on his left side
         a,b=A(*a),A(*b);u=np.clip(((p-a)@(b-a))/((b-a)@(b-a)),0,1);d=np.linalg.norm(p-(a+u[:,None]*(b-a)),axis=1)+low(.01)*.002;s=S(w,w*.4,d)[:,None];C=C*(1-s)+col((128,92,84))*s;ln_=ln_*(1-S(w*1.8,w*.6,d))
     m=lambda i:np.clip(m_[:,i],0,1)[:,None];ntx=low(.004)[:,None];cell=np.abs(ns(p,.0011))[:,None]
     for i,c in((NOSE,col((24,21,23))*(1+.9*cell)),(CLAW,col((40,34,30))*(1+.6*ntx)),(MOUTH,col((168,78,80))*(1+.35*ntx+.15*cell)),(TOOTH,col((226,214,186))*(1+.12*ntx)),(PAD,col((46,38,38))*(1+.8*cell)),(SKIN,col((26,20,21))*(1+.4*ntx))):C=C*(1-m(i))+c*m(i)
     JM=(pcx==1)|((pcx==0)&(m_[:,MOUTH]>.4));C=np.where((JM&(m_[:,MOUTH]>.4))[:,None],C*np.clip(.35+(z-.56)/.15,.12,1)[:,None],C);C*=np.where(m_[:,TOOTH]>.5,.9,.45+.55*np.clip(ao_,0,1))[:,None]
-    ro=.60-.05*h1*.6+.05*tan;ro=ro*FU+(1-FU)*.5
-    for i,r in((NOSE,.26),(CLAW,.35),(MOUTH,.28),(TOOTH,.22),(PAD,.62),(SKIN,.38)):ro=ro*(1-m(i)[:,0])+r*m(i)[:,0]
-    hgt=(h1*.00016+h2*.00026+h3*.00030)*FU+(m(NOSE)*cell*.0011+m(PAD)*cell*.0012+m(MOUTH)*ntx*.0004+m(SKIN)*ntx*.0004)[:,0]
+    ro=.51-.045*h1+.10*tan+.10*cv+.16*S(.50,.36,y);ro=ro*FU+(1-FU)*.5
+    for i,r in((NOSE,.17),(CLAW,.35),(MOUTH,.28),(TOOTH,.22),(PAD,.62),(SKIN,.38)):ro=ro*(1-m(i)[:,0])+r*m(i)[:,0]
+    hgt=(h1*.00018+h2*.00017+h3*.00009+low(.016)*.0011*S(.30,.42,y))*FU+(m(NOSE)*cell*.0011+m(PAD)*cell*.0012+m(MOUTH)*ntx*.0004+m(SKIN)*ntx*.0004)[:,0]
     full=np.zeros(H*W,bool);full[ID]=True;near=distance_transform_edt(~full.reshape(H,W),return_distances=False,return_indices=True);near=(near[0]*W+near[1]).ravel()
     def lay(a):
         o=np.zeros((H*W,)+a.shape[1:],np.float32);o[ID]=a;return o[near].reshape((H,W)+a.shape[1:])
