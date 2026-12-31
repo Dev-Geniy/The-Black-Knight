@@ -11,7 +11,7 @@ export const WAYS={
 export const OTHERS={
  guard:{n:'Тень',t:'Быстрые ноги, катана и метательные ножи. Умеет исчезнуть и ударить из-за спины.',pn:'Шаг в тень',hp:101,sp:1.12,rate:1.12,guard:1.1,chain:['l1','l2','l3'],arrows:4},
  liv:{n:'Два клинка',t:'Самые быстрые удары и четыре в серии. Кружится вихрем двух клинков.',pn:'Вихрь клинков',hp:98,sp:1.08,rate:1.2,guard:1.1,chain:['l1','l2','l3','l4'],arrows:3},
- olga:{n:'Револьвер',t:'Не дерётся вблизи: шесть выстрелов, меткий тяжёлый выстрел и две копии рядом с ней.',pn:'Две копии',hp:94,sp:.86,rate:1,guard:1.35,chain:['r1'],arrows:0,gun:1,mag:6}};
+ olga:{n:'Револьвер',t:'Не дерётся вблизи: шесть выстрелов, меткий тяжёлый выстрел и две копии рядом с ней.',pn:'Две копии',hp:92,sp:.86,rate:1,guard:1.35,chain:['r1'],arrows:0,gun:1,mag:6}};
 export const EVERY={...WAYS,...OTHERS};
 // what a fighter has learned (skills.js turns his tree into these numbers); nothing learned: all zeros and the fight is the one it always was
 export const NONE={hp:0,vit:0,might:0,sp:0,light:0,reach:0,combo:0,rate:0,bleed:0,end:0,chip:0,heavy:0,breaker:0,quake:0,leap:0,stagger:0,kick:0,rage:0,armor:0,guard:0,steady:0,mend:0,thorn:0,last:0,dash:0,breath:0,ghost:0,dcut:0,edge:0,gust:0,quiver:0,arrow:0,burn:0,draw:0,frost:0,ash:0,rain:0,pow:0,start:0,power:0,drain:0,parry:0,answer:0,crown:0};
@@ -34,7 +34,7 @@ export const MOVES={
  storm:{T:1.72,hit:.36,hits:[.36,.72,1.08,1.44],dmg:7.5,reach:2.8,arc:3.2,step:1,guard:14,stun:.26,cost:0,run:2.6},
  copies:{T:.8,hit:.4,cost:0},
  // the revolver: a shot, a shot with care, a step back with a shot, a new drum
- r1:{T:.5,hit:.12,dmg:5.6,guard:9,stun:.2,cost:3,gun:1},aim:{T:1.25,hit:.8,dmg:19,guard:52,stun:.55,cost:16,push:2,big:1,gun:1},hop:{T:.78,hit:.3,dmg:6,guard:14,stun:.34,cost:15,push:1.6,gun:1,away:6.4},load:{T:1.35,hit:1.2,cost:0},
+ r1:{T:.5,hit:.12,dmg:5,guard:9,stun:.2,cost:3,gun:1},aim:{T:1.25,hit:.8,dmg:17,guard:52,stun:.55,cost:16,push:2,big:1,gun:1},hop:{T:.78,hit:.3,dmg:6,guard:14,stun:.34,cost:15,push:1.6,gun:1,away:6.4},load:{T:1.35,hit:1.2,cost:0},
  // her two answers to the blade: the fan, three shots off the hip with the palm on the hammer after two quick ones; and the shot in the face of one who has come too close
  fan:{T:.86,hit:.16,hits:[.16,.33,.5],dmg:5.2,guard:9,stun:.22,cost:12,gun:1},blank:{T:.82,hit:.3,dmg:13,guard:34,stun:.62,cost:12,push:2.8,gun:1,big:1},
  // what grows out of the other moves: a cut and a leap out of a dash, the answer after a parry, a kick, and the end of a row, his own for each way
@@ -56,7 +56,7 @@ export const MOVES={
  ustone:{T:1.5,hit:.76,dmg:28,reach:4.2,arc:3.2,step:.6,guard:70,stun:1,cost:0,push:3.2,big:1,ult:1},
  uguard:{T:1.8,hit:.42,hits:[.42,.92,1.42],dmg:11,reach:3.2,arc:3.2,step:.2,guard:40,stun:.5,cost:0,push:1,big:1,ult:1,tele3:1},
  uliv:{T:2.2,hit:.3,hits:[.3,.55,.8,1.05,1.3,1.55,1.8],dmg:6,reach:3.1,arc:3.2,step:1,run:2.8,guard:16,stun:.28,cost:0,ult:1},
- uolga:{T:1.6,hit:.3,hits:[.3,.48,.66,.84,1.02,1.2],dmg:7.5,guard:20,stun:.3,cost:0,gun:1,ult:1}};
+ uolga:{T:1.6,hit:.3,hits:[.3,.48,.66,.84,1.02,1.2],dmg:5,guard:20,stun:.3,cost:0,gun:1,ult:1}};
 export const ULT={blade:'ublade',fire:'ufire',stone:'ustone',guard:'uguard',liv:'uliv',olga:'uolga'};
 const FRESH={dcut:1,leap:1,kick:1,twin:1,sweep:1,ram:1,scissor:1,flash:1,jcut:1,ublade:1,ufire:1,ustone:1,uguard:1,uliv:1};
 export const ENDS={blade:'twin',fire:'sweep',stone:'ram',guard:'flash',liv:'scissor'};/* the heavy blow after two quick ones */
@@ -192,7 +192,9 @@ export function makeBot(F,i,level='even',rnd=Math.random){const L=LEVELS[level]|
   if(me.act==='heavy'){if(me.id!==fake){fake=me.id;B.lie=rnd()<(shut>.5?.06:.13)}if(B.lie&&me.at>.3){B.lie=false;I.block=true;chain=1+(rnd()*2|0);cd=.12;return I}}
   // ---- a row of blows goes on
   if(chain>0){if(MOVES[me.act]){if(me.at>MOVES[me.act].hit+.1){if(me.ch>1&&me.st>30&&LIGHT.test(me.act)&&B.end!==me.id&&(B.end=me.id,rnd()<(me.way==='blade'?.3:.42)*L.tr)){I.heavy=true;chain=0;return I}I.hit=me.want!=='heavy';if(rnd()<.4)chain--;}}else if(cd<=0&&me.stun<=0){I.hit=true;chain--;cd=.2}if(d>3.6||me.st<12)chain=0;go(1,0);return I}
+  if(me.act==='jump'){go(1,0);if(me.at>.2&&d<3.7)I[rnd()<.7?'hit':'heavy']=true;return I}
   if(me.act||me.stun>0){go(.4,side);return I}
+  if(mood==='press'&&cd<=.1&&d>2.7&&d<4.6&&me.st>50&&me.sword&&rnd()<dt*.55*L.tr){go(1,0);I.jump=true;cd=.35;return I}
   const tired=me.st<30,open=S.stun>0||MOVES[S.act]&&S.at>MOVES[S.act].hit&&d<3.4,start=(n,c)=>{chain=n;cd=c};
   if(me.pow>=100&&cd<=0&&rnd()<dt*2.2&&(me.way==='blade'?d>2.4&&d<6.5:me.way==='fire'?d<4.6:me.way==='guard'?d>1.8&&d<9:me.way==='liv'?d<3.4:me.hp<me.max*.75||d<3.4)){I.power=true;cd=.6;return I}
   if(open&&!tired&&d<3.6&&cd<.25&&rnd()<dt*9*L.bite){if(rnd()<.24&&S.stun>.3)I.heavy=true;else start(1+(rnd()*me.W.chain.length|0),0);cd=.35;return I}
