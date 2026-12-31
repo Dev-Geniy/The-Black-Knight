@@ -23,4 +23,5 @@ ver=lambda r:hashlib.md5(r).hexdigest()[:10];v,dv=ver(code),ver(data)
 open(R+'/game.js','wb').write(code);open(R+'/data.js','wb').write(data)
 h=rd(R+'/game.html');h,n=re.subn(r"const V='[0-9a-f]{10}',ALL=\d+(,DV='[0-9a-f]{10}',DALL=\d+)?","const V='%s',ALL=%d,DV='%s',DALL=%d"%(v,len(code),dv,len(data)),h);assert n==1;open(R+'/game.html','w',encoding='utf-8').write(h)
 i=rd(R+'/index.html');i,n=re.subn(r"add\('(?:data|game)\.js\?v=[0-9a-f]{10}','fetch'\)(;add\('game\.js\?v=[0-9a-f]{10}','fetch'\))?","add('data.js?v=%s','fetch');add('game.js?v=%s','fetch')"%(dv,v),i);assert n==1;open(R+'/index.html','w',encoding='utf-8').write(i)
+open(R+'/ver.txt','w').write(v+' '+dv+'\n')# asked by game.html at the start: an old page kept by the browser loads itself anew
 print('game.js',len(code),v,'data.js',len(data),dv)
