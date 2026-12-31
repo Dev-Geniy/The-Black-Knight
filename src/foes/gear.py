@@ -316,7 +316,7 @@ def hild(k):
     # far away: the same scales, two and two, flat
     for (p,b,(a,y,_)),z in zip(zip(q0,q1,inf),range(9999)):
         if p[0]>1 or b[0]>1 or abs(p[0])>.165 or z%2:continue
-        n=A(sin(a),0,cos(a));up=nz(p-b);x=nz(np.cross(up,n));t=mixc(0x8a7446,0xb09a68,.3+.4*((z*7)%10)/10);w=hw_*1.7;k.far=getattr(k,'far',[]);k.far.append((np.array([p+n*.001+up*.004,p+n*.0035-x*w-up*.012,p+n*.005-up*.030,p+n*.0035+x*w-up*.012]),t))
+        n=A(sin(a),0,cos(a));up=nz(p-b);x=nz(np.cross(up,n));t=mixc(0x8a7446,0xb09a68,.3+.4*((z*7)%10)/10);w=hw_*1.7;k.far=getattr(k,'far',[]);k.far.append((np.array([p+n*.003+up*.004,p+n*.006-x*w-up*.012,p+n*.009-up*.032,p+n*.006+x*w-up*.012]),t))
     Q=QE;an=np.arctan2(Q[:,0],Q[:,2]);D=np.stack([np.sin(an),0*an,np.cos(an)],1);P=k.snap(A(0,0,-.006)+Q*A(0,1,0)+D*.18,-D,.0022);r=np.linalg.norm((P-A(0,0,-.006))*A(1,0,1),axis=1);rq=np.linalg.norm((Q-A(0,0,-.006))*A(1,0,1),axis=1);bad=(P[:,0]>1)|(np.abs(P[:,0])>.128)|(r>rq*1.22);r[bad]=np.interp(np.arange(53)[bad],np.arange(53)[~bad],r[~bad]);r=np.convolve(np.r_[r[-4:-1],r,r[1:4]],[.1,.2,.4,.2,.1],'same')[3:-3];P=A(0,0,-.006)+Q*A(0,1,0)+D*r[:,None];P[-1]=P[0]
     k.tube(P,.0052,'trim',LB,w='torso',m=7,closed=True,vk=8);
     P1=P-A(0,.0105,0)+D*.0006;k.strap(P1,D,.0062,.0022,'strip',LD,w='torso',caps=0,vk=5,lod=1)
