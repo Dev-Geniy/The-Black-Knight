@@ -5,6 +5,9 @@ BLOND,RED,BROWN,DARK,GREY,WHITE,SAND=0xb08a4a,0x8a3c18,0x4e301a,0x1e1510,0x7e7a7
 LIVZ=dict(chin=(-.0915,.0685,.0132,.0108,.0118),jaw=1,cheek=1,full=1,nose=1,tip=0,lip=1,lips=0x8a3a3a,iris=0x3c4c54,brow=0x2e1c13,arch=0,soft=0,smile=0,open=1,lift=0,paint=0,lid=0x8a5a4a,blush=0xb8604a,width=1)
 def livface(f,o,P0,r0,Z0):
     Z=dict(LIVZ);Z.update(Z0);S=o.mat;T=o.tone;g=o.head*1.05;c=f.J['head']+A(0,.08,.012);W=Z['width']
+    if Z.get('human'):# a living head (heads.py) in place of the lumps
+        import heads;W=1;H_=heads.head(Z['human'],T);q0,half,gh,gd=H_['block'];f.block=(gd*g,gh*g);f.add(11,c+q0*g,rot(),tuple(half*g),S,T,'head',k=.012*g);z0=.004
+        f.dec=None;f.paint=H_['pic'];f.eye=[.0312*g,float(c[1]+.0035*g),float(c[2]+heads.EYE[2]*g),.0127*g];e_=H_['eye'];f.face=dict(q=[1/g,float(c[1]),1/g,float(c[2]+z0*g)],a=e_['a'],op=e_['op'],tilt=e_['tilt'],low=e_['low'],lid=H_['lid']);f.mouth=H_['mouth'];f.face['mouth']=list(H_['mouth']);return
     Q=lambda x,y,z:c+A(x*W,y,z)*g;sc=lambda *v:tuple(q*g for q in v)
     e=lambda p,rr,b='head',R=None,k=.02,**q:f.ell(p,sc(*rr),S,T,b,R=R,k=k*g,**q);cp=lambda a,b,r1,r2,k=.012,bn='head',col=T,**q:f.cap(a,b,r1*g,r2*g,S,col,bn,k=k*g,**q)
     e(Q(0,.034,-.016),(.0705*W,.084,.092),k=.03);e(Q(0,.010,.018),(.0590*W,.076,.063),k=.03);e(Q(0,.046,.04),(.049*W,.036,.036),k=.03)# skull, face, forehead

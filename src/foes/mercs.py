@@ -151,14 +151,24 @@ def parts(f,hair=(),front=(),back=(),split=(),bounce=(),bpar='chest',bj=None):
         q['b0']=E[e];q['b1']=-1
     f.J['e0']=f.J['head']+A(0,.06,-.075);f.J['e1']=A(0,.97,.14);f.J['e2']=A(0,.97,-.13);f.J['e3']=bj if bj is not None else f.J['chest']+A(0,.2,-.02)
     f.par[BI['e0']]=BI['head'];f.par[BI['e1']]=BI['pelvis'];f.par[BI['e2']]=BI['pelvis'];f.par[BI['e3']]=BI[bpar]
-# ---- the three faces: rounder and softer than before, the chin smaller, the eyes larger, the lips of their own colour
+# ---- the three faces, each out of a living head (heads.py): lids: how far the upper lids come down; long, jaw, width, tilt: the measures of the face; move and grow: a place, how far
+# round it, and where it goes or how it grows; the colours; top: up to where the picture of the face lies (the helmet is above)
 FACES=dict(
- m_axe=dict(chin=(-.0885,.0665,.0118,.0100,.0112),jaw=.86,cheek=1.04,full=1.0,nose=1.28,tip=.0010,lip=1.12,lips=0x9a3f3a,iris=0x35663c,brow=0x5a2410,arch=.0012,smile=.0009,open=1.16,ew=1.20,ir=1.32,white=0xc4bcb6,lift=.0010,blush=0xc8705c,width=.965,liner=1.15),
- m_shield=dict(chin=(-.0875,.0655,.0122,.0100,.0112),jaw=.90,cheek=1.0,full=1.10,nose=1.22,tip=.0016,lip=1.18,lips=0xa2474c,iris=0x33608c,brow=0x6a4c28,arch=.0006,smile=.0014,open=1.20,ew=1.21,ir=1.32,white=0xc6c0bc,lift=.0014,blush=0xd8807a,width=.985,liner=1.1),
- m_spear=dict(chin=(-.0880,.0660,.0120,.0100,.0110),jaw=.88,cheek=1.10,full=1.04,nose=1.26,tip=.0014,lip=1.26,lips=0x7a2f2c,iris=0x5c4418,brow=0x24150e,arch=.0022,smile=.0014,open=1.14,ew=1.22,ir=1.30,white=0xbcb0a4,lift=.0016,blush=0xb05a44,paint=1,width=.985))
+ # Sigrun: a calm northern face, a little longer, a straight nose, a firm jaw, high cheekbones, freckles, a level look
+ m_axe=dict(human=dict(skin=0x9a765d,gain=.86,band=.046,lids=.04,part=-.30,smile=.18,long=.0045,jaw=1.035,width=1.0,tilt=.0004,iris=0x64805a,core=0x9a8a4a,brow=0x7a4424,browk=.95,lips=0xa05a4e,lipk=.85,liner=.75,wing=.25,freckle=150,seed=5,top=.060,white=0xddd6d0,
+  move=[((.082,-.010,-.008),(.012,.035,.030),(-.0065,0,0)),((.060,-.047,.012),(.013,.017,.024),(.0030,0,.0010)),((0,-.004,.086),(.012,.020,.03),(0,0,.0012)),((0,-.031,.104),(.012,.010,.02),(0,-.0026,.0004)),((.050,-.016,.040),(.016,.014,.03),(.0014,.0008,.0016)),((.040,-.046,.050),(.016,.016,.03),(-.0020,0,-.0026)),((.030,.021,.076),(.02,.007,.03),(0,-.0012,.0008))],
+  grow=[((0,-.062,.084),(.026,.014,.03),(1.02,.90,.97)),((0,-.032,.098),(.014,.012,.02),(1.06,1,1))])),
+ # Hild: softer and rounder, a short nose that turns up, full lips with a small smile, wide blue eyes, fair and rosy
+ m_shield=dict(human=dict(skin=0x9a7a67,gain=.86,lids=.0,side=.052,softx=.005,part=-.30,smile=.40,long=-.0050,jaw=.985,width=1.045,tilt=.0010,iris=0x68849e,core=0x8a9aa8,brow=0x9a7850,browk=.85,lips=0xb0645e,lipk=.85,liner=.62,wing=.15,freckle=26,seed=8,top=.036,soft_=.004,white=0xe2dcd8,
+  move=[((.082,-.010,-.008),(.012,.035,.030),(-.0065,0,0)),((.060,-.047,.012),(.013,.017,.024),(.0030,0,.0010)),((0,-.031,.104),(.012,.010,.02),(0,.0032,-.0022)),((0,-.004,.086),(.012,.018,.03),(0,0,-.0012)),((.038,-.036,.055),(.018,.016,.03),(.0030,.0006,.0036)),((0,-.094,.07),(.020,.012,.03),(0,.0012,-.0010)),((.030,.022,.076),(.022,.008,.03),(0,.0012,-.0006))],
+  grow=[((0,-.062,.084),(.026,.014,.03),(.94,1.0,1.02)),((0,-.032,.098),(.016,.012,.02),(.94,.95,.95)),((.0312,.0035,.085),(.020,.012,.03),(1.05,1.10,1))])),
+ # Randi: dark and sharp, high broad cheekbones, eyes that rise outwards under kohl, a broader nose with a bend, a wide full mouth
+ m_spear=dict(human=dict(skin=0x7a5136,gain=.82,lids=.06,nasal=(-.019,-.0165),part=-.30,smile=.22,long=.0005,jaw=1.02,width=1.045,tilt=.0030,iris=0x7a5426,core=0xa87a34,brow=0x2c1a12,browk=1.1,lips=0x8a463c,lipk=.85,liner=1.25,wing=1.0,seed=11,top=.036,soft_=.004,white=0xd6ccc0,
+  move=[((.082,-.010,-.008),(.012,.035,.030),(-.0065,0,0)),((.060,-.047,.012),(.013,.017,.024),(.0030,0,.0010)),((0,.002,.088),(.009,.010,.03),(0,0,.0030)),((.052,-.014,.040),(.017,.014,.03),(.0040,.0014,.0036)),((.042,-.048,.048),(.016,.018,.03),(-.0020,0,-.0026)),((0,-.094,.07),(.018,.012,.03),(0,0,.0012)),((.034,.021,.074),(.018,.007,.03),(0,.0010,.0008))],
+  grow=[((0,-.062,.084),(.030,.015,.03),(1.12,.98,1.02)),((0,-.034,.096),(.017,.010,.02),(1.24,1,1))])))
 def skullcap(f,P,r,hair,low=-.03):
     "the dark ground under the ribbons of hair: close to the skull, off the face"
-    f.ell(P(0,.046,-.024),r(.0865,.0925,.0985),HR,_tone(hair,-.35),'head',layer='hair',k=.01);f.cut('ell',P(0,-.040,.100),r(.074,.094,.068),layer='hair',k=.012);f.cut('box',P(0,low-.2,0),(.3,.2*.9,.3),layer='hair',k=.012)
+    f.ell(P(0,.040,-.010),r(.0790,.0900,.0995),HR,_tone(hair,-.35),'head',layer='hair',k=.01);f.cut('ell',P(0,-.034,.112),r(.078,.100,.080),layer='hair',k=.010);f.cut('box',P(0,low-.2,0),(.3,.2*.9,.3),layer='hair',k=.012)
     f.path([P(0,-.01,-.076),P(0,-.075,-.064)],[.046,.030],HR,_tone(hair,-.45),'head',layer='hair',k=.02,sx=1.15,sz=.5)
 # ---- Sigrun with the axe: she meets them face to face. Tall and strong, long legs; a fitted coat of hard leather laced in front and crossed
 # with straps, plates over both shoulders, tight leggings and boots up the thigh with straps round them, plates on the knees; long red hair
@@ -211,7 +221,7 @@ def m_axe():
     # the face: strong and calm, green eyes, freckles; a band of gold round the brow; the red hair itself is laid in ribbons by the game (src/merchair.js)
     hair=0x7a2f14
     P,r=visage(f,o,hair,'bare',fem=1,liv=dict(soft=1,**FACES['m_axe']))
-    ring(f,P(0,.060,-.018),.0915*o.head,.1040*o.head,.0036,GOLD,0xc09a50,'head',layer='diadem',n=26,tilt=.10,k=.002);f.ell(P(0,.050,.0885),(.0060,.0078,.0045),STEEL,0x2f7a4a,'head',layer='gem',k=0)
+    import heads;g_=o.head*1.05;c_=J['head']+A(0,.08,.012);bd=[c_+p*g_ for p in heads.band(FACES['m_axe']['human'],.046,.10)];f.path(bd,[.0030]*len(bd),GOLD,0xc09a50,'head',layer='diadem',k=.002);f.ell(bd[0]+A(0,-.001,.0022),(.0052,.0068,.0040),STEEL,0x2f7a4a,'head',layer='gem',k=0)
     skullcap(f,P,r,hair)
     parts(f,split=('tasset','tasset2','tstud','tail0','tail1'))
     return f
