@@ -84,7 +84,7 @@ void main(){vec4 c=texture2D(tP,vU);if(c.a<.36||ign(gl_FragCoord.xy)>=vF)discard
 // ---- stones
 const RVS=`attribute vec3 iP,iS,iT;attribute vec4 iQ;varying vec3 vW,vM,vN3,vC;vec3 rq(vec3 v){return v+2.*cross(iQ.xyz,cross(iQ.xyz,v)+iQ.w*v);}
 `;
-export function rockMat(){const m=thru(new THREE.MeshLambertMaterial());m.fog=false;m.onBeforeCompile=s=>{wire(s,['tA','tN','tW']);s.vertexShader=RVS+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=normalize(rq(normal/iS));vN3=objectNormal;vC=iT;').replace('#include <begin_vertex>','vM=position*iS;vec3 transformed=rq(vM)+iP;vW=transformed;');
+export function rockMat(){const m=thru(new THREE.MeshLambertMaterial(),1);m.fog=false;m.onBeforeCompile=s=>{wire(s,['tA','tN','tW']);s.vertexShader=RVS+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=normalize(rq(normal/iS));vN3=objectNormal;vC=iT;').replace('#include <begin_vertex>','vM=position*iS;vec3 transformed=rq(vM)+iP;vW=transformed;');
   s.fragmentShader='varying vec3 vW,vM,vN3,vC;uniform sampler2D tW;\n'+AIR+ROCKG+s.fragmentShader.replace('#include <map_fragment>',`vec3 n0=normalize(vN3),rn,r2;
 #if ${PLAIN}
 vec4 r=rockTri(vW,n0,.21,4.,rn),q=r;r2=rn;

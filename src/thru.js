@@ -1,12 +1,13 @@
 // ===== the window around the hero: whatever stands between the eye and him melts away in points there, right up against him too.
-// Trees, houses, fences, rocks and the castle ask for it with thru(m); people, beasts, the ground and the grass never do.
+// Only nature does it: trees, bushes and rocks ask for it with a kind, thru(m,2) or thru(m,1). What people have built never opens, neither walls nor fences: there the camera looks for
+// a place from which the hero is seen (sight in game.js). A material that calls thru(m) with no kind stays as it is
 import * as THREE from 'three';
 // where his feet are; w: how tall he is, 0: no window at all
 export const THRU={value:new THREE.Vector4(0,0,0,0)};
 const C=THREE.ShaderChunk;
 C.clipping_planes_pars_fragment+='\n#ifdef THRU\nuniform vec4 uThru;\n#endif\n';
 // The ray of this point goes on to the hero. h: the place on him it passes closest to, s: how many times further that is than the point itself, g: metres of air between them.
-// THRU 1: walls and stones, the window is as wide as he is; 2: leaves and wood, wider near the eye (a leaf may touch him: THRU_LEAF, isleflora.js). What lies lower than his knees stays, or floors would open
+// THRU 1: stones, the window is as wide as he is; 2: leaves and wood, wider near the eye (a leaf may touch him: THRU_LEAF, isleflora.js). What lies lower than his knees stays, or floors would open
 C.clipping_planes_fragment+=`
 #ifdef THRU
 #ifndef THRU_LEAF
@@ -20,7 +21,7 @@ if(uThru.w>0.){vec3 q=(vec4(-vViewPosition,0.)*viewMatrix).xyz,k=uThru.xyz-camer
 `;
 // A lamp that does not reach this point, and a sun that is hidden from it, cost next to nothing: their gloss and glow are not counted at all
 {const k='RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';C.lights_fragment_begin=C.lights_fragment_begin.split(k).join('if(directLight.color.r+directLight.color.g+directLight.color.b>.0006)'+k)}
-export function thru(m,kind=1){if(!m.isShaderMaterial&&!(m.defines&&m.defines.THRU))m.defines={...m.defines,THRU:kind};return m}
+export function thru(m,kind=0){if(kind&&!m.isShaderMaterial&&!(m.defines&&m.defines.THRU))m.defines={...m.defines,THRU:kind};return m}
 THREE.Material.prototype.onBuild=function(o,s){if(!this.defines||!this.defines.THRU)return;s.uniforms.uThru=THRU;
  // the plain materials do not know where their points are
  if(this.isMeshBasicMaterial){s.vertexShader='varying vec3 vViewPosition;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvViewPosition=-mvPosition.xyz;');s.fragmentShader='varying vec3 vViewPosition;\n'+s.fragmentShader}};

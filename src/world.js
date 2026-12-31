@@ -202,7 +202,7 @@ const dome=mesh(new THREE.SphereGeometry(18,48,20,0,6.283,0,H),new THREE.ShaderM
 export function shield(f,near,dark,pulse=1){dome.visible=pulse>.01;shieldU.a.value=(.25+.75*f)*(near?.3:.8)*pulse;shieldU.c.value.set(0xff3a3a).lerp(new THREE.Color(dark?0xff5a2a:0x35d8ff),Math.min(1,f*1.3))}
 
 // ===== scenery
-const decoRock=thru(M(0xffffff,{vertexColors:true,map:tx('deco',1),normalMap:tx('deco_n'),roughness:.9})),decoMetal=thru(M(0xffffff,{vertexColors:true,map:metalTex,normalMap:metalN,roughnessMap:metalR,roughness:.8,metalness:.45}));
+const decoRock=thru(M(0xffffff,{vertexColors:true,map:tx('deco',1),normalMap:tx('deco_n'),roughness:.9}),1),decoMetal=thru(M(0xffffff,{vertexColors:true,map:metalTex,normalMap:metalN,roughnessMap:metalR,roughness:.8,metalness:.45}));
 function inst(geo,mat,ms,p,cast=true){const o=new THREE.InstancedMesh(geo,mat,ms.length);ms.forEach((m,i)=>o.setMatrixAt(i,m));o.castShadow=cast;o.receiveShadow=cast;o.frustumCulled=false;p.add(o);return o}
 const mat4=(x,y,z,s=1,ry=0)=>new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)),V(s,s,s));
 function flat(w,d,x,z,y,m,tile,p){const g=new THREE.PlaneGeometry(w,d);g.rotateX(-H);const a=g.attributes.position,u=g.attributes.uv;for(let i=0;i<a.count;i++)u.setXY(i,(a.getX(i)+x)/tile,(a.getZ(i)+z)/tile);const o=mesh(g,m,x,y,z,p);o.castShadow=false;return o}
