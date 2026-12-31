@@ -35,7 +35,7 @@ ${S} header.sw{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,47
 /* the banners */
 ${S} .kings:not([data-v=modes]) .ksw{display:none}
 @media (min-width:1001px){${S} .kings[data-v=modes] header{grid-template-columns:auto minmax(0,1fr) 470px minmax(0,1fr)}}
-${S} .kings[data-v=modes]{overflow-x:hidden;isolation:isolate}.kings .flags{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+${S} .kings[data-v=modes]{overflow-x:hidden;isolation:isolate}.kings .flags{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}.kings:not([data-v=modes]) .flags{display:none!important}
 ${S} .kkm{--fw:min(23.4vw,calc((100vh - 104px)*.62),430px);grid-template-columns:repeat(4,var(--fw));justify-content:center;gap:min(1vw,18px);max-width:none;margin:auto}
 ${S} .kkc{display:block;width:var(--fw);height:calc(var(--fw)*1.611);border:0;box-shadow:none;background:url(${M}flag-duel.webp) 0 0/100% 100%;text-align:center;animation:unfurl .7s cubic-bezier(.2,.9,.3,1) backwards}${S} .kkc:nth-child(2){background-image:url(${M}flag-two.webp);animation-delay:.07s}${S} .kkc:nth-child(3){background-image:url(${M}flag-siege.webp);animation-delay:.14s}${S} .kkc:nth-child(4){background-image:url(${M}flag-realms.webp);animation-delay:.21s}${S} .live .kkc{background:none!important}
 @keyframes unfurl{from{transform:translateY(-34%);opacity:0}}
@@ -77,6 +77,8 @@ export function makeLook({maps,landPic,click}){
  // ---- «Битва»: people first, then bots; the page still opens on what can be played
  const pg=document.querySelector('.kings'),sw=pg.querySelector('.ksw'),pvp=sw.querySelector('[data-r=pvp]'),bot=sw.querySelector('[data-r=bot]');sw.classList.add('mswitch');sw.prepend(pvp);pvp.innerHTML='ПвП<small>против людей</small>';bot.innerHTML='С ботами<small>одиночный бой</small>';
  const row=pg.querySelector('.kkm'),KEY=['duel','two','siege','realms'],flags=makeFlags(pg,{pic:k=>`${M}flag-${k}.webp`,cards:()=>pg.dataset.v==='modes'&&pg.offsetParent?[...row.children].map((el,i)=>({el,k:KEY[i],lit:el.matches(':hover,:focus-within')&&el.classList.contains('main')})):[]});
+ // the banners hang on the page of the modes alone; back on it they move again
+ new MutationObserver(()=>{if(pg.dataset.v==='modes'&&pg.offsetParent)flags()}).observe(pg,{attributes:true,attributeFilter:['data-v']});
  // the whole banner is a button, not only the plate on it
  row.addEventListener('click',e=>{const c=e.target.closest('.kkc.main');if(c&&!e.target.closest('button'))c.querySelector('button').click()});
  // ---- the land for a new clan is leafed through like the maps; the list under it keeps the choice
