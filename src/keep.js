@@ -28,10 +28,10 @@ export function castleFloor(x,z,r=.4){if(x>Q.BX+.05+r*.5&&x<Q.SX-.38-r*.5&&z<Q.S
  if(Math.abs(x)<Q.BALC[0]+.12-r&&z<=Q.KZ+.8&&z>Q.KZ-Q.BALC[1])return Yt;
  if(Math.abs(x)<Q.GX-.35-r&&z>0&&z<Q.GZ-.35-r||Math.abs(x)<Q.BX-.35-r&&Math.abs(z)<Q.BZ-.35-r){if(Math.abs(x)<Q.KX+.32+r&&Math.abs(z)<Q.KZ+.32+r)return null;return Yt}return null}
 // is a point of the air inside the stone? for the camera
-export function castleSolid(x,y,z,lv){if(Math.abs(x)>15||Math.abs(z)>15)return false;const m=.55,S=SZ(lv);
+export function castleSolid(x,y,z,lv){if(Math.abs(x)>15||Math.abs(z)>15)return false;const m=.4,S=SZ(lv);/* he himself is held .45 away */
  if(y>.3&&y<4.4&&Math.abs(x)<2&&z>2&&z<Q.GZ+m)return Math.abs(x)>(z>Q.GZ-1?1.2:1.85);
  if(y>Q.Y+.2&&y<Q.Y+2.6&&Math.abs(x)<1.5&&z>Q.KZ-3.3&&z<Q.KZ+m)return z>Q.KZ-.6&&Math.abs(x)>.5;
- if(y<Q.Y+1&&(Math.abs(x)<Q.BX+m&&Math.abs(z)<Q.BZ+m||Math.abs(x)<Q.GX+m&&z>0&&z<Q.GZ+m))return !(y>Q.Y-.2&&castleFloor(x,z,-.2)!==null);if(x>0&&x<Q.SX+m&&z<Q.S0+m&&z>Q.S1-1.1&&y<stairY(z)+.1)return true;
+ if(y<Q.Y+2.1&&(Math.abs(x)<Q.BX+m&&Math.abs(z)<Q.BZ+m||Math.abs(x)<Q.GX+m&&z>0&&z<Q.GZ+m))return !(y>Q.Y-.2&&castleFloor(x,z,.2)!==null);if(x>0&&x<Q.SX+m&&z<Q.S0+m&&z>Q.S1-1.1&&y<stairY(z)+(x>Q.SX-.5?1.2:.1))return true;
  const ht=S.ht+(lv>4?1.3:.9);for(const [a,b] of TOW){const d=Math.hypot(x-a,z-b);if(d<Q.TR+m&&y<ht+.6||d<Q.TR+1.2&&y>ht-1.4&&y<ht+3||y>=ht+2.4&&d<(Q.TR+.9)*(1-(y-ht-2.4)/S.hr))return true}for(const s of[-1,1]){const d=Math.hypot(x-s*3.55,z-11.5);if(d<1.7&&y<8.6||y>=8.4&&d<1.9*(1-(y-8.4)/(S.hr*.55+.5)))return true}
  const top=Q.Y+S.hk;if(Math.abs(x)<Q.KX+m&&Math.abs(z)<Q.KZ+m&&y<top+.4)return true;if(y>=top-.2&&y<top+S.kr&&Math.abs(z)<(Q.KZ+.9)*(1-(y-top)/S.kr)&&Math.abs(x)<Q.KX+.8)return true;return Math.abs(x)<3.9&&Math.abs(z+1.6)<3.9&&y<S.yt+1.5||Math.abs(x)<3.2&&z<-8.5&&(z>CHAP[1]||Math.hypot(x,z-CHAP[1])<3.2)&&y<5.6}
 const SZ=lv=>{const i=Math.min(7,Math.max(1,lv))-1;return{ht:[10.5,13.5,14.5,15.5,17.5,19,21][i],hr:[4.2,5.4,6,6.6,9,10.5,12][i],hk:[4.6,6.6,7.2,7.8,8.6,9.2,10][i],kr:[4.4,5,5.2,5.4,6.4,6.8,7.2][i],yt:[15.5,21,23,25,27.5,30,33][i],sp:[4,5.4,6.2,7,11,13.5,16][i]}};

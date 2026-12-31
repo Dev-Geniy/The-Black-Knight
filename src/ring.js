@@ -34,7 +34,7 @@ export function makeRing(X,A){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z)
  const chips=(p,n,cs,sp=2.4,r=.5)=>{for(let i=0;i<n;i++)fx.push({o:X.puff(V(p.x+rnd(-r,r),p.y+rnd(.2,1.8),p.z+rnd(-r,r)),cs[i%cs.length],rnd(.05,.15),.95),t:rnd(.4,.9),s:.1,mat:1,v:V(rnd(-sp,sp),rnd(1,3.6),rnd(-sp,sp))})},dust=(p,n,r=1,s=.6)=>{for(let i=0;i<n;i++)fx.push({o:X.puff(V(p.x+rnd(-r,r),p.y+rnd(0,.8),p.z+rnd(-r,r)),0xa89c88,rnd(.4,1)*s,.45),t:rnd(.6,1.3),s:1.6,mat:1,v:V(rnd(-1,1),rnd(.2,1),rnd(-1,1))})};
  const WOOD=[0xc89a62,0x7a5c3e],STONE=[0xc9c4b8,0x8a857a];
 
- let pm=null;const pale=()=>{if(!pm){pm=rockMat().clone();pm.color.setRGB(1.5,1.68,1.72)}return pm};
+ let pm=null;const pale=()=>{if(!pm){pm=rockMat().clone();delete pm.defines.THRU;/* a wall that people have laid does not open */pm.color.setRGB(1.5,1.68,1.72)}return pm};
 
  // ================= the stakes
  function raise(p,i){const am=(p.a+p.b)/2,[x,z]=at(am,R),y=H(x,z),m=palisade([at(p.a,R),at(p.b,R)],H,{side:-1,seed:p.i*7+5+i*3}),G=new THREE.Group();/* it turns about its own foot when it falls */G.position.set(x,y,z);m.position.set(-x,-y,-z);G.add(m);g.add(G);const [x0,z0]=at(p.a,R),[x1,z1]=at(p.b,R),l=hypot(x1-x0,z1-z0);Object.assign(p,{up:1,G,m,x,y,z,am,ax:V((x1-x0)/l,0,(z1-z0)/l),k:0,jit:0,fall:0,box:box(p.a,p.b,R,.34)})}
