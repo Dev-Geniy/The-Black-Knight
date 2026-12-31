@@ -23,6 +23,9 @@ def legring(f,n,y,d,r,mat,col,layer,tilt=0,m=24,k=.004):
     "a strap round the leg, close to it"
     q=-1 if n=='L' else 1;x,z,rx,rz=legsec(f,y,d);ring(f,(q*x,y,z),rx,rz,r,mat,col,('th' if y>.5 else 'sh')+n,layer=layer,n=m,tilt=tilt,k=k)
 def band(f,n,y,d,h,mat,col,layer):loft(f,n,y+h,y-h,d,mat,col,layer,k=.002);loft(f,n,y+h*.45,y-h*.45,d+.0012,mat,col,layer,k=.004)
+def footb(f,n):
+    "a foot that is always in a shoe"
+    q=-1 if n=='L' else 1;a=f.J['ft'+n];E=lambda c,r,k=.03:f.ell(a+A(q*c[0],c[1],c[2]),r,f.S_,f.T_,'ft'+n,k=k);E((0,-.036,-.022),(.0265,.034,.0300));f.cap(a+A(0,.012,-.002),a+A(q*.003,-.040,.066),.0290,.0265,f.S_,f.T_,'ft'+n,k=.03);E((.004,-.0600,.080),(.0315,.0240,.0410));E((.005,-.0640,.120),(.0240,.0180,.0300),.025)
 def shoe(f,n,mat,col,sole,d=.006):
     "a boot on a low heel: narrow, the toe rounded"
     q=-1 if n=='L' else 1;a=f.J['ft'+n];b='ft'+n
@@ -32,7 +35,7 @@ def shoe(f,n,mat,col,sole,d=.006):
         if l_=='boot':f.cut('box',a+A(q*.004,-.0840-.030,.090),(.06,.030,.085),layer=l_,k=.003)
     D_=lambda x,z,rx,rz:f.ell(a+A(q*x,-.0870,z),(rx,.0062,rz),LEATHER,sole,b,layer='sole',k=.010);D_(.004,.078,.0400,.0520);D_(.005,.120,.0330,.0385);f.cap(a+A(q*.002,-.0810,.045),a+A(0,-.0710,-.012),.0095,.0095,LEATHER,sole,b,layer='sole',k=.012,sx=2.0)
     f.box(a+A(0,-.0790,-.026),(.0215,.0125,.0225),LEATHER,sole,b,layer='sole',r=.007,k=.004)
-def amazon(seed,tone,dark,hip=1.,waist=1.,thigh=1.,calf=1.,bustk=1.,arm=1.,sh=1.,musc=1.,head=.885):
+def amazon(seed,tone,dark,hip=1.,waist=1.,thigh=1.,calf=1.,bustk=1.,arm=1.,sh=1.,musc=1.,head=.885,grip=(.019,.019)):
     f=Fig(seed);o=O(dict(mat=LSKIN,tone=tone,dark=dark,head=head,leg=1,w=.88,arm=arm,gaunt=0,feet=.86,claws=0,hands=.86));J=f.J;S=LSKIN;T=tone;sw=.1625*sh
     J['pelvis']=A(0,.95,0);J['spine']=A(0,1.08,-.004);J['chest']=A(0,1.235,-.012);J['neck']=A(0,1.468,-.026);J['head']=A(0,1.553,-.006);J['jaw']=A(0,1.60,.03)
     for n,s in(('L',-1),('R',1)):
@@ -58,20 +61,23 @@ def amazon(seed,tone,dark,hip=1.,waist=1.,thigh=1.,calf=1.,bustk=1.,arm=1.,sh=1.
         e(U+d*.03+A(s*.004,.004,0),(.044*a,.066,.047*a),'ua'+n,R=axis(d),k=.04);c_(U,E,.038*a,.0315*a**.5,'ua'+n,k=.035);e(U+d*.135+A(0,0,.013*m),(.029*a,.07,.029*a),'ua'+n,R=axis(d),k=.03);e(U+d*.12+A(0,0,-.015*m),(.028*a,.08,.027*a),'ua'+n,R=axis(d),k=.03)
         c_(E,H,.0325*a,.0215,'ua'+n,b1='fa'+n,ya=E[1]+.025,yb=E[1]-.025,k=.03);e(E+d2*.07+A(s*.006,0,.002),(.031*a,.075,.033*a),'fa'+n,R=axis(d2),k=.03);e(E+A(0,0,-.022),(.014,.018,.012),'ua'+n,b1='fa'+n,ya=E[1]+.02,yb=E[1]-.02,k=.025)
         for q_,r_ in((K+A(0,.006,.048),.028),(E+A(0,0,-.036),.024),(U+A(s*.02,.02,.02),.045)):f.spot(q_,r_,0xb4603f,.14,.5,.5)
-        gripped(f,o,n,s)
+        gripped(f,o,n,s,grip[s>0])
     f.cut('cap',(0,1.21,.085),(0,1.06,.0855),.0035,.003,layer='body',k=.03);f.cut('cap',(0,1.39,-.13),(0,1.03,-.112),.009,.012,layer='body',k=.035);f.cut('ell',(0,1.038,.0765),(.0055,.0085,.012),layer='body',k=.008);f.spot((0,1.038,.071),.012,dark,.5,.6,.2)
     return f,o
 nz=lambda v:np.asarray(v,float)/np.linalg.norm(v)
-def gripped(f,o,n,s):
-    "a hand closed round a haft that lies across the palm: the back of it broad and flat, four fingers bent twice, the thumb laid over them"
+def gripped(f,o,n,s,r=.019):
+    "a hand closed round a haft of this thickness (r) that lies across the palm along fr: four fingers go round it joint by joint, the thumb comes from the other side and lies over them"
     H=f.J['ha'+n];D=nz(f.J['ha'+n]-f.J['fa'+n]);S=o.mat;T=o.tone;fr=nz(A(0,0,1)-D*D[2]);inn=nz(A(-s*math.cos(.46),-math.sin(.46),0));b='ha'+n;z=mixcol(T,o.dark,.5);g=.92
-    f.cap(H-D*.01,H+D*.03,.0195,.024*g,S,T,b,k=.02,sx=.8,sz=1.15);f.ell(H+D*.050*g-inn*.004,(.0145,.043*g,.0385*g),S,T,b,R=axis(D),k=.014)
+    f.cap(H-D*.01,H+D*.03,.0195,.024*g,S,T,b,k=.02,sx=.8,sz=1.15);f.ell(H+D*.046*g-inn*.0065,(.0125,.043*g,.0385*g),S,T,b,R=axis(D),k=.012)
+    C=H+D*.068+inn*(.010+r);at=lambda ph,R_,z0:C+(-inn*math.cos(ph)+D*math.sin(ph))*R_+fr*z0
     for i in range(4):
-        z0=(.0285-.0192*i)*g;L=(.0375,.042,.039,.032)[i]*g;q0=H+D*(.081-.0035*abs(i-1.2))*g+fr*z0;d1=nz(D*.45+inn*.9);q1=q0+d1*L*.78;d2=nz(-D*.80+inn*.42);q2=q1+d2*L*.62;d3=nz(-D*.75-inn*.68);q3=q2+d3*L*.44
-        f.ell(q0,(.0104,.0104,.0104),S,T,b,k=.007);f.cap(q0,q1,.0099,.0092,S,T,b,k=.005);f.cap(q1,q2,.0092,.0083,S,z,b,k=.004);f.cap(q2,q3,.0083,.0070,S,z,b,k=.004)
-        f.spot(q0-inn*.008,.0085,0xb4603f,.25,.5,.4)
-    p0=H+D*.022*g+fr*.026*g+inn*.004;p1=H+D*.052*g+fr*.041*g+inn*.020;p2=H+D*.068*g+fr*.026*g+inn*.040;p3=H+D*.069*g+fr*.006*g+inn*.046
-    f.cap(p0,p1,.0150,.0118,S,T,b,k=.012);f.cap(p1,p2,.0112,.0098,S,T,b,k=.006);f.cap(p2,p3,.0096,.0078,S,z,b,k=.005)
+        z0=(.0288-.0192*i)*g;ra=(.0092,.0096,.0092,.0084)[i];R_=r+ra-.0008;ph=.52+.05*abs(i-1.2);ls=[l*g for l in((.036,.024,.018),(.040,.027,.019),(.037,.025,.018),(.030,.020,.016))[i]];P=[at(ph,R_,z0)]
+        for l in ls:ph+=2*math.asin(min(.95,l/(2*R_)));P.append(at(ph,R_,z0))
+        q0=H+D*.060*g-inn*.004+fr*z0;f.cap(q0,P[0],ra+.0010,ra+.0008,S,T,b,k=.007);f.ell(P[0],(ra+.0012,)*3,S,T,b,k=.004)
+        for a_,b_,r0,r1,c in((P[0],P[1],1.,.95,T),(P[1],P[2],.95,.88,z),(P[2],P[3],.86,.74,z)):f.cap(a_,b_,ra*r0,ra*r1,S,c,b,k=.0025)
+        f.spot(P[0]-inn*.008,.0085,0xb4603f,.25,.5,.4)
+    rt=.0108;R_=r+rt-.001;p0=H+D*.018*g+fr*.022*g+inn*.002;p1=at(-1.05,R_+.003,.036*g);p2=at(-1.05-2*math.asin(min(.95,.031*g/(2*R_))),R_+.001,.041*g);p3=at(-1.05-2*math.asin(min(.95,.031*g/(2*R_)))-2*math.asin(min(.95,.026*g/(2*R_))),R_+.0045,.033*g)
+    f.cap(p0,p1,.0150,.0122,S,T,b,k=.012);f.cap(p1,p2,.0114,.0104,S,T,b,k=.004);f.cap(p2,p3,.0102,.0082,S,z,b,k=.003)
 def mixcol(a,b,t):f=lambda i:int(((a>>i)&255)*(1-t)+((b>>i)&255)*t);return f(16)<<16|f(8)<<8|f(0)
 def lames(f,n,col=0x8a9098,rows=3,edge=GOLD,ecol=0xb08a44,r=.0555,up=.016):
     "the plates of a shoulder: a cap over the joint and lames that follow each other down the arm"
@@ -195,7 +201,7 @@ def skullcap(f,P,r,hair,low=-.03):
 # with straps, plates over both shoulders, tight leggings and boots up the thigh with straps round them, plates on the knees; long red hair
 # loose down her back; the great axe and the round shield are held in the game
 def m_axe():
-    f,o=amazon(71,0xce9070,0xa0684a,hip=1.0,waist=.78,thigh=1.02,arm=.98,sh=1.0,musc=1.1,bustk=1.02);J=f.J;S,T=o.mat,o.tone
+    f,o=amazon(71,0xce9070,0xa0684a,hip=1.0,waist=.78,thigh=1.02,arm=.98,sh=1.0,musc=1.1,bustk=1.02,grip=(.0205,.0205));J=f.J;S,T=o.mat,o.tone
     shorts(f,0x3a2519,y=.815)
     # the corselet: hard leather shaped to the body from the waist to the breast, its upper edge cut like a heart, a plate of riveted leather down the belly, three belts with buckles over it
     col=0x5e3420
@@ -249,65 +255,26 @@ def m_axe():
 # with fur on the right shoulder and a band on the left arm; a broad belt with a round boss, fur under it, a skirt of riveted strips over
 # pleated cloth; the shins bound thick to the knee, soft boots; a closed helmet with a crest and cheek pieces, long straight hair to the waist
 def m_shield():
-    f,o=amazon(72,0xd99f7f,0xac7355,hip=1.0,waist=.76,thigh=1.0,arm=.90,sh=.95,musc=.95,bustk=1.04);J=f.J;S,T=o.mat,o.tone
+    f,o=amazon(72,0xd99f7f,0xac7355,hip=1.0,waist=.76,thigh=1.0,arm=.90,sh=.95,musc=.95,bustk=1.04,grip=(.0135,.0190));J=f.J;S,T=o.mat,o.tone
     shorts(f,0x2c1f17,y=.832,d=.0022)
     # the bodice of scales: strapless, its upper edge like a heart, bound with leather; two straps draw it in
     col=0x8c7a58
-    wear(f,['spine','chest'],.0065,LEATHER,0x4a3826,'coat',k=.022);f.cut('ell',(0,1.462,.10),(.058,.070,.09),layer='coat',k=.012);f.cut('box',(0,1.60,0),(.4,.205,.3),layer='coat',k=.012)
-    for q in(-1,1):f.cut('ell',(q*.195,1.40,-.02),(.062,.085,.12),layer='coat',k=.012)
+    wear(f,['spine','chest'],.0065,LEATHER,0x54452c,'coat',k=.022);f.cut('ell',(0,1.462,.10),(.058,.076,.09),layer='coat',k=.008);f.cut('box',(0,1.60,0),(.4,.212,.3),layer='coat',k=.008)
+    for q in(-1,1):f.cut('ell',(q*.165,1.41,-.02),(.076,.094,.15),layer='coat',k=.010)
     f.cut('box',(0,.90,0),(.4,.085,.3),layer='coat',k=.006)
-    scales(f,1.012,1.372,col)
-    f.path([(-.126,1.352,.028),(-.096,1.388,.080),(-.052,1.372,.112),(0,1.343,.100),(.052,1.372,.112),(.096,1.388,.080),(.126,1.352,.028)],[.0066]*7,LEATHER,0x4a2f1e,'chest',layer='edge',k=.004)
-    f.path([(.126,1.352,.028),(.128,1.348,-.03),(.092,1.362,-.092),(0,1.372,-.112),(-.092,1.362,-.092),(-.128,1.348,-.03),(-.126,1.352,.028)],[.0058]*7,LEATHER,0x4a2f1e,'chest',layer='edge',k=.004)
-    for q in(-1,1):f.path([(q*.090,1.375,.092),(q*.094,1.432,.040),(q*.088,1.448,-.030),(q*.076,1.372,-.102)],[.0062]*4,LEATHER,0x4a2f1e,'chest',layer='strap',k=.003)
-    # a choker with a pendant
-    ring(f,(0,1.515,-.016),.0455,.0455,.0052,LEATHER,0x3a2418,'neck',layer='collar',n=20,k=.003);f.ell((0,1.505,.033),(.0085,.0105,.0045),GOLD,0xc09a50,'neck',layer='pend',k=0)
-    # the right shoulder: two lames of steel over a thick pelt; the left arm: a broad band
-    furpad(f,'R',0x7d684e);lames(f,'R',0x969ca4,rows=2,r=.0585,up=.020)
-    for t,r_ in((.120,.0455),(.150,.0445)):ring(f,J['uaL']+f.D['uaL']*t,r_,r_*1.06,.0056,LEATHER,0x5b3822,'uaL',layer='arm',n=18,R0=axis(f.D['uaL']))
-    ring(f,J['uaL']+f.D['uaL']*.135,.0465,.0490,.0050,GOLD,0xc09a50,'uaL',layer='armg',n=18,R0=axis(f.D['uaL']),k=.002)
-    for n in'LR':bracer(f,n,0x6a4529,studs=0xa89878)
-    # the belt: broad, with a round boss of brass and rivets; the skirt: strips of thick leather with rivets and pointed ends, a second row looking out between them
-    ring(f,(0,1.000,-.004),.143,.108,.0185,LEATHER,0x5b3822,'pelvis',layer='belt',n=28,k=.003)
-    for y in(1.018,.982):ring(f,(0,y,-.004),.153,.118,.0040,LEATHER,0x33231a,'pelvis',layer='belt2',n=28,k=.002)
-    f.ell((0,1.0,.118),(.036,.036,.011),GOLD,0xb08a44,'pelvis',layer='boss',k=.002);f.tor((0,1.0,.126),.027,.0040,GOLD,0xd0aa60,'pelvis',R=rot(1.57,0,0),layer='boss2',k=.001);f.ell((0,1.0,.128),(.0115,.0115,.008),GOLD,0xd0aa60,'pelvis',layer='boss2',k=.002)
-    for i in range(16):
-        a=(i+.5)/16*6.2832
-        if abs(math.atan2(math.sin(a),math.cos(a)))>.3:f.ell((math.sin(a)*.1605,1.0,math.cos(a)*.1255-.004),(.0050,.0050,.0050),STEEL,0xa8aeb8,'pelvis',layer='bstud',k=0)
-    N_=15
-    for row,(l,w_,c_1) in enumerate(((.205,.0300,0x35241a),(.232,.0335,0x5f3d25))):
-        for i in range(N_):
-            a=(i+(.5 if row==0 else 0))/N_*6.2832;sx_,cx_=math.sin(a),math.cos(a);r0,r1=(.160,.206) if row else (.156,.199);P_=lambda v,o_=0:A(sx_*(r0+(r1-r0)*v**.8+o_),.988-l*v,cx_*((r0+(r1-r0)*v**.8)*(.80 if cx_>0 else .80+.17*min(1,v*2.2)*-cx_)+o_)-.004);R0=rot(0,math.atan2(sx_,cx_*1.1),0)
-            for v0,v1 in((0,.36),(.36,.72)):p0,p1=P_(v0),P_(v1);y_=nz(p0-p1);z_=nz(A(sx_,0,cx_*1.1)-y_*(A(sx_,0,cx_*1.1)@y_));f.box((p0+p1)/2,(w_*(.86+.14*v1),np.linalg.norm(p1-p0)/2+.004,.0034),LEATHER,_tone(c_1,.10*(-1)**i),'pelvis',R=np.stack([np.cross(y_,z_),y_,z_],1),r=.002,layer='strip'+str(i%2) if row else 'under',k=.003,b1='skirt',ya=.95,yb=.80)
-            p0,p1=P_(.70),P_(1.0);y_=nz(p0-p1);z_=nz(A(sx_,0,cx_*1.1)-y_*(A(sx_,0,cx_*1.1)@y_));f.box((p0+p1)/2,(w_*.52,np.linalg.norm(p1-p0)/2+.002,.0034),LEATHER,_tone(c_1,.10*(-1)**i),'pelvis',R=np.stack([np.cross(y_,z_),y_,z_],1),r=.002,taper=-9.5/1 if 0 else 0,layer='strip'+str(i%2) if row else 'under',k=.012,b1='skirt',ya=.95,yb=.80)
-            if row:
-                for v in(.22,.50,.76):f.ell(P_(v,.0045),(.0060,.0060,.0055),STEEL,0xb0b4ba,'pelvis',layer='rivet',b1='skirt',ya=.95,yb=.80,k=0)
-    # the shins: warmers of thick wool, turn over turn, a roll under the knee, thongs across them; soft shoes
-    for n in'LR':
-        q=-1 if n=='L' else 1
-        for i in range(9):
-            y=.124+i*.0400;legring(f,n,y,.0050,.0108,LCLOTH,_tone(0xa89878,.05*(-1)**i),'wrap0',tilt=(.16,-.11,.05,-.17,.12,-.06,.15,-.12,.08)[i],k=.018)
-        loft(f,n,.462,.100,.0095,LCLOTH,0x9a8a6e,'wrap0',k=.012);legring(f,n,.468,.0060,.0135,LCLOTH,0xb8a888,'roll',tilt=.05,k=.012)
-        legring(f,n,.434,.0175,.0036,LEATHER,0x4a2e1c,'thong',tilt=.05,k=.002);x,z,rx,rz=legsec(f,.430,.019);f.ell((q*(x+rx*.93),.430,z+rz*.36),(.0060,.0095,.0060),LEATHER,0x4a2e1c,'sh'+n,layer='thong',k=.002)
-        shoe(f,n,LEATHER,0x5f4028,0x2a1a10)
+    # what she wears over it is sewn piece by piece: gear.py
+    for n in'LR':footb(f,n)
     # the face, and over it the helmet: a bowl with a ridge, a brow of brass with rivets, cheek guards that follow the jaw, a crest of red horsehair
     hair=0xa8824e
     P,r=visage(f,o,hair,'bare',fem=1,liv=dict(soft=1,**FACES['m_shield']));skullcap(f,P,r,hair)
     hc=0x969ca4;f.dome(P(0,.044,-.016),r(.0985,.1010,.1120),-.004,STEEL,hc,'head',layer='helm',t=.007);ring(f,P(0,.050,-.016),.0985*o.head,.1125*o.head,.0062,GOLD,0xb08a44,'head',layer='rim',n=28,k=.003)
-    f.path([P(0,.074,.092),P(0,.116,.060),P(0,.142,.0),P(0,.122,-.070),P(0,.070,-.116)],[.0075,.0085,.0090,.0085,.0070],GOLD,0xb08a44,'head',layer='ridge',k=.003)
-    for i in range(18):a=(i+.5)/18*6.2832;f.ell(P(math.sin(a)*.1055,.050,math.cos(a)*.1195-.016),(.0036,.0036,.0036),STEEL,0xd0d4da,'head',layer='hstud',k=0)
-    for q in(-1,1):
-        f.plate(P(q*.006,-.010,-.002),rot(0,q*1.06,0)@rot(.0,0,q*.05),.050*o.head,.0790*o.head,.0915*o.head,STEEL,hc,'head',ang=.44,t=.0032,sz=1.02,bead=.0026,layer='cheek',k=.002)
-        for y in(.022,-.028):f.ell(P(q*.0905*math.cos(.50),y,.0905*math.sin(.50)+.0),(.0036,.0036,.0036),GOLD,0xd0aa60,'head',layer='hstud',k=0)
-    for i in range(13):
-        t=i/12;an=-.55+2.35*t;c_=A(0,math.cos(an)*.146,-math.sin(an)*.120);u_=nz(A(0,math.cos(an),-math.sin(an)*1.1));v_=A(0,-math.sin(an),-math.cos(an));p0=P(0,*(c_[1:]));L_=.046+.018*math.sin(t*3.1)
-        f.path([p0,p0+(u_*L_*.62+v_*L_*.25),p0+(u_*L_*.80+v_*L_*.95)],[.0082,.0086,.0022],HAIR,_tone(0x8a2018,.12*(-1)**i),'head',layer='crest'+str(i%2),k=.006,sx=.75)
-    parts(f,split=('strip0','strip1','under','rivet'),bounce=('crest0','crest1'),bpar='head',bj=P(0,.15,.02))
+    f.hP,f.hr=P,r# the band, the ridge, the cheek guards and the crest are made in gear.py
+    parts(f)
     return f
 # ---- Randi with the spears: she throws from behind the others. Long legs, a lean tanned body, a pelt over the bare shoulders, a horned helmet,
 # a leather top and a short loincloth on a broad belt, the shins bound in wraps up to the knee; the spears and the little axe are held in the game
 def m_spear():
-    f,o=amazon(73,0xa4694a,0x804c34,hip=.98,waist=.77,thigh=.97,calf=.97,arm=.90,sh=.95,musc=1.08,bustk=1.04);J=f.J;S,T=o.mat,o.tone
+    f,o=amazon(73,0xa4694a,0x804c34,hip=.98,waist=.77,thigh=.97,calf=.97,arm=.90,sh=.95,musc=1.08,bustk=1.04,grip=(.0142,.0142));J=f.J;S,T=o.mat,o.tone
     shorts(f,0x4a3020,y=.832)
     # the top: tooled hard leather, high at the sides and low in the middle, bound with a lighter hide, a ring between; straps over the shoulders; the belly is bare
     col=0x5c3a22
