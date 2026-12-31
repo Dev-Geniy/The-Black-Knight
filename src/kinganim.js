@@ -9,8 +9,8 @@ const POSE={
  plant:{p:[0,1.31,.4],d:[0,-1,.02],x:[1,0,0],l:1,r:1,rev:1},
  lift:{p:[0,1.64,.42],d:[0,-1,.05],x:[1,0,0],l:1,r:1,rev:1},
  side:{p:[-.44,1.29,.26],d:[.05,-1,.04],x:[1,0,.3],l:0,r:1,rev:1},
- run:{p:[-.43,.95,-.02],d:[-.2,-.5,-.84],x:[0,.86,-.5],l:0,r:1},
- drag:{p:[-.47,1.02,.08],d:[-.3,-.665,-.685],x:[0,.7,-.66],l:0,r:1},
+ run:{p:[-.50,.94,-.04],d:[-.52,-.42,-.74],x:[0,.86,-.5],l:0,r:1,rp:[.1,-.3,-.95]},
+ drag:{p:[-.49,.95,.02],d:[-.54,-.62,-.57],x:[0,.7,-.66],l:0,r:1,rp:[.1,-.3,-.95]},
  rest:{p:[-.41,1.31,.42],d:[0,-1,.02],x:[1,0,0],l:0,r:1,hip:1,rev:1},
  visor:{p:[-.43,.99,.1],d:[-.14,-.74,.66],x:[0,.66,.74],l:1,r:1,solo:1,lh:[.075,1.85,.235]},
  carry:{p:[-.34,1.27,.34],d:[-.1,.82,-.54],x:[1,0,0],l:0,r:1},
@@ -19,7 +19,7 @@ const POSE={
 
  // while waiting: at ease first, then long poses that take turns
  rise:{p:[0,2.03,.02],d:[0,.34,-.94],x:[0,.94,.34],l:1,r:1},
- ease:{p:[-.43,.99,.1],d:[-.14,-.74,.66],x:[0,.66,.74],l:0,r:1},
+ ease:{p:[-.43,.94,.15],d:[-.2,-.58,.79],x:[0,.79,.6],l:0,r:1,rp:[-.35,-.3,-.9]},
  shoulder:{p:[-.33,1.29,.36],d:[-.1,.82,-.54],x:[1,0,0],l:1,r:1,hip:1},
  inspect:{p:[-.32,1.27,.33],d:[.96,.13,.24],x:[0,1,0],l:1,r:1,blade:.78},
  vigil:{p:[0,1.33,.36],d:[0,1,.05],x:[1,0,0],l:1,r:1},
@@ -81,25 +81,30 @@ function bend(o,target,pole,w,sg){if(w<=.001)return;const R=limb(o,sg);tV.copy(t
   tH.copy(tV).multiplyScalar(R.L1*c).addScaledVector(tP,R.L1*s);const fx=tV.x*d-tH.x,fy=tV.y*d-tH.y,fz=tV.z*d-tH.z;frm(tH,tN,q1).multiply(R.qa);frm(tH.set(fx,fy,fz),tN,q2).multiply(R.qb);q2.premultiply(qf.copy(q1).invert());o.quaternion.slerp(q1,w);o.joint.quaternion.slerp(q2,w)}
 // ---- a fist on a hilt. Three things lay it there: the place of the elbow, the roll of the forearm and the bend of the wrist. The first two are sought from where they were a moment ago,
 // so an arm never spins round itself, and the wrist does the rest at once: the hand goes with the hilt and the hilt never turns inside it.
-const TILT=[-.55,.26],WMAX=1.0,sU=V(0,0,0),sP=V(0,0,0),sB=V(0,0,0),sF=V(0,0,0),sH=V(0,0,0),sN=V(0,0,0),sX=V(0,0,0),sZ=V(0,0,0),sQ=new THREE.Quaternion(),sR=new THREE.Quaternion(),sS=new THREE.Quaternion();
+const TILT=[-.55,.26],WMAX=1.0,ROLL=[-1.4,1.6],sU=V(0,0,0),sP=V(0,0,0),sB=V(0,0,0),sF=V(0,0,0),sH=V(0,0,0),sN=V(0,0,0),sX=V(0,0,0),sZ=V(0,0,0),sQ=new THREE.Quaternion(),sR=new THREE.Quaternion(),tQ=new THREE.Quaternion(),tQ0=new THREE.Quaternion(),sS=new THREE.Quaternion();
 // the bend of the wrist for a forearm q rolled by tw: the blade may lie slantwise in the palm within TILT. z: along the hilt towards the thumb
 const wristOf=(q,ax,tw,z,out)=>{sR.setFromAxisAngle(ax,tw);sZ.copy(z).applyQuaternion(sS.copy(q).multiply(sR).invert());const t=cl(Math.atan2(sZ.y,sZ.z),TILT[0],TILT[1]);sX.set(0,Math.sin(t),Math.cos(t));const a=Math.acos(cl(sX.dot(sZ),-1,1));if(out){out.setFromUnitVectors(sX,sZ);if(a>WMAX)out.slerp(IQ,1-WMAX/a)}return a};
 function grasp(arm,T,P,z,side,dt){const R=limb(arm,-1),ax=arm.rx||(arm.rx=R.b.clone().negate());sU.copy(T).sub(arm.position);const l=sU.length();sU.multiplyScalar(1/l);const d=cl(l,.16,R.L1+R.L2-.0015),c=cl((R.L1*R.L1+d*d-R.L2*R.L2)/(2*R.L1*d),-1,1),s=Math.sqrt(1-c*c);
   sP.copy(P).addScaledVector(sU,-P.dot(sU));if(sP.lengthSq()<1e-4)sP.set(side,0,0).addScaledVector(sU,-side*sU.x);sP.normalize();sB.crossVectors(sU,sP);
   const E=arm.ep||(arm.ep=sP.clone());let f=Math.atan2(E.dot(sB),E.dot(sP));if(arm.tw===undefined||arm.gz&&arm.gz.dot(z)<-.2)arm.seek=1;(arm.gz||(arm.gz=V(0,0,0))).copy(z);let tw=arm.tw||0;
   const cost=(f,tw)=>{sN.copy(sP).multiplyScalar(Math.cos(f)).addScaledVector(sB,Math.sin(f));sH.copy(sU).multiplyScalar(R.L1*c).addScaledVector(sN,R.L1*s);sF.copy(sU).multiplyScalar(d).sub(sH);sX.crossVectors(sU,sN);frm(sF,sX,sQ).multiply(R.qb);
+    // the shoulder: how far the upper arm is rolled round itself, 0 the elbow looks back, + it turns out, - in towards the ribs. Never past what a joint allows, or the elbow stands inside out
+    const ux=sH.x/R.L1,uy=sH.y/R.L1,uz=sH.z/R.L1,k0=(sF.x*ux+sF.y*(uy-1)+sF.z*uz)/Math.max(.05,1-uy),ro=Math.atan2(-side*(sF.x-ux*k0),sF.z-uz*k0),rx=Math.max(0,ro-ROLL[1],ROLL[0]-ro),rw=cl((.55-uy)/.5,0,1);
     const a=wristOf(sQ,ax,tw,z),ex=arm.position.x+sH.x,ez=arm.position.z+sH.z,rib=Math.max(0,.27-side*ex)*Math.max(0,1-Math.max(0,ez)/.30);// the elbow stays out of the ribs, below the ear and not far behind the back
-    return 1.2*a*a+16*Math.max(0,a-.80)**2+.14*tw*tw+6*Math.max(0,Math.abs(tw)-1.5)**2+.22*f*f+60*rib*rib+9*Math.max(0,sH.y-.06)**2+12*Math.max(0,-ez-.2)**2};
+    return 1.2*a*a+16*Math.max(0,a-.80)**2+.14*tw*tw+6*Math.max(0,Math.abs(tw)-1.5)**2+.22*f*f+60*rib*rib+9*Math.max(0,sH.y-.06)**2+12*Math.max(0,-ez-.2)**2+arm.lim*rw*rx*rx};
   if(arm.seek){let b=1e9,t1=tw;for(let i=-8;i<=8;i++){const k=cost(f,i*.24)+.02*Math.abs(i*.24-tw);if(k<b){b=k;t1=i*.24}}const m=dt*20;if(arm.tw===undefined)tw=t1;else tw+=cl(t1-tw,-m,m);if(Math.abs(t1-tw)<.05)arm.seek=0}
-  const h=.05,mt=dt*13,mf=dt*9,go=(x,y0,y1,y2,m)=>{const g=(y2-y0)/(2*h),k=(y2-2*y1+y0)/(h*h);return cl(k>.05?-g/k:-Math.sign(g)*m,-m,m)};
+  const h=.05,mt=dt*(arm.calm?8:13),mf=dt*(arm.calm?5:9),go=(x,y0,y1,y2,m)=>{const g=(y2-y0)/(2*h),k=(y2-2*y1+y0)/(h*h);return cl(k>.05?-g/k:-Math.sign(g)*m,-m,m)};
   for(let n=0;n<2;n++){if(!arm.seek){const k1=cost(f,tw);tw+=go(tw,cost(f,tw-h),k1,cost(f,tw+h),mt)}const k2=cost(f,tw);f+=go(f,cost(f-h,tw),k2,cost(f+h,tw),mf)}
-  arm.tw=cl(tw,-2.2,2.2);return E.copy(sP).multiplyScalar(Math.cos(f)).addScaledVector(sB,Math.sin(f)).normalize()}
+  arm.tw=arm.free?cl(tw,-2.2,2.2):cl(tw,-1.8,1.8);return E.copy(sP).multiplyScalar(Math.cos(f)).addScaledVector(sB,Math.sin(f)).normalize()}
 const angle=(q,a)=>{if(q.w<0)q.set(-q.x,-q.y,-q.z,-q.w);const t=2*Math.acos(Math.min(1,q.w));if(t>a)q.slerp(IQ,1-a/t);return q},IQ=new THREE.Quaternion();
 export function makeKing(king){const STEPS=makeSteps(king);const TN=96,tg=new THREE.BufferGeometry(),tp=new Float32Array(TN*12),tc=new Float32Array(TN*12);tg.setAttribute('position',new THREE.BufferAttribute(tp,3));tg.setAttribute('color',new THREE.BufferAttribute(tc,3));{const ix=[];for(let i=0;i<TN-1;i++)for(let j=0;j<3;j++){const q=i*4+j;ix.push(q,q+1,q+4,q+1,q+5,q+4)}tg.setIndex(ix)}const trail=new THREE.Mesh(tg,basic(0xffffff,{vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));trail.frustumCulled=false;trail.visible=false;scene.add(trail);const path=[];const {body,hips,armL,armR,legL,legR,head,sword}=king;king.tilt={L:0,R:0};const shP=V(.27,1.62,-.362),shQ=(()=>{const y=V(-.5,-.86,-.03).normalize(),x=V(0,0,1).addScaledVector(y,-V(0,0,1).dot(y)).normalize(),z=x.clone().cross(y);return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z))})();body.add(sword);const bow=makeBow(body);king.bow=bow;
   const st={bo:[0,0,0,0],p:V(...POSE.guard.p),q:new THREE.Quaternion(),l:1,r:1,still:0,half:0,aim:0,bag:[],long:'',longT:0,hl:V(.1,1.1,.3),dash:0,fly:0,lead:1,was:false,plant:0,planted:false,alert:0,lean:0,yaw:0,look:0,nod:0,gaze:0,gazeT:3,step:0,side:0,phase:0,vx:0,vz:0,yr:0,sp1:0,sp_:{px:{a:0,v:0},pz:{a:0,v:0},yw:{a:0,v:0},ws:{a:0,v:0},b0:{a:0,v:0},b1:{a:0,v:0},b2:{a:0,v:0},b3:{a:0,v:0}},va:[0,0,0]},gp=V(0,0,0),hR2=V(0,0,0),hR3=V(0,0,0),hL2=V(0,0,0),gq=new THREE.Quaternion(),pv=V(0,0,0),dv=V(0,0,0),xv=V(0,0,0),pole=V(0,0,0),hR=V(0,0,0),hL=V(0,0,0),ft=V(0,0,0);basis(V(...POSE.guard.d),V(...POSE.guard.x),st.q);
   const bd=V(0,0,1),bA=V(0,0,0),bB=V(0,0,0),bqA=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,.62)),bqB=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,Math.PI)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,0)));
   const im=new THREE.Matrix4(),plant=v=>{body.updateMatrix();return v.applyMatrix4(im.copy(body.matrix).invert())};
-  const go=(P,k,dt)=>{st.pose=P;pv.set(...P.p);basis(dv.set(...P.d),xv.set(...P.x),gq);const e=1-Math.exp(-k*dt);st.p.lerp(pv,e);st.q.slerp(gq,e);st.l+=(P.l-st.l)*e;st.r+=(P.r-st.r)*e};
+  // a blade that trails behind comes there and leaves by his right hand, level round him: the arm opens and shuts with it. It never cuts through his back and the hand never has to turn over
+  const level=(q,a,b,e)=>{const w=lerp(Math.atan2(-a.x,a.z),Math.atan2(-b.x,b.z),e),l=lerp(Math.asin(cl(a.y,-1,1)),Math.asin(cl(b.y,-1,1)),e);tA.set(0,1,0).applyQuaternion(q);tB.set(-Math.sin(w)*Math.cos(l),Math.sin(l),Math.cos(w)*Math.cos(l));q.premultiply(q3.setFromUnitVectors(tA,tB)).normalize()};
+  const go=(P,k,dt)=>{st.pose=P;pv.set(...P.p);basis(dv.set(...P.d),xv.set(...P.x),gq);const e=1-Math.exp(-k*dt);st.p.lerp(pv,e);const a=gp.set(0,1,0).applyQuaternion(st.q),b=dv.normalize(),back=d=>d.z<-.2&&d.y<.3;
+    if(!P.rev&&Math.abs(a.y)<.95&&Math.abs(b.y)<.95&&(back(a)||back(b))){if(st.gd!==P.d){st.gd=P.d;st.gt=0}st.gt+=dt;st.ga=a.clone();st.q.slerp(gq,e);level(st.q,st.ga,b,1-Math.exp(-k*1.25*sm(st.gt*k/1.5)*dt)/* it is heavy: it starts slowly */)}else{st.gd=null;st.q.slerp(gq,e)}st.l+=(P.l-st.l)*e;st.r+=(P.r-st.r)*e};
   const at=(k,t)=>{let i=0;while(i<k.length-1&&t>k[i+1][0])i++;const a=k[i],b=k[Math.min(i+1,k.length-1)];return[a,b,b===a?0:cl((t-a[0])/(b[0]-a[0]),0,1)]};
   // o: dt, speed, yaw, grounded state from the game; returns what happened this frame
   return{st,update(o){const {dt,speed,yaw,S,time}=o,ev={};let dy=yaw-st.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));st.yaw=yaw;st.lean+=(cl(dy/Math.max(dt,.001)*.045,-.2,.2)-st.lean)*Math.min(1,dt*7);
@@ -146,9 +151,9 @@ export function makeKing(king){const STEPS=makeSteps(king);const TN=96,tg=new TH
         [.1,.05,-.02, -1.4,.36,1.3, -1.46,-.3,1.52, -.06,-.08,.05]][n],e=1-Math.exp(-dt*4.5);st.sp=st.sp||[...T];for(let i=0;i<T.length;i++)st.sp[i]+=(T[i]-st.sp[i])*e;const s=st.sp;
       const look=n===0?.22*Math.sin(time*.31):n===1?.12*Math.sin(time*.4):.3*Math.sin(time*.27);
       body.rotation.set(s[0]+breath*.012,s[1],s[2]);body.position.set(Math.sin(s[2])*.95,breath*.006-.12,-Math.sin(s[0])*.95);legL.rotation.set(s[3]-s[0],0,s[4]);legL.joint.rotation.set(s[5],0,0);legR.rotation.set(s[6]-s[0],0,s[7]);legR.joint.rotation.set(s[8]+(n===1?.05*Math.max(0,Math.sin(time*2.1)):0),0,0);head.rotation.set(s[9]-s[0]*.6+breath*.01,s[10]+look,s[11]);go([POSE.sit,POSE.sit1,POSE.sit2][n],6,dt)}
-    else if(swing){st.pose=swing.po||POSE.guard;st.still=0;st.planted=false;if(st.sw!==swing||t<st.pt){st.sw=swing;st.p0=st.p.clone();st.q0=st.q.clone();st.b0=[...st.bo];st.E=st.E||V(0,1,0);const R1=()=>Math.random()*2-1,big=swing===SLAM||swing.narrow||swing===FLICK;st.va=[big?.05*R1():swing.n==='chop'||swing.hop?.17*R1():.19*R1(),big?0:.045*R1(),.05*R1()]}st.pt=t;
+    else if(swing){st.pose=swing.po||POSE.guard;st.still=0;st.planted=false;if(st.sw!==swing||t<st.pt){st.sw=swing;st.p0=st.p.clone();st.q0=st.q.clone();st.b0=[...st.bo];st.E=st.E||V(0,1,0);gp.set(0,1,0).applyQuaternion(st.q);st.tb=gp.z<-.2&&gp.y<.3?1:0;const R1=()=>Math.random()*2-1,big=swing===SLAM||swing.narrow||swing===FLICK;st.va=[big?.05*R1():swing.n==='chop'||swing.hop?.17*R1():.19*R1(),big?0:.045*R1(),.05*R1()]}st.pt=t;
       const o=st.o=st.o||new Array(10).fill(0),t0=swing.k[0][0],fr=1-.5*a;
-      if(t<t0){const u=t/t0,e=u*u*(3-2*u),K=swing.f[0];pv.set(K[0],K[1],K[2]);st.p.lerpVectors(st.p0,pv,e);st.p.z+=Math.sin(e*Math.PI)*.1;dv.set(K[3],K[4],K[5]);const N1=swing.f[1];xv.set(N1[3]-K[3],N1[4]-K[4],N1[5]-K[5]);basis(dv,xv,gq);st.q.slerpQuaternions(st.q0,gq,e);const e2=sm(Math.min(1,u*1.18));for(let c=0;c<4;c++)st.bo[c]=lerp(st.b0[c],K[6+c],e2);st.hl_=0;st.E.copy(xv).normalize()}
+      if(t<t0){const u=t/t0,e=u*u*(3-2*u),K=swing.f[0];pv.set(K[0],K[1],K[2]);st.p.lerpVectors(st.p0,pv,e);{const k=Math.sin(e*Math.PI);st.p.z+=k*(.1+.26*st.tb);st.p.x-=k*.10*st.tb/* from behind the hand comes up before the shoulder, never through the armpit */}dv.set(K[3],K[4],K[5]);const N1=swing.f[1];xv.set(N1[3]-K[3],N1[4]-K[4],N1[5]-K[5]);basis(dv,xv,gq);st.q.slerpQuaternions(st.q0,gq,e);if(st.tb&&dv.x>.1&&dv.z<0)level(st.q,gp.set(0,1,0).applyQuaternion(st.q0),dv.normalize(),e);const e2=sm(Math.min(1,u*1.18));for(let c=0;c<4;c++)st.bo[c]=lerp(st.b0[c],K[6+c],e2);st.hl_=0;st.E.copy(xv).normalize()}
       else{const x0=dv.set(0,1,0).applyQuaternion(st.q).clone();flow(swing,t,o);st.p.set(o[0],o[1],o[2]);dv.set(o[3],o[4],o[5]).normalize();const E=xv.copy(dv).sub(x0),l=E.length();if(l>.02)st.E.lerp(E.multiplyScalar(1/l),.5).normalize();basis(dv,xv.copy(st.E),gq);st.q.slerp(gq,1-Math.exp(-dt*60));const k=sm((t-t0)/.07),o1=st.o1=st.o1||new Array(10).fill(0);flow(swing,Math.min(1,t+.035*k),o1);for(let c=0;c<4;c++)st.bo[c]=o1[6+c];const Y0=o1[6];flow(swing,Math.min(1,t+.085*k),o1);st.hl_=swing.spin?0:(o1[6]-Y0)*.5}
       {const k=sm(t/.22)*(1-sm((t-.8)/.2)),d=k-(t<t0||!st.vk?0:0);st.vk=k}const [Y,L,Z,C]=st.bo;st.l+=((swing.l??1)-st.l)*Math.min(1,dt*16);st.r=1;let turn=Y;if(swing.spin)turn+=(swing.hop?sm((t-.16)/.4):sm((t-.22)/.56))*Math.PI*2;
       body.rotation.y=turn+s*.05*a;body.rotation.x+=L;body.rotation.z=body.rotation.z*.4+Z;head.rotation.y=swing.spin&&t>.2&&t<.8?0:-Y*.75;head.rotation.x-=L*.55;head.rotation.z=-Z*.6;
@@ -263,12 +268,12 @@ export function makeKing(king){const STEPS=makeSteps(king);const TN=96,tg=new TH
     const dk=dk0;{const b=sm((dk-.42)/.5),g2=king.back;bA.set(.012,1.225,-.285);if(king.belt)king.belt.visible=king.slung&&dk<.42;bB.set(-.2,1.47,.4);const up=Math.sin(b*Math.PI);g2.position.lerpVectors(bA,bB,b);g2.position.x-=.2*up;g2.position.y+=.34*up;g2.quaternion.copy(bqA).slerp(bqB,b);if(dk>0){const a2=sm(dk/.38);gp.set(0,.2,.09).applyQuaternion(g2.quaternion).add(g2.position);hR.lerp(gp,a2);}}
     // the hands close on the grip: the wrist turns with the sword, the shoulders reach after far targets, and the sword never leaves the palm
     const gR=dk>0||st.rw>.5&&st.pose.rh&&!st.pose.solo?dk>.35&&dk<.6?.6:.85:1,onL=!st.pose.hip&&!st.pose.lh&&!st.pose.blade&&!free&&dk<=0&&!hk&&!(cn&&cn.lw>.03),poseR=hk?pole.set(...hk.Rp).applyQuaternion(q4.copy(body.quaternion).invert()):st.pose.rp?pole.set(...st.pose.rp):pole.set(-.9,-.45,-.45);
-    const hold=(arm,T,P,w,sgn,wrist,ax)=>{const R=limb(arm,-1),q=arm===armL?1:-1;arm.position.copy(arm.home);
+    armL.free=armR.free=!!cn;/* how hard the limit of the shoulder holds; a scene is laid by hand and keeps its own */armR.lim=cn?0:swing?18:30;armL.lim=cn?0:swing?2:30;armL.calm=armR.calm=!swing&&!cn&&!(S.dash>0)&&!(st.dash>.02);const hold=(arm,T,P,w,sgn,wrist,ax)=>{const R=limb(arm,-1),q=arm===armL?1:-1;arm.position.copy(arm.home);
       gp.copy(T).sub(arm.home);const far=gp.length(),Lx=R.L1+R.L2+.055;if(w>.3){const up=cl((far-Lx*.86)/.12,0,1)*w;arm.position.addScaledVector(gp.normalize(),.062*up);arm.position.y+=.012*up}
       const over=T.distanceTo(arm.position)-Lx;if(w<=.001){arm.hand.quaternion.slerp(q3.setFromEuler(new THREE.Euler(-.05,0,q*-.06)),1-Math.exp(-dt*10));return 0}
       // first the arm reaches for the palm, then the wrist settles round the grip
-      if(wrist&&!ax){const z=hR3.set(0,1,0).applyQuaternion(sword.quaternion).multiplyScalar(sgn),W=xv.copy(T).addScaledVector(gp.copy(T).sub(arm.position).normalize(),-.08);if(arm.gw)W.copy(T).sub(arm.gw);P=grasp(arm,W,P,z,q,dt);const wq=arm.wq||(arm.wq=new THREE.Quaternion());
-        for(let n=0;n<2;n++){bend(arm,n?xv.copy(T).sub(arm.gw):W,P,1,-1);q4.copy(arm.quaternion).multiply(arm.joint.quaternion);wristOf(q4,arm.rx,arm.tw,z,qf);wq.setFromAxisAngle(arm.rx,arm.tw).multiply(qf);(arm.gw||(arm.gw=V(0,0,0))).copy(arm.palm).applyQuaternion(q3.copy(q4).multiply(wq))}
+      if(wrist&&!ax){const z=hR3.set(0,1,0).applyQuaternion(sword.quaternion).multiplyScalar(sgn),W=xv.copy(T).addScaledVector(gp.copy(T).sub(arm.position).normalize(),-.08);if(arm.gw)W.copy(T).sub(arm.gw);P=grasp(arm,W,P,z,q,dt);const wq=arm.wq||(arm.wq=new THREE.Quaternion()),q0=arm.qs&&tQ0.copy(arm.qs);
+        for(let n=0;n<2;n++){bend(arm,n?xv.copy(T).sub(arm.gw):W,P,1,-1);q4.copy(arm.quaternion).multiply(arm.joint.quaternion);wristOf(q4,arm.rx,arm.tw,z,qf);if(q0&&arm.calm){/* a hand that takes the hilt the other way round turns over, it does not jump */const g=q0.angleTo(qf),m=dt*26;if(g>m)qf.copy(tQ.copy(q0).slerp(qf,m/g))}if(n)arm.qs=(arm.qs||new THREE.Quaternion()).copy(qf);wq.setFromAxisAngle(arm.rx,arm.tw).multiply(qf);(arm.gw||(arm.gw=V(0,0,0))).copy(arm.palm).applyQuaternion(q3.copy(q4).multiply(wq))}
         bend(arm,xv.copy(T).sub(arm.gw),P,1,-1);(arm.lastW||(arm.lastW=new THREE.Quaternion())).copy(wq);arm.tw1=arm.tw;arm.sw_=null;
         q3.setFromAxisAngle(gp.copy(arm.rx),arm.tw*.55);arm.joint.quaternion.multiply(q3);arm.hand.quaternion.copy(q3.invert().multiply(wq));return over}
       {// the elbow has a place of its own: where the wish says nothing (the arm points along it) it stays as it was
@@ -282,7 +287,7 @@ export function makeKing(king){const STEPS=makeSteps(king);const TN=96,tg=new TH
           {const ax_=gp.copy(R.b).negate();if(qf.w<0)qf.set(-qf.x,-qf.y,-qf.z,-qf.w);let tw=2*Math.atan2(qf.x*ax_.x+qf.y*ax_.y+qf.z*ax_.z,qf.w);const t0=arm.tw??tw;tw=t0+Math.atan2(Math.sin(tw-t0),Math.cos(tw-t0));q3.setFromAxisAngle(ax_,tw);qf.multiply(q3.invert());if(qf.w<0)qf.set(-qf.x,-qf.y,-qf.z,-qf.w);angle(qf,.95);if(tw>2.5)tw=tw>3.6?tw-Math.PI*2:2.5;if(tw<-2.5)tw=tw<-3.6?tw+Math.PI*2:-2.5;
            if(!n){const q_=swing||cn?60:24,k=1-Math.exp(-dt*q_);arm.tw1=t0+cl((tw-t0)*k,-dt*q_*.8,dt*q_*.8);(arm.sw_||(arm.sw_=qf.clone())).slerp(qf,k)}wq.copy(arm.sw_).multiply(q3.setFromAxisAngle(ax_,arm.tw1))}q3.copy(q4).multiply(wq);
           bend(arm,xv.copy(T).sub(gp.copy(arm.palm).applyQuaternion(q3)),P,1,-1)}arm.tw=arm.tw1;(arm.lastW||(arm.lastW=new THREE.Quaternion())).copy(wq)}
-      else{arm.tw=undefined;arm.gw=null;arm.sw_=null;wq.copy(arm.lastW||IQ).slerp(q3.setFromEuler(new THREE.Euler(st.pose.hip?.5:-.12,st.pose.hip?q*-.9:0,0)),1-Math.exp(-dt*12));(arm.lastW||(arm.lastW=new THREE.Quaternion())).copy(wq)}
+      else{arm.tw=undefined;arm.gw=null;arm.sw_=null;arm.qs=null;wq.copy(arm.lastW||IQ).slerp(q3.setFromEuler(new THREE.Euler(st.pose.hip?.5:-.12,st.pose.hip?q*-.9:0,0)),1-Math.exp(-dt*12));(arm.lastW||(arm.lastW=new THREE.Quaternion())).copy(wq)}
       // half of the roll of the hand belongs to the forearm
       const tw=2*Math.atan2(wq.y,wq.w),tr=Math.atan2(Math.sin(tw),Math.cos(tw))*.55;q3.setFromAxisAngle(gp.copy(R.b).negate(),tr);arm.joint.quaternion.multiply(q3);arm.hand.quaternion.copy(q3.invert().multiply(wq));return over};
     // pull the sword in when one of the palms would not reach it
