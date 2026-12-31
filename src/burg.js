@@ -43,10 +43,11 @@ export function makeBurg(X){const {S,hero,scene}=X,ISL=X.ISL;
   s.moved=1;X.save();X.banner('Жители Сольвика теперь живут у замка');X.say('Хакон: «Две стены вокруг, князь. Дети впервые спят до утра».','Торстейн: «Дома стоят вдоль улицы, прямо перед вашими воротами. Так и задумано: ближе к королю, ближе к оружейной».');X.quest()}
  const far=()=>{const [a,b]=O();return hypot(hero.position.x-a,hero.position.z-b)};
  function tick(dt){if(!S.isle||!on()){show(false);return}show(true);rise(dt);moving(dt)}
- function quest(){const s=st();if(!S.isle||!on()||s.seen)return null;if(s.moved&&far()<75){s.seen=1;X.save();return null}const [a,b]=O();return s.moved?{t:'<b>Навести своих людей</b><span>Сольвик живёт за новой стеной замка</span>',at:[a,b+HALF+4]}:{t:'<b>Жители переезжают к замку</b><span>Каменщики короля ставят вторую стену</span>',at:[a,b+HALF+4]}}
+ function quest(){const s=st();if(!S.isle||!on()||s.seen)return null;if(s.moved&&far()<75){s.seen=1;X.save();return null}/* away from the castle the line at the top belongs to the story, the move is only a note under it */if(far()>95||X.woe())return null;const [a,b]=O();return s.moved?{t:'<b>Навести своих людей</b><span>Сольвик живёт за новой стеной замка</span>',at:[a,b+HALF+4]}:{t:'<b>Жители переезжают к замку</b><span>Каменщики короля ставят вторую стену</span>',at:[a,b+HALF+4]}}
+ const line=()=>{const s=st();return!S.isle||!on()||s.seen||far()<=95?'':s.moved?'<i>Жители Сольвика ждут тебя у замка</i>':'<i>Жители переезжают к замку</i>'};
  const deck=(x,z,y)=>{if(!R||!shown)return -1e9;const [a,b]=O();return R.deck(R.parts,x-a,z-b,y)};
  // x and z of the island: he keeps to the walk on the top of the wall
  const rail=(x,z,y)=>{if(!R||!shown)return null;const [a,b]=O(),q=R.rail(R.parts,x-a,z-b,y);return q&&[q[0]+a,q[1]+b]};
  // what the people know of their new home (folk.js)
  const home=()=>{if(!on()||!st().moved)return null;const [a,b]=O();return{at:[a+MID[0],b+MID[1]],H:OWN,more:[...MORE.slice(0,5),[ARMS[0],ARMS[1],ARMS[2],7.4,5]],well:WELL,box:[52,12.6]}};
- return{tick,deck,rail,quest,home,show,get on(){return on()},get plan(){return R},get gates(){return gates},get cats(){return cats},half:HALF,arms:()=>[MID[0]+ARMS[0]+4.6,MID[1]+ARMS[1]],guns:()=>R?R.parts.flatMap(p=>R.guns(p)):[],clear:()=>show(false)}}
+ return{tick,deck,rail,quest,line,home,show,get on(){return on()},get plan(){return R},get gates(){return gates},get cats(){return cats},half:HALF,arms:()=>[MID[0]+ARMS[0]+4.6,MID[1]+ARMS[1]],guns:()=>R?R.parts.flatMap(p=>R.guns(p)):[],clear:()=>show(false)}}
