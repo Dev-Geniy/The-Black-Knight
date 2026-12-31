@@ -116,7 +116,7 @@ export const flat=()=>0;// who is alive: they walk and stand like people
 const GR={},RUN={st:2.15,cr:.05,ln:.3,arm:.85,lift:.27,roll:.03,up:-.12,duty:.38};
 const LIVE=new Set(['folk','folkw']);
 // a woman in a long dress runs with short light steps, the feet low, the arms near the body
-const RUNW={st:1.62,cr:.025,ln:.15,arm:.4,lift:.1,roll:.06,up:-.05,duty:.44};
+const RUNW={st:1.62,cr:.025,ln:.15,arm:.4,lift:.1,roll:.06,up:-.05,duty:.44},RUNL={st:2,cr:.04,ln:.22,arm:.65,lift:.17,roll:.04,up:-.1,duty:.4};
 // the kings of the isle: their moves come from their own files through bossbody.js, which gives them weight. Such a pose also moves the hips (px, pz, pv the turn, pr the tilt),
 // both feet (ft: side, up, ahead, heel for each), the head to the side (hy, hr, nk), the left wrist (wl) and what hangs on them (ex)
 const KINGS_=new Set(['troll','queen','sandk','siren','rootk']);
@@ -162,7 +162,7 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n;let G=b.gait||GAIT[n];co
   // the blow has a body: before it the body coils (lower, weight back), after it the arm and the trunk carry past the mark and settle back. ATK: how deep the coil, how far past, how long
   const AK=ATK[n]||ATK._,coil=hit?sm((c-.5)/.28)*(1-sm((c-.82)/.12)):0,dn=dn0+(hit&&c<AK[2]*2?sin(PI*cl(c/(AK[2]*2)))*AK[1]:0);
   // the living break into a run when they hurry
-  const rk=LIVE.has(n)?sm((b.v-2.3)/1.5):0;if(rk>0){const RUN_=G===GAIT.folkw?RUNW:RUN;G=Object.assign(GR,{wide:G.wide||0,st:lerp(G.st,RUN_.st,rk),cr:lerp(G.cr,RUN_.cr,rk),ln:lerp(G.ln,RUN_.ln,rk),arm:lerp(G.arm,RUN_.arm,rk),lift:lerp(G.lift,RUN_.lift,rk),roll:lerp(G.roll,RUN_.roll,rk),up:lerp(G.up,RUN_.up,rk),duty:rk>.05?lerp(.62,RUN_.duty,rk):0})}
+  const rk=LIVE.has(n)?sm((b.v-2.3)/1.5):0;if(rk>0){const RUN_=G===GAIT.folkw?RUNW:k.gown?RUNL:RUN;G=Object.assign(GR,{wide:G.wide||0,st:lerp(G.st,RUN_.st,rk),cr:lerp(G.cr,RUN_.cr,rk),ln:lerp(G.ln,RUN_.ln,rk),arm:lerp(G.arm,RUN_.arm,rk),lift:lerp(G.lift,RUN_.lift,rk),roll:lerp(G.roll,RUN_.roll,rk),up:lerp(G.up,RUN_.up,rk),duty:rk>.05?lerp(.62,RUN_.duty,rk):0})}
   const st=G.st*(1+(rk>0?.06:.25)*cl(b.v-1.5,0,4)*(G.quad?1:.5));b.ph=(b.ph+(b.v*dt/st)*(b.fw<-.3?-1:1)*(stun?0:1)+1)%1;const ph=b.ph*2*PI;
   b.quick=z.cp&&z.cp.qk||(z.cp&&z.cp.soft?48:17);if(G.quad)hound();else if(G.blob)blob();else if(z.cp&&z.cp.prone)prone();else if(k.fem&&(!z.cp||z.cp.hold))womanPose(RIG,z,dt,o,b,t);else man();
   function man(){const bird=n==='raven',flip=bird&&z.cp&&z.cp.flip||0,run=G.duty&&go>.3?(LIVE.has(n)?rk:1):0,fly=G.fly||0,gh=G.ghost||0,br=sin(t*(1.6+.3*run))*.018,H=k.J[THL][1],ank=k.J[FTL][1],lean=G.ln*(.45+.55*go*(b.fw>0?1:-.4))+b.ln;let cr=G.cr*(.6+.4*go)+(LIVE.has(n)?.003+.003*sin(t*1.6):.012*sin(t*1.6)),tilt=lean;
