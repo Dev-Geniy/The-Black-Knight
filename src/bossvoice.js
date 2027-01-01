@@ -13,7 +13,7 @@ const GAP=14,AGAIN=35;
 export function makeBossVoice(X){const S=X.S,now=X.now||(()=>performance.now()/1000);let who=null,off=0,mark=0,last=-99,wait=null,ended=null,down=false;const said={};
  const say=(i,sec,over)=>{wait={k:who,i,till:now()+sec,over}};
  const speak=(k,i,over)=>{const W=BOSSW[k],z=X.B[k].z;let pan=0,v=1;if(z&&i<3){const E=X.ear(),p=z.g.position,dx=p.x-E[0],dz=p.z-E[1],d=Math.hypot(dx,dz);v=Math.max(.6,Math.min(1,1.15-d/90));if(d>2)pan=Math.max(-.5,Math.min(.5,(dx*E[2]+dz*E[3])/d*.5))}
-  if(!X.line(W[i],W[0],v,pan,over))return false;last=now();said[k+i]=last;return true};
+  if(!X.line(W[i],W[0],v,pan,over))return false;last=now();/* the king answers his first words and his cry */if(i<3&&X.reply&&!S.down&&!(last-said[k+i]<90))X.reply(k,i-1);said[k+i]=last;return true};
  return{get who(){return who},step(){const t=now(),c=S.cine;
   // the last words belong to the scene of his death
   const m=c&&/^([a-z]+)3$/.exec(c.kind||'');if(m&&BOSSW[m[1]]&&ended!==c&&c.t>(c.D&&c.D.hits?c.D.hits[c.D.hits.length-1].at:2.7)+1/* the blow is over */){ended=c;who=m[1];say(3,6,1)}
