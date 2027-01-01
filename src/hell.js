@@ -16,6 +16,8 @@ import {makeHell1} from './hell1.js';
 import {makeHell2} from './hell2.js';
 import {makeHell3} from './hell3.js';
 import {makeHell4} from './hell4.js';
+import {makeHell5} from './hell5.js';
+import {makeHell6} from './hell6.js';
 import {makeLiv} from './hellliv.js';
 import {TXT} from './helltalk.js';
 const {sin,cos,hypot,PI,min,max,atan2,abs,sqrt,random,ceil}=Math;
@@ -80,7 +82,15 @@ export function makeHell(X,A){const {S,hero,scene,cam,FX,fx}=X,st=makeStage(X,A)
   get demons(){return D},get flock(){return FL},get liv(){return LV},print:null,
   hint(k){S.hell.said=S.hell.said||[];if(S.hell.said.includes(k))return false;S.hell.said.push(k);return true},
   out};
- const D=makeDemons(E),FL=makeFlock(E),LV=makeLiv(E),CIR=[makeHell1(E),makeHell2(E),makeHell3(E),makeHell4(E)],of=n=>CIR.find(c=>n>=c.from&&n<c.to);
+ // ---- a chain of real links from a to b. sag: how deep it hangs, hot: 0..1 how it glows
+ E.chain=({link=.3,n=60,thick=1,c=0x4c4642,hot=0xff6a20}={})=>{const g=new THREE.TorusGeometry(link*.42,link*.11*thick,5,9);g.scale(.72,1.32,1);const mt=new THREE.MeshStandardMaterial({color:c,metalness:.75,roughness:.45,emissive:hot,emissiveIntensity:0}),m=new THREE.InstancedMesh(g,mt,n),o=new THREE.Object3D(),p=V(),q=V(),up=V(0,1,0),d=V(),Q1=new THREE.Quaternion(),Q2=new THREE.Quaternion();m.frustumCulled=false;m.castShadow=true;m.count=0;st.put(own(m));
+  return{m,mt,lay(a,b,sag=0,wave=0,floor=0){const L=hypot(b.x-a.x,b.y-a.y,b.z-a.z)+sag*1.6,N=max(1,min(n,ceil(L/link)));for(let i=0;i<N;i++){const at=(k,w)=>{w.lerpVectors(a,b,k);w.y-=sag*4*k*(1-k);if(wave){const s=sin(k*9-t*16)*wave*sin(k*PI);w.y+=s;w.x+=s*.5}if(floor){const y=H(w.x,w.z)+.06;if(w.y<y)w.y=y}return w};at((i+.5)/N,p);at((i+.9)/N,q);d.subVectors(q,p).normalize();Q1.setFromUnitVectors(up,d);Q2.setFromAxisAngle(up,i%2?1.57:0);o.position.copy(p);o.quaternion.copy(Q1).multiply(Q2);o.scale.set(1,L/N/link,1);o.updateMatrix();m.setMatrixAt(i,o.matrix)}m.count=N;m.instanceMatrix.needsUpdate=true},hide(){m.count=0},glow(k){mt.emissiveIntensity=k}}};
+ // the nearest place of a line: [x, z, how far it is from the king, where along it]
+ E.seg=(a,b,x=h.x,z=h.z)=>{const dx=b.x-a.x,dz=b.z-a.z,k=cl(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1)),X_=a.x+dx*k,Z_=a.z+dz*k;return[X_,Z_,hypot(X_-x,Z_-z),k]};
+ E.looks=(x,z,w=1.15)=>abs(wrap(atan2(x-h.x,z-h.z)-hero.rotation.y))<w;
+ // the moment when his own blow lands, by sword or by fist: E.blow is 1 for one frame, E.blowAt tells when it was
+ let bl0=-1;E.blow=0;E.blowAt=-9;const blowStep=()=>{let u=-1,hit=.5;const f=S.bareH&&X.fist&&X.fist();/* the sword strikes by itself too; only his own will counts here */if(S.slash>0&&S.swing&&S.own&&!S.bareH){u=1-S.slash/S.swing.T;hit=S.swing.hit||.45}else if(f&&f.Q){u=f.t/f.Q.T;hit=f.Q.hit||.5}E.blow=u>=hit&&(bl0<hit||u<bl0)?1:0;bl0=u;if(E.blow)E.blowAt=t;/* the blow is in the air: the moment to meet another one */E.swinging=u>.1&&u<.88}; E.swinging=false;
+ const D=makeDemons(E),FL=makeFlock(E),LV=makeLiv(E),CIR=[makeHell1(E),makeHell2(E),makeHell3(E),makeHell4(E),makeHell5(E),makeHell6(E)],of=n=>CIR.find(c=>n>=c.from&&n<c.to);
 
  // ---- the shell of a circle: floor and roof from one net of points; those near the wall are drawn onto it, so the foot of the rock is not a saw
  function shell(o){const g=new THREE.Group(),s=o.step||.9,[x0,x1]=o.bx,[z0,z1]=o.bz,nx=ceil((x1-x0)/s)+1,nz=ceil((z1-z0)/s)+1,rim=o.rim,N=nx*nz,px=new Float32Array(N),pz=new Float32Array(N),pd=new Float32Array(N);
@@ -136,7 +146,7 @@ export function makeHell(X,A){const {S,hero,scene,cam,FX,fx}=X,st=makeStage(X,A)
  function tick(dt){t+=dt;TIME.value+=dt;S.human=0;S.regT=1;S.clock=S.hell.clock??S.clock;if(wait){S.heavy=.01;S.hp=X.maxHp();if(wait.n&&t>.3){const f=wait.f;wait=null;S.heavy=0;f();st.black(0,1.2);X.save()}return}
   st.tick(dt);if(!cur)return;for(const m of[...marks,...lanes])if(m.visible&&m.T){m.t-=dt;if(m.t<-.05)m.visible=false}
   if(dying)dieStep(dt);else if(sp){E.wall(h,.55);rock((x,z)=>sp&&sp.rim(x-C[0],z-C[1])<-.8&&!(sp.cols||[]).some(c=>hypot(x-c[0],z-c[1])<c[2]+.55))}
-  notchStep(dt);FL.tick(dt);D.tick(dt);if(cur)cur.tick(dt);LV.tick(dt);lights()}
+  blowStep();notchStep(dt);FL.tick(dt);D.tick(dt);if(cur)cur.tick(dt);LV.tick(dt);lights()}
  function draw(dt){gloom();if(cur&&cur.draw&&!wait)cur.draw(dt);st.draw(dt)}
  function near(){if(!cur||wait||dying||S.choosing)return null;const L=[];cur.near((x,z,r,tx,go)=>{const d=hypot(h.x-x,h.z-z);if(d<r)L.push([d,{x,z,r,t:tx,go}])});L.sort((a,b)=>a[0]-b[0]);return L.length?L[0][1]:null}
  let left=0;return{E,over(){const l=left;left=0;return !!l},start(n){start(n)},tick,draw,near,fell,rise:()=>false,clear,q:()=>cur&&cur.q&&cur.q()||'<b>Ад</b><span></span>',at:()=>cur&&cur.at?cur.at():null,pick:k=>cur&&cur.pick&&cur.pick(k),skip(){},cut(){st.cut()},get step(){return step},get film(){return !!st.film},get bare(){return false},get hard(){return !!dying||!!wait||!!(cur&&cur.hard)},get cur(){return cur}}}

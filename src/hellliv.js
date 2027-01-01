@@ -66,7 +66,7 @@ export function makeLiv(E){const {X,S,h,FX,fx,H}=E;let g=null,k=null,rig=null,sh
   if(d>19||(far=d>11?far+dt:0)>5){const a=S.camYaw+PI;for(const r of[5,4,3]){const x=h.x+sin(a)*r,y=h.z+cos(a)*r;if(E.sp&&E.sp.rim(x-E.C[0],y-E.C[1])<-.6){put(x,y,S.camYaw);far=0;break}}}
   // the small ones know her: who is near loses his courage, and who stays is struck
   let b=null,bd=9;for(const q of E.demons.alive()){if(q.hell||q.cine)continue;const a=q.g.position,l=D(a.x,a.z);if(l<5&&l>.3){q.kx=(q.kx||0)+(a.x-p.x)/l*dt*3.4;q.kz=(q.kz||0)+(a.z-p.z)/l*dt*3.4}if(l<bd&&hypot(a.x-h.x,a.z-h.z)<11){bd=l;b=q}}
-  const G=E.demons.great;if(!b&&G&&G.kind_!=='liv'&&(G.open||G.down_)&&D(G.g.position.x,G.g.position.z)<16){b=G;bd=D(G.g.position.x,G.g.position.z)-(G.R||1)*.6}
+  let G=null,gd=16;for(const q of E.demons.alive())if(q.hell&&q.kind_!=='liv'&&(q.open||q.down_)){const l=D(q.g.position.x,q.g.position.z);if(l<gd){gd=l;G=q}}if(!b&&G){b=G;bd=D(G.g.position.x,G.g.position.z)-(G.R||1)*.6}
   if(b&&E.up()){foe=b;const q=b.g.position,a=atan2(q.x-p.x,q.z-p.z);look=a;turn(dt,a,10);if(bd>1.7){if(f.slash<=0){want=6.4;go(a,6.4,dt)}}else if(cd<=0&&f.slash<=0){swing(LIGHT[random()*4|0]);cd=rnd(.7,1.2)}return}foe=null;
   if(Q&&Q.at){/* she has a place of her own in this scene */const a=atan2(Q.at[0]-p.x,Q.at[1]-p.z),l=D(Q.at[0],Q.at[1]);if(l>.35){const v=min(l*2,l>6?6.5:2.6);turn(dt,a,8);go(a,v,dt);want=v}else turn(dt,Q.face!==undefined?Q.face:toK(),4);look=Q.face!==undefined&&l<1?Q.face:toK();return}
   if((sideT-=dt)<0){sideT=rnd(5,11);side=random()<.6?side:-side}const a=E.hero.rotation.y,r=kv>1?1.9:2.1,x=h.x+cos(a)*r*side+sin(a)*(kv>1?.5:-.2),y=h.z-sin(a)*r*side+cos(a)*(kv>1?.5:-.2),l=D(x,y),still=kv<.6;
