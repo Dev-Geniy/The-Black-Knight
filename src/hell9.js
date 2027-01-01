@@ -49,7 +49,7 @@ export function makeHell9(E){const {X,A,S,h,st,FX,fx,H,TXT}=E,T9=TXT.c9;let Q=nu
  function plainTick(dt){const q=Q,w=E.w,u=E.u,l=LV();q.t+=dt;if(random()<dt*10)fx.push({o:X.puff(V(h.x+rnd(-12,12),h.y+rnd(0,6),h.z+rnd(-12,12)),random()<.3?0xff5a20:0x2a2022,rnd(.03,.09),.8,random()<.3),t:rnd(1.5,3),s:0,mat:1,v:V(rnd(-.4,.4),rnd(.1,.7),rnd(-.4,.4))});
   if(q.phase===0){const c=PATH[q.way],d=hypot(h.x-l.p.x,h.z-l.p.z);l.stand([E.C[0]+c[0],E.C[1]+c[1]],q.way===4?-2.4:undefined,d<9?6.5:2.6);if(hypot(l.p.x-E.C[0]-c[0],l.p.z-E.C[1]-c[1])<1.2&&d<6.5&&q.way<4)q.way++;
    if(w>-64&&!q.did.a){q.did.a=1;E.say(...T9.road)}if(w>-30&&!q.did.b){q.did.b=1;E.say(...T9.hill)}
-   if(abs(u)<HX-.2&&abs(w)<HZ-.1&&E.up()){q.phase=1;E.goal('Поговори с ней',{now:1});E.say(...T9.know[0]);const L=T9.know;let i=1;const nx=()=>{if(Q!==q||q.phase!==1)return;if(i<L.length){E.say(...L[i++]);if(i===2){S.hell.knows=1;X.save()}st.calm(nx,.5)}else{q.phase=2;q.pt=0}};st.calm(nx,.4)}}
+   if(abs(u)<HX-.2&&abs(w)<HZ-.1&&E.up()){q.phase=1;E.goal('Поговори с ней',{now:1});E.say(...T9.know[0]);const L=S.ending===1?[T9.know[0],T9.name1,...T9.know.slice(1)]:T9.know;let i=1;const nx=()=>{if(Q!==q||q.phase!==1)return;if(i<L.length){E.say(...L[i++]);if(i===2){S.hell.knows=1;X.save()}st.calm(nx,.5)}else{q.phase=2;q.pt=0}};st.calm(nx,.4)}}
   if(q.phase===1&&!q.did.in&&!(abs(u)<HX+1.5&&abs(w)<HZ+3)){/* he may walk about; she waits */}
   if(q.phase===2){q.pt+=dt;if(q.pt>.6&&!q.did.horn){q.did.horn=1;S.shake=1;X.sfx('horn',.9,.5,.02);X.thud(1,26);X.sfx('roar',1,.4,.02);E.say(...T9.horn);E.goal('Выйди из дома',{now:1})}if(w<-HZ-.8&&q.did.horn&&E.up()){q.phase=4;S.hell.mark=1;S.hell.left=1000;q.shut=1;horde();companion();X.save()}}
   if(q.phase===4)hordeTick(dt);if(q.phase>=8)headTick(dt)}

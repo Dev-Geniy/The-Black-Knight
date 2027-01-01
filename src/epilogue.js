@@ -5,7 +5,7 @@ import {zombieModel,foeAnim,palmAt,BONE} from './foes.js';
 import {makePrologue,woodDragon} from './throne.js';
 import * as HM from './hammer.js';import {being} from './glb.js';
 import {trunk,barkMat} from './rock.js';
-import {blossomTree,flowers,petals} from './garden.js';
+import {blossomTree,flowers,petals} from './garden.js';import {makeSisAct,withSis} from './sisact.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=x=>x<0?0:x>1?1:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},{sin,cos,PI,max,min,random}=Math;
 const STEP=4.7,NAME=['','Тёмный король','Князь Сольвика','Сад Сигрид'];
 // seven trophies grown together: a black ring, a tooth of every king with its own light in it
@@ -13,7 +13,7 @@ export function crown(){const g=new THREE.Group(),m=new THREE.MeshStandardMateri
 export function makeEpilogue(k,X,lines){const {scene,cam,S,hero}=X,el=document.createElement('div');el.id='epilog';el.innerHTML=`<b>${NAME[k]}</b><p></p>`;document.body.appendChild(el);const pe=el.querySelector('p');requestAnimationFrame(()=>el.classList.add('on'));
  const D=lines.map(s=>Math.max(STEP,(X.voiceLen?X.voiceLen(s):0)+.8)),T=D.reduce((a,b)=>a+b,0)+2.6,men=[],g=new THREE.Group(),v=V();scene.add(g);let t=0,li=-1,step;const H=(x,z)=>X.ISL.H(x,z);
  const say=()=>{if(t<.8)return;let i=0,q=t-.8;while(i<D.length&&q>=D[i])q-=D[i++];if(i===li)return;li=i;pe.classList.remove('on');const s=lines[i];setTimeout(()=>{if(s&&pe.isConnected){pe.textContent=s;pe.classList.add('on');X.speak&&X.speak(s)}},380)};
- let off=()=>{};
+ let off=()=>{};const SI=makeSisAct(X);
  if(k===1){const pr=makePrologue(X);for(const m of pr.men)men.push(m);const c=crown();c.position.y=.2;(pr.K.head||pr.K.g).add(c);step=dt=>{const q=t/T;pr.t=min(34.3,q*34.5)-dt;pr.step(dt,X.fx)};off=()=>pr.end()}
  else{const C=X.isleP('village'),P=(x,z)=>[C[0]+x,C[1]+z],at=(x,y,z)=>V(C[0]+x,H(C[0]+x,C[1]+z)+y,C[1]+z),day=k===2?.2:.16;hero.position.set(...P(3,3).flatMap((q,i)=>i?[0,q]:[q]));hero.position.y=H(hero.position.x,hero.position.z);S.clock=Math.floor(S.clock)+day;S.taleNight=0;
   const A=X.anvil(),mk=(n,s,x,z,ry)=>{const o=zombieModel('p_'+n,null,false);o.g.position.set(x,H(x,z),z);o.g.scale.setScalar(s);o.g.rotation.y=ry;o.bt=1;o.id2=n;scene.add(o.g);men.push(o);return o};
@@ -23,9 +23,11 @@ export function makeEpilogue(k,X,lines){const {scene,cam,S,hero}=X,el=document.c
   const hp=k===3?X.home():null,ha=.4,hs=(r,o,y)=>{const x=hp[0]+sin(ha)*r+cos(ha)*o,z=hp[1]+cos(ha)*r-sin(ha)*o;return V(x,H(x,z)+y,z)},as=(x,y,z)=>V(A[0]+x,H(A[0]+x,A[1]+z)+y,A[1]+z);
   // [from, to, eye, eye, look, look], parts of the whole time
   const SH=k===2?[[0,.3,at(-11,4.6,13),at(-6,3.2,11),at(3,1.5,-4),at(2,1.4,-3)],[.3,.68,as(3.2,1.7,2.6),as(2.2,1.6,2.9),as(.1,1.1,-.6),as(.1,1.15,-.8)],[.68,1,as(4.3,.95,1.75),as(3.85,.7,1.35),as(2.1,.62,-.4),as(2.5,.42,-.25)]]:[[0,.34,at(-11,.7,12),at(-9,2.2,10.4),at(-4,2.6,4),at(-4.5,3,4.5)],[.34,.6,as(3.4,1.5,2.8),as(2.4,1.6,3),as(.1,1.1,-.6),as(.1,1.2,-.8)],[.6,1,hs(6.2,1.6,1.3),hs(3.7,.6,1.15),hs(1,.4,.9),hs(1.2,.55,.8)]];const w=V();
-  step=dt=>{pet&&pet.step(dt);const q=cl(t/T);let s=SH[SH.length-1];for(const e of SH)if(q<e[1]){s=e;break}const u=cl((q-s[0])/(s[1]-s[0])),e=u*.5+sm(u)*.5;cam.position.lerpVectors(s[2],s[3],e);cam.position.y+=.012*sin(t*.9);cam.lookAt(w.lerpVectors(s[4],s[5],e));cam.updateMatrixWorld();
+  // she who came back from hell shows a girl how a knife is held
+  let sol=null;if(k===2&&withSis(S)&&!G_('solveig')&&SI.come()){const a=P(-7.2,9),b=P(-5.9,9.6);SI.at(a[0],a[1],1.1);SI.stand(a,1.1);sol=mk('solveig',.7,b[0],b[1],1.1+PI);const kn=new THREE.Mesh(new THREE.BoxGeometry(.03,.012,.26),new THREE.MeshStandardMaterial({color:0xb8c0c8,metalness:.8,roughness:.3}));g.add(kn);sol.kn=kn;SH.splice(1,1,[.3,.5,...SH[1].slice(2)],[.5,.68,at(-8.3,1.5,13),at(-7.5,1.3,12.5),at(-6.5,1.1,9.3),at(-6.5,1,9.3)])}
+  step=dt=>{pet&&pet.step(dt);SI.tick(dt,1);if(sol&&random()<dt*.35)SI.blow(1.1);const q=cl(t/T);let s=SH[SH.length-1];for(const e of SH)if(q<e[1]){s=e;break}const u=cl((q-s[0])/(s[1]-s[0])),e=u*.5+sm(u)*.5;cam.position.lerpVectors(s[2],s[3],e);cam.position.y+=.012*sin(t*.9);cam.lookAt(w.lerpVectors(s[4],s[5],e));cam.updateMatrixWorld();
    nx-=dt;if(nx<=0){nx=1.9;const B=HM.strike(ham,'anvil');hot=B.T*B.hit}if(hot!==null&&(hot-=dt)<=0){hot=null;if(Math.abs(q-.5)<.3){X.hammerSnd&&X.hammerSnd('anvil',.3);X.FX.sparks(iron.position.clone(),16,[3,1.4,.4],4,.08,.5)}}
-   for(const m of men){m.g.visible=true;if(m===smith)m.cp=HM.hold(ham,dt,{ready:1,sp:0,ph:0});else if(m===liv)m.cp={w:1,ax:[-1.05+.04*sin(t*1.6),-1],az:[.14,-.14],el:[-1.35,-1.35],tilt:.05,hx:.16+.05*sin(t*.9),jaw:.05,soft:1};else if(m===asne)m.cp={w:.8,ax:[-.55,-.55],az:[.25,-.25],el:[-1.1,-1.1],tilt:.04,hx:.06,jaw:.05,soft:1};else if(m.cp0)m.cp={w:.8,ax:[-.3,-.3],az:[-.05,.05],el:[-.5+.05*sin(t+m.g.position.x),-.5],tilt:.04,hx:.12,jaw:.03,soft:1};foeAnim(m,dt,{})}
-   HM.place(hm,ham,smith.g.position,smith.g.rotation.y,smith.g.scale.x,palmAt(smith,BONE.HAR,v));if(liv){palmAt(liv,BONE.HAL,v);toy.position.copy(v);toy.position.y+=.03;toy.scale.setScalar(.3);toy.rotation.y=liv.g.rotation.y+.5}if(pl)pl.step(dt,t)};
-  off=()=>{scene.remove(hm);pet&&pet.end()}}
+   for(const m of men){m.g.visible=true;if(m===smith)m.cp=HM.hold(ham,dt,{ready:1,sp:0,ph:0});else if(m===liv)m.cp={w:1,ax:[-1.05+.04*sin(t*1.6),-1],az:[.14,-.14],el:[-1.35,-1.35],tilt:.05,hx:.16+.05*sin(t*.9),jaw:.05,soft:1};else if(m===asne)m.cp={w:.8,ax:[-.55,-.55],az:[.25,-.25],el:[-1.1,-1.1],tilt:.04,hx:.06,jaw:.05,soft:1};else if(m===sol)m.cp={w:1,ax:[-.3,-1.25+.16*sin(t*1.7)],az:[-.1,.05],el:[-.5,-.35+.2*sin(t*1.7)],tilt:.05,hx:-.1,jaw:.04,soft:1};else if(m.cp0)m.cp={w:.8,ax:[-.3,-.3],az:[-.05,.05],el:[-.5+.05*sin(t+m.g.position.x),-.5],tilt:.04,hx:.12,jaw:.03,soft:1};foeAnim(m,dt,{})}
+   HM.place(hm,ham,smith.g.position,smith.g.rotation.y,smith.g.scale.x,palmAt(smith,BONE.HAR,v));if(sol){palmAt(sol,BONE.HAR,v);sol.kn.position.copy(v);sol.kn.rotation.y=sol.g.rotation.y}if(liv){palmAt(liv,BONE.HAL,v);toy.position.copy(v);toy.position.y+=.03;toy.scale.setScalar(.3);toy.rotation.y=liv.g.rotation.y+.5}if(pl)pl.step(dt,t)};
+  off=()=>{SI.off();scene.remove(hm);pet&&pet.end()}}
  return{T,men,get t(){return t},set t(x){t=x},step(dt){t+=dt;say();step(dt);return t<T},end(){el.classList.remove('on');setTimeout(()=>el.remove(),700);off();for(const m of men){scene.remove(m.g);m.own&&m.own.forEach(q=>q.dispose())}scene.remove(g)}}}
