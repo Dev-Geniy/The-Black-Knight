@@ -113,8 +113,8 @@ export function makeHands(X){const {S,hero,king,fx,FX,H}=X,gore=makeGore(X.scene
  // ---- who is in front. The way he is pushed matters more than the distance
  const lead=()=>{const v=X.push();return v?atan2(v[0],v[1]):null};
  const alive=z=>!z.dead&&!z.cine&&!z.held&&!z.hide&&!z.alt&&X.zombies.includes(z);
- function aimAt(r=4.6){const h=hero.position,w=lead(),f=w??S.camYaw;let o=null,bs=1e9;for(const z of X.zombies){if(!alive(z))continue;const p=z.g.position,dx=p.x-h.x,dz=p.z-h.z,l=hypot(dx,dz)-.4*z.g.scale.x;if(l>r||abs(p.y-h.y)>2.6)continue;const e=abs(wrap(atan2(dx,dz)-f)),s=l*(1+(w===null?.35:.9)*e)+(w!==null&&e>1.4?4:0);if(s<bs){bs=s;o=z}}return o}
- const near=r=>X.zombies.filter(z=>alive(z)&&hypot(z.g.position.x-hero.position.x,z.g.position.z-hero.position.z)<r+.4*z.g.scale.x);
+ function aimAt(r=4.6){const h=hero.position,w=lead(),f=w??S.camYaw;let o=null,bs=1e9;for(const z of X.zombies){if(!alive(z))continue;const p=z.g.position,dx=p.x-h.x,dz=p.z-h.z,l=hypot(dx,dz)-.4*z.g.scale.x-(z.fat||0);if(l>r||abs(p.y-h.y)>2.6)continue;const e=abs(wrap(atan2(dx,dz)-f)),s=l*(1+(w===null?.35:.9)*e)+(w!==null&&e>1.4?4:0);if(s<bs){bs=s;o=z}}return o}
+ const near=r=>X.zombies.filter(z=>alive(z)&&hypot(z.g.position.x-hero.position.x,z.g.position.z-hero.position.z)<r+.4*z.g.scale.x+(z.fat||0));
  function next(o){const big=o&&o.g.scale.x>1.32,set=ROWS[big?'big':'man'];if(!rowNow.length||rowT<=0){const l=set.filter(q=>q!==lastRow);lastRow=pick(l);rowNow=[...lastRow]}
   let n=rowNow.shift();const l=near(2.5);// the crowd changes the plan: one behind the back, or a ring of them
   if(l.length>2&&!B[n].all&&random()<.55){const f=o?atan2(o.g.position.x-hero.position.x,o.g.position.z-hero.position.z):hero.rotation.y;if(l.some(z=>abs(wrap(atan2(z.g.position.x-hero.position.x,z.g.position.z-hero.position.z)-f))>1.6)||l.length>4)n=random()<.6?pick(['back','backL']):'smash'}
@@ -127,7 +127,7 @@ export function makeHands(X){const {S,hero,king,fx,FX,H}=X,gore=makeGore(X.scene
  const toRoot=p=>{const y=hero.rotation.y+K.spin,h=hero.position,x=p.x-h.x,z=p.z-h.z;return[(x*cos(y)-z*sin(y))/1.2,(p.y-h.y)/1.2,(x*sin(y)+z*cos(y))/1.2]};
  // ---- the blow lands
  function land(){const {Q,o}=m,h=hero.position,f=hero.rotation.y,sf=sin(f),cf=cos(f),l=near(Q.all?2.5:2.2).sort((p,q)=>(q===o)-(p===o)||p.g.position.distanceToSquared(h)-q.g.position.distanceToSquared(h));let n=0,dead=0;const cap=Q.all?6:Q.on.startsWith('K')?2:1;
-  for(const z of l){const p=z.g.position,dx=p.x-h.x,dz=p.z-h.z,D=hypot(dx,dz)||1,s=z.g.scale.x;if(D>Q.gap*1.2+.62+.5*s||!Q.all&&z!==o&&abs(wrap(atan2(dx,dz)-f))>.9)continue;const side=Q.v[0]*(n?.6:1),u=[(sf*.6+dx/D*.4)*Q.v[2]+cf*side,(cf*.6+dz/D*.4)*Q.v[2]-sf*side],ul=hypot(...u)||1;
+  for(const z of l){const p=z.g.position,dx=p.x-h.x,dz=p.z-h.z,D=hypot(dx,dz)||1,s=z.g.scale.x;if(D>Q.gap*1.2+.62+.5*s+(z.fat||0)||!Q.all&&z!==o&&abs(wrap(atan2(dx,dz)-f))>.9)continue;const side=Q.v[0]*(n?.6:1),u=[(sf*.6+dx/D*.4)*Q.v[2]+cf*side,(cf*.6+dz/D*.4)*Q.v[2]-sf*side],ul=hypot(...u)||1;
    const big=s>1.32,at=spot(z,Q.to,V());n++;z.bh=1;X.hit(z,Q.pw*(m.end?1.2:1)*(n>1?.5:1),Q);if(z.dead)dead++;const pw=Q.pw/max(1,z.T.size*z.T.size*.8);
    // the body answers: it is thrown the way the fist went, the head first
    z.fk=.34;z.sst=0;z.fs=side||rnd(-.5,.5);if(z.b){z.b.vx-=9*min(1.4,Q.pw)/max(1,s);z.b.vz-=side*9/max(1,s)}

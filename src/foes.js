@@ -65,7 +65,7 @@ mat3 tfr(vec3 e,vec3 N,vec2 uv){vec3 q0=dFdx(e),q1=dFdy(e);vec2 s0=dFdx(uv),s1=d
   m.customProgramCacheKey=()=>'foe'+(k.nb?k.n:'')+(k.alpha?1:0)+(k.skin?'k':'')+(HIDE[k.n]?'h'+k.n:k.n==='sandk'?'s':k.n==='siren'?'w':k.n==='rootk'?'o':k.n==='raven'?'r':k.n==='giant'?'g':'');return m}
 const depthM=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});depthM.onBeforeCompile=s=>{s.uniforms.uB=uB;s.vertexShader=VH+s.vertexShader.replace('#include <begin_vertex>',VB+'vHit=texelFetch(uB,ivec2('+(NB*3)+',int(iR)),0);vTint=vec4(1.);vec3 transformed=(sk*vec4(position,1.)).xyz;');s.fragmentShader='varying float vNk,vSd;varying vec4 vCw,vCs;varying vec3 vRest;flat varying vec4 vHit;flat varying vec4 vTint;\n'+s.fragmentShader.replace('#include <map_fragment>','if(vHit.a>3.5?any(greaterThan(vCs*(1.-vCs),vec4(.004)))||mod(vHit.a,4.)>.45:vHit.a>1.5?vSd>.004&&vSd<.996||vHit.a>2.45:vHit.a>.45)discard;')};
 // ---- a kind of enemy: its body, its look, how it moves
-const LOOK={folk:{glow:1,env:.6},folkw:{glow:1,env:.6},ghost:{alpha:.8,glow:1.5,env:.4},blob:{env:1.1,glow:.22},hound:{glow:3.2},gold:{env:1.5,glow:2.4},shaman:{glow:2.8},boss:{glow:2.6},stump:{glow:2.6},bomber:{glow:2.6},spit:{glow:1},skel:{glow:3},walk:{glow:2.2},run:{glow:2.4},armor:{glow:2.6},brute:{glow:2.2},flyer:{glow:1.6},ram:{glow:2.6},shield:{glow:2.6},chief:{glow:2.6},troll:{glow:3.2},giant:{glow:1,env:.7},queen:{glow:3.4},raven:{glow:2.2,env:.85},sandk:{glow:3.2,env:1.1},siren:{glow:3,env:1.15},rootk:{glow:3,env:.7}};
+const LOOK={folk:{glow:1,env:.6},folkw:{glow:1,env:.6},ghost:{alpha:.8,glow:1.5,env:.4},blob:{env:1.1,glow:.22},hound:{glow:3.2},gold:{env:1.5,glow:2.4},shaman:{glow:2.8},boss:{glow:2.6},stump:{glow:2.6},bomber:{glow:2.6},spit:{glow:1},skel:{glow:3},walk:{glow:2.2},run:{glow:2.4},armor:{glow:2.6},brute:{glow:2.2},flyer:{glow:1.6},ram:{glow:2.6},shield:{glow:2.6},chief:{glow:2.6},troll:{glow:3.2},giant:{glow:1,env:.7},queen:{glow:3.4},raven:{glow:2.2,env:.85},sandk:{glow:3.2,env:1.1},siren:{glow:3,env:1.15},rootk:{glow:3,env:.7},rogach:{glow:2.2,env:.7},gornilo:{glow:1.4,env:1.2},counter:{glow:1,env:.6},grebun:{glow:2.4,env:1.1},nenaeda:{glow:2,env:.9}};
 // the King of Sand turns to sand (dry 0..1) and the wind takes him from the crown down (all above cut is gone)
 export const SANDU={cut:{value:1e9},dry:{value:0}};// the drowned queen becomes water in the same way
 export const WETU={cut:{value:1e9},dry:{value:0}};// and the king of the forest becomes plain wood
@@ -105,7 +105,7 @@ const wear=k=>k.ready?Promise.resolve():k.one||(k.one=dress(k,512).catch(e=>{k.o
 // one of the named people alone, for a battle that needs only him
 export async function dressOne(n){if(ALL&&!n.startsWith('p_'))await ALL;await MeshoptDecoder.ready;return wear(KINDSF[n]||kind(n))}
 // a body that is not in the game file: models/NAME.json comes when its place is near. Until it is dressed, or if it never comes, its kind is not ready
-const COME={};export const bring=n=>COME[n]||(COME[n]=fetch(new URL('models/'+n+'.json',document.baseURI)).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(async d=>{await MeshoptDecoder.ready;window.FOES[n]=d;await dress(kind(n),tiny?1024:2048)}).catch(()=>{delete COME[n]}));
+const COME={};export const bring=(n,S)=>COME[n]||(COME[n]=fetch(new URL('models/'+n+'.json',document.baseURI)).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(async d=>{await MeshoptDecoder.ready;window.FOES[n]=d;await dress(kind(n),tiny?1024:S||2048)}).catch(()=>{delete COME[n]}));
 export const kindOf=n=>KINDSF[n==='blobs'?'blob':n]||kind(n==='blobs'?'blob':n);
 // ===== how each one strikes: [coil, how far past the mark, how long the carry lasts]. The heavy ones gather longer and carry further, the quick ones snap
 const ATK={_:[.04,.12,.13],brute:[.09,.18,.2],troll:[.1,.2,.22],giant:[.1,.2,.22],boss:[.08,.16,.18],chief:[.08,.16,.18],run:[.03,.1,.09],gold:[.02,.08,.08],armor:[.05,.14,.15],shield:[.05,.1,.15],ram:[.12,.1,.2],stump:[.06,.12,.2],sandk:[.07,.15,.18],rootk:[.07,.15,.18],bomber:[.04,.1,.12]};
@@ -120,6 +120,8 @@ const KINGS_=new Set(['troll','queen','sandk','siren','rootk']);
 // the named people: a man, a woman, a child and an old one do not walk alike
 for(const [l,g] of[['eirik ulf eyvind kari brand hakon gunnar bjorn geir sven orm','folk'],['asne ingrid signe astrid ranveig oddny','folkw'],['liv solveig arne',{st:.8,cr:0,ln:.07,arm:.5,lift:.13,roll:.05,up:.03}],['torstein velgar',{st:.66,cr:.035,ln:.14,arm:.2,lift:.05,roll:.06,up:-.12}],['tora',{st:.52,cr:.03,ln:.13,arm:.14,lift:.045,roll:.06,up:-.1}]])for(const n of l.split(' ')){const k='p_'+n;LIVE.add(k);LOOK[k]={glow:1,env:.55};GAIT[k]=typeof g==='string'?GAIT[g]:g}
 // the hired women of the castle: a warrior's stride, longer and firmer than a village woman's
+// the demons of hell
+Object.assign(GAIT,{rogach:{st:1.05,cr:.07,ln:.2,arm:.4,lift:.15,roll:.12,up:-.2,wide:.07},gornilo:{st:.74,cr:.05,ln:.08,arm:.25,lift:.12,roll:.12,up:-.1,wide:.07},counter:{st:1.15,cr:.05,ln:.16,arm:.35,lift:.14,roll:.04,up:-.3},grebun:{st:.8,cr:.14,ln:.34,arm:.5,lift:.16,roll:.1,up:-.5,wide:.03},nenaeda:{st:.5,cr:0,ln:.05,arm:.1,lift:0,roll:.05,up:-.2,wide:.02}});Object.assign(ATK,{rogach:[.09,.18,.2],gornilo:[.09,.18,.2],nenaeda:[.09,.18,.2]});
 const FEM=new Set('asne ingrid signe astrid ranveig oddny liv solveig tora'.split(' ').map(q=>'p_'+q));
 for(const k of['m_axe','m_shield','m_spear']){LIVE.add(k);LOOK[k]={glow:1,env:.5,skin:1};GAIT[k]={st:.98,cr:.03,ln:.07,arm:.32,lift:.1,roll:.045,up:.02}}
 // Randi walks like a dancer: a longer, lighter step, the feet set on one line, the hips swing, the arms move little
@@ -153,7 +155,7 @@ export function pose(z,dt,o={}){const b=z.b,k=b.k,n=k.n;let G=b.gait||GAIT[n];co
   for(let i=0;i<NB;i++){SETQ[i]=SETP[i]=null;Q[i][0]=Q[i][1]=Q[i][2]=0;Q[i][3]=1}RT.x=RT.y=RT.z=0;RT.sx=RT.sy=1;
   // weight on a spring: the body leans into a start, hangs back at a stop, and settles
   {const a=(b.v-(b.v0??b.v))/max(dt,.008);b.v0=b.v;const tg=cl(a*.03*(b.fw>0?1:-1),-.15,.15),h=min(dt,.033);b.lv=(b.lv||0)+((tg-(b.ln||0))*110-(b.lv||0)*10)*h;b.ln=cl((b.ln||0)+b.lv*h,-.26,.26)}
-  const go=b.go,hit=o.hit,big=n==='brute'||n==='giant'||n==='boss'||n==='chief'||n==='ram'||n==='stump'||n==='troll'||n==='queen'||n==='raven'||n==='sandk'||n==='siren'||n==='rootk';
+  const go=b.go,hit=o.hit,big=n==='brute'||n==='giant'||n==='boss'||n==='chief'||n==='ram'||n==='stump'||n==='troll'||n==='queen'||n==='raven'||n==='sandk'||n==='siren'||n==='rootk'||n==='rogach'||n==='gornilo'||n==='nenaeda';
   // one blow: slow draw back, fast strike, rest
   const c=1-cl(z.hitCd??1),up=hit?(c>.8?1-sm((c-.8)/.2):sm((c-.3)/.45)):0,dn0=hit?(c>.8?sm((c-.8)/.2):1-sm(c/.3)):0,act=z.act,ak=act?act.k:'',au=act?cl(act.t/act.T):0,stun=z.stun>0&&!(z.sst>0)?1:0,roar=z.roar>0&&z.prey&&!hit?1:0;
   // the blow has a body: before it the body coils (lower, weight back), after it the arm and the trunk carry past the mark and settle back. ATK: how deep the coil, how far past, how long
