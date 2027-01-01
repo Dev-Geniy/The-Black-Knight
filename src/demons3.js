@@ -3,7 +3,8 @@
 // Котёл boils; the bung is on his back. Искра runs up and bursts: strike first, and her neighbours get it
 import * as THREE from 'three';
 import {V,cl,sm,rnd,wrap,mix} from './act5.js';
-import {boneAt,boneDir,BONE,foeAnim} from './foes.js';
+import {boneAt,boneDir,BONE} from './foes.js';
+import {foeAnim} from './limber.js';
 const {sin,cos,hypot,PI,min,max,atan2,abs,random}=Math;
 export function more3(E,K){const {X,S,h,FX,fx,H}=E,{D,A,face,turn,move,walk,set,steps,spark:clink,tough,blood,P0,bump,list}=K,va=V(),vb=V();
  const T7=()=>E.TXT.c7,T8=()=>E.TXT.c8;

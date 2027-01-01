@@ -2,7 +2,8 @@
 // The arm that has missed sticks in the ground: cut it, and he is open. Caught, the king has a moment to cut himself free. In the second half mouths rise out of the floor
 import * as THREE from 'three';
 import {V,cl,sm,rnd,wrap,mix} from './act5.js';
-import {boneAt,boneDir,BONE,foeAnim} from './foes.js';
+import {boneAt,boneDir,BONE} from './foes.js';
+import {foeAnim} from './limber.js';
 import {makeArm} from './mawarm.js';
 const {sin,cos,hypot,PI,min,max,atan2,abs,random}=Math,TINY=[.02,0,0,0,.02,0,0,0,.02];
 export function more4(E,K){const {X,S,h,FX,fx,H}=E,{D,A,face,turn,move,walk,set,steps,tough,blood,P0,bump,list}=K,va=V(),vb=V(),vc=V(),vd=V();

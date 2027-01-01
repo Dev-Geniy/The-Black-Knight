@@ -16,7 +16,7 @@ export function makeHellPass(E){const {X,S,h,st,FX,fx,H,TXT}=E,L=TXT.pass;let Q=
   bed=(u,w)=>max(abs(u-SX-1.5*sin(w*.3))-10,RA-3-w,w-RB-5),
   hgt=w=>{const k=sm((w+30)/104);return mix(2.6*sin(w*.047+.6)+1.4*sin(w*.11),YL+.55,k)+(w>RB?1.5*sm((w-RB-2)/12):0)},
   ridge=(u,w)=>.5+.5*sin(u*.11+1.7*sin(w*.05))*sin(w*.083+u*.03)+.22*sin(u*.31+w*.27)+.12*sin(u*.7-w*.5),
-  floor=(u,w)=>{const d=road(u,w),y=hgt(w);if(d<=0)return y+.07*sin(u*1.1+w*.5)*sin(w*.9-u*.4)+.35*(1-sm(-d/1.1))*(.5+.5*sin(u*1.7+w*2.3));const b=1-sm((bed(u,w)+1.5)/3),low=mix(YL-3.4,YL-.72,b),f=sm(d/(1.3+.17*(y-YL)+1.6*b)),m=sm((d-10.5)/17)*(1-.96*(1-sm((abs(w-91-.05*u)-9)/9)));return mix(y+.35,low,f)+(d<5?.5*sin(u*1.3+w*.7)*sin(w*1.9-u*.5)*sin(f*PI):0)+m*(13+21*ridge(u,w))},
+  floor=(u,w)=>{const d=road(u,w),y=hgt(w);if(d<=0)return y+.07*sin(u*1.1+w*.5)*sin(w*.9-u*.4)+.35*(1-sm(-d/1.1))*(.5+.5*sin(u*1.7+w*2.3));const b=1-sm((bed(u,w)+1.5)/3),low=mix(YL-3.4,YL-.72,b),/* out of the river the bank is low: a man who has run through fire must not be stopped by a step */f=sm(d/(1.3+.17*(y-YL)+2.3*b)),m=sm((d-10.5)/17)*(1-.96*(1-sm((abs(w-91-.05*u)-9)/9)));return mix(y+.35,low,f)+(d<5?.5*sin(u*1.3+w*.7)*sin(w*1.9-u*.5)*sin(f*PI)*(1-.9*b):0)+m*(13+21*ridge(u,w))},
   // where fire stands over the rock: near enough to a distance
   sea=(u,w)=>{const d=road(u,w);return max(.55*(1.3+.17*(hgt(w)-YL))-d,d-15.5+(abs(w-91)<11?-60:0))};
  const POOLS=[[-118,-2.4,1.7],[-108,2.6,1.9],[-97,-1.6,1.5],[-88,2.2,1.9],[-83,-3,1.3],[-52,1.7,1.7],[-44,-1.9,1.6],[-34,1.5,1.6],[-25,-1.6,1.5],[-17,1.6,1.3],[6,-1.1,1.3],[14,1.3,1.25],[22,-1.1,1.15],[30,1,1.1],[47,-.8,1.05],[55,.9,1.05],[62,-.7,1]].map(([w,o,r])=>[cx0(w)+o*sqrt(1+dx0(w)**2),w,r]);

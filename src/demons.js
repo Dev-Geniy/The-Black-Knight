@@ -3,10 +3,12 @@
 // foes.js moves their bones from the poses told here (K); the small ones (Счётчик, Гребун) live by the common mind of the island in game.js
 import {V,cl,sm,rnd,wrap,mix} from './act5.js';
 import * as THREE from 'three';
-import {boneAt,boneDir,BONE,foeAnim} from './foes.js';
+import {boneAt,boneDir,BONE} from './foes.js';
+import {foeAnim} from './limber.js';
 import {more} from './demons2.js';
 import {more3} from './demons3.js';
 import {more4} from './demons4.js';
+import {makePowers} from './powers.js';
 const {sin,cos,hypot,PI,min,max,atan2,abs,random}=Math;
 const P0=o=>({w:1,ax:[-.3,-.3],ay:[0,0],az:[-.25,.25],el:[-.55,-.55],tilt:.18,ty:0,tz:0,hx:0,jaw:.15,y:0,...o}),bump=(t,a,b,c,d)=>sm((t-a)/(b-a))*(1-sm((t-c)/(d-c)));
 export const NAMES={rogach:'Рогач',gornilo:'Горнило',twoface:'Двуликий',degot:'Дёготь',weeper:'Плакальщица',liv:'Незнакомка',sixarm:'Шестирукий',brota:'Старший брат',brotb:'Младший брат',terz:'Терзатель',yester:'Вчерашний',zlorada:'Злорада',clockeater:'Часоед',stitched:'Сшитый',bodiless:'Бесплотный',shellback:'Панцирник',carrier:'Носильщик',cauldron:'Котёл',spark:'Искра',tailor:'Портной',maw:'Глоть',imp:'Чёрный бес'};
@@ -129,22 +131,24 @@ export function makeDemons(E){const {X,S,h,FX,fx,H}=E,va=V(),vb=V();let L=[],rin
  let chT=null;const chainT=()=>{if(chT)return chT;const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,64,64);x.strokeStyle='#fff';x.lineWidth=9;x.beginPath();x.ellipse(32,22,13,20,0,0,7);x.stroke();x.lineWidth=12;x.beginPath();x.moveTo(32,40);x.lineTo(32,66);x.stroke();chT=new THREE.CanvasTexture(c);chT.wrapS=chT.wrapT=THREE.RepeatWrapping;chT.repeat.set(2,26);return chT};E.chainT=chainT;
 
  // one weak moment never ends the fight: beyond a quarter of his life the blows go shallow
- function tough(z,n,open){if(!open)return min(n,z.max*.02);if(S.bareH)n*=1.35+.2*(S.sword||0);z.took+=n;const c=z.max*(z.cap||.21);return z.took>c?n*.12:n}
+ function tough(z,n,open){n=+n||0;if(!open)return min(n,z.max*.02);if(S.bareH)n*=1.35+.2*(S.sword||0);z.took+=n;const c=z.max*(z.cap||.21);return z.took>c?n*.12:n}
  function blood(z){const p=X.chest(z);for(let i=0;i<5;i++)fx.push({o:X.puff(p.clone(),i%2?0x5a0a06:0x1a0605,rnd(.15,.4),.8),t:rnd(.3,.6),s:.8,mat:1,v:V(rnd(-2.4,2.4),rnd(.5,3),rnd(-2.4,2.4))})}
  // the heat runs over the ground in a ring: a leap over it
  function ringStep(dt){for(const r of[...rings]){r.r+=r.v*dt;const d=hypot(h.x-r.x,h.z-r.q),n=ceil(r.r*2.4);for(let i=0;i<n*dt*14;i++){const a=rnd(0,6.28),x=r.x+sin(a)*r.r,q=r.q+cos(a)*r.r;if(E.sp&&E.sp.rim(x-E.C[0],q-E.C[1])>-.3)continue;fx.push({o:X.puff(V(x,H(x,q)+rnd(.1,.7),q),i%3?0xff6a20:0xffc060,rnd(.25,.6),.8,true),t:rnd(.2,.4),s:-.4,mat:1,v:V(sin(a)*4,rnd(.6,2),cos(a)*4)})}
    if(!r.got&&abs(d-r.r)<.75&&h.y-H(h.x,h.z)<.55&&E.up()){r.got=1;E.hit(.13*r.s,r.x,r.q,4,.16);X.sfx('flame',.5,1,.1)}if(r.r>r.R)rings.splice(rings.indexOf(r),1)}}
- const kinds=K=>({...more(E,K),...more3(E,K),...more4(E,K)}),ceil=Math.ceil,MIND={rogach,gornilo,twoface,weeper,...kinds({D,A,face,turn,move,walk,set:(...a)=>set(...a),steps,spark,tough:(...a)=>tough(...a),blood:(...a)=>blood(...a),eyesOf,P0,bump,list:()=>L})};
+ const KT={D,A,face,turn,move,walk,set:(...a)=>set(...a),steps,spark,tough:(...a)=>tough(...a),blood:(...a)=>blood(...a),eyesOf,P0,bump,list:()=>L},PW=makePowers(E,KT);
+ const kinds=K=>({...more(E,K),...more3(E,K),...more4(E,K)}),ceil=Math.ceil,MIND={rogach,gornilo,twoface,weeper,...kinds(KT)};
  return{
   // x, z in the world. o: hp, c: where he lives
-  add(k,x,z,o={}){const q=X.foe(k,x,z,{now:1,keep:12});q.max=q.hp=Math.round(q.max*(o.hp||1)*(1+.22*(S.sword||0)));q.bar.visible=false;q.cap=o.cap;q.kind_=o.mind?o.name:k;q.hell=(o.mind||MIND[k])(q,o);/* a wide body: the fist reaches it from further off */q.fat=max(0,(q.R||.5)-.55);L.push(q);return q},
+  add(k,x,z,o={}){const q=X.foe(k,x,z,{now:1,keep:12});q.max=q.hp=Math.round(q.max*(o.hp||1)*(1+.22*(S.sword||0)));q.bar.visible=false;q.cap=o.cap;q.kind_=o.mind?o.name:k;q.hell=(o.mind||MIND[k])(q,o);/* a wide body: the fist reaches it from further off */q.fat=max(0,(q.R||.5)-.55);L.push(q);PW.wrap(q,o.mind?o.name:k);return q},
   // a small one: it lives by the common mind, only it never forgets the king
   set,tough,small(k,x,z,o={}){const q=X.foe(k,x,z,{now:o.now??1,keep:13,sight:o.sight||30});q.max=q.hp=Math.round(q.max*(o.hp||1));if(o.prey!==0)q.prey=X.prey;q.small=1;q.lead=o.lead;L.push(q);return q},
   get list(){return L},alive:k=>L.filter(z=>!z.dead&&X.zombies.includes(z)&&(!k||z.tt===k)),
   get great(){return L.find(z=>z.hell&&!z.dead)},
-  heal(k){for(const z of L)if(!z.dead){z.hp=min(z.max,z.hp+z.max*k);if(z.hell&&!z.hell.keep){if(z.hell.calm)z.hell.calm();else set(z,z.kind_==='weeper'?'float':z.kind_==='gornilo'||z.kind_==='twoface'?'walk':'look');z.cd=2.4;z.heat=0;z.hy2=0}}rings=[]},
+  heal(k){for(const z of L)if(!z.dead){PW.stop(z);z.hp=min(z.max,z.hp+z.max*k);if(z.hell&&!z.hell.keep){if(z.hell.calm)z.hell.calm();else set(z,z.kind_==='weeper'?'float':z.kind_==='gornilo'||z.kind_==='twoface'?'walk':'look');z.cd=2.4;z.heat=0;z.hy2=0}}rings=[]},
   // the straight word after two falls
   direct(){const z=L.find(z=>z.hell&&!z.dead);return z?HINT[z.kind_]:null},
-  tick(dt){ringStep(dt);for(const z of L)if(z.dead&&z.hell&&!z.off_){z.off_=1;if(z.m)z.m.visible=false;z.hell.on=false;if(z.hell.off)z.hell.off();z.b.glow=1;X.sfx('roar',.8,.5,.1);S.stop=max(S.stop||0,.12);S.hell.row=0}
+  fire:(...a)=>PW.fire(...a),thorn:(...a)=>PW.thorn(...a),powers:PW,
+  tick(dt){ringStep(dt);PW.tick(dt);for(const z of L)if(z.small&&!z.dead){const f=z.b.face||(z.b.face=[0,0,0]);f[0]=1-z.hp/(z.max||z.hp||1)}for(const z of L)if(z.dead&&z.hell&&!z.off_){z.off_=1;if(z.m)z.m.visible=false;z.hell.on=false;if(z.hell.off)z.hell.off();z.b.glow=1;X.sfx('roar',.8,.5,.1);S.stop=max(S.stop||0,.12);S.hell.row=0}
    for(const z of L)if(z.small&&!z.dead&&!z.cine)E.wall(z.g.position,.35)},
-  clear(){for(const z of L){if(z.m)z.m.visible=false;if(z.hell&&!z.off_&&z.ey)z.hell.off();if(X.zombies.includes(z))X.gone(z)}L=[];rings=[]}}}
+  clear(){PW.clear();for(const z of L){if(z.m)z.m.visible=false;if(z.hell&&!z.off_&&z.ey)z.hell.off();if(X.zombies.includes(z))X.gone(z)}L=[];rings=[]}}}

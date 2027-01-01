@@ -2,7 +2,7 @@
 // Whoever aims at them drives them: a bird slips out from under the sight, and the flock grows thick on the other side. A leap or a dash straight at them is quicker than they are:
 // those in his way hang in the air for half a second, and one blow takes them all
 import {V,cl,sm,rnd,wrap,mix} from './act5.js';
-import {foeAnim} from './foes.js';
+import {foeAnim} from './limber.js';
 const {sin,cos,hypot,PI,min,max,atan2,abs,random}=Math;
 export function makeFlock(E){const {X,S,h,FX,fx,H}=E;let L=[],F=null,cd=0,last=0,vx=0,vz=0,lx=0,lz=0;const v=V();
  const roof=(x,z)=>{const s=E.sp;if(!s||!s.roof)return 1e9;const u=x-E.C[0],w=z-E.C[1],d=s.rim(u,w);return d<0?E.CY+s.roof(u,w,d)-1.1:-1e9};

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {V,cl,sm,rnd,wrap,mix,std,own,solid} from './act5.js';
 import {seg,wob,join,arch,hellRock} from './hell.js';
-import {zombieModel,foeAnim,foeDead} from './foes.js';
+import {zombieModel,foeDead} from './foes.js';import {foeAnim} from './limber.js';
 import {boulder} from './rock.js';
 const {sin,cos,hypot,PI,min,max,atan2,abs,random,floor,round}=Math;
 const GAP=2.5,SP=1.55,GATE=66,px=w=>5*sin(w*.045),pa=w=>Math.atan(5*.045*cos(w*.045));

@@ -70,3 +70,61 @@ def imp():
     for i in range(11):y=1.5-.052*i;z=-.11-.03*math.sin(i/10*math.pi);f.path([(0,y,z+.02),(0,y-.01,z-.05)],[.016,.003],LSKIN,T,'chest' if y>1.24 else 'spine' if y>1.06 else 'pelvis',k=.014)
     f.Q=[]
     return f
+# ---- what was added to the older ones when hell burned hotter: wounds, second mouths, teeth that no longer fit
+def fang_(f,p,d,L,b,r=.008,layer='fang',col=0xd8ccaa):d=np.asarray(d,float);d/=np.linalg.norm(d);p=np.asarray(p,float);m=p+d*L*.55+A(0,0,.004);f.cap(p-d*.01,m,r,r*.72,BONE,col,b,layer=layer,k=.002);f.cap(m,p+d*L,r*.72,.0008,BONE,col,b,layer=layer,k=.002)
+def dim_(f,k=.55):
+    "small coals deep in the sockets, not lamps"
+    for q in f.P:
+        if int(q['mat'])==GLOW and int(q['b0'])==BI['head']:q['p'][:3]*=k
+def hungry(fn):
+    "the belly has opened into a second mouth: it was faster than waiting for the first one"
+    f=fn();dim_(f,.6);c=f.J['head']+A(0,0,.06);r=R0(77)
+    for l in('r1','r0'):f.cut('ell',(0,.90,.60),(.33,.105,.30),layer=l,k=.03)
+    f.ell((0,.89,.34),(.30,.11,.16),FLESH,0x4a0808,'spine',layer='bell',k=.02);f.path([(-.05,.84,.42),(.03,.83,.56),(.1,.80,.70),(.12,.72,.76)],[.07,.062,.045,.012],FLESH,0x8a2022,'spine',layer='bell',k=.03,sz=.55)
+    for i in range(23):
+        t=(i+.5)/23*2-1;a=t*1.12;q=A(math.sin(a)*.33,0,.14+math.cos(a)*.47);k=1-.45*t*t;L=(.16,.08,.12,.07,.14)[i%5]*k;fang_(f,q+A(0,.975-.05*t*t,-.02),A(-math.sin(a)*.2,-1,.06),L,'chest' if 0 else 'spine',.0125);fang_(f,q+A(0,.80+.05*t*t,-.01),A(-math.sin(a)*.2,1,.08),L*.85,'spine',.0115,'fang2')
+    for i in range(15):t=(i+.5)/15*2-1;a=t*1.45;L=(.085,.04,.07,.05)[i%4];fang_(f,c+A(math.sin(a)*.255,-.045,.09+math.cos(a)*.185),A(math.sin(a)*.1,-1,.1),L,'head',.0085,'fang3')
+    return f
+def reckoner(fn):
+    "the cuts of his tally have gone down to the bone; under them a mouth that only opens to say a number"
+    f=fn();J=f.J;hd=J['head'];c=hd+A(0,.12,.005);J['jaw']=c+A(0,-.03,-.02)
+    for s in(-1,1):f.cut('ell',c+A(s*.032,.028,.086),(.021,.03,.03),k=.012);f.ell(c+A(s*.032,.022,.052),(.008,.008,.006),GLOW,0xff5a18,'head',layer='eye',k=0);f.path([c+A(s*.03,-.004,.088),c+A(s*.034,-.05,.083),c+A(s*.03,-.1,.06)],[.004,.0035,.002],FLESH,0x3a0606,'head',layer='tear',k=.004)
+    f.cut('ell',c+A(0,-.072,.08),(.03,.034,.045),k=.01);f.ell(c+A(0,-.07,.035),(.03,.036,.03),FLESH,0x2a0505,'head',layer='mth',k=.004)
+    for i in range(9):t=(i-4)/4;fang_(f,c+A(t*.027,-.042-.006*t*t,.076-.012*t*t),(0,-1,.04),.03*(1-.3*t*t),'head',.0036);fang_(f,c+A(t*.024,-.101+.006*t*t,.066-.012*t*t),(0,1,-.05),.024*(1-.3*t*t),'jaw',.0034,'fang2')
+    # nails for every thousand he has counted
+    for i in range(19):a=i*2.4;y=.06+.055*(i%4)/3;q=c+A(math.sin(a)*.07*(1-.4*(i%4)/3),y+.02,-.015+math.cos(a)*.08*(1-.4*(i%4)/3));n=q-c;n/=np.linalg.norm(n);f.cap(q-n*.01,q+n*.045,.003,.0026,IRON,0x2c2826,'head',layer='nail',k=0);f.cap(q+n*.044,q+n*.049,.0075,.0075,IRON,0x2c2826,'head',layer='nail',k=0)
+    return f
+def twice(fn):
+    "both faces have been screaming so long that the cheeks gave way"
+    f=fn();dim_(f);c=f.J['head']+A(0,.085,0)
+    for z in(1,-1):
+        f.cut('ell',c+A(0,-.1,z*.19),(.066,.038,.06),k=.012)
+        for s in(-1,1):
+            f.cut('ell',c+A(s*.072,-.07,z*.135),(.03,.016,.04),k=.008,R=rot(0,0,s*.5));f.path([c+A(s*.05,-.055,z*.165),c+A(s*.066,-.085,z*.15),c+A(s*.06,-.115,z*.15)],[.0055,.0035,.0055],FLESH,0x6a1010,'head',layer='ten',k=.003)
+            f.path([c+A(s*.02,.075,z*.165),c+A(s*.055,.06,z*.17),c+A(s*.085,.03,z*.14)],[.014,.02,.014],SKIN,0x332c28,'head',k=.014)
+        for i in range(9):t=(i-4)/4;fang_(f,c+A(t*.055,-.066,z*(.186-.03*t*t)),(t*.1,-1,z*.12),(.052,.03)[i%2]*(1.15-.3*t*t),'head',.0062);fang_(f,c+A(t*.05,-.135,z*(.175-.03*t*t)),(t*.1,1,z*.14),(.03,.044)[i%2],'head' if z<0 else 'jaw',.0058,'fang2')
+    return f
+def flayed(fn):
+    "no lips, no lids, and the ribs have had enough of him"
+    f=fn();dim_(f);c=f.J['head']+A(0,.08,.02)
+    f.cut('ell',c+A(0,-.066,.09),(.05,.03,.05),k=.008);f.ell(c+A(0,-.065,.035),(.04,.03,.03),FLESH,0x3a0606,'head',layer='mth',k=.004)
+    for i in range(11):t=(i-5)/5;fang_(f,c+A(t*.044,-.04,.088-.03*t*t),(t*.1,-1,.05),(.036,.024,.03)[i%3],'head',.0045);fang_(f,c+A(t*.04,-.097,.08-.03*t*t),(t*.1,1,.06),(.026,.034,.022)[i%3],'jaw',.0042,'fang2')
+    for s in(-1,1):
+        f.cut('ell',c+A(s*.036,.014,.088),(.024,.02,.035),k=.01)
+        for i in range(6):y=1.37-.05*i;f.path([A(s*.018,y-.02,.118),A(s*.085,y-.008,.118),A(s*.135,y+.01,.055),A(s*.15,y+.025,-.02)],[.0085,.0095,.009,.007],BONE,(0xbfae8c,0xa8946c)[i%2],'chest' if i<3 else 'spine',layer='rib',k=.004)
+    f.path([(0,1.4,.12),(0,1.25,.124),(0,1.1,.11)],[.013,.014,.009],BONE,0xb8a47c,'chest',layer='rib',k=.006,b1='spine',ya=1.28,yb=1.2)
+    f.ell((0,1.24,.07),(.085,.14,.05),FLESH,0x5a0c0c,'chest',layer='lung',k=.02,b1='spine',ya=1.28,yb=1.2)
+    return f
+def gutted(fn):
+    "somebody opened him long ago; he tucked it into his belt and went on"
+    f=fn();r=R0(5);f.cut('ell',(0,1.04,.27),(.15,.05,.12),k=.02,R=rot(0,0,.16));f.ell((0,1.05,.15),(.15,.06,.07),FLESH,0x4a0a0a,'spine',layer='gut',k=.02)
+    for j in range(3):
+        P=[];x0=(-.08,.0,.09)[j]
+        for i in range(22):t=i/21;P.append(A(x0+.034*math.sin(t*13+j*2)*(.4+t),1.06-.30*t-.02*j,.225+.05*math.sin(t*3.1)+.020*math.cos(t*13+j)))
+        f.path(P,[.026+.004*math.sin(i*2.1) for i in range(22)],FLESH,(0x8a3a34,0x7a2a28,0x9a4a40)[j],'pelvis',layer='gut%d'%j,k=.008,b1='spine',ya=.96,yb=1.06)
+    return f
+def glutton(fn):
+    "four hands are not enough: the jaw has come down to the breast"
+    f=fn();dim_(f,.62);c=f.J['head']+A(0,.06,.03);f.J['jaw']=f.J['head']+A(0,.03,.0)
+    for i in range(11):t=(i-5)/5;fang_(f,c+A(t*.05,-.022,.105-.035*t*t),(t*.12,-1,.1),(.05,.028,.04)[i%3],'head',.0058);fang_(f,c+A(t*.046,-.088,.1-.035*t*t),(t*.12,1,.12),(.03,.042,.026)[i%3],'jaw',.0054,'fang2')
+    return f

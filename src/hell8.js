@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import {V,cl,sm,rnd,wrap,mix,std,own,solid} from './act5.js';
 import {wob,hellRock} from './hell.js';
-import {foeAnim,zombieModel} from './foes.js';
+import {zombieModel} from './foes.js';import {foeAnim} from './limber.js';
 import {boulder} from './rock.js';
 const {sin,cos,hypot,PI,min,max,atan2,abs,random}=Math;
 export function makeHell8(E){const {X,A,S,h,st,FX,fx,H,TXT}=E,T8=TXT.c8;let Q=null,step=0;const LV=()=>E.liv;

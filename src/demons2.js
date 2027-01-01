@@ -3,7 +3,8 @@
 // Терзатель is chained to a soul, and the soul feels his wounds. Вчерашний strikes the same blow at the same place for ever
 import * as THREE from 'three';
 import {V,cl,sm,rnd,wrap,mix} from './act5.js';
-import {boneAt,boneDir,BONE,foeAnim} from './foes.js';
+import {boneAt,boneDir,BONE} from './foes.js';
+import {foeAnim} from './limber.js';
 const {sin,cos,hypot,PI,min,max,atan2,abs,random}=Math,NIL=[0,0,0,0,0,0,0,0,0];
 export function more(E,K){const {X,S,h,FX,fx,H}=E,{D,A,face,turn,move,walk,set,steps,spark,tough,blood,P0,bump}=K,va=V(),vb=V();
  const scrap=(p,a,len=1.1,c=0x6a6866)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.05,len,.24),new THREE.MeshStandardMaterial({color:c,metalness:.8,roughness:.4}));m.userData.own=1;m.castShadow=true;E.st.put(m);const q={m,x:p.x,y:p.y,z:p.z,vx:sin(a)*rnd(2,4),vz:cos(a)*rnd(2,4),vy:rnd(5,7),t:rnd(0,3)};scraps.push(q);if(scraps.length>12)E.st.drop(scraps.shift().m)};let scraps=[];

@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import {V,cl,sm,rnd,wrap,mix,std,own,solid} from './act5.js';
 import {seg,wob,join,hellRock} from './hell.js';
-import {foeAnim,zombieModel,boneAt,BONE} from './foes.js';
+import {zombieModel,boneAt,BONE} from './foes.js';import {foeAnim} from './limber.js';
 import {HOUSES} from './village.js';
 import {boulder} from './rock.js';
 import {U} from './isle.js';
