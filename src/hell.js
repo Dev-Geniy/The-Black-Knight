@@ -86,7 +86,7 @@ export function makeHell(X,A){const {S,hero,scene,cam,FX,fx}=X,st=makeStage(X,A)
   hint(k){S.hell.said=S.hell.said||[];if(S.hell.said.includes(k))return false;S.hell.said.push(k);return true},
   out,
   // two come up where he went down alone: owl.js shows it
-  saved(){const H_=S.hell;H_.saved=1;H_.sec=H_.left=H_.mark=0;out(0);X.rise()}};
+  saved(){const H_=S.hell;H_.saved=1;/* her lost blade too is back in her hand */H_.one=H_.sec=H_.left=H_.mark=0;out(0);X.rise()}};
  // ---- a chain of real links from a to b. sag: how deep it hangs, hot: 0..1 how it glows
  E.chain=({link=.3,n=60,thick=1,c=0x4c4642,hot=0xff6a20}={})=>{const g=new THREE.TorusGeometry(link*.42,link*.11*thick,5,9);g.scale(.72,1.32,1);const mt=new THREE.MeshStandardMaterial({color:c,metalness:.75,roughness:.45,emissive:hot,emissiveIntensity:0}),m=new THREE.InstancedMesh(g,mt,n),o=new THREE.Object3D(),p=V(),q=V(),up=V(0,1,0),d=V(),Q1=new THREE.Quaternion(),Q2=new THREE.Quaternion();m.frustumCulled=false;m.castShadow=true;m.count=0;st.put(own(m));
   return{m,mt,lay(a,b,sag=0,wave=0,floor=0){const L=hypot(b.x-a.x,b.y-a.y,b.z-a.z)+sag*1.6,N=max(1,min(n,ceil(L/link)));for(let i=0;i<N;i++){const at=(k,w)=>{w.lerpVectors(a,b,k);w.y-=sag*4*k*(1-k);if(wave){const s=sin(k*9-t*16)*wave*sin(k*PI);w.y+=s;w.x+=s*.5}if(floor){const y=H(w.x,w.z)+.06;if(w.y<y)w.y=y}return w};at((i+.5)/N,p);at((i+.9)/N,q);d.subVectors(q,p).normalize();Q1.setFromUnitVectors(up,d);Q2.setFromAxisAngle(up,i%2?1.57:0);o.position.copy(p);o.quaternion.copy(Q1).multiply(Q2);o.scale.set(1,L/N/link,1);o.updateMatrix();m.setMatrixAt(i,o.matrix)}m.count=N;m.instanceMatrix.needsUpdate=true},hide(){m.count=0},glow(k){mt.emissiveIntensity=k}}};

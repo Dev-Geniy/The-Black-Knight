@@ -33,7 +33,7 @@ export function makeOwl(X,{go,on,join,leave}){const {S,hero,scene,cam,FX,fx}=X,h
   // it sits, and only its head follows him, all the way round
   p.set(q.x,q.y,q.z);O.o.rotation.y=.4;const a=wrap(atan2(h.x-q.x,h.z-q.z)-.4),b=d<30?a:.8*sin(t*.23);O.y+=wrap(b-O.y)*min(1,dt*(d<30?5:1.5));O.ruf=max(0,(O.ruf||0)-dt*.8);if(random()<dt*.05)O.ruf=1;O.pose(dt,{hy:O.y,hx:d<30?cl((q.y-h.y-1)*.12,-.3,.35):.05,hr:d<9?.28*sm(sin(t*.45)*2-1):0,ruf:.1*sin(O.ruf*PI)+.02*sin(O.ruf*40)*O.ruf});if((hoot-=dt)<0&&d<42){hoot=rnd(9,16);const v=.1*cl(1.2-d/42);X.beep(330,.22,'sine',v,.94);setTimeout(()=>X.beep(300,.5,'sine',v,.8),330)}}
  let hoot=3;
- function talk(){const H_=HL(),n=H_.owl||0;if(n>3)return;say(...TXT.owl[n]);H_.owl=n+1;H_.away=0;X.sfx('rune',.12,.7,.1);if(n===3){H_.owl=3.5;setTimeout(()=>{if(!S.isle||!O)return;const p=O.o.position;H_.owl=4;fly={t:0,x:p.x,y:p.y,z:p.z,a:atan2(PX-p.x,PZ-p.z)};X.save()},7000)}X.save()}
+ function talk(){const H_=HL(),n=H_.owl||0;if(n>3)return;say(...(n===0&&S.ending===1?TXT.owlLost:TXT.owl[n]));H_.owl=n+1;H_.away=0;X.sfx('rune',.12,.7,.1);if(n===3){H_.owl=3.5;setTimeout(()=>{if(!S.isle||!O)return;const p=O.o.position;H_.owl=4;fly={t:0,x:p.x,y:p.y,z:p.z,a:atan2(PX-p.x,PZ-p.z)};X.save()},7000)}X.save()}
 
  // ---- the shelf of basalt with the pool
  const TOP=()=>top_??(top_=max(...[-.5,-.25,0,.25,.5].map(a=>X.ISL.H0(PX+sin(PI+a)*SH,PZ+cos(PI+a)*SH)))+.15);let top_=null;
@@ -68,7 +68,7 @@ export function makeOwl(X,{go,on,join,leave}){const {S,hero,scene,cam,FX,fx}=X,h
   if(!light){light=new Lamp(0xff6a20,0,16,1.6);scene.add(light)}light.position.set(PX,TOP()+1.6,PZ);light.intensity=d<70?(20+3*sin(t*1.3))*(1-pool.lava.material.uniforms.cold.value):0;
   if(!X.ISL.HO.f&&d<60)X.ISL.HO.f=ground;else if(d>=60&&X.ISL.HO.f===ground)X.ISL.HO.f=null;
   if(d<SH+22)clearView(dt);if(d<SH+5)for(const [x,z,r] of COL){const a=h.x-x,b=h.z-z,l=hypot(a,b),m=r+.4;if(l<m&&l>.001&&h.y<TOP()+3){h.x=x+a/l*m;h.z=z+b/l*m}}
-  if(sink||lift)return;const s=TOP()-.12,dp=d<PR+.5&&!dead()?s-h.y:0;if(dp>.05&&!S.air){S.dash=0;const k=cl(dp/1.35);S.heavy=mix(.42,.14,k);S.swet=1;if(!HL().p0&&free()){HL().p0=1;say(TXT.pool[0])}if(dp>.55&&!HL().p1){HL().p1=1;say(TXT.pool[1])}warm=min(1,warm+dt*(.25+.6*k));
+  if(sink||lift)return;const s=TOP()-.12,dp=d<PR+.5&&!dead()?s-h.y:0;if(dp>.05&&!S.air){S.dash=0;const k=cl(dp/1.35);S.heavy=mix(.42,.14,k);S.swet=1;if(!HL().p0&&free()){HL().p0=1;say(...(S.ending===2?[TXT.pool2]:[]),TXT.pool[0])}if(dp>.55&&!HL().p1){HL().p1=1;say(TXT.pool[1])}warm=min(1,warm+dt*(.25+.6*k));
     // up to the breast he may still come back: a third of his life stays
     const lo=X.maxHp()*.3;if(S.hp>lo)S.hp=max(lo,S.hp-X.maxHp()*(.06+.2*k)*dt);if((S.hT=(S.hT||0)-dt)<0){S.hT=1.1;X.hurt()}if(random()<dt*26)fx.push({o:X.puff(V(h.x+rnd(-.5,.5),s+.1,h.z+rnd(-.5,.5)),random()<.5?0x2a2224:0xff8030,rnd(.15,.4),.6,random()<.4),t:rnd(.6,1.3),s:1,mat:1,v:V(rnd(-.2,.2),rnd(.7,1.8),rnd(-.2,.2))});
     if(dp>1.38&&free())drown()}
@@ -90,7 +90,9 @@ export function makeOwl(X,{go,on,join,leave}){const {S,hero,scene,cam,FX,fx}=X,h
   {const k=sm((T-LT[1]-.4)/1.7),u=sm((T-LT[1]-1.2)/1.3),p=at(mix(PR-1.1,PR+1.5,u),.75,mix(s-3,top+.02,min(1,k*1.06)));M.pin={x:p.x,y:p.y,z:p.z,ry:o+.2+(T>LT[3]+1.2?.5*sm((T-LT[3]-1.2)/1):0),do:T>LT[3]+.6?'sun':T>LT[2]?'calm':null};if(T>LT[1]&&T<LT[2])bub(mix(PR-1.1,PR,u),.75,60)}
   if(T>.3&&!q.a){q.a=1;X.sfx('flame',.5,.5,.05);say(...TXT.rise.hand)}if(T>LT[1]+.5&&!q.b){q.b=1;X.sfx('breath',.6,1.3,.05)}if(T>LT[3]&&!q.c){q.c=1;X.sfx('cannon',.4,.5,.05);X.thud(.7,32);S.shake=.4}if(T>LT[3]+.9&&!q.d){q.d=1;say(...TXT.rise.sun)}if(T>LT[3]+9&&!q.e&&!S.talkOn){q.e=1;say(...TXT.rise.owl);hoot=1;if(O)O.ruf=1}
   if(T>LT[3]+12&&q.e&&!S.talkOn||T>40){lift=null;M.pin=null;S.heavy=0;S.cheer=0;warm=0;heat(0);HL().tipT=60;X.save();X.quest()}}
- function tipStep(dt){const H_=S.hell;if(!H_||!H_.saved||!(H_.tipT>0)||lift)return;if(!X.mate().on){H_.tipT=0;return}H_.tipT-=dt;if(H_.tipT<=0){if(S.talkOn||S.cine||S.fightT>0){H_.tipT=3;return}H_.tipT=0;say(X.touch()?TXT.rise.tipT:TXT.rise.tip);X.save()}}
+ // before the Night of Ash she promised Solveig to show her the little dragon
+ let toyT=0;const toyStep=dt=>{const H_=S.hell,M=X.mate();if((toyT-=dt)>0||!H_||!H_.saved||H_.lost||H_.toy||!M.on||M.who!==1||!M.vis||S.talkOn||S.cine||S.fightT>0||on()||!X.folk)return;toyT=1;const z=X.folk().find(z=>z.p&&z.p.id==='solveig'&&!z.dead&&!z.grab&&!z.sleep&&!z.carry&&z.g.visible);if(!z)return;const p=z.g.position;if(hypot(p.x-M.p.x,p.z-M.p.z)>8||hypot(p.x-h.x,p.z-h.z)>12)return;H_.toy=1;z.talk=2.6;z.wait=max(z.wait||0,9);z.tx=p.x;z.tz=p.z;say(...TXT.rise.toy);X.save()};
+ function tipStep(dt){toyStep(dt);const H_=S.hell;if(!H_||!H_.saved||!(H_.tipT>0)||lift)return;if(!X.mate().on){H_.tipT=0;return}H_.tipT-=dt;if(H_.tipT<=0){if(S.talkOn||S.cine||S.fightT>0){H_.tipT=3;return}H_.tipT=0;say(X.touch()?TXT.rise.tipT:TXT.rise.tip);X.save()}}
  return{rise,get lifting(){return !!lift},tick(dt){t+=dt;if(S.isle)tipStep(dt);if(!can()&&!sink&&!lift){if(O)show(false);if(pool)drop();if(warm){warm=0;heat(0);S.heavy=0}return}const H_=S.hell;if(H_&&(H_.owl||0)>=3&&!H_.away&&far>45&&far<1e8)H_.away=1;if(!on())owlStep(dt);poolStep(dt)},
   // after the moves of the game, before the picture
   draw(){const n=performance.now(),dt=min(.05,max(0,(n-lt)/1000));lt=n;if(sink&&!S.paused)sinkStep(dt);if(lift&&!S.paused)riseStep(dt)},
