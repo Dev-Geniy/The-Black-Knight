@@ -2,21 +2,19 @@
 // The ninjas who serve them live in the barracks: before a wave they run out to their places, up the steps to the terrace too, and when it is over they run back, and what the king can do under the stairs. One unit is one metre, the castle stands in the middle
 import * as THREE from 'three';import {thru} from './thru.js';
 import {Kit,B,C,SP,K,T,O,D,H,M,basic,planar,mesh,yard,PROPS,woodTex,woodB,metalTex,metalN,stoneTex,stoneN,flameM} from './world.js';
-import {CASTLE} from './keep.js';
+import {CASTLE,ROOF as TOP,RISE as STEP,BAYR} from './keep.js';
 import {zombieModel,foeAnim,dressOne,boneAt,BONE} from './foes.js';
 const {sin,cos,hypot,min,max,abs,PI,atan2,random}=Math,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=x=>{x=cl(x);return x*x*(3-2*x)},wr=a=>atan2(sin(a),cos(a));
 // ---- places
 export const BAR=[-17.4,-17.4,PI/4],YCAT=[[17.4,-17.4],[-17.4,17.4]],DUN=[CASTLE.SX,-4.35],AMMO=[CASTLE.SX,-1.55];
 const loc=(x,z,[cx,cz,r]=BAR)=>[cx+x*cos(r)+z*sin(r),cz-x*sin(r)+z*cos(r)];
 const CAP=loc(1.75,2.7),OUT=loc(0,2.5);
-// the four of the castle: x, z, where each one looks
-const TOP=[[0,10.05,0],[9.75,3.4,PI/2],[0,-8.85,PI],[-9.75,3.4,-PI/2]];
+// the four of the castle (TOP) stand on bastions that are part of its walls: keep.js
 for(const x of[-1.65,0,1.65]){const [a,b]=loc(x,0);PROPS.push({x:a,z:b,r:1.6})}PROPS.push({x:CAP[0],z:CAP[1],r:.4});
 const plot=YCAT.map(([x,z])=>{const q={x,z,r:-9};PROPS.push(q);return q});
 const COST=[450,750,1250],TCOST=[400,650,1050],RUNV=6.2,NAMES=['Катапульта','Тяжёлая катапульта','Огненный град'],SAY=['огненный камень через стену','камень тяжелее, взрыв шире','три камня за один залп'],TSAY=['камни летят с крыши во все стороны','камень тяжелее, взрыв шире','самый тяжёлый камень и самый широкий взрыв'];
 const POW=[{n:130,r:3.4,s:2.1,shots:1},{n:290,r:4.2,s:2.7,shots:1},{n:210,r:3.9,s:2.3,shots:3}],RATE=5.2,NEAR=19,FAR=74;
 const woodM=thru(M(0xffffff,{vertexColors:true,map:woodTex,normalMap:woodB,roughness:.85,envMapIntensity:.3})),ironM=thru(M(0xffffff,{vertexColors:true,map:metalTex,normalMap:metalN,roughness:.45,metalness:.8,envMapIntensity:1})),stoneM=thru(M(0xffffff,{vertexColors:true,map:stoneTex,normalMap:stoneN,roughness:.9,envMapIntensity:.4})),hotM=basic(new THREE.Color(2.4,.62,.14));
-const wallM=thru(M(0xffffff,{vertexColors:true,map:stoneTex,normalMap:stoneN,roughness:.95,envMapIntensity:.6}));wallM.color.setRGB(2.1,2.05,2);
 const lay=(k,m,p)=>{const o=mesh(planar(k.geo(),.6),m,0,0,0,p);o.castShadow=o.receiveShadow=true;return o};
 // ---- a catapult in the manner of the castle: black iron, a dragon at the brow, gold where the castle has gold
 const LOOK=lv=>lv<2?{w:0x6a4a2e,i:0x5a606c,g:0x8a7040}:lv<4?{w:0x54382a,i:0x4a4e5a,g:0xa87c3a}:{w:0x33221c,i:0x33363f,g:0xd2a044};
@@ -58,9 +56,9 @@ export function makeCourt(X){const {S,scene,FX,hero}=X,cats=[],h=hero.position;/
  for(const [x,z,ry] of TOP)cats.push({top:1,x,z,ry,yaw:ry,t:9,cd:random()*2,g:null,look:-1,s:.9,id:{},m:man0()});for(const [x,z] of YCAT)cats.push({x,z,ry:atan2(x,z),yaw:atan2(x,z),t:9,cd:1,g:null,look:-1,s:1.35,id:{},m:man0()});
  const keep=()=>isle?isle.lv:X.castle(),lvl=(c,i)=>c.top?keep()>1?(isle?isle.tops:S.tops||[])[i]||0:0:(isle?isle.cats:S.cats||[])[i-4]||0,live=()=>S.started&&!S.isle&&!S.inMenu;
  // ---- models follow what is built
- const STEP=1.2;function dress(){cats.forEach((c,i)=>{const lv=live()||isle?lvl(c,i):0,k=!lv?0:lv<2?1:lv<3?2:4,base=c.top&&(live()||isle)&&keep()>1;
-   // a round of masonry lifts a catapult of the castle above the battlements; it is there before the catapult is, with an iron ring that shows the place
-   if(c.top&&!!c.base!==!!base){if(base){const o=c.base=new THREE.Group();o.position.set(c.x,CASTLE.Y+STEP,c.z);const q=new Kit().a(C(1.12,1.2,STEP/c.s-.1,24),0xffffff,[0,-STEP/c.s/2-.05,0]).a(C(1.24,1.24,.1,24),0xd8d8e0,[0,-.05,0]);if(i){/* three of them stand on the wall itself, half over the yard, on a corbel: the way behind the battlements stays free */q.a(C(1.2,.7,.75,24),0xffffff,[0,-STEP/c.s-.375,0]).a(C(.7,.2,.6,20),0xe4e4ea,[0,-STEP/c.s-1.05,0]).a(T(1.17,.06,6,28),0xd8d8e0,[0,-STEP/c.s,0],[H,0,0])}lay(q,wallM,o);const r=new Kit().a(T(.95,.045,6,36),0x4a4e5a,[0,.02,0],[H,0,0]).a(T(.6,.03,6,30),0xa87c3a,[0,.02,0],[H,0,0]);for(let j=0;j<6;j++)r.a(B(.08,.03,.34),0xa87c3a,[sin(j*PI/3)*.78,.02,cos(j*PI/3)*.78],[0,j*PI/3,0]);lay(r,ironM,o);o.scale.setScalar(c.s);yard.add(o)}else{yard.remove(c.base);c.base=null}}
+ function dress(){cats.forEach((c,i)=>{const lv=live()||isle?lvl(c,i):0,k=!lv?0:lv<2?1:lv<3?2:4,base=c.top&&(live()||isle)&&keep()>1;
+   // its place is a round floor of stone that belongs to the castle (keep.js); before the catapult is there an iron ring shows it
+   if(c.top&&!!c.base!==!!base){if(base){const o=c.base=new THREE.Group();o.position.set(c.x,CASTLE.Y+STEP,c.z);const r=new Kit().a(T(.95,.045,6,36),0x4a4e5a,[0,.02,0],[H,0,0]).a(T(.6,.03,6,30),0xa87c3a,[0,.02,0],[H,0,0]);for(let j=0;j<6;j++)r.a(B(.08,.03,.34),0xa87c3a,[sin(j*PI/3)*.78,.02,cos(j*PI/3)*.78],[0,j*PI/3,0]);lay(r,ironM,o);o.scale.setScalar(c.s);yard.add(o)}else{yard.remove(c.base);c.base=null}}
    if(c.look===k)return;c.look=k;if(c.g)yard.remove(c.g.g);c.g=null;if(k){c.g=build(k);c.g.g.position.set(c.x,c.top?CASTLE.Y+STEP:.1,c.z);c.g.g.scale.setScalar(c.s*(c.top?1:1+(lv-1)*.08));yard.add(c.g.g)}if(!c.top){sign[i-4].visible=!k;plot[i-4].r=k?1.55:-9}})}
  const span=c=>c.top?1.95:PI,flat=(c,x,z)=>hypot(x-c.x,z-c.z),mouth=c=>{c.g.turn.updateWorldMatrix(true,true);return c.g.rock.getWorldPosition(V())};
  const power=(c,i)=>{const lv=lvl(c,i);if(c.top){const q=X.castle();return{n:(16+q*14)*1.35*(1.4+X.rank()*.16)*(1+.5*X.egg())*[.85,1.2,1.65][lv-1],r:2.7+q*.12+(lv-1)*.25,s:1.5+min(6,q)*.07+(lv-1)*.12,shots:1}}const p=POW[lv-1];return{...p,n:p.n*(1+X.rank()*.14)*X.mul()}};
@@ -81,8 +79,8 @@ export function makeCourt(X){const {S,scene,FX,hero}=X,cats=[],h=hero.position;/
  // ---- the ninjas of the catapults: one to each. In before the wave, out of the door when it is near, by the gates, round the castle and up the steps, and back when the field is clean.
  // in, wait: inside; go: on his way out; hop: up on the masonry; on: at his place; back, home: down and away
  const DOOR=loc(0,1.25),YARD_=loc(0,2.7);
- function post(c){const s=c.s*(c.top?.86:1);if(man===c){/* the king has taken it himself: he waits aside */const a=c.ry+(c.top?2.35:2.5),r=c.top?1.9:2.5;return[c.x+sin(a)*r,c.z+cos(a)*r]}return[c.x+(-1.05*cos(c.yaw)-.62*sin(c.yaw))*s,c.z+(1.05*sin(c.yaw)-.62*cos(c.yaw))*s]}
- const edge=c=>[c.x-sin(c.ry)*1.75,c.z-cos(c.ry)*1.75],feet=c=>c.top?CASTLE.Y+STEP:.1;
+ function post(c){const s=c.s*(c.top?.86:1);if(man===c){/* the king has taken it himself: he waits aside */const a=c.ry+(c.top?2.5:2.5),r=c.top?2.3:2.5;return[c.x+sin(a)*r,c.z+cos(a)*r]}return[c.x+(-1.05*cos(c.yaw)-.62*sin(c.yaw))*s,c.z+(1.05*sin(c.yaw)-.62*cos(c.yaw))*s]}
+ const edge=c=>[c.x-sin(c.ry)*1.9,c.z-cos(c.ry)*1.9],feet=c=>c.top?CASTLE.Y+STEP:.1;
  // one step on foot to x,z (tup: up on the terrace). True when he is there
  function foot(m,x,z,tup,v,dt,near=.28){const N=X.nav();if(hypot(x-m.x,z-m.z)<near&&m.up===tup)return true;const k=(m.up?1:0)+(tup?2:0);
   if((m.wt=(m.wt||0)-dt)<=0||!m.q||m.k!==k||hypot(m.q[0]-m.x,m.q[1]-m.z)<.3){m.wt=.2+random()*.08;m.k=k;const q=N.way(m.x,m.z,m.up,x,z,tup);m.q=[q[0],q[1]]}
@@ -114,13 +112,13 @@ export function makeCourt(X){const {S,scene,FX,hero}=X,cats=[],h=hero.position;/
  let cap=null;function captain(dt){if(!live()&&!(isle&&!isle.held&&!S.room&&hypot(h.x-isle.at[0],h.z-isle.at[2])<110)){if(cap){scene.remove(cap.g);cap=null}return}if(!cap){dressOne('folk');cap=zombieModel('folk');Object.assign(cap,{type:'folk',T:{size:1,hp:1},hp:1,max:1,bar:{visible:true},hit:0,fk:0,fs:0,stun:0,hitCd:1,kv:[0,0],die:0,dead:0,act:null,p:cap.g.position,ry:BAR[2]});cap.g.scale.setScalar(1.22);const o=isle?isle.at:[0,0,0];cap.g.position.set(CAP[0]+o[0],o[1],CAP[1]+o[2]);scene.add(cap.g);cap.arm=plate();cap.g.add(cap.arm)}
   const cp=cap.g.position,d=hypot(h.x-cp.x,h.z-cp.z),to=d<9&&!S.up?cl(wr(atan2(h.x-cp.x,h.z-cp.z)-BAR[2]),-1.1,1.1)+BAR[2]:BAR[2];cap.ry+=wr(to-cap.ry)*min(1,dt*4);cap.g.rotation.y=cap.ry;foeAnim(cap,dt,{on:true});for(const p of cap.arm.children)if(p.bone!==undefined){boneAt(cap,p.bone,p.position);cap.g.worldToLocal(p.position);p.position.add(p.off)}}
  // ---- where the king stands
- function spot(){if(!live()||S.room)return'';if(S.up){if(h.y<4.6)return'';for(let i=0;i<4;i++)if(cats[i].base&&flat(cats[i],h.x,h.z)<2.2)return'cat'+i;return''}if(h.y>2)return'';
+ function spot(){if(!live()||S.room)return'';if(S.up){if(h.y<4.6)return'';for(let i=0;i<4;i++)if(cats[i].base&&flat(cats[i],h.x,h.z)<2.7)return'cat'+i;return''}if(h.y>2)return'';
   if(hypot(h.x-CAP[0],h.z-CAP[1])<3)return'cap';if(abs(h.z-DUN[1])<1.35&&h.x>DUN[0]&&h.x<DUN[0]+1.9)return'dun';if(abs(h.z-AMMO[1])<1.4&&h.x>AMMO[0]&&h.x<AMMO[0]+2.7)return'ammo';for(let i=4;i<6;i++)if(flat(cats[i],h.x,h.z)<3.5)return'cat'+i;return''}
  const A={BAR,OUT,CAP,DUN,cats,buy,other,take,leave,fire,spot,get at(){return at=spot()},get man(){return on},
   z:()=>cap,door:p=>p==='dun'?[DUN[0]+1.7,DUN[1],H]:null,takes:(x,z)=>YCAT.some(q=>hypot(x-q[0],z-q[1])<3.3)||hypot(x-CAP[0],z-CAP[1])<2.2||x>CASTLE.SX&&x<CASTLE.SX+3.4&&z>-6&&z<1.6,
   off(){leave();cats.forEach(c=>{c.t=9;c.cd=1;c.m=man0()});if(cap){scene.remove(cap.g);cap=null}},
   // the small ones on the terrace leave a way along the wall
-  push(p){if(!S.up||p.y<4.6)return;for(let i=0;i<4;i++){const c=cats[i];if(!c.base)continue;const d=flat(c,p.x,p.z)||.01,m=1.08;if(d<m){p.x=c.x+(p.x-c.x)/d*m;p.z=c.z+(p.z-c.z)/d*m}}},
+  push(p){if(!S.up||p.y<4.6)return;for(let i=0;i<4;i++){const c=cats[i];if(!c.base)continue;const d=flat(c,p.x,p.z)||.01,m=BAYR+.26;if(d<m){p.x=c.x+(p.x-c.x)/d*m;p.z=c.z+(p.z-c.z)/d*m}}},
   show(o){if(!!o!==!!isle&&cap){scene.remove(cap.g);cap=null}isle=o;if(o&&!o.tops)o.tops=[];if(o)for(const c of cats){c.t=9;c.yaw=c.ry;c.b=null;c.m=man0()}},
   step(dt){dress();captain(dt);if(isle){for(const c of cats)if(c.g){c.g.turn.rotation.y=c.ry;c.g.arm.rotation.x=.42;c.g.rock.visible=true}return}if(!live())return;
    if(man&&(!man.g||S.room||S.down>0||flat(man,h.x,h.z)>4.2||S.cine||S.nuke||S.aim))leave();
