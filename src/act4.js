@@ -11,6 +11,8 @@ import {hammerMesh} from './hammer.js';
 import {HOUSES} from './village.js';
 import {goal,noGoal} from './goal.js';import {told} from './narr.js';
 const {sin,cos,hypot,PI,min,max,atan2,abs,random}=Math,R=25,A0=2.885,GW=.11,W=(2*PI-2*GW)/15,WALL=3;
+// its stakes are as solid as they look: nobody walks through them, and the eye does not hide the king behind them. Gives back what takes them away
+export function fence(B,c){const L=[],at=(a,r)=>[c[0]+sin(a)*r,c[1]+cos(a)*r];for(let i=1;i<=15;i++){if(i===5||i===12)continue;const a=A0+GW+(i-.5)*W,p=[-W/2,0,W/2].map(q=>at(a+q,R));for(let q=0;q<2;q++){const [x0,z0]=p[q],[x1,z1]=p[q+1],l=hypot(x1-x0,z1-z0),b=[(x0+x1)/2,(z0+z1)/2,l/2+.12,.34,(x1-x0)/l,-(z1-z0)/l,99];B.push(b);L.push(b)}}return()=>{for(const b of L.splice(0)){const k=B.indexOf(b);if(k>=0)B.splice(k,1)}}}
 // the ring of act two as the night left it: the gate torn open, one length broken
 export function ringWall(H,c){const g=new THREE.Group(),at=(a,r)=>[c[0]+sin(a)*r,c[1]+cos(a)*r],mid=i=>A0+GW+(i-.5)*W;for(let i=1;i<=15;i++){if(i===5||i===12)continue;const a=mid(i);g.add(palisade([-W/2,0,W/2].map(q=>at(a+q,R)),H,{side:-1,seed:i*7+5}))}const gt=gate(),[x,z]=at(A0,R);gt.position.set(x,H(x,z)-.05,z);gt.rotation.y=A0+PI;gt.userData.a=1.75;gt.userData.y=-2.8;gt.userData.cut=1;gt.userData.step&&gt.userData.step(.01);g.add(gt);g.traverse(o=>{o.userData.own=0});return g}
 export function makeAct4(X,A){const {S,hero,scene,cam,FX,fx}=X;let step=0,Q=null,t=0;
@@ -20,8 +22,9 @@ export function makeAct4(X,A){const {S,hero,scene,cam,FX,fx}=X;let step=0,Q=null
  const door=(i,r=1.6,o=0)=>{const [x,z,a,,d]=HOUSES[i],q=d/2+r;return loc(x+sin(a)*q+cos(a)*o,z+cos(a)*q-sin(a)*o)},FIRE=()=>loc(2,7.2),FORGE=()=>loc(-7.4,-1.2);
  let LL=[];const lights=()=>{const q=h;LL.sort((a,b)=>hypot(a[0]-q.x,a[2]-q.z)-hypot(b[0]-q.x,b[2]-q.z));for(const i of[0,1]){const l=LL[i];if(l)st.light(i,l[0],l[1],l[2],l[4]||0xff8a3a,l[3]*(1+.12*sin(t*9+i*2)+.06*sin(t*23)),l[5]||18);else st.light(i,h.x,h.y+3,h.z,0xff8a3a,0)}};
  const torch=(x,z,k=.7)=>{const y=H(x,z),p=st.put(own(solid(new THREE.CylinderGeometry(.03,.045,2.1,6),std(0x4a3422),x,y+1,z)));st.fire(x,y+2.02,z,k);LL.push([x,y+2.4,z,22]);return p};
+ let wall=null;const wallOff=()=>{if(wall)wall();wall=null};
  function clean(){E.clean();if(Q&&Q.off)Q.off();Q=null;LL=[];ground(null);S.down=0}
- function go(n){clean();step=n;S.tale0=n;t=0;S.human=0;S.taleNight=1;hero.visible=true;S.hp=max(S.hp,X.maxHp()*.6);gun(0);armed(0);Object.assign(TALKS,talk4(S));X.fade();st.black(0,.4);st.put(ringWall(H,c()));({16:yard,17:cellar,18:court,19:pyre}[n]||yard)();X.save();X.quest()}
+ function go(n){clean();step=n;S.tale0=n;t=0;S.human=0;S.taleNight=1;hero.visible=true;S.hp=max(S.hp,X.maxHp()*.6);gun(0);armed(0);Object.assign(TALKS,talk4(S));X.fade();st.black(0,.4);wallOff();wall=fence(X.pl().box,c());st.put(ringWall(H,c()));({16:yard,17:cellar,18:court,19:pyre}[n]||yard)();X.save();X.quest()}
  const embers=dt=>{for(const l of LL)if(random()<dt*2)fx.push({o:X.puff(V(l[0]+rnd(-.1,.1),l[1]-.2,l[2]+rnd(-.1,.1)),0xff8a30,rnd(.03,.06),1,true),t:rnd(.6,1.2),s:.02,mat:1,v:V(rnd(-.3,.3),rnd(.8,1.6),rnd(-.3,.3))})};
  const home=()=>{if(E.flown()>60){const [x,z]=loc(2,3);X.fade();st.stand(x,z,h.y);say('Голос в доспехах: «Не уходи. Они ещё не разошлись».')}};
  const three=()=>[['ulf',R-1.4,-.7,1.2],['halli',R-3.4,2.2,-1],['frida',R-5.2,1.4,.4]].map(([k,r,o,ry])=>{const ux=sin(A0),uz=cos(A0),x=c()[0]+ux*r+uz*o,z=c()[1]+uz*r-ux*o,m=add(k,x,z);put(m,x,z,A0+ry);m.job=1;m.cp=LIE;return m});
@@ -45,7 +48,7 @@ export function makeAct4(X,A){const {S,hero,scene,cam,FX,fx}=X;let step=0,Q=null
   const [sx,sz]=FORGE();st.here(sx+1.1,sz+.6,atan2(x-sx,z-sz));st.calm(()=>step===17&&say(...SAY4.knock));goal('Найди, кто стучит',{now:1})}
  function heave(){const q=Q;if(q.phase===0){q.phase=1;noGoal();say(...SAY4.inside)}if(q.pull.press())open_();else if(q.pull.n===3)say(...SAY4.beam);X.sfx('door',.25,.5+.1*q.pull.n,.05)}
  function open_(){const q=Q,[x,z]=q.p,r=HOUSES[0][2],y=H(x,z);q.phase=1.5;S.cheer=0;X.thud(.9,40);q.fly=1;const I=add('ingrid',x,z),ar=add('arne',x-.5,z),so=add('solveig',x+.5,z);for(const o of[I,ar,so])o.job=1;const P=(o,a,u)=>V(x+sin(r)*o+cos(r)*a,y+u,z+cos(r)*o-sin(r)*a);
-  /* he does not stand in their way */{const d=dist(h,x,z);if(d<2.4){const p=P(2.6,0,0);h.x=p.x;h.z=p.z}}st.live({T:20,lk:3,look:[x,z],cues:[[1.2,()=>{X.sfx('door',.6,.7,.05)}],...told(say,'cellar',2,7,14)],run(T,dt){lights();embers(dt);const k=sm((T-1)/1.4),b=q.beam;b.position.set(x-cos(r)*2.6*k,b.userData.y+1.3*sin(k*PI)*(k<1?1:0)-.1*k,z+sin(r)*2.6*k);b.rotation.y=r+.35+1.2*k;q.hat.rotation.x=-1.75*sm((T-1.6)/1.3);
+  /* he does not stand in their way, and not with his back to the stakes: beside the hatch, by the torch, so that the eye has the open yard behind it */{const p=P(1,3.5,0);if(hypot(h.x-p.x,h.z-p.z)>1.2){X.fade();h.x=p.x;h.z=p.z;h.y=H(h.x,h.z);S.ct=null;S.camYaw=atan2(x-h.x,z-h.z)+.42;S.camPitch=.2}}/* the eye looks past him, so that his back does not hide them */const ya=atan2(x-h.x,z-h.z),hp=[h.x,h.y,h.z,ya],lk=[h.x+sin(ya+.42)*6,h.z+cos(ya+.42)*6];st.live({T:20,pin:T=>T<6?hp:null,lk:3,look:lk,cues:[[1.2,()=>{X.sfx('door',.6,.7,.05)}],...told(say,'cellar',2,7,14)],run(T,dt){lights();embers(dt);const k=sm((T-1)/1.4),b=q.beam;b.position.set(x-cos(r)*2.6*k,b.userData.y+1.3*sin(k*PI)*(k<1?1:0)-.1*k,z+sin(r)*2.6*k);b.rotation.y=r+.35+1.2*k;q.hat.rotation.x=-1.75*sm((T-1.6)/1.3);
      const up=sm((T-3)/2.6),sc=(o,ox,dl,kk)=>{const u=sm((T-3-dl)/2.6),fw=.95*sm((T-4.6-dl)/1.6);o.g.position.copy(P(-.2+fw,ox,-1.6+1.6*u));o.g.rotation.y=r+wrap(atan2(h.x-o.g.position.x,h.z-o.g.position.z)-r)*sm((T-6)/1.4)*.8;const n=T>6&&T<13.4&&!kk,to=0;o.cp=kk?{...COWER,kneel:T>8?.5:0,hx:-.2+.06*sin(T*3+ox)}:{w:1,ax:[-.3,n?-1.35:-.4-1*to],az:[-.1,.1],el:[-.6,n?-.75:-.6+.4*to],tilt:n?-.06:.03+.1*to,hx:-.12,jaw:.05,soft:1};foeAnim(o,dt,{})};sc(I,0,0,0);sc(ar,-.62,1.4,1);sc(so,.62,1.8,1);
      knife(I,T<13.6)},
    end(){gather()}})}
@@ -115,5 +118,5 @@ export function makeAct4(X,A){const {S,hero,scene,cam,FX,fx}=X;let step=0,Q=null
  function where(){const q=Q;if(!q||E.film)return null;const P=o=>[o.g.position.x,o.g.position.z];if(step===16)return q.phase>3?q.hp:q.phase===3?FORGE():P(q.u);if(step===17){if(q.phase<1.5)return q.p;const o=men.find(o=>wants(o));return o?P(o):null}if(step===18)return P(q.g);return q.phase===0?q.t:q.phase===1?q.p:q.v?P(q.v):null}
  function pick(k){const q=Q;if(!q)return;if(step===18&&q.phase===2){const a=q.L[k-1];q.phase=1;judge(a[0])}else if(step===18&&q.phase===3)doom(k)}
  function rise(){S.hp=X.maxHp();S.down=0;go(step);return true}
- function leave(){clean();E.gone();step=0;gun(1);armed(1);S.taleNight=0}
+ function leave(){clean();wallOff();E.gone();step=0;gun(1);armed(1);S.taleNight=0}
  return{start:go,tick,draw,near,rise,q:text,at:where,pick,skip(){E.skip()},cut(){st.cut();E.CAST.hush()},clear(){if(step)leave()},get step(){return step},get film(){return E.film},get bare(){return step>0&&!E.film},get armed(){return false},get Q(){return Q},E,st}}

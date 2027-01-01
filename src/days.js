@@ -263,7 +263,7 @@ export function makeDays(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
   if(making()&&prog.head&&dist(h,...PO)<3.4)return L(PO,3.4,'Выстругать рукоять и насадить топор',helve);
   {let b=null,bd=3;for(const o of men){if(!wants(o.id)||!o.g.visible)continue;const d=dist(h,...xz(o));if(d<bd){bd=d;b=o}}if(b&&!(prog.spoke&&bd>1.9)){if(st==='arm')return L(xz(b),3.2,'Дать копьё: '+b.n,()=>arm(b));return L(xz(b),3.2,`Поговорить: ${b.n}, ${PLACE[b.id]}`,()=>{if(carry)return;talk(b.id,()=>{if(st==='folk'){prog.spoke=1;X.quest()}})})}}
   if(st==='folk'&&!prog.dusk){if(!prog.hold&&dist(h,...PO)<3.4)return L(PO,3.4,`Взять охапку хвороста: ${prog.n||0} из 3`,grab);if(prog.hold)return L(P('fire'),4,'Подбросить хворост в костёр',feed)}
-  if(st==='folk'&&prog.dusk&&(prog.spoke||!pend().length))return L(P('fire'),5,D.d===3?'Пойти к воротам':D.d===2?'Пойти на стражу к Гуннару':'Пожелать всем доброй ночи',next);
+  if(st==='folk'&&prog.dusk&&(prog.spoke||!pend().length)&&!CAST.talking&&!CAST.waits)return L(P('fire'),5,D.d===3?'Пойти к воротам':D.d===2?'Пойти на стражу к Гуннару':'Пожелать всем доброй ночи',next);
   if(st==='rest')return L(P('forge'),4.4,'Лечь спать',()=>{CAST.quiet();noGoal();dim(NARR.sleep3,next)});
   if(st==='watch'&&!sent){let b=null,bd=3.4;for(const o of TOR)if(!o.lit){const d=dist(h,o.position.x,o.position.z);if(d<bd){bd=d;b=o}}if(b)return L([b.position.x,b.position.z],3.4,'Зажечь факел',()=>{b.lit=1;prog.lit++;prog.lw=0;X.sfx('hiss',.4,1.4,.1);X.quest()})}
   if(st==='sleep')return L(P('forge'),4,'Лечь спать',()=>dim(NIGHT.sleep,next));
