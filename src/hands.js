@@ -274,9 +274,11 @@ export function makeHands(X){const {S,hero,king,fx,FX,H}=X,gore=makeGore(X.scene
    else if(u>=1){m=null;cur[OFF.spin]=wrap(cur[OFF.spin])}}
   if(!m&&!g){const sp=X.speed(),run=cl((sp-6)/4),k=sm(fight)*(1-.75*run),t=performance.now()/1000,br=sin(t*2.6);for(let i=0;i<SZ;i++)tgt[i]=rest[i]+((i>=OFF.spin&&i<OFF.spin+1?0:B0[i])-rest[i])*k;tgt[OFF.R+1]+=.018*br*k;tgt[OFF.L+1]+=.018*sin(t*2.6+.7)*k;tgt[OFF.bo+1]+=.012*br;tgt[OFF.lun]*=1-cl(sp/2);if(sp>1)tgt[OFF.bo]*=.35}
   const e=1-exp(-dt*rate);for(let i=0;i<SZ;i++)cur[i]+=(tgt[i]-cur[i])*e;unrow(cur,K);K.claw=(1-K.rw)*(1-cl(X.speed()/9)*.7);K.ff=m?m.Q.ff:0;K.kick[4]=m&&m.Q.on==='KL'?0:1;if(K.kick[0]<.02)K.kick=[0,0,0,0,K.kick[4]];S.hk=K;S.hkB=!!m||!!g&&g.n!=='hold';S.hkS=m?.4:g?(g.n==='hold'?.72:.25):0;king.g.rotation.y=K.spin;
-  DR.step(dt);gore.rich=S.cine||S.film||g&&g.has?1:0;gore.step(dt,!!S.swim);gore.torn(X.zombies,dt)}
+  bloodGo(dt)}
+ // the blood lives on also while the king is in the ninja or in the queen
+ function bloodGo(dt){DR.step(dt);gore.rich=S.cine||S.film||g&&g.has?1:0;gore.step(dt,!!S.swim);gore.torn(X.zombies,dt)}
  const B0=row(BASE),spotY=(o,Q)=>spot(o,Q.to,d).y-hero.position.y;
- return{K,/* what a friend has to see: the number of the movement and how far it has gone */now(){const q=m||g,Q=m?m.Q:g&&(g.n==='hold'?MOVES[MOVES.length-1]:g.Q);return q?[MOVES.indexOf(Q),min(1,m?m.t/Q.T:g.n==='hold'?0:g.u)]:null},strike,grab,toss,slam,catchable,drop,G,fly,get held(){return g&&g.has?g.z:null},get hold(){return g},play:n=>g&&play(n),step,land,B,fins:FINS,bigs:BIGS,seizeBig,DR,get safe(){return !!(g&&g.Q&&(g.Q.fin||g.fed))},get busy(){return !!m||!!g},get move(){return m},gore,
+ return{K,/* what a friend has to see: the number of the movement and how far it has gone */now(){const q=m||g,Q=m?m.Q:g&&(g.n==='hold'?MOVES[MOVES.length-1]:g.Q);return q?[MOVES.indexOf(Q),min(1,m?m.t/Q.T:g.n==='hold'?0:g.u)]:null},strike,bloodGo,grab,toss,slam,catchable,drop,G,fly,get held(){return g&&g.has?g.z:null},get hold(){return g},play:n=>g&&play(n),step,land,B,fins:FINS,bigs:BIGS,seizeBig,DR,get safe(){return !!(g&&g.Q&&(g.Q.fin||g.fed))},get busy(){return !!m||!!g},get move(){return m},gore,
   // after the king has taken his pose
   after(dt){if(g&&g.has)tie(dt);heart(dt);if(on)ribbon(dt,m&&m.t>m.Q.T*(m.Q.hit-.22)&&m.t<m.Q.T*(m.Q.hit+.2)?m.Q.on:0)},
   // for the tests: one blow by its name
