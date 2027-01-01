@@ -6,7 +6,7 @@ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),{sin,cos,PI,min,max,abs,random,h
 /* so high over the ground no house and no tree is in the way */const OVER=17,CEIL=60;
 export const CROW={COST:.05,OUT:.05,NEED:.1,HOLD:300,K:2.5,HI:2.3};
 // ---- a raven of few faces: a round breast, a bill, a wedge of a tail, wings of an arm and a hand. s says how solid a point is: the edges melt into the air
-const birdG=(()=>{const P=[],N=[],A=[],I=[],R=[[-.3,.02,.015,0],[-.14,.09,.075,0],[.08,.11,.105,0],[.24,.07,.075,.03],[.36,.045,.045,.045],[.54,.004,.005,.0]],n=6;
+export const birdG=(()=>{const P=[],N=[],A=[],I=[],R=[[-.3,.02,.015,0],[-.14,.09,.075,0],[.08,.11,.105,0],[.24,.07,.075,.03],[.36,.045,.045,.045],[.54,.004,.005,.0]],n=6;
  R.forEach(([w,rx,ry,y],j)=>{for(let i=0;i<n;i++){const a=i/n*2*PI;P.push(sin(a)*rx,y+cos(a)*ry,w);N.push(sin(a),cos(a),0);A.push(j&&j<5?1:.55)}if(j)for(let i=0;i<n;i++){const a=(j-1)*n+i,b=(j-1)*n+(i+1)%n;I.push(a,b,a+n,b,b+n,a+n)}});
  const tri=L=>{const o=P.length/3;for(const [x,y,z,s] of L){P.push(x,y,z);N.push(0,1,0);A.push(s)}for(let i=1;i<L.length-1;i++)I.push(o,o+i,o+i+1)};
  tri([[0,.01,-.18,1],[-.14,-.01,-.5,0],[0,-.01,-.62,.05],[.14,-.01,-.5,0]]);
