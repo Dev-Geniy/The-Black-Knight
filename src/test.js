@@ -57,7 +57,7 @@ function king(deed,o={}){const n=KINGS.filter((k,i)=>deed>=[9,14,19,24,29,34,39]
  return isle({tale0:99,toy:1,deed,days:{done:1,prom:PROM,son:1},cave:'K',yard:{n:9,x:1},sword,armor:max(0,sword-1),wood:deed===2?10:deed<2?0:6+deed%5*2,stone:deed===2?4:deed<2?0:4+deed%4*2,souls:deed<3?20:40+deed*12,wp,sealU:floor((3*n+floor(deed/4))*.8),shards:own,shardAt:null,fires,found:['castle','village',...(deed>0?['sword']:[]),...(deed>4?['camp']:[])],gun:1,woes:woesBy(deed),morn:{done:1,coin:1,song:1},fin:deed>40?{door:1,walk:1,mem:1,toy:1,ing:1,name:1}:null,folk:{gone:PREY.slice(0,max(2,due)),news:null,dead:deed>=36?['bjorn']:[]},
   giants:deed>5?1:0,tph:deed>7?3:0,coc:deed>11?7:0,qph:deed>12?3:0,fir:deed>16?7:0,rph:deed>17?3:0,mir:deed>21?3:0,sph:deed>22?3:0,memo:deed>22?['tora','hakon','arne','solveig','astrid','frida','kari','ulf']:[],memory:deed>22?1:0,bel:deed>26?2:0,wph:deed>27?3:0,walkN:deed>27?3:0,walked:deed>27?1:0,druids:deed>30?1:0,undroot:deed>31?1:0,oph:deed>32?3:0,march:deed>35?2:0,dph:deed>37?3:0,buried:deed>39?1:0,
   serpDead:deed>40?1:0,fang:deed>40?1:0,letter:deed>40?1:0,ending:deed>41?2:0,seen:seen(...WAY_.slice(0,min(12,4+floor(deed/4))).map(p=>[...p,330])),clock:[.3,.42,.55,.36][deed%4],...o})}
-const day=(d,name,o={},w0)=>{const PL={1:[1,15,2,14,3],2:[4,13,5,12,6],3:[11,7,10,8,9]},ASK={1:['tora','hakon','astrid','torstein'],2:['brand','arne','frida','found'],3:['eyvind','bjorn','halli','ingrid']},ORD={1:['dawn','wood','fire','cellar','build','folk','sleep','night'],2:['kari','forge','arm','wood','build','hedge','gate','spar','folk','watch','night'],3:['dawn','wood','build','tar','drill','folk','oath','night','rest','rope','break','back']}[d],s=ORD.indexOf(name),past=q=>s>ORD.indexOf(q),hp=new Array(16).fill(0),met=[];
+const day=(d,name,o={},w0)=>{const PL={1:[1,15,2,14,3],2:[4,13,5,12,6],3:[11,7,10,8,9]},ASK={1:['tora','hakon','astrid','torstein'],2:['brand','arne','frida','found'],3:['eyvind','bjorn','halli','ingrid']},ORD={1:['dawn','wood','fire','cellar','build','herb','folk','sleep','night'],2:['kari','forge','arm','wood','build','hedge','gate','spears','spar','folk','watch','night'],3:['dawn','wood','build','bolt','tar','drill','folk','oath','night','rest','rope','break','back']}[d],s=ORD.indexOf(name),past=q=>s>ORD.indexOf(q),hp=new Array(16).fill(0),met=[];
  for(let q=1;q<=d;q++)if(q<d||past('build')){for(const i of PL[q])hp[i]=q<d?.85:1}for(let q=1;q<=d;q++)if(q<d||past('folk'))met.push(...ASK[q]);if(d===1&&past('build'))met.push('torstein');if(d===2&&past('wood'))met.push('found');
  return kid(12,{sub:name,days:{d,s:1,w:w0??(name==='build'?{1:16,2:14,3:15}[d]:name==='gate'?4:past('build')?3:0),hp,met:[...new Set(met)],prom:d>1?{hakon:1,tora:1,...(d>2?{arne:1,frida:1}:{})}:{},arms:d>2||d===2&&past('arm')?['brand','hakon','kari']:[],gate:d>2||d===2&&past('gate')?1:0},...o})};
 const siege=(o={})=>({siege:o});
@@ -207,6 +207,7 @@ const PLACES=[
 ['act2-day1-wall','День первый: частокол','Торстейн показывает место, колья встают по разметке',()=>day(1,'build'),step(12)],
 ['act2-day1-fire','День первый: пожар в пекарне','Вода из колодца, бежать и не расплескать',()=>day(1,'fire'),step(12)],
 ['act2-day1-cellar','День первый: завал у погреба','Жердь, балки и мука для Астрид',()=>day(1,'cellar'),step(12)],
+['act2-day1-herb','День первый: травы для Ульфа','Белый тысячелистник на лугу с Сольвейг',()=>day(1,'herb'),step(12)],
 ['act2-day1-evening','Вечер первый у костра','Тора, Хакон и Астрид: разговоры и обещания',()=>day(1,'folk'),step(12)],
 ['act2-day1-sleep','День первый: сон у горна','Можно лечь, ночь начинается',()=>day(1,'sleep'),step(12)],
 ['act2-night1','Ночь первая у частокола','Гуннар видит огни, мертвецы ломают колья',()=>day(1,'night'),step(12)],
@@ -219,6 +220,7 @@ const PLACES=[
 ['act2-day2-wall','День второй: частокол','Новые колья, старые целы',()=>day(2,'build'),step(12)],
 ['act2-day2-hedge','День второй: рогатки','Три рогатки, пять проходов, выбирает игрок',()=>day(2,'hedge'),step(12)],
 ['act2-day2-gate','День второй: ворота','Четыре бревна, ворота на месте',()=>day(2,'gate'),step(12)],
+['act2-day2-spears','День второй: бросок копья','Четыре соломенных чучела за воротами',()=>day(2,'spears'),step(12)],
 ['act2-day2-spar','День второй: урок для Халли','Уйти от копья и ткнуть самому',()=>day(2,'spar'),step(12)],
 ['act2-day2-evening','Вечер второй у костра','Бранд, Арне, Фрида и Халли с хутора',()=>day(2,'folk'),step(12)],
 ['act2-day2-watch','Стража с Гуннаром','Зажечь три факела вдоль стены, потом ударить в колокол',()=>day(2,'watch'),step(12)],
@@ -226,6 +228,7 @@ const PLACES=[
 ['Акт 2. День третий'],
 ['act2-day3','День третий: рассвет','Все живы, до ночи нужно достроить',()=>day(3,'dawn'),step(12)],
 ['act2-day3-wall','День третий: последние колья','Кольцо частокола замыкается',()=>day(3,'build'),step(12)],
+['act2-day3-bolt','День третий: засов в два молота','Ульф бьёт, Эйрик отвечает',()=>day(3,'bolt'),step(12)],
 ['act2-day3-tar','День третий: бочки смолы','Выкатить за ворота и разлить дугой',()=>day(3,'tar'),step(12)],
 ['act2-day3-drill','День третий: учебная тревога','Колокол, пять дверей, все в погреб',()=>day(3,'drill'),step(12)],
 ['act2-day3-evening','Вечер третий у костра','Эйвинд, Бьёрн, Халли и Ингрид',()=>day(3,'folk'),step(12)],
