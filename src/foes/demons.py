@@ -326,28 +326,30 @@ def weeper():
     return f
 
 def owl():
-    "an old eagle owl: a body of soft barred feathers, a wide flat face, eyes of amber"
+    "the owl that has been dead for a long time and has not been told: soot for feathers, holes for eyes with a ring that smoulders in them, and a bill that opens further than a bill can"
     f=Fig(73);man(f,nohead=1,hands=0,feet=0);f.P=[];f.L={};J=f.J;r=R0(73);U_=lambda a,b:r.uniform(a,b)
-    J['pelvis']=A(0,.62,-.02);J['spine']=A(0,.72,0);J['chest']=A(0,.9,0);J['neck']=A(0,1.16,.0);J['head']=A(0,1.24,.0);J['jaw']=A(0,1.28,.12);BS=0x6e5236
+    J['pelvis']=A(0,.62,-.02);J['spine']=A(0,.72,0);J['chest']=A(0,.9,0);J['neck']=A(0,1.16,.0);J['head']=A(0,1.24,.0);J['jaw']=A(0,1.275,.05);BS=0x1a1412
     for n,s in(('L',-1),('R',1)):J['ua'+n]=A(s*.2,1.08,-.02);J['fa'+n]=A(s*.25,.85,-.05);J['ha'+n]=A(s*.2,.6,-.12);J['th'+n]=A(s*.09,.6,.02);J['sh'+n]=A(s*.09,.5,.02);J['ft'+n]=A(s*.09,.42,.03)
-    TA=(0x8a653c,0x6a4a2c,0x9c7848,0x4a3422);CR=(0xc4a577,0xb08e5e,0xd2b88c);DK=(0x33251a,0x261b13,0x46331f)
-    def co(p,d,L,w,b,lay,nrm,c,sh=0x1e150e,lift=.14,sw=.0045):
+    TA=(0x4a3c32,0x33281f,0x5a4a3c,0x1c1512);CR=(0x857868,0x6a5e52,0x9a8d7a);DK=(0x17100d,0x0d0908,0x241a15);W0=A(.055,.93,.2);hurt=lambda p:((p[0]-W0[0])/.085)**2+((p[1]-W0[1])/.13)**2<1 and p[2]>.05
+    def co(p,d,L,w,b,lay,nrm,c,sh=0x0a0605,lift=.14,sw=.0045):
+        if hurt(p) or U_(0,1)<.035:return
+        if U_(0,1)<.09:lift+=U_(.15,.5);L*=U_(.6,1.1)
         p=np.asarray(p,float);d=np.asarray(d,float);n=np.asarray(nrm,float);n=n/np.linalg.norm(n);d=d-n*(d@n);d/=np.linalg.norm(d)+1e-9;d=d+n*lift;d/=np.linalg.norm(d);x=np.cross(d,n);x/=np.linalg.norm(x)+1e-9;z=np.cross(x,d);R=np.stack([x,d,z],1)
         f.add(0,p,R,(L*.55,w*.8,w,1,.24),FEATHER,c,b,layer=lay,k=.004);f.add(0,p+d*L*.53,R,(L*.47,w,w*.15,1,.24),FEATHER,c,b,layer=lay,k=.004)
         if sw:f.cap(p+z*w*.2+d*L*.25,p+d*L*.93+z*w*.2,sw,sw*.4,FEATHER,sh,b,layer=lay,k=.003)
     B=dict(layer='body',k=.08)
-    f.ell((0,.9,.02),(.215,.3,.2),FEATHER,BS,'chest',**B);f.ell((0,.68,-.02),(.16,.17,.155),FEATHER,BS,'pelvis',**B);f.cap((0,1.05,.0),(0,1.24,.01),.17,.15,FEATHER,BS,'neck',**B)
+    f.ell((0,.9,.02),(.185,.3,.172),FEATHER,BS,'chest',**B);f.ell((0,.68,-.02),(.128,.17,.125),FEATHER,BS,'pelvis',**B);f.cap((0,1.05,.0),(0,1.24,.01),.135,.115,FEATHER,BS,'neck',**B)
     f.ell((0,1.31,.0),(.185,.15,.15),FEATHER,BS,'head',layer='hd',k=.05)
     # the breast: cream with dark streaks; the back: brown, barred
     for j in range(17):
-        y=.56+.042*j;u=(y-.56)/.68;rx=.15+.085*math.sin(cl_(u*1.02+.05)*2.85);rz=.14+.085*math.sin(cl_(u*1.02+.05)*2.85);n=26
+        y=.56+.042*j;u=(y-.56)/.68;rx=.118+.088*math.sin(cl_(u*1.02+.05)*2.85);rz=.112+.085*math.sin(cl_(u*1.02+.05)*2.85);n=26
         for i in range(n):
             a=(i+.5*(j%2))/n*6.283;q=A(math.sin(a),0,math.cos(a));fr=q[2]>.25;p=A(q[0]*rx,y+.04,.012+q[2]*rz);b='pelvis' if y<.7 else 'chest' if y<1.12 else 'neck'
             co(p,A(q[0]*.1,-1,q[2]*.1),.105,.027,b,'co%d'%(j%3),A(q[0]/rx,.1,q[2]/rz),(CR if fr else TA)[int(U_(0,2.99))],sh=DK[0],sw=.0085 if fr and j>6 else .005 if fr else .004)
             if U_(0,1)<(.25 if fr else .5):t=p+A(q[0]*.03,-.05,q[2]*.03);f.spot(t,.02,DK[0],.55,-1,.4)
     # a white bib under the chin
     for j in range(3):
-        for i in range(11):a=(i-5)*.17;q=A(math.sin(a),0,math.cos(a));co(A(q[0]*.175,1.19-.03*j,.012+q[2]*(.17+.012*j)),A(q[0]*.3,-1,.2),.09,.022,'neck','bib%d'%(j%2),q,0xe2d6bc,sw=0)
+        for i in range(11):a=(i-5)*.17;q=A(math.sin(a),0,math.cos(a));co(A(q[0]*.175,1.19-.03*j,.012+q[2]*(.17+.012*j)),A(q[0]*.3,-1,.2),.09,.022,'neck','bib%d'%(j%2),q,(0x8a7d6c,0x5a1712,0x74685a)[int(U_(0,2.99)) if abs(i-5)<4 else 0],sw=0)
     for n,s in(('L',-1),('R',1)):
         # the folded wing: coverts like tiles, then the long barred quills that cross over the tail
         W=lambda t,v:A(s*(.215+.035*math.sin(t*2.4)-.075*t*t)*1+s*.0*v,1.1-.52*t,.085*(1-t*.9)-.03-.17*v*(1-.1*t))
@@ -358,31 +360,58 @@ def owl():
             t0=.48+.03*i;p=W(.5+.02*i,.15+.095*i)+A(s*.012,0,0);d=A(-s*(.1+.035*i),-1,-.42);L=.42-.012*i;co(p,d,L,.03,'ha'+n,'pr%d'%(i%3)+n,A(s,.1,-.3),TA[1] if i%2 else DK[2],sh=DK[1],lift=.02);dn=d/np.linalg.norm(d)
             for k in range(6):f.spot(p+dn*L*(.2+.14*k)+A(s*.01,0,0),.02,CR[0],.75,-1,.25)
         # trousers of down, toes in feathers, black hooks
-        T_=J['th'+n];f.cap(T_+A(0,.03,0),J['ft'+n]+A(0,.02,0),.075,.045,FEATHER,CR[1],'th'+n,layer='body',k=.05)
-        for j in range(4):
+        T_=J['th'+n];f.cap(T_+A(0,.03,0),J['ft'+n]+A(0,.06,0),.062,.024,FEATHER,DK[2],'th'+n,layer='body',k=.05);f.cap(J['ft'+n]+A(0,.1,0),J['ft'+n],.021,.017,HORN,0x4a4036,'th'+n,layer='toe',k=.01);[f.cap(J['ft'+n]+A(0,.018+.016*q_,0),J['ft'+n]+A(0,.022+.016*q_,0),.0205,.0205,HORN,0x2a221c,'th'+n,layer='toe',k=.002) for q_ in range(5)]
+        for j in range(3):
             for i in range(9):a=(i+.5*(j%2))/9*6.283;q=A(math.sin(a),0,math.cos(a));co(T_+A(0,-.02-.04*j,0)+q*(.066-.007*j),A(q[0]*.1,-1,q[2]*.1),.07,.02,'th'+n,'dr%d'%(j%2)+n,q,CR[i%3],sw=0)
         an=J['ft'+n]
         for x,z in((-.05,.1),(0,.125),(.055,.1),(.0,-.08)):
-            e=an+A(x,-.022,z);f.cap(an,an+A(x*.6,.004,z*.55),.024,.02,FEATHER,CR[1],'ft'+n,layer='toe',k=.014);f.cap(an+A(x*.6,.004,z*.55),e,.02,.0155,FEATHER,CR[0],'ft'+n,layer='toe',k=.008);v=(e-an)/np.linalg.norm(e-an);f.path([e,e+v*.03+A(0,.004,0),e+v*.05+A(0,-.03,0)],[.0125,.0095,.0012],HORN,0x14100d,'ft'+n,layer='claw',k=.004)
+            e=an+A(x,-.022,z);f.cap(an,an+A(x*.6,.004,z*.55),.018,.014,HORN,0x4a4036,'ft'+n,layer='toe',k=.014);f.cap(an+A(x*.6,.004,z*.55),e,.0165,.012,HORN,0x564a3e,'ft'+n,layer='toe',k=.008);v=(e-an)/np.linalg.norm(e-an);f.path([e,e+v*.05+A(0,.014,0),e+v*.085+A(0,-.008,0),e+v*.092+A(0,-.045,0)],[.0125,.011,.007,.0008],HORN,0x0c0908,'ft'+n,layer='claw',k=.004);f.cap(e+v*.075+A(0,.002,0),e+v*.092+A(0,-.04,0),.0095,.002,LEATHER,0x200404,'ft'+n,layer='claw',k=.004)
         # the disc of the face: rays of stiff feathers round the eye, a dark rim
         ey=A(s*.077,1.325,.135)
         for j in range(3):
-            for i in range(22):a=i/22*6.283+.14*j;d=A(math.sin(a),math.cos(a),-.12);R_=.036+.022*j;inn=s*d[0]<-.55;co(ey+d*R_+A(0,0,.008-.011*j),d+A(0,0,-.15*j),.05 if inn else .066,.0125,'head','fc%d'%(j%3)+n,A(s*.25,.05,1),(0xcbb48c,0xb39468,0xd9c8a4)[(i+j)%3],sh=0x5a4128,sw=.0022,lift=.05)
+            for i in range(22):
+              a=i/22*6.283+.14*j;d=A(math.sin(a),math.cos(a),-.12)
+              if s<0 and d[1]<.45 and d[0]<.5:continue
+              R_=.036+.022*j;inn=s*d[0]<-.55;co(ey+d*R_+A(0,0,.008-.011*j),d+A(0,0,-.15*j),.05 if inn else .066,.0125,'head','fc%d'%(j%3)+n,A(s*.25,.05,1),(0x7a6e60,0x554a40,0x8f8272)[(i+j)%3],sh=0x1a1210,sw=.0022,lift=.05)
         for i in range(24):a=i/24*4.3-1.1;d=A(s*math.sin(a),math.cos(a),-.1);co(ey+d*.106+A(0,0,-.03),d+A(0,0,-.35),.05,.015,'head','rim%d'%(i%2),A(s*.3,.1,1),DK[i%3],sw=0,lift=.12)
-        f.cut('ell',ey+A(0,0,.02),(.036,.036,.03),layer='hd',k=.01)
-        f.ell(ey+A(0,0,.006),(.042,.042,.034),BLACK,0x0b0705,'head',layer='lid',k=0);f.ell(ey+A(0,0,.0135),(.036,.036,.032),GLOW,0xffa21c,'head',layer='eye',k=0);f.ell(ey+A(0,0,.032),(.0185,.0185,.016),BLACK,0x020101,'head',layer='pup',k=0)
+        if s<0:f.ell(ey+A(-.012,-.03,-.035),(.075,.085,.05),BONE,0x9a8f7c,'head',layer='hd',k=.012);[f.path([ey+A(-.03-.012*i,-.05-.008*i,.012-.012*i),ey+A(-.036-.011*i,-.075-.012*i,.004-.014*i),ey+A(-.03-.014*i,-.1-.01*i,-.006-.012*i)],[.002,.0016,.0008],BLACK,0x1a1210,'head',layer='tear',k=.001) for i in range(4)]
+        # the eyes are gone. Deep in the hole a thin ring still burns
+        f.cut('ell',ey+A(0,0,.012),(.044,.046,.052),layer='hd',k=.008);f.cut('ell',ey+A(0,0,.012),(.040,.042,.05),layer='fc0'+n,k=.002);f.cut('ell',ey+A(0,0,.012),(.040,.042,.05),layer='fc1'+n,k=.002)
+        f.ell(ey+A(0,0,-.03),(.047,.049,.02),BLACK,0x020101,'head',layer='pit',k=0)
+        for i in range(16):
+            a=i/16*6.283;b_=(i+1.12)/16*6.283
+            if i in((1,5,6,11) if s>0 else(0,1,2,3,8,9,12,15)):continue
+            w_=.0014+.0018*abs(math.sin(i*2.3+s));f.cap(ey+A(math.sin(a)*.0225,math.cos(a)*.0235,-.016),ey+A(math.sin(b_)*.0225,math.cos(b_)*.0235,-.016),w_,w_,GLOW,0xff3c08,'head',layer='eye',k=0)
+        # lids torn to threads, and what ran out of the holes has dried
+        for i in range(9):a=i/9*6.283+.3;q=A(math.sin(a),math.cos(a),0);f.path([ey+q*.045+A(0,0,.012),ey+q*.036+A(0,0,.026),ey+q*.027+A(0,-.006,.02)],[.0045,.003,.0008],FLESH,0x3a0c0c,'head',layer='lid',k=.003)
+        for i in range(4):x=(-.022,-.006,.01,.024)[i]*s;L=(.06,.13,.09,.045)[i];f.path([ey+A(x,-.038,.016),ey+A(x*1.1,-.06-L*.3,.022),ey+A(x*1.15,-.05-L,-.002)],[.0045,.0036,.0012],LEATHER,0x1c0504,'head',layer='tear',k=.006,sz=.5)
         # the brow: a white stroke that runs up into the horn of feathers
-        for i in range(8):t=i/7;p=ey+A(s*(-.05+.1*t),.045+.028*t,.035-.03*t);co(p,A(s*(.55+.4*t),.55+.5*t,-.25),.07+.02*t,.016,'head','brw%d'%(i%2),A(0,.3,1),(0xe0d2b4,0x4a3422)[i%3==2],sw=0,lift=.12)
-        for i in range(9):a=(i-4)*.1;p=A(s*(.105+.008*i),1.42,.05-.01*i);co(p,A(s*(.42+a*.5),1,-.12+a*.3),.17-.016*abs(i-4),.018,'head','ear%d'%(i%3)+n,A(0,.1,1),DK[i%3] if i%3 else TA[1],sh=CR[1],lift=.03)
+        for i in range(8):t=i/7;p=ey+A(s*(-.05+.1*t),.045+.028*t,.035-.03*t);co(p,A(s*(.55+.4*t),.55+.5*t,-.25),.07+.02*t,.016,'head','brw%d'%(i%2),A(0,.3,1),(0x6a5e52,0x17100d)[i%3==2],sw=0,lift=.12)
+        for i in range(9):a=(i-4)*.1;p=A(s*(.105+.008*i),1.42,.05-.01*i);co(p,A(s*(.5+a*.9),1,-.3+a*.5),(.27 if s>0 or i%3 else .1)-.02*abs(i-4),.0135,'head','ear%d'%(i%3)+n,A(0,.1,1),DK[i%3] if i%3 else TA[1],sh=CR[1],lift=.03)
     # crown and nape
     for j in range(8):
         for i in range(16):
             a=(i+.5*(j%2))/16*6.283;th=.25+.2*j;q=A(math.sin(th)*math.sin(a),math.cos(th),math.sin(th)*math.cos(a));p=A(0,1.31,0)+q*A(.185,.15,.15)
             if q[2]<.45 or q[1]>.75:co(p,A(q[0]*.4,-.5,-1),.08,.021,'head','cr%d'%(j%3),q+A(0,.01,0),TA[int(U_(0,3.99))],sh=DK[1],sw=.006)
     # the bill goes down between the eyes, half sunk in bristles
-    f.path([A(0,1.335,.15),A(0,1.31,.195),A(0,1.27,.205),A(0,1.235,.18)],[.02,.0215,.016,.002],HORN,0x1a1714,'head',layer='bill',k=.004,sx=.8)
+    # the gape is cut back to under the ears; inside it is red, and there are teeth, which no bird has
+    f.cut('ell',(0,1.245,.13),(.075,.026,.11),layer='hd',k=.01);f.ell((0,1.25,.06),(.072,.03,.06),FLESH,0x3a0406,'head',layer='pit',k=.006)
+    f.path([A(0,1.34,.14),A(0,1.325,.2),A(0,1.285,.23),A(0,1.235,.222),A(0,1.205,.2)],[.021,.0235,.019,.011,.0012],BONE,0x1a1512,'head',layer='bill',k=.004,sx=.72);f.path([A(0,1.345,.155),A(0,1.325,.222),A(0,1.27,.243)],[.003,.003,.001],BLACK,0x3a2c24,'head',layer='eye',k=.002)
+    f.path([A(0,1.25,.1),A(0,1.238,.16),A(0,1.232,.205)],[.03,.0185,.003],BONE,0x1a1512,'jaw',layer='bil3',k=.004,sx=.95,sz=.45);f.ell((0,1.235,.1),(.066,.016,.075),FEATHER,DK[2],'jaw',layer='chin',k=.01);f.ell((0,1.247,.1),(.056,.008,.072),FLESH,0x4a080a,'jaw',layer='tng',k=.004);f.path([A(0,1.25,.07),A(0,1.256,.13),A(0,1.25,.178)],[.014,.011,.002],FLESH,0x7a1418,'jaw',layer='tng',k=.004,sz=.5)
+    for i in range(13):
+        t=(i-6)/6;a=t*1.25;q=A(math.sin(a)*.066,0,.085+math.cos(a)*.062)
+        if abs(i-6)>0:fang_(f,q+A(0,1.263,0),A(0,-1,.05),(.02,.032,.024)[i%3],'head',.0036)
+        fang_(f,q*A(.9,1,.97)+A(0,1.238,0),A(0,1,.05),(.022,.016,.027)[i%3],'jaw',.0034,'fang2')
     for s in(-1,1):
-        for i in range(8):f.path([A(s*.016,1.33-.01*i,.168),A(s*(.032+.002*i),1.31-.014*i,.2),A(s*(.03+.004*i),1.275-.016*i,.2)],[.0055,.004,.0008],HAIR,0xd8ccb0,'head',layer='bris',k=.002)
+        for i in range(3):f.path([A(s*(.068-.004*i),1.27,.07+.014*i),A(s*(.07-.004*i),1.252,.078+.014*i),A(s*(.066-.004*i),1.236,.072+.014*i)],[.0035,.0018,.0035],FLESH,0x5a1214,'jaw',layer='tear',k=.002)
+    # what it has eaten
+    for i in range(7):x=(-.05,-.03,-.012,.006,.022,.04,.055)[i];L=(.05,.1,.16,.2,.13,.09,.04)[i];f.path([A(x,1.225,.165-abs(x)*.6),A(x*1.1,1.19-L*.3,.185-abs(x)*.5),A(x*1.15,1.18-L,.2-abs(x)*.5)],[.006,.0045,.0015],LEATHER,0x1e0504,'neck',layer='tear',k=.008,sz=.6)
+    # the open side: three ribs and the dark behind them
+    f.ell(W0+A(0,0,-.1),(.085,.13,.05),FLESH,0x1a0405,'chest',layer='wnd',k=.01)
+    for j in range(4):y=.845+.05*j;f.path([A(-.03,y+.02,.182),A(.045,y+.004,.19),A(.105,y-.012,.15),A(.14,y-.02,.09)],[.0075,.0085,.0075,.004],BONE,0x8f8068,'chest',layer='rib',k=.003)
+    for i in range(10):a=i*.628;q=W0+A(math.cos(a)*.085,math.sin(a)*.128,-.02);f.path([q,q+A(math.cos(a)*.01-.0,-.02,.018),q+A(math.cos(a)*.004,-.05,.012)],[.005,.003,.001],LEATHER,0x260707,'chest',layer='tear',k=.003)
+    for s in(-1,1):
+        for i in range(0,8,2):f.path([A(s*.016,1.33-.01*i,.168),A(s*(.032+.002*i),1.31-.014*i,.2),A(s*(.03+.004*i),1.275-.016*i,.2)],[.0045,.003,.0006],HAIR,0x2a201a,'head',layer='bris',k=.002)
     # the tail
     for i in range(9):x=(i-4);co(A(x*.02,.66,-.14),A(x*.05,-1,-.25),.4-.008*abs(x),.03,'pelvis','tl%d'%(i%3),A(x*.05,.25,-1),TA[1] if i%2 else DK[2],sh=DK[1],lift=.03);[f.spot(A(x*.024,.58-.07*k,-.175-.018*k),.022,CR[0],.7,-1,.3) for k in range(5)]
     return f
@@ -605,6 +634,7 @@ def clockeater():
 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'depths.py'),encoding='utf8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'maw.py'),encoding='utf8').read())
+nenaeda,counter,twoface,terz,brota,grebun=[(lambda g=g,h=h:g(h)) for g,h in((hungry,nenaeda),(reckoner,counter),(twice,twoface),(flayed,terz),(gutted,brota),(glutton,grebun))]
 ALL=dict(maw=maw,imp=imp,stitched=stitched,bodiless=bodiless,shellback=shellback,carrier=carrier,cauldron=cauldron,spark=spark,tailor=tailor,mute=mute,rogach=rogach,gornilo=gornilo,counter=counter,grebun=grebun,nenaeda=nenaeda,twoface=twoface,smolyan=smolyan,weeper=weeper,owl=owl,sixarm=sixarm,brota=brota,brotb=brotb,terz=terz,zlorada=zlorada,yester=yester,clockeater=clockeater)
 SEE=dict(maw=(1.1,.98),imp=(1.05,.95),stitched=(1.1,.95),bodiless=(1.2,1.02),shellback=(1.15,1),carrier=(1.15,1),cauldron=(1.1,.95),spark=(1.1,.95),tailor=(1.15,1),mute=(1.15,1),rogach=(1.4,1.12),gornilo=(1.3,1.12),counter=(1.12,.95),grebun=(1.12,.95),nenaeda=(1.2,.85),twoface=(1.15,1),smolyan=(1.0,.9),weeper=(1.15,1),owl=(.62,.95),sixarm=(1.15,1),brota=(1.15,1),brotb=(1.15,1),terz=(1.05,.95),zlorada=(1.15,1),yester=(1.05,.95),clockeater=(1.5,1.0))
 BIG=('maw','bodiless','shellback','carrier','cauldron','tailor','mute','rogach','gornilo','nenaeda','twoface','weeper','sixarm','zlorada','clockeater','brota','brotb')

@@ -26,6 +26,26 @@ export const OIL=`vec3 oil(vec3 N,vec3 W,vec3 at,float t){N=normalize(N+.10*vec3
  float a=dot(r,normalize(vec3(.45,.80,.28))),b=dot(r,normalize(vec3(-.62,.55,-.5)));vec3 gl=vec3(2.6,2.1,1.8)*smoothstep(.945,.985,a)+vec3(1.1,.30,.16)*smoothstep(.90,.97,b)+vec3(.05,.010,.006)*smoothstep(.3,.95,a);
  vec3 film=.5+.5*cos(6.283*(nv*1.15+.15*n3(at*4.)+vec3(0.,.33,.62)));return c*(.010+.52*fr*fr+.08*fr)+gl*(.20+.7*fr)+film*fr*.04;}`;
 // the demons whose skin below glows by itself
-export const HELLSKIN=new Set([]);
+export const HELLSKIN=new Set();
+// flesh that has been burning for a thousand years: dead skin, char on the limbs, raw wet places, blood that never stops running, fire in the cracks when he is wounded or gathers for a blow.
+// dead: how much colour is left out of the skin, tint: what colour it has instead, dark: how dark, char: how much of him is coal, raw: how much is without skin, blood, sc: how small the cracks are, base: the fire seen when he is whole, em: its colour, all: iron and stone crack too
+const hide=({dead=.6,tint=[.9,.8,.72],dark=.62,char=.6,raw=.5,blood=.6,sc=6,base=.16,em=[2.6,.52,.07],all=0,wet=.25,low=.55,cc=[.016,.012,.011],rc=[.080,.007,.006]}={})=>{const f=x=>{const q=(+x).toFixed(4);return q.includes('.')?q:q+'.'},v=a=>`vec3(${a.map(f).join()})`;return `vec3 kE_=vec3(0.);float kR_=0.;{vec3 c_=diffuseColor.rgb;float mt_=smoothstep(.25,.6,qN.a),sk_=mix(1.-mt_,1.,${f(all)})*step(qA.a,.35),a_=n3(vRest*6.3),b_=n3(vRest*vec3(18.,13.,18.)+3.),f_=n3(vRest*57.),g_=dot(c_,vec3(.34,.46,.20));
+ /* teeth and bare bone stay bone */sk_*=1.-.86*smoothstep(.40,.54,g_)*(1.-mt_);c_=mix(c_,g_*${v(tint)}*1.15,sk_*(1.-mt_)*${f(dead)});c_*=mix(1.,${f(dark)}*(.45+.75*a_+.35*b_),sk_);c_*=.72+.5*f_;
+ float lo_=smoothstep(.95,.05,vRest.y),ar_=smoothstep(.34,.62,abs(vRest.x)),ch_=smoothstep(.60,.40,n3(vRest*vec3(4.3,3.1,4.3)+7.)+.30*(f_-.5)+.34-${f(char)}*(.5+${f(low)}*max(lo_,ar_)))*sk_;
+ float r_=smoothstep(.57,.66,n3(vRest*vec3(8.5,5.2,8.5)+11.)+.10*(b_-.5)+.14*vKi.x-(1.-${f(raw)})*.22)*sk_*(1.-ch_);
+ float s_=smoothstep(.64,.80,n3(vRest*vec3(37.,4.2,37.)+vec3(0.,uTime*.09,0.))+.10*vKi.x-(1.-${f(blood)})*.25)*smoothstep(.1,.5,vRest.y)*sk_;
+ c_=mix(c_,${v(rc)}*(.45+1.1*f_)*(.7+.6*b_),r_*.92);c_=mix(c_,${v(cc)}*(.5+1.2*f_),ch_*.94);c_=mix(c_,vec3(.085,.005,.004),s_*.85);
+ float w_=abs(n3(vRest*${f(sc)}+5.)-.5)+.30*abs(n3(vRest*${f(sc*2.7)})-.5),o_=clamp(${f(base)}+vKi.x*.85+vKi.y*.65,0.,1.35),k_=smoothstep(.016+.040*o_,.0,w_)*o_*sk_*(.30+.70*max(ch_,r_));
+ float pu_=.55+.45*sin(uTime*(1.8+4.*vKi.y)-vRest.y*5.);kE_=${v(em)}*(k_*pu_+.10*smoothstep(.15*o_+.01,.0,w_)*o_*o_*sk_)+vec3(.35,.02,.01)*vKi.z*(1.-a_)*sk_;c_*=1.-.55*min(1.,k_);
+ kR_=mix(0.,-.42*r_-.34*s_+.12*ch_-${f(wet)}*(1.-ch_)*b_,sk_);diffuseColor.rgb=c_;}`};
+const HELL_={rogach:{tint:[.62,.30,.22],dead:.55,dark:.60,char:.72,raw:.5,base:.24},gornilo:{all:1,dead:0,dark:.66,char:.35,raw:0,blood:.45,base:.20,sc:4.4,wet:.1,em:[3.,.62,.08]},
+ twoface:{tint:[.62,.60,.62],dead:.9,dark:.58,char:.5,raw:.62,base:.14},nenaeda:{tint:[.86,.66,.42],dead:.62,dark:.66,char:.34,raw:.5,blood:.7,wet:.42,sc:4.4,base:.12,em:[2.4,.95,.10]},
+ counter:{tint:[.95,.88,.74],dead:.6,dark:.62,char:.6,raw:.34,blood:.7,base:.10},grebun:{tint:[.62,.40,.16],dead:.6,dark:.66,char:.66,raw:.4,base:.18,em:[2.6,1.05,.12]},
+ weeper:{tint:[.62,.72,.80],dead:.7,dark:.72,char:.18,raw:.30,blood:.35,wet:.45,base:.22,em:[.25,.75,1.5],rc:[.07,.02,.035]},sixarm:{tint:[.60,.28,.20],dead:.55,dark:.58,char:.62,raw:.75,blood:.8,base:.16},
+ brota:{tint:[.60,.66,.50],dead:.85,dark:.60,char:.42,raw:.66,blood:.7,wet:.36,sc:5,base:.12},brotb:{tint:[.58,.56,.52],dead:.85,dark:.55,char:.74,raw:.45,base:.20},
+ terz:{tint:[.55,.16,.11],dead:.6,dark:.66,char:.42,raw:1,blood:1,wet:.45,base:.16},stitched:{dead:.35,dark:.62,char:.42,raw:.62,blood:.8,base:.08},tailor:{tint:[.80,.74,.66],dead:.7,dark:.62,char:.44,raw:.5,base:.10},
+ zlorada:{tint:[.70,.48,.44],dead:.5,dark:.72,char:.4,raw:.35,base:.16,em:[2.6,.28,.10]},clockeater:{dead:.5,dark:.70,char:.5,raw:.35,base:.16,em:[2.4,1.,.2]},shellback:{all:1,dead:.3,dark:.6,char:.75,raw:.2,base:.30,sc:3.6},
+ carrier:{tint:[.50,.40,.32],dead:.7,dark:.56,char:.72,raw:.4,base:.18,sc:4.5},cauldron:{all:.7,dead:.2,dark:.62,char:.5,raw:.3,base:.26,sc:4.5,em:[3.,.8,.12]},spark:{dead:.2,dark:.7,char:.85,raw:.2,base:.55,em:[3.,.9,.12]}};
+for(const n in HELL_){HIDE[n]=hide(HELL_[n]);HELLSKIN.add(n)}
 export const OILED=new Set(['maw','imp']);
 HIDE.maw=HIDE.imp=`vec3 kE_=vec3(0.);float kR_=0.;float ol_=1.-smoothstep(.05,.12,max(qA.r,max(qA.g,qA.b)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.004,.004,.005),ol_);kR_=-.25*ol_-.2*(1.-ol_);`;

@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import {V,cl,sm,rnd,wrap,mix,std,own,solid} from './act5.js';
 import {seg,wob,arch,hellRock} from './hell.js';
-import {foeAnim,zombieModel,boneAt,boneDir,BONE} from './foes.js';
+import {zombieModel,boneAt,boneDir,BONE} from './foes.js';import {foeAnim} from './limber.js';
 import {SWING,MORE} from './kinganim.js';
 const {sin,cos,hypot,PI,min,max,atan2,abs,random}=Math,BL=n=>SWING.find(s=>s.n===n)||MORE[n],NIL=[0,0,0,0,0,0,0,0,0];
 export function makeHell7(E){const {X,A,S,h,st,FX,fx,H,TXT}=E,T7=TXT.c7;let Q=null,step=0;const LV=()=>E.liv,P0=o=>({w:1,ax:[-.3,-.3],ay:[0,0],az:[-.25,.25],el:[-.55,-.55],tilt:.18,ty:0,tz:0,hx:0,jaw:.15,y:0,...o});

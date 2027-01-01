@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import {V,cl,sm,rnd,wrap,mix,std,own,solid} from './act5.js';
 import {seg,wob,arch,hellRock} from './hell.js';
-import {foeAnim,boneAt,BONE} from './foes.js';
+import {boneAt,BONE} from './foes.js';import {foeAnim} from './limber.js';
 import {flameG,flameM} from './world.js';
 import {boulder} from './rock.js';
 const {sin,cos,hypot,PI,min,max,atan2,abs,random,floor,round,ceil}=Math;
@@ -55,7 +55,10 @@ export function makeHell3(E){const {X,S,h,st,FX,fx,H,TXT}=E,T3=TXT.c3;let Q=null
    if(z.up){z.up+=dt;const k=sm(z.up/1.1);p.y=H(p.x,p.z)-1.9*(1-k);z.cp={w:1,ax:[-2.4*(1-k)-.6,-2.1*(1-k)-.6],az:[-.3,.3],el:[-.4,-.4],tilt:.25,hx:-.2,jaw:.7};foeAnim(z,dt,{at:[h.x,h.y,h.z]});if(z.up>1.15){z.up=0;if(!z.hold_){z.cine=0;z.cp=null;z.prey=X.prey}}continue}
    if(z.hot){z.hot+=dt;const t=z.hot,a=z.g.rotation.y+=dt*3*sin(t*7);if(t<1)E.wall(p,.4),p.x+=sin(a)*dt*2.4,p.z+=cos(a)*dt*2.4;p.y=H(p.x,p.z)-.5*sm((t-1)/.5);z.fy=p.y;z.cp={w:1,ax:[-2.6+.5*sin(t*17),-2.6-.5*sin(t*17)],az:[-.4,.4],el:[-.4,-.4],tilt:-.15+.6*sm((t-1)/.4),hx:-.4,jaw:1};foeAnim(z,dt,{});z.b.glow=1+2*t;
     if(random()<dt*60)fx.push({o:X.puff(V(p.x+rnd(-.4,.4),p.y+rnd(.2,1.9),p.z+rnd(-.4,.4)),random()<.65?0xff8a28:0x140d0a,rnd(.25,.6),.85,random()<.6),t:rnd(.25,.6),s:.8,mat:1,v:V(rnd(-.5,.5),rnd(1.6,3.2),rnd(-.5,.5))});if(t>.3&&!z.lt){z.lt=1;P.light(u,w,1.4)}if(t>1.4){z.cine=0;q.ash=(q.ash||0)+1;E.bits(V(p.x,p.y+.8,p.z),18,[0x0b0908,0xff7a20],6,.2,0);X.kill(z);z.dead=5}continue}
-   if(P.hot(u,w)||z.hp<z.last_&&q.torch&&d<4.2){flare(z);continue}
+   if(P.hot(u,w)||z.hp<z.last_&&q.torch&&d<4.2){z.sk=0;flare(z);continue}
+   // he runs down into a black puddle, the puddle goes round the king, and he stands up behind him
+   if(z.sk){z.sk+=dt;const t=z.sk,k=sm(t/.55);p.y=H(p.x,p.z)-2*k;if(!z.pud){z.pud=E.disc(p.x,p.z,.9,2.1,'shadow');X.sfx('groan',.3*E.vol(p.x,p.z),.5,.1)}if(t>.5){const a=E.hero.rotation.y+PI,x=h.x+sin(a)*1.7,y=h.z+cos(a)*1.7,l=hypot(x-p.x,y-p.z)||1,m=min(l,9*dt);p.x+=(x-p.x)/l*m;p.z+=(y-p.z)/l*m;if(random()<dt*40)E.dust(p.x+rnd(-.4,.4),p.z+rnd(-.4,.4),1,.3,0x0b0908,.8);if(z.pud)z.pud.position.set(p.x,H(p.x,p.z),p.z)}z.cp={w:1,ax:[-2.4*k,-2.4*k],az:[-.5,.5],el:[-.3,-.3],tilt:.2,hx:-.3,jaw:.8};foeAnim(z,dt,{});if(t>1.55){if(z.pud)z.pud.visible=false;z.pud=null;z.sk=0;z.up=.01;z.skc=rnd(6,10);z.g.rotation.y=atan2(h.x-p.x,h.z-p.z);X.sfx('groan',.5*E.vol(p.x,p.z),.8,.1);E.bits(V(p.x,H(p.x,p.z),p.z),12,[0x0b0908,0x1a1512],4,.16);if(E.hint('pitch'))X.banner('Смоляник уходит в пол и встаёт за спиной')}continue}
+   if(!z.cine&&E.up()&&d>3&&d<13&&(z.skc=(z.skc??rnd(3,8))-dt)<0&&!E.demons.alive('smolyan').some(o=>o!==z&&o.sk)){z.sk=.01;z.cine=1;z.bar.visible=false;continue}
    // he hit the king: some of him stays on the armour
    if(z.hitCd>(z.hc_||0)+.3&&d<2.6)q.tar=min(1,q.tar+.2);z.hc_=z.hitCd;z.last_=z.hp}}
  const drips=(rim,roof,n,mat)=>{const I=new THREE.InstancedMesh(new THREE.SphereGeometry(1,7,8),mat,n),o=new THREE.Object3D();let k=0;const [x0,x1]=E.sp.bx,[z0,z1]=E.sp.bz;for(let i=0;i<n*30&&k<n;i++){const u=rnd(x0,x1),w=rnd(z0,z1),d=rim(u,w);if(d>-.3||E.sp.hole&&E.sp.hole(u,w)<.3)continue;const y=roof(u,w,d),l=rnd(.3,1.3)*(d<-4?1.8:1);if(y-l*1.6<2.6&&d<-1.4)continue;o.position.set(E.C[0]+u,E.CY+y,E.C[1]+w);o.scale.set(rnd(.06,.16),l,rnd(.06,.16));o.updateMatrix();I.setMatrixAt(k++,o.matrix)}I.count=k;I.frustumCulled=false;return st.put(own(I))};

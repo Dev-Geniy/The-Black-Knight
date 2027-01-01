@@ -7,7 +7,7 @@ import {V,cl,sm,rnd,wrap,mix,std,own,solid,makeStage} from './act5.js';
 import {goal,noGoal} from './goal.js';
 import {rock} from './gps.js';
 import {rockTex,rockN} from './world.js';
-import {bring,groundIs,dressOne,foeAnim} from './foes.js';
+import {bring,groundIs,dressOne} from './foes.js';import {foeAnim} from './limber.js';
 import {LADY} from './lady.js';
 import {boulder} from './rock.js';
 import {makeDemons} from './demons.js';
