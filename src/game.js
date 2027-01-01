@@ -2,7 +2,7 @@ import './icons.js';
 import {credits} from './credits.js';import {makeRow,drive,arrows} from './reel.js';import {makeStall,addMake} from './stall.js';import {makeCrows,CROW} from './crows.js';import {makeMercs,mercFigure,ninjaFigure,KINDS as MKINDS} from './mercs.js';import {makeMercButton} from './mercbtn.js';import {makeTitle} from './title.js';import {makeFly} from './fly.js';
 import * as THREE from 'three';
 import {buildArmy,dressArmy} from './ninja.js';import {buildKing,fillKing} from './khero.js';import {dressLady} from './lady.js';import {dressConsort,makeConsort} from './consort.js';import {fillProps} from './props.js';
-import {MENV,V,rand,R,scene,cam,M,basic,glow,mesh,box,MAPS,buildWorld,splat,clearSplats,puff,ambience,flashAt,shield,holoMat,holoColor,beamMat,setQuality,draw,roadDist,allDist,toW,toL,ROT,openRoute,buildPart,buildTrap,buildGun,YD,YO,PROPS,MOUNT,shadowAt,holoBase} from './world.js';import {buildKeep,dropKeep,castleD,castleClear,castlePush,castleFloor,castleSolid,castleTop as HQTOP,CASTLE,inGate} from './keep.js';W3.setKeeper(buildKeep);
+import {MENV,V,rand,R,scene,cam,M,basic,glow,mesh,box,MAPS,buildWorld,splat,clearSplats,puff,ambience,flashAt,shield,holoMat,holoColor,beamMat,setQuality,draw,roadDist,allDist,toW,toL,ROT,openRoute,buildPart,buildTrap,buildGun,YD,YO,PROPS,MOUNT,GUNZ,shadowAt,holoBase} from './world.js';import {buildKeep,dropKeep,castleD,castleClear,castlePush,castleFloor,castleSolid,castleTop as HQTOP,CASTLE,inGate} from './keep.js';W3.setKeeper(buildKeep);
 import {THRU} from './thru.js';import * as W3 from './world.js';import {makeMind,WIT} from './mind.js';import {footing,concrete,OCT,RECT} from './footing.js';
 import {portals,portalPulse,buildKeg,buildCrystal} from './world.js';
 import {makeNuke} from './bow.js';
@@ -424,7 +424,7 @@ const slots=[],sides=[0,1,2,3].map(s=>{const o={};for(const [n,type,u] of[['gate
 for(const [x,z] of[[YD+.6,YD+.6],[-YD-.6,YD+.6],[-YD-.6,-YD-.6],[YD+.6,-YD-.6]])slots.push({type:'corner',x,z,y:3.16*WY,rot:Math.PI/4,lv:0,hp:0,max:1});
 const hq={type:'hq',x:0,z:0,y:0,rot:0,lv:1,hp:1,max:1};slots.push(hq);
 // a wall carries two guns, a corner tower one
-const mounts=slots.flatMap(q=>q.type==='wall'?[-3,-1,1,3].map(s=>{const [x,z]=toW(q.side,q.u+s*MOUNT,YD);return{slot:q,x,z,y:q.y,type:'wall'}}):q.type==='corner'?[{slot:q,x:q.x,z:q.z,y:q.y,type:'corner'}]:[]),taken=m=>pads.some(p=>p.slot===m.slot&&Math.hypot(p.x-m.x,p.z-m.z)<1);
+const mounts=slots.flatMap(q=>q.type==='wall'?[-3,-1,1,3].map(s=>{const [x,z]=toW(q.side,q.u+s*MOUNT,YD+GUNZ);return{slot:q,x,z,y:q.y,type:'wall'}}):q.type==='corner'?[{slot:q,x:q.x,z:q.z,y:q.y,type:'corner'}]:[]),taken=m=>pads.some(p=>p.slot===m.slot&&Math.hypot(p.x-m.x,p.z-m.z)<1);
 const WMAX=9,lvn=l=>l>4?`энергощит +${l-4}`:LVN[l];
 const slotMax=(q,lv=q.lv)=>Math.round((PHP[q.type][Math.min(lv,4)-1]||1)*(q.type==='hq'||q.type==='corner'?1:Math.pow(1.35,Math.max(0,lv-4)))*(1+.25*perk('wall')));
 const slotCost=q=>q.type==='hq'?(PCOST.hq[q.lv]||300+(q.lv-3)*160):q.lv>3&&q.type!=='hq'?(q.lv<WMAX?Math.round(PCOST[q.type][3]*Math.pow(1.3,q.lv-3)/5)*5:undefined):PCOST[q.type][q.lv];
@@ -1257,7 +1257,9 @@ function shop(){const el=$('shopreel'),L=shelves();if(!SHOP.wired){SHOP.wired=1;
   if(!SHOP.rows||SHOP.mode!==(S.shopMode||'')){if(SHOP.rows)SHOP.rows.forEach(r=>r.el.remove());$('shoprows').innerHTML='';SHOP.mode=S.shopMode||'';SHOP.at=0;SHOP.pos=0;SHOP.rows=L.map(([t])=>makeRow(el,{flat:true,label:t}));
     L.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.onclick=()=>{b.blur();shopRow(i-SHOP.at)};$('shoprows').appendChild(b)})}
   SHOP.list=L;SHOP.rows.forEach((r,k)=>{r.fill(L[k][1].length,i=>{const q=L[k][1][i];return[`<p>${q.n}<i>${q.tag||'🪙'+q.price}</i></p>`,q.why?'off':'']});r.size()});
-  [...$('shoprows').children].forEach((b,i)=>{b.textContent=L[i][0];b.classList.toggle('on',i===SHOP.at);b.setAttribute('aria-pressed',i===SHOP.at)});$('purse').textContent=S.gold;shopTell()}
+  [...$('shoprows').children].forEach((b,i)=>{b.textContent=L[i][0];b.classList.toggle('on',i===SHOP.at);b.setAttribute('aria-pressed',i===SHOP.at)});$('purse').textContent=S.gold;shopRoom();shopTell()}
+// the words under the reel differ in length: their place is as high as the longest of them asks, so the reel, its arrows and the figures stay where they are
+function shopRoom(){const d=$('shopdesc'),key=innerWidth+'x'+innerHeight+SHOP.list.map(([,l])=>l.map(q=>q.d.length).join()).join('|');if(SHOP.fit===key||!d.clientWidth)return;const was=[d.textContent,d.className];let h=0;d.style.minHeight='';d.className='';for(const [,l] of SHOP.list)for(const q of l){d.textContent=q.d;h=Math.max(h,d.offsetHeight)}[d.textContent,d.className]=was;d.style.minHeight=h+'px';SHOP.fit=key}
 function shopTell(){const r=SHOP.rows[SHOP.at],q=SHOP.list[SHOP.at][1][r.cur],b=$('shopbuy');SHOP.rows.forEach((x,i)=>x.el.classList.toggle('on',i===SHOP.at));SHOP.arr(r);$('shopname').textContent=q.n;$('shopdesc').textContent=SHOP.said||q.d;$('shopdesc').className=SHOP.said?'got':'';b.disabled=!!q.why;b.innerHTML=q.why||(q.act||`Купить за 🪙${q.price}`)}
 function shopBy(d){const r=SHOP.rows[SHOP.at],to=clamp(r.cur+d,0,r.n-1);if(to===r.cur){beep(150,.05,'triangle',.05);return}r.cur=to;r.mark();SHOP.said='';beep(520+to*36,.05,'triangle',.05,1);shopTell()}
 function shopRow(d){const to=clamp(SHOP.at+d,0,SHOP.rows.length-1);if(to===SHOP.at)return;SHOP.at=to;SHOP.said='';[...$('shoprows').children].forEach((b,i)=>b.classList.toggle('on',i===to));beep(380+to*60,.07,'triangle',.06,1);shopTell()}

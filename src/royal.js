@@ -51,8 +51,9 @@ function stuffs(){if(Q)return Q;const v={vertexColors:true},silk=(m,o={})=>M(0xf
 export function finery(g,Y){const q=stuffs();q.sky.emissiveMap=q.sky.map;q.art.emissiveMap=q.art.map;q.mirror.emissiveMap=q.mirror.map;const k={};for(const n of['green','blush','wine','gild','azure','marble','gold','velvet','polish','crystal','lit'])k[n]=new Kit();const SC={gild:1.1,azure:.8,green:.86,blush:.86,wine:1.3,marble:.42,gold:1,velvet:.9,polish:.5,crystal:1,lit:1};
   const lay=(m,x0,x1,z0,z1,y,s=0,turn=false)=>{const G=new THREE.PlaneGeometry(x1-x0,z1-z0),u=G.attributes.uv;for(let i=0;i<u.count;i++){const a=u.getX(i),b=u.getY(i);if(s)u.setXY(i,(a*(x1-x0)+x0)/s,(b*(z1-z0)+z0)/s);else if(turn)u.setXY(i,b,1-a)}const o=mesh(G,m,(x0+x1)/2,Y+y,(z0+z1)/2,g);o.rotation.x=-H;o.castShadow=false;return o};
   return{k,q,Y,g,lay,
-    flush(){for(const n of['gold','crystal','marble']){const f=new Kit(),big=[];for(const o of k[n].l){o.computeBoundingSphere();(o.boundingSphere.radius<.085?f.l:big).push(o)}k[n].l=big;if(f.l.length){const o=mesh(planar(f.geo(),SC[n]),q[n],0,0,0,g);o.name='royal-fine';o.castShadow=false;o.visible=!plain;FINE.push(o)}}
-      for(const n in k){if(!k[n].l.length)continue;const o=mesh(planar(k[n].geo(),SC[n]),q[n],0,0,0,g);o.name='royal-'+n;if(['green','blush','gild','azure','lit','crystal'].includes(n))o.castShadow=false;if(n==='lit')o.receiveShadow=false}},
+    flush(){for(const _ of this.flushing());},
+    *flushing(){for(const n of['gold','crystal','marble']){const f=new Kit(),big=[];for(const o of k[n].l){o.computeBoundingSphere();(o.boundingSphere.radius<.085?f.l:big).push(o)}k[n].l=big;if(f.l.length){const o=mesh(planar(f.geo(),SC[n]),q[n],0,0,0,g);o.name='royal-fine';o.castShadow=false;o.visible=!plain;FINE.push(o)}yield}
+      for(const n in k){if(!k[n].l.length)continue;const o=mesh(planar(k[n].geo(),SC[n]),q[n],0,0,0,g);o.name='royal-'+n;if(['green','blush','gild','azure','lit','crystal'].includes(n))o.castShadow=false;if(n==='lit')o.receiveShadow=false;yield}},
     // a candle whose flame is only a drop of light: it costs nothing to draw
     taper(x,y,z,h=.16){k.velvet.a(C(.020,.024,h,8),0xf4ead2,[x,y+h/2,z]);k.lit.a(lathe([[0,0],[.026,.03],[.023,.065],[.009,.12],[0,.155]],8),0xffffff,[x,y+h+.004,z])},
     // a picture in a carved frame; top: which of the two paintings
