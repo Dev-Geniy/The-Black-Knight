@@ -4,10 +4,11 @@
 import {V,cl,sm,rnd,wrap,mix} from './act5.js';
 import * as THREE from 'three';
 import {boneAt,boneDir,BONE,foeAnim} from './foes.js';
+import {more} from './demons2.js';
 const {sin,cos,hypot,PI,min,max,atan2,abs,random}=Math;
 const P0=o=>({w:1,ax:[-.3,-.3],ay:[0,0],az:[-.25,.25],el:[-.55,-.55],tilt:.18,ty:0,tz:0,hx:0,jaw:.15,y:0,...o}),bump=(t,a,b,c,d)=>sm((t-a)/(b-a))*(1-sm((t-c)/(d-c)));
-export const NAMES={rogach:'Рогач',gornilo:'Горнило',twoface:'Двуликий',degot:'Дёготь',weeper:'Плакальщица',liv:'Незнакомка'};
-const HINT={rogach:'Спереди только рога. Отскочи в последний миг и бей в спину: на бегу он не поворачивает.',gornilo:'Холодное железо не взять. Дай ему ударить по земле: пока он светится, бей.',twoface:'Бей ту морду, что спит. Обойди его, пока он замахивается. После рёва они меняются.',degot:'Мечом озеро не зарубить. Подожги его с трёх берегов и беги на камень посередине.',weeper:'Подними камень и бросай ей в рот, когда свет дойдёт до горла. Упала: бей.',liv:'Бей в тот миг, когда бьёт она. Клинки скрестились над головой: это и есть миг.'};
+export const NAMES={rogach:'Рогач',gornilo:'Горнило',twoface:'Двуликий',degot:'Дёготь',weeper:'Плакальщица',liv:'Незнакомка',sixarm:'Шестирукий',brota:'Старший брат',brotb:'Младший брат',terz:'Терзатель',yester:'Вчерашний',zlorada:'Злорада',clockeater:'Часоед'};
+const HINT={rogach:'Спереди только рога. Отскочи в последний миг и бей в спину: на бегу он не поворачивает.',gornilo:'Холодное железо не взять. Дай ему ударить по земле: пока он светится, бей.',twoface:'Бей ту морду, что спит. Обойди его, пока он замахивается. После рёва они меняются.',degot:'Мечом озеро не зарубить. Подожги его с трёх берегов и беги на камень посередине.',weeper:'Подними камень и бросай ей в рот, когда свет дойдёт до горла. Упала: бей.',sixarm:'Незнакомка: «Бей навстречу, когда блеснёт железо. Рука повиснет, по ней и руби».',brota:'Незнакомка: «Один лечит другого по цепи. Уведи младшего подальше, цепь натянется, и руби её».',brotb:'Незнакомка: «Один лечит другого по цепи. Уведи младшего подальше, цепь натянется, и руби её».',terz:'Незнакомка: «Сначала цепь. Потом он».',yester:'Незнакомка: «Он не умеет иначе. Встань там, где он застрянет».',zlorada:'Незнакомка: «Не бей её. Рви цепи, все девять».',clockeater:'Незнакомка: «Раны зарастают, если бить одному. Бей вместе со своей тенью».',liv:'Бей в тот миг, когда бьёт она. Клинки скрестились над головой: это и есть миг.'};
 const NICK={rogach:'Рога держат удар. Спина голая',gornilo:'Железо холодное: удар не берёт',twoface:'Бодрая морда держит удар. Бей спящую'};
 export function makeDemons(E){const {X,S,h,FX,fx,H}=E,va=V(),vb=V();let L=[],rings=[];
  const D=z=>hypot(z.g.position.x-h.x,z.g.position.z-h.z),A=z=>atan2(h.x-z.g.position.x,h.z-z.g.position.z),face=z=>abs(wrap(A(z)-z.g.rotation.y));
@@ -123,7 +124,7 @@ export function makeDemons(E){const {X,S,h,FX,fx,H}=E,va=V(),vb=V();let L=[],rin
     const e=z.ey[0];e.visible=lit>0;if(lit>0){const a=z.g.rotation.y,q=z.g.scale.x;if(t>1.55)e.position.copy(mouth());else e.position.set(p.x+sin(a)*.2*q,p.y+ly*q,p.z+cos(a)*.2*q);e.scale.setScalar((.5+.5*lit)*(t>1.55?1.35:1));e.material.color.setRGB(1.3*lit,1.5*lit,1.9*lit)}},
    hurt(n,by){if(z.open){blood(z);return tough(z,n*1.25,1)}if(by!=='burn'&&open()){z.choke();return min(n,z.max*.03)}spark(z,[1.4,1.8,2.2]);return tough(z,n*.12,0)},
    floor(){},off(){for(const e of z.ey){E.scene.remove(e);e.material.dispose()}z.ey=[];for(const m of z.ch){E.scene.remove(m)}cg.dispose();cm.dispose();z.ch=[]}}}
- let chT=null;const chainT=()=>{if(chT)return chT;const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,64,64);x.strokeStyle='#fff';x.lineWidth=9;x.beginPath();x.ellipse(32,22,13,20,0,0,7);x.stroke();x.lineWidth=12;x.beginPath();x.moveTo(32,40);x.lineTo(32,66);x.stroke();chT=new THREE.CanvasTexture(c);chT.wrapS=chT.wrapT=THREE.RepeatWrapping;chT.repeat.set(2,26);return chT};
+ let chT=null;const chainT=()=>{if(chT)return chT;const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,64,64);x.strokeStyle='#fff';x.lineWidth=9;x.beginPath();x.ellipse(32,22,13,20,0,0,7);x.stroke();x.lineWidth=12;x.beginPath();x.moveTo(32,40);x.lineTo(32,66);x.stroke();chT=new THREE.CanvasTexture(c);chT.wrapS=chT.wrapT=THREE.RepeatWrapping;chT.repeat.set(2,26);return chT};E.chainT=chainT;
 
  // one weak moment never ends the fight: beyond a quarter of his life the blows go shallow
  function tough(z,n,open){if(!open)return min(n,z.max*.02);if(S.bareH)n*=1.35+.2*(S.sword||0);z.took+=n;const c=z.max*(z.cap||.21);return z.took>c?n*.12:n}
@@ -131,7 +132,7 @@ export function makeDemons(E){const {X,S,h,FX,fx,H}=E,va=V(),vb=V();let L=[],rin
  // the heat runs over the ground in a ring: a leap over it
  function ringStep(dt){for(const r of[...rings]){r.r+=r.v*dt;const d=hypot(h.x-r.x,h.z-r.q),n=ceil(r.r*2.4);for(let i=0;i<n*dt*14;i++){const a=rnd(0,6.28),x=r.x+sin(a)*r.r,q=r.q+cos(a)*r.r;if(E.sp&&E.sp.rim(x-E.C[0],q-E.C[1])>-.3)continue;fx.push({o:X.puff(V(x,H(x,q)+rnd(.1,.7),q),i%3?0xff6a20:0xffc060,rnd(.25,.6),.8,true),t:rnd(.2,.4),s:-.4,mat:1,v:V(sin(a)*4,rnd(.6,2),cos(a)*4)})}
    if(!r.got&&abs(d-r.r)<.75&&h.y-H(h.x,h.z)<.55&&E.up()){r.got=1;E.hit(.13*r.s,r.x,r.q,4,.16);X.sfx('flame',.5,1,.1)}if(r.r>r.R)rings.splice(rings.indexOf(r),1)}}
- const ceil=Math.ceil,MIND={rogach,gornilo,twoface,weeper};
+ const ceil=Math.ceil,MIND={rogach,gornilo,twoface,weeper,...more(E,{D,A,face,turn,move,walk,set:(...a)=>set(...a),steps,spark,tough:(...a)=>tough(...a),blood:(...a)=>blood(...a),eyesOf,P0,bump,list:()=>L})};
  return{
   // x, z in the world. o: hp, c: where he lives
   add(k,x,z,o={}){const q=X.foe(k,x,z,{now:1,keep:12});q.max=q.hp=Math.round(q.max*(o.hp||1)*(1+.22*(S.sword||0)));q.bar.visible=false;q.cap=o.cap;q.kind_=o.mind?o.name:k;q.hell=(o.mind||MIND[k])(q,o);/* a wide body: the fist reaches it from further off */q.fat=max(0,(q.R||.5)-.55);L.push(q);return q},
@@ -139,7 +140,7 @@ export function makeDemons(E){const {X,S,h,FX,fx,H}=E,va=V(),vb=V();let L=[],rin
   set,tough,small(k,x,z,o={}){const q=X.foe(k,x,z,{now:o.now??1,keep:13,sight:o.sight||30});q.max=q.hp=Math.round(q.max*(o.hp||1));if(o.prey!==0)q.prey=X.prey;q.small=1;q.lead=o.lead;L.push(q);return q},
   get list(){return L},alive:k=>L.filter(z=>!z.dead&&X.zombies.includes(z)&&(!k||z.tt===k)),
   get great(){return L.find(z=>z.hell&&!z.dead)},
-  heal(k){for(const z of L)if(!z.dead){z.hp=min(z.max,z.hp+z.max*k);if(z.hell&&!z.hell.keep){set(z,z.kind_==='weeper'?'float':z.kind_==='gornilo'||z.kind_==='twoface'?'walk':'look');z.cd=2.4;z.heat=0;z.hy2=0}}rings=[]},
+  heal(k){for(const z of L)if(!z.dead){z.hp=min(z.max,z.hp+z.max*k);if(z.hell&&!z.hell.keep){if(z.hell.calm)z.hell.calm();else set(z,z.kind_==='weeper'?'float':z.kind_==='gornilo'||z.kind_==='twoface'?'walk':'look');z.cd=2.4;z.heat=0;z.hy2=0}}rings=[]},
   // the straight word after two falls
   direct(){const z=L.find(z=>z.hell&&!z.dead);return z?HINT[z.kind_]:null},
   tick(dt){ringStep(dt);for(const z of L)if(z.dead&&z.hell&&!z.off_){z.off_=1;if(z.m)z.m.visible=false;z.hell.on=false;if(z.hell.off)z.hell.off();z.b.glow=1;X.sfx('roar',.8,.5,.1);S.stop=max(S.stop||0,.12);S.hell.row=0}
