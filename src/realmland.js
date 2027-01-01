@@ -5,7 +5,7 @@ const {sin,cos,hypot,PI,min,max,atan2,abs,floor,ceil,round,sqrt}=Math,cl=(x,a=0,
 const N=1024,CELL=3,G=4,Q=12,M=256;// the net of heights, the net of ways, the coarse net on which places are looked for
 export const rng=s=>{s=(s>>>0)||1;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 // where the castle's own things are, in its own measure: the gate looks along +v
-export const KEEP={wall:26,gate:26.5,door:13.2,yard:19},NEAR=600,FAR=1700;// how many metres of way lie between the castles
+export const KEEP={wall:26,gate:26.5,door:13.2,yard:19},NEAR=520;// no castle stands nearer to the other than this; how far it can be nobody says
 const DEEP=1.15,STEEP=.8,bil=(A,x,z,k=1)=>{const fx=cl(x/CELL+N/2,1,N-2.001),fz=cl(z/CELL+N/2,1,N-2.001),i=fx|0,j=fz|0,a=fx-i,b=fz-j,o=j*N+i;return((A[o]*(1-a)+A[o+1]*a)*(1-b)+(A[o+N]*(1-a)+A[o+N+1]*a)*b)*k};
 const heap=()=>{const D=[],C=[];return{get n(){return D.length},get top(){return D[0]},push(d,c){let i=D.length;D.push(d);C.push(c);while(i){const p=i-1>>1;if(D[p]<=d)break;D[i]=D[p];C[i]=C[p];i=p}D[i]=d;C[i]=c},pop(){const c=C[0],d=D.pop(),e=C.pop(),n=D.length;if(n){let i=0;for(;;){let k=2*i+1;if(k>=n)break;if(k+1<n&&D[k+1]<D[k])k++;if(D[k]>=d)break;D[i]=D[k];C[i]=C[k];i=k}D[i]=d;C[i]=e}return c}}};
 // the net of ways: the whole island in cells of 4 metres. 1 in `no`: nobody walks there; cost: how dear a step is
@@ -16,32 +16,38 @@ const KNOWN=new WeakMap();function survey(isl){let V=KNOWN.get(isl.hg);if(V)retu
  const wet=(x,z)=>isl.water(x,z)-bil(isl.hg,x,z);for(let c=0;c<M*M;c++){const x=X(c),z=Z(c);h[c]=bil(isl.hg,x,z);if(h[c]<-3||max(abs(x),abs(z))>1470)continue;walk[c]=wet(x,z)<DEEP&&slope(x,z)<STEEP&&hypot(x+300,z-770)>112?1:0}
  // the greatest piece of land that can be walked without swimming
  const part=new Int32Array(M*M);let best=0,bn=0,id=0;for(let s=0;s<M*M;s++){if(!walk[s]||part[s])continue;id++;const S=[s];part[s]=id;let n=0;while(S.length){const c=S.pop();n++;for(const e of[c-1,c+1,c-M,c+M])if(walk[e]&&!part[e]){part[e]=id;S.push(e)}}if(n>bn){bn=n;best=id}}
- // flat enough for a castle with its yard, dry, and away from every place of the campaign
- const good=[];for(let j=8;j<M-8;j+=2)for(let i=8;i<M-8;i+=2){const c=j*M+i;if(part[c]!==best||h[c]<3.5||h[c]>190)continue;const x=X(c),z=Z(c);if(isl.places.some(p=>hypot(x+p.e,z-p.n)<(p.id==='castle'?300:p.id==='village'?170:(p.flat||p.r||20)+78))||hypot(x-800,z+640)<190)continue;let lo=1e9,hi=-1e9,dry=1;for(let b=-36;b<=36&&dry;b+=9)for(let a=-36;a<=36;a+=9){const y=bil(isl.hg,x+a,z+b);lo=min(lo,y);hi=max(hi,y);if(y<2.4||isl.water(x+a,z+b)>y-.9){dry=0;break}}if(!dry||hi-lo>13)continue;good.push({x,z,c})}
+ // where a castle can be put at all: a slope is cut into a terrace, a wet rim of the shore is filled up. Not among the campaign's places, not in a river
+ const good=[];for(let j=8;j<M-8;j++)for(let i=8+j%2;i<M-8;i+=2){const c=j*M+i;if(h[c]<1.2||h[c]>300)continue;const x=X(c),z=Z(c);if(isl.places.some(p=>hypot(x+p.e,z-p.n)<(p.id==='castle'?185:p.id==='village'?125:(p.flat||p.r||20)+58))||hypot(x-800,z+640)<140||hypot(x+300,z-770)<190)continue;let lo=1e9,hi=-1e9,sea=0,bad=0;for(let b=-36;b<=36&&!bad;b+=9)for(let a=-36;a<=36;a+=9){const y=bil(isl.hg,x+a,z+b),w=isl.water(x+a,z+b);if(w>y-.5){if(w!==0||y<-2.6)bad=1;sea++}lo=min(lo,max(0,y));hi=max(hi,y)}if(bad||sea>24||hi-lo>34)continue;/* nor beside a road of the campaign: a road would bring the other straight to the gate */let road=0;for(let n=0;n<20&&!road;n++)for(const r of[0,26,44,60])if(bil(isl.P,x+sin(n*.314)*r,z+cos(n*.314)*r)>6)road=1;if(road)continue;good.push({x,z,c,end:min(86,58+max(0,hi-lo-11)*1.3)})}
+ /* the plains in the middle have most of the even ground. So that they do not get most of the castles, the island is cut into fields: sixteen directions, the inland, the belt, the rim. First a field is drawn, then a place in it */const F=new Map();for(const q of good){const a=atan2(q.x,q.z);let e=1500;for(let r=300;r<1500;r+=12)if(bil(isl.hg,sin(a)*r,cos(a)*r)<.5){let n=0;for(let k=1;k<9;k++)if(bil(isl.hg,sin(a)*(r+k*12),cos(a)*(r+k*12))<.5)n++;if(n>6){e=r;break}}const t=hypot(q.x,q.z)/e,k=floor((a+PI)/(2*PI)*16)%16*3+(t>.72?2:t>.42?1:0);q.rim=t;(F.get(k)||F.set(k,[]).get(k)).push(q)}const fields=[...F.values()];
  const no=new Uint8Array(W*W),cost=new Float32Array(W*W),Y=(x,z)=>bil(isl.hg,x,z);for(let c=0;c<W*W;c++)net(isl,Y,c,no,cost);
  /* what stands on the island already: nobody walks through the houses and the stones of the campaign's places */for(const p of isl.places){const r=(p.flat||p.r||20)*.8;for(let b=-r;b<=r;b+=G)for(let a=-r;a<=r;a+=G){const c=C(-p.e+a,p.n+b);if(c>=0&&hypot(a,b)<r)no[c]=1}}
   /* 1: a wood, 2: rocks or scree beside which one can stand */const rich=new Uint8Array(M*M),rock=[];for(let c=M+1;c<M*M-M-1;c++){if(part[c]!==best)continue;const x=X(c),z=Z(c);if(isl.places.some(p=>hypot(x+p.e,z-p.n)<(p.flat||p.r||20)+20)||no[C(x,z)])continue;if(isl.wood(0,x,z)+isl.wood(1,x,z)+isl.wood(2,x,z)>.42)rich[c]=1;if(h[c]>1.5&&(isl.scree(x,z)>.5||[c-1,c+1,c-M,c+M].some(e=>h[e]>h[c]+5&&slope(X(e),Z(e))>.95))){rich[c]|=2;rock.push(c)}}
- V={rich,rock,no,cost,X,Z,h,walk,part,best,good,slope,wet,bn};KNOWN.set(isl.hg,V);return V}
+ V={rich,rock,no,cost,X,Z,h,walk,part,best,good,fields,slope,wet,bn};KNOWN.set(isl.hg,V);return V}
 // how long the way is from a cell to all the others, on the coarse net
 function ways(V,g,lim){const D=new Float32Array(M*M).fill(1e9),q=heap();D[g]=0;q.push(0,g);while(q.n){const d=q.top,c=q.pop();if(d>D[c]||d>lim)continue;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const e=c+a+b*M;if(e===c||!V.walk[e]||a&&b&&(!V.walk[c+a]||!V.walk[c+b*M]))continue;const n=Math.fround(d+Q*(a&&b?1.414:1)*(1+.6*abs(V.h[e]-V.h[c])/Q));if(n<D[e]){D[e]=n;q.push(n,e)}}}return D}
+// a match must not remind of the last ones: seen is a list of [x, z, x, z] of those, and a seed that puts somebody near a place of theirs is changed for the next one.
+// The same seed and the same list give the same land, so he who opens a match can send both
+export function freshLand(seed,isl,seen=[]){let L=null;for(let n=0,far=330;n<40;n++,far*=.96){L=makeLandOf(1+(seed+n*6037)%99991,isl);const [a,b]=L.home;if(seen.every((q,i)=>{const k=far*(1-i*.06);return hypot(a.x-q[0],a.z-q[1])>k&&hypot(b.x-q[2],b.z-q[3])>k&&hypot(a.x-q[2],a.z-q[3])>k*.6&&hypot(b.x-q[0],b.z-q[1])>k*.6}))break}return L}
 export function makeLandOf(seed,isl){const R=rng(seed*7919+13),rnd=(a,b)=>a+R()*(b-a),V=survey(isl),any=A=>A[floor(R()*A.length)];
  const turn=(r,u,v)=>r===0?[u,v]:r===1?[v,-u]:r===2?[-u,-v]:[-v,u],out=(c,u,v)=>{const [x,z]=turn(c.rot,u,v);return[c.x+x,c.z+z]},into=(c,x,z)=>turn((4-c.rot)%4,x-c.x,z-c.z);
  const hgt=(x,z)=>bil(isl.hg,x,z),cell=(x,z)=>(round(z/Q)+M/2)*M+round(x/Q)+M/2;
+  const dry=(x,z)=>{for(let a=0;a<8;a++)for(const d of[5,10]){const X=x+sin(a*.785)*d,Z=z+cos(a*.785)*d;if(hgt(X,Z)<1.5||V.wet(X,Z)>-.6)return false}return true};
  // ---- veins of gold come out of the rocks all over the island, a few hundred metres from one another: they say nothing of where somebody lives
- const vein=[];for(let n=0;n<900&&vein.length<60;n++){const c=any(V.rock),x=V.X(c),z=V.Z(c);if(vein.every(q=>hypot(q.x-x,q.z-z)>190))vein.push({x,z})}
+ const vein=[];for(let n=0;n<900&&vein.length<60;n++){const c=any(V.rock),x=V.X(c),z=V.Z(c);if(vein.every(q=>hypot(q.x-x,q.z-z)>190)&&dry(x,z))vein.push({x,z})}
  // ---- a castle: which side its gate looks to (any one from which people can walk away), and what lies round it
- function settle(p){const c={x:p.x,z:p.z},side=[0,1,2,3].filter(r=>{c.rot=r;for(const v of[42,54,66,78]){const [x,z]=out(c,0,v);if(!V.walk[cell(x,z)]||V.slope(x,z)>.6)return false}return true});if(!side.length)return null;c.rot=any(side);c.a=c.rot*PI/2;
-  let s=0;for(let a=0;a<24;a++)for(const r of[0,14,26])s+=hgt(c.x+sin(a*.262)*r,c.z+cos(a*.262)*r)/72;c.y=s;
+ function settle(p){const c={x:p.x,z:p.z,end:p.end};let s=0;for(let a=0;a<24;a++)for(const r of[0,14,26])s+=max(0,hgt(c.x+sin(a*.262)*r,c.z+cos(a*.262)*r))/72;c.y=max(2.7,s);
+  /* the way out of the gate goes over the ground as it will be */const was=(x,z)=>{const dx=abs(x-c.x),dz=abs(z-c.z),h=hgt(x,z),d=max(dx,dz)*.82+hypot(dx,dz)*.15;return h+(c.y-h)*(1-ss(31,c.end,d))},side=[0,1,2,3].filter(r=>{c.rot=r;for(const u of[-5,5])for(let v=32;v<=98;v+=6){const a=out(c,u,v),b=out(c,u,v+6),y=was(...a);if(abs(was(...b)-y)/6>.66||isl.water(...a)>y-.3)return false}const m=cell(...out(c,0,98));return V.part[m]===V.best});if(!side.length)return null;c.rot=any(side);c.a=c.rot*PI/2;
   // wood, stone and gold are where the island has them: the nearest wood, the nearest rocks, the nearest vein. A place from which nobody could walk to one of them is no place
-  const D=ways(V,cell(...out(c,0,48)),560),b={w:0,s:0,g:0},bd={w:1e9,s:1e9,g:1e9};for(let m=0;m<M*M;m++){const d=D[m];if(d>560)continue;const x=V.X(m),z=V.Z(m),[u,v]=into(c,x,z);if(max(abs(u),abs(v))<56)continue;if(V.rich[m]&1&&d<bd.w){bd.w=d;b.w=m}if(V.rich[m]&2&&d<bd.s){bd.s=d;b.s=m}}
-  for(const q of vein){const m=cell(q.x,q.z);if(D[m]<bd.g){bd.g=D[m];b.g=m}}if(bd.w>420||bd.s>420||bd.g>560)return null;
+  const D=ways(V,cell(...out(c,0,98)),1000),b={w:0,s:0,g:0},bd={w:1e9,s:1e9,g:1e9};for(let m=0;m<M*M;m++){const d=D[m];if(d>1000)continue;const x=V.X(m),z=V.Z(m),[u,v]=into(c,x,z);if(max(abs(u),abs(v))<56)continue;if(V.rich[m]&1&&d<bd.w){bd.w=d;b.w=m}if(V.rich[m]&2&&d<bd.s){bd.s=d;b.s=m}}
+  for(const q of vein){const m=cell(q.x,q.z);if(D[m]<bd.g){bd.g=D[m];b.g=m}}if(bd.w>820||bd.s>820||bd.g>950)return null;
   c.site={};for(const k in b)c.site[k]={x:V.X(b[k]),z:V.Z(b[k]),r:k==='w'?13:9,d:bd[k]};
   c.gate=out(c,0,KEEP.gate);c.out=out(c,0,38);c.door=out(c,0,KEEP.door);c.yard=out(c,0,KEEP.yard);return c}
- // ---- the two places: the first anywhere, the second anywhere so far from it that the match fits its time
- let home=null,L=0;for(let n=0;n<60&&!home;n++){const A=settle(any(V.good));if(!A)continue;const D=ways(V,cell(...A.out),FAR+60),near=V.good.filter(p=>D[p.c]>=NEAR&&D[p.c]<=FAR&&hypot(p.x-A.x,p.z-A.z)>NEAR*.72);for(let k=0;k<14&&near.length&&!home;k++){const p=any(near),B=settle(p);if(B){home=[A,B];L=D[p.c]}}}
+ // ---- the two places are drawn apart from one another, each anywhere on the island. Only too near they must not be: then one of them is drawn anew
+ const draw=()=>{for(let n=0;n<80;n++){const q=settle(any(any(V.fields)));if(q)return q}return null};
+ let home=null;for(let n=0;n<60&&!home;n++){const A=draw(),B=draw();if(A&&B&&hypot(A.x-B.x,A.z-B.z)>NEAR&&/* neither king has much farther to go for his goods */abs(B.site.g.d-A.site.g.d)<220&&abs(B.site.w.d+B.site.s.d-A.site.w.d-A.site.s.d)<300)home=[A,B]}
  if(!home)throw Error('no places for two castles');
  // ---- what is made even: [x, z, half, fade, height, worn earth 0..15, square], for isle.js level()
- const flat=[];for(const c of home){flat.push([c.x,c.z,31,58,c.y,15,1])}
+ const flat=[];for(const c of home){flat.push([c.x,c.z,31,c.end,c.y,15,1])}
  const bend=(x,z,y)=>{for(const [a,b,half,end,y0,,sq] of flat){const dx=abs(x-a),dz=abs(z-b);if(dx>end||dz>end)continue;const d=sq?max(dx,dz)*.82+hypot(dx,dz)*.15:hypot(dx,dz);y+=(y0-y)*(1-ss(half,end,d))}return y},Y=(x,z)=>bend(x,z,hgt(x,z));
  // ---- the net of ways round both. 0 open, 1 never; a castle's gate is open to its own people, to the others when it lies in ruins: cell -> whose gate it is
  const no=V.no.slice(),cost=V.cost.slice(),gateOf=new Int8Array(W*W).fill(-1);for(const [x,z,,end] of flat)for(let b=-end-G;b<=end+G;b+=G)for(let a=-end-G;a<=end+G;a+=G){const c=C(x+a,z+b);if(c>=0)net(isl,Y,c,no,cost)}
@@ -49,13 +55,20 @@ export function makeLandOf(seed,isl){const R=rng(seed*7919+13),rnd=(a,b)=>a+R()*
  // how far every cell is from a goal. It is counted only as far as somebody asks. mask: whose gates are open to him who walks (1 | 2). Kept for the last goals
  const ok=(c,m)=>!no[c]&&(gateOf[c]<0||m>>gateOf[c]&1),MEM=new Map();function field(x,z,mask){let g=C(x,z);if(g<0)return null;if(no[g]){/* the nearest open cell */let b=-1,bd=1e9;const i0=g%W,j0=floor(g/W);for(let j=max(0,j0-7);j<=min(W-1,j0+7);j++)for(let i=max(0,i0-7);i<=min(W-1,i0+7);i++){const c=j*W+i,d=(i-i0)**2+(j-j0)**2;if(!no[c]&&d<bd){bd=d;b=c}}if(b<0)return null;g=b}const key=g*4+mask;let F=MEM.get(key);if(F){MEM.delete(key);MEM.set(key,F);return F}
   F={d:new Float32Array(W*W).fill(1e9),q:heap(),mask};F.d[g]=0;F.q.push(0,g);MEM.set(key,F);if(MEM.size>24)MEM.delete(MEM.keys().next().value);return F}
- const reach=(F,t)=>{const D=F.d,q=F.q,m=F.mask;while(q.n&&q.top<=D[t]){const d=q.top,c=q.pop();if(d>D[c])continue;const i=c%W,j=(c-i)/W;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){if(!a&&!b||i+a<0||j+b<0||i+a>=W||j+b>=W)continue;const e=c+a+b*W;if(!ok(e,m)||a&&b&&(!ok(c+a,m)||!ok(c+b*W,m)))continue;const n=Math.fround(d+(a&&b?1.414:1)*(cost[c]+cost[e])/2);if(n<D[e]){D[e]=n;q.push(n,e)}}}return D[t]};
+ /* a long way is not counted in one go, for that would be felt: so many cells a tick, he who asks waits. Counted in cells and not in time, so that two computers agree */let left=0;const breath=n=>{left=n},wait=F=>F.q.n>0&&left<=0;
+ const reach=(F,t,all)=>{const D=F.d,q=F.q,m=F.mask;while(q.n&&q.top<=D[t]){if(!all&&--left<0)return 1e9;const d=q.top,c=q.pop();if(d>D[c])continue;const i=c%W,j=(c-i)/W;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){if(!a&&!b||i+a<0||j+b<0||i+a>=W||j+b>=W)continue;const e=c+a+b*W;if(!ok(e,m)||a&&b&&(!ok(c+a,m)||!ok(c+b*W,m)))continue;const n=Math.fround(d+(a&&b?1.414:1)*(cost[c]+cost[e])/2);if(n<D[e]){D[e]=n;q.push(n,e)}}}return D[t]};
  // the next point on the way; null when he may walk straight on (or there is no way)
  function step(F,x,z){const c=C(x,z);if(!F||c<0)return null;const i=c%W,j=(c-i)/W;let t=c;if(no[c]||!ok(c,F.mask)){/* he stands where nobody can: the nearest open cell beside him */t=-1;for(let r=1;r<4&&t<0;r++)for(let q=-r;q<=r;q++)for(let p=-r;p<=r;p++){const e=c+p+q*W;if(t<0&&i+p>=0&&j+q>=0&&i+p<W&&j+q<W&&ok(e,F.mask))t=e}return t<0?null:[cx(t),cz(t)]}
-  const D=F.d,here=reach(F,c);let b=-1,bd=here<1e8?here-.01:1e8;for(let q=-1;q<2;q++)for(let p=-1;p<2;p++){const I=i+p,K=j+q;if(I<0||K<0||I>=W||K>=W||!p&&!q)continue;if(p&&q&&(!ok(c+p,F.mask)||!ok(c+q*W,F.mask)))continue;const e=K*W+I;if(D[e]<bd){bd=D[e];b=e}}return b<0?null:[cx(b),cz(b)]}
+  const D=F.d,here=reach(F,c);if(here>1e8&&wait(F))return 0;let b=-1,bd=here<1e8?here-.01:1e8;for(let q=-1;q<2;q++)for(let p=-1;p<2;p++){const I=i+p,K=j+q;if(I<0||K<0||I>=W||K>=W||!p&&!q)continue;if(p&&q&&(!ok(c+p,F.mask)||!ok(c+q*W,F.mask)))continue;const e=K*W+I;if(D[e]<bd){bd=D[e];b=e}}return b<0?null:[cx(b),cz(b)]}
  const open=(x,z,mask)=>{const c=C(x,z);return c>=0&&!no[c]&&(gateOf[c]<0||!!(mask>>gateOf[c]&1))};
  // nothing between two points
  const straight=(x,z,a,b,mask)=>{const l=hypot(a-x,b-z),n=ceil(l/2);for(let i=1;i<=n;i++)if(!open(x+(a-x)*i/n,z+(b-z)*i/n,mask))return false;return true};
+ // ---- where a thing can be built: even and dry ground off the yards of both castles and off the places of the campaign. What is rich here: 1 a wood, 2 rocks
+ const even=(x,z)=>{if(!open(x,z,3))return false;let lo=1e9,hi=-1e9;for(const [a,b] of[[0,0],[3.5,0],[-3.5,0],[0,3.5],[0,-3.5]]){const y=Y(x+a,z+b);if(y<1.2||isl.water(x+a,z+b)>y-.4)return false;lo=min(lo,y);hi=max(hi,y)}return hi-lo<3.4&&home.every(c=>max(abs(x-c.x),abs(z-c.z))>42)&&!isl.places.some(p=>hypot(x+p.e,z-p.n)<(p.flat||p.r||20)+10)},
+  /* which way the ground falls: what stands by a rock turns its back to it */down=(x,z)=>{let a=0,b=-1e9;for(let n=0;n<16;n++){const t=n*.3927,q=Y(x-sin(t)*9,z-cos(t)*9)-abs(Y(x+sin(t)*7,z+cos(t)*7)-Y(x,z))*1.5;if(q>b){b=q;a=t}}return a},
+  rich=(x,z,r=20)=>{let k=0;const i=round(x/Q)+M/2,j=round(z/Q)+M/2;for(let b=-2;b<3;b++)for(let a=-2;a<3;a++)if(hypot((i+a-M/2)*Q-x,(j+b-M/2)*Q-z)<r)k|=V.rich[(j+b)*M+i+a];return k},
+  // what stands there bars the way
+  block=(x,z,on)=>{const c=C(x,z);if(c>=0){if(on&&!no[c])no[c]=2;else if(!on&&no[c]===2)no[c]=0;MEM.clear()}};
  // where a strange castle could stand, for him who looks for it: the same for both sides, and no better than a look at the island
- const could=V.good.map(p=>[p.x,p.z]),dist=(a,b,m=3)=>{const F=field(...a,m),c=C(...b);return F&&c>=0?reach(F,c)*G:1e9};
- return{seed,home,vein,SPOT:[],flat,Y,out,into,field,step,open,straight,cell:C,dist,could,L,depth:(x,z)=>isl.water(x,z)-Y(x,z)}}
+ const could=V.good.map(p=>[p.x,p.z]),dist=(a,b,m=3)=>{const F=field(...a,m),c=C(...b);return F&&c>=0?reach(F,c,1)*G:1e9};
+ return{seed,home,vein,SPOT:[],flat,Y,out,into,field,step,open,straight,cell:C,even,down,rich,block,breath,dist,could,depth:(x,z)=>isl.water(x,z)-Y(x,z)}}
