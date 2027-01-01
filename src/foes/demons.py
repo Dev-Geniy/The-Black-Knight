@@ -604,9 +604,10 @@ def clockeater():
     return f
 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'depths.py'),encoding='utf8').read())
-ALL=dict(stitched=stitched,bodiless=bodiless,shellback=shellback,carrier=carrier,cauldron=cauldron,spark=spark,tailor=tailor,mute=mute,rogach=rogach,gornilo=gornilo,counter=counter,grebun=grebun,nenaeda=nenaeda,twoface=twoface,smolyan=smolyan,weeper=weeper,owl=owl,sixarm=sixarm,brota=brota,brotb=brotb,terz=terz,zlorada=zlorada,yester=yester,clockeater=clockeater)
-SEE=dict(stitched=(1.1,.95),bodiless=(1.2,1.02),shellback=(1.15,1),carrier=(1.15,1),cauldron=(1.1,.95),spark=(1.1,.95),tailor=(1.15,1),mute=(1.15,1),rogach=(1.4,1.12),gornilo=(1.3,1.12),counter=(1.12,.95),grebun=(1.12,.95),nenaeda=(1.2,.85),twoface=(1.15,1),smolyan=(1.0,.9),weeper=(1.15,1),owl=(.62,.95),sixarm=(1.15,1),brota=(1.15,1),brotb=(1.15,1),terz=(1.05,.95),zlorada=(1.15,1),yester=(1.05,.95),clockeater=(1.5,1.0))
-BIG=('bodiless','shellback','carrier','cauldron','tailor','mute','rogach','gornilo','nenaeda','twoface','weeper','sixarm','zlorada','clockeater','brota','brotb')
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'maw.py'),encoding='utf8').read())
+ALL=dict(maw=maw,imp=imp,stitched=stitched,bodiless=bodiless,shellback=shellback,carrier=carrier,cauldron=cauldron,spark=spark,tailor=tailor,mute=mute,rogach=rogach,gornilo=gornilo,counter=counter,grebun=grebun,nenaeda=nenaeda,twoface=twoface,smolyan=smolyan,weeper=weeper,owl=owl,sixarm=sixarm,brota=brota,brotb=brotb,terz=terz,zlorada=zlorada,yester=yester,clockeater=clockeater)
+SEE=dict(maw=(1.1,.98),imp=(1.05,.95),stitched=(1.1,.95),bodiless=(1.2,1.02),shellback=(1.15,1),carrier=(1.15,1),cauldron=(1.1,.95),spark=(1.1,.95),tailor=(1.15,1),mute=(1.15,1),rogach=(1.4,1.12),gornilo=(1.3,1.12),counter=(1.12,.95),grebun=(1.12,.95),nenaeda=(1.2,.85),twoface=(1.15,1),smolyan=(1.0,.9),weeper=(1.15,1),owl=(.62,.95),sixarm=(1.15,1),brota=(1.15,1),brotb=(1.15,1),terz=(1.05,.95),zlorada=(1.15,1),yester=(1.05,.95),clockeater=(1.5,1.0))
+BIG=('maw','bodiless','shellback','carrier','cauldron','tailor','mute','rogach','gornilo','nenaeda','twoface','weeper','sixarm','zlorada','clockeater','brota','brotb')
 if __name__=='__main__':
     from PIL import Image
     if sys.argv[1]=='see':
@@ -617,7 +618,7 @@ if __name__=='__main__':
         H=max(i.shape[0] for i in im);im=[np.concatenate([i,np.zeros((H-i.shape[0],i.shape[1],3),np.uint8)]) for i in im];Image.fromarray(np.concatenate(im,1)).save(os.environ.get('OUT','/tmp/see.png'))
     if sys.argv[1]=='make':
         import io,base64,subprocess,make as M
-        here=os.path.dirname(os.path.abspath(__file__));M.ALL.update(ALL);M.TRI.update(stitched=9600,bodiless=14000,shellback=18000,carrier=19000,cauldron=18000,spark=6000,tailor=17000,mute=21000,rogach=21000,gornilo=21000,counter=9000,grebun=9600,nenaeda=21000,twoface=21000,weeper=19000,smolyan=8600,owl=15000,sixarm=22000,brota=17000,brotb=17000,terz=9000,zlorada=20000,yester=9600,clockeater=21000);os.chdir(here)
+        here=os.path.dirname(os.path.abspath(__file__));M.ALL.update(ALL);M.TRI.update(maw=21000,imp=8800,stitched=9600,bodiless=14000,shellback=18000,carrier=19000,cauldron=18000,spark=6000,tailor=17000,mute=21000,rogach=21000,gornilo=21000,counter=9000,grebun=9600,nenaeda=21000,twoface=21000,weeper=19000,smolyan=8600,owl=15000,sixarm=22000,brota=17000,brotb=17000,terz=9000,zlorada=20000,yester=9600,clockeater=21000);os.chdir(here)
         for n in sys.argv[2:]:
             big=n in BIG;M.make(n,2048 if big else 1024);os.chdir(here+'/..');z=dict(np.load('foes/raw/'+n+'.npz'));tm='/tmp/dm_'+n
             v=z['v'].astype('f4');open(tm,'wb').write(np.array([len(v),z['t'].size],'u4').tobytes()+v.tobytes()+z['t'].astype('u4').tobytes());subprocess.check_output(['node','lod.mjs',tm]);l=np.fromfile(tm+'.lod','u4');c=l[:3];idx=l[3:]

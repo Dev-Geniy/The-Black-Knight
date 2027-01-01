@@ -20,3 +20,12 @@ export const HIDE={
  rootk:HEAD+`float a_=n3(vRest*vec3(38.,4.5,38.)),b_=n3(vRest*6.5),r_=n3(vRest*vec3(90.,9.,90.));diffuseColor.rgb*=.62+.52*a_+.22*(r_-.5);float m_=smoothstep(.56,.76,b_)*smoothstep(.5,1.4,vRest.y+.5*a_)*(1.-smoothstep(.35,.6,sa_));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.17,.045)*(.6+.8*r_),m_*.6);kR_=.10*a_-.05;
   float w_=abs(n3(vRest*vec3(9.,2.4,9.)+5.)-.5)+.22*abs(r_-.5),o_=clamp(.12+vKi.x*.95+vKi.y*.35,0.,1.3),k_=smoothstep(.015+.035*o_,.0,w_)*o_,p_=pow(.5+.5*sin(vRest.y*5.2-uTime*(2.6+2.6*vKi.y)),3.);kE_=vec3(2.1,.10,.12)*k_*(.18+1.1*p_)+vec3(.45,.02,.03)*vKi.z*(1.-a_);diffuseColor.rgb*=1.-.65*min(1.,k_);kR_-=.35*k_;}`,
 };
+// ===== new black plastic under oil: what it mirrors is hell itself, the red sky, the lava along the ground and a hard white gleam. N and W are in the space of the eye
+export const OIL=`vec3 oil(vec3 N,vec3 W,vec3 at,float t){N=normalize(N+.10*vec3(n3(at*7.+vec3(0.,t*.22,0.))-.5,n3(at*7.+vec3(4.,t*.16,9.))-.5,0.));float nv=max(0.,dot(N,W)),fr=.05+.95*pow(1.-nv,4.);vec3 r=(vec4(reflect(-W,N),0.)*viewMatrix).xyz;float y=r.y;
+ float w_=n3(vec3(r.xz*3.1/(abs(y)+.35),t*.05));vec3 c=mix(vec3(.24,.020,.014),vec3(.045,.006,.008),smoothstep(.05,.8,y));c+=vec3(1.5,.34,.05)*exp(-pow((y+.06)*6.5,2.))*(.35+.9*w_);c+=vec3(1.9,.46,.06)*smoothstep(-.1,-.8,y)*smoothstep(.42,.7,w_);
+ float a=dot(r,normalize(vec3(.45,.80,.28))),b=dot(r,normalize(vec3(-.62,.55,-.5)));vec3 gl=vec3(2.6,2.1,1.8)*smoothstep(.945,.985,a)+vec3(1.1,.30,.16)*smoothstep(.90,.97,b)+vec3(.05,.010,.006)*smoothstep(.3,.95,a);
+ vec3 film=.5+.5*cos(6.283*(nv*1.15+.15*n3(at*4.)+vec3(0.,.33,.62)));return c*(.010+.52*fr*fr+.08*fr)+gl*(.20+.7*fr)+film*fr*.04;}`;
+// the demons whose skin below glows by itself
+export const HELLSKIN=new Set([]);
+export const OILED=new Set(['maw','imp']);
+HIDE.maw=HIDE.imp=`vec3 kE_=vec3(0.);float kR_=0.;float ol_=1.-smoothstep(.05,.12,max(qA.r,max(qA.g,qA.b)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.004,.004,.005),ol_);kR_=-.25*ol_-.2*(1.-ol_);`;
