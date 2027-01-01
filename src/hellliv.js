@@ -9,7 +9,7 @@ import {LADY} from './lady.js';
 import {SWING,MORE} from './kinganim.js';
 const {sin,cos,hypot,PI,min,max,atan2,abs,random,floor}=Math,BL=n=>SWING.find(s=>s.n===n)||MORE[n];
 const LIGHT=['right','left','cross','rise'].map(BL),CHOP=BL('chop'),THRUST=BL('thrust');
-export function makeLiv(E){const {X,S,h,FX,fx,H}=E;let g=null,k=null,rig=null,sh=null,T=0,on=false,mode='off',sp=0,want=0,look=null,wx=0,wz=0,z=null,Q=null,side=1,sideT=0,cd=0,hitN=0,kv=0,lx=0,lz=0,far=0,step_=0;
+export function makeLiv(E){const {X,S,h,FX,fx,H}=E;let g=null,k=null,rig=null,sh=null,T=0,on=false,mode='off',sp=0,want=0,look=null,wx=0,wz=0,z=null,Q=null,side=1,sideT=0,cd=0,hitN=0,kv=0,lx=0,lz=0,far=0,step_=0,lift=0;
  const p=V(),f={amp:0,walk:0,slash:0,dash:0,dashAll:.3,swing:null,vk:0,down:0,sit:false,sitPose:1,nuke:null,room:false,cheer:0,slamT:0,throwT:0,rune:[0,0,0],sword:0,dk:0};
  const build=()=>{if(g)return;g=new THREE.Group();g.scale.setScalar(1.2);k=X.buildKing();g.add(k.g);rig=X.makeKing(k);k.carry(0);k.back.visible=false;sh=makeShade({king:k,rig,far:()=>[7,15]})};
  const show=v=>{if(v===on)return;build();on=v;if(v){E.scene.add(g);g.visible=true}else E.scene.remove(g);sh.set(v)};
@@ -20,7 +20,7 @@ export function makeLiv(E){const {X,S,h,FX,fx,H}=E;let g=null,k=null,rig=null,sh
  const swing=(w,late=0)=>{f.swing=w;f.slash=w.T+late;hitN=0;snd('sword',.35,rnd(1.25,1.55))};
  // the smoke leaves her and comes back: one blade or two
  const blade=(i,v)=>{const b=sh.O.bones[LADY.SIDE[i].sw];b.scale.setScalar(v?1:.001)};let one=false;
- function pose(dt){const v=f.dash>0?14:min(want,15);sp+=(v-sp)*min(1,dt*(v>sp?7:10));if(sp<.05)sp=0;const y=H(p.x,p.z);p.y+=(y-p.y)*min(1,dt*16);if(abs(y-p.y)>2)p.y=y;g.position.copy(p);const real=dt>0?min(16,hypot(p.x-wx,p.z-wz)/dt):0;wx=p.x;wz=p.z;const s=want>0||f.dash>0?min(sp,real*1.15+.2):0;
+ function pose(dt){const v=f.dash>0?14:min(want,15);sp+=(v-sp)*min(1,dt*(v>sp?7:10));if(sp<.05)sp=0;const y=H(p.x,p.z)+lift;p.y+=(y-p.y)*min(1,dt*16);if(abs(y-p.y)>2)p.y=y;f.air=lift>.05;f.vy=0;g.position.copy(p);const real=dt>0?min(16,hypot(p.x-wx,p.z-wz)/dt):0;wx=p.x;wz=p.z;const s=want>0||f.dash>0?min(sp,real*1.15+.2):0;
   let l=look===null?null:wrap(look-g.rotation.y);if(l!==null&&abs(l)>1.7)l=null;sh.set(true);sh.pre();const ev=rig.update({look:l,dt,speed:s,yaw:g.rotation.y,S:f,time:T});sh.step(dt,f,{speed:s,look:l,p,ry:g.rotation.y});if(one)blade(0,false);g.updateMatrixWorld();rig.trail(dt,false,0);
   if(ev&&ev.step&&s>.5){step_++;if(E.print)E.print(p.x+cos(g.rotation.y)*.12*(step_%2?1:-1),p.z-sin(g.rotation.y)*.12*(step_%2?1:-1),g.rotation.y,.85);if(s>4)E.dust(p.x,p.z,1,.3,0xb8b4ae,.5)}}
  const go=(a,v,dt)=>{p.x+=sin(a)*v*dt;p.z+=cos(a)*v*dt;return E.wall(p,.4)};
@@ -62,7 +62,9 @@ export function makeLiv(E){const {X,S,h,FX,fx,H}=E;let g=null,k=null,rig=null,sh
 
  // ================= beside him
  const FEAR=new Set(['smolyan','grebun','counter','flyer']);
- function beside(dt){const d=dk();kv+=((dt>0?min(12,hypot(h.x-lx,h.z-lz)/dt):0)-kv)*min(1,dt*6);lx=h.x;lz=h.z;look=null;want=0;cd-=dt;if(f.slash>0){f.slash=max(0,f.slash-dt);strikeStep()}
+ function beside(dt){const d=dk();
+  // back to back in the wind: what comes from behind is hers
+  if(Q&&Q.back){const a=E.hero.rotation.y,x=h.x-sin(a)*.95,y=h.z-cos(a)*.95;p.x+=(x-p.x)*min(1,dt*11);p.z+=(y-p.z)*min(1,dt*11);want=0;look=null;cd-=dt;let b=null,bd=3.6;for(const q of E.demons.alive().concat(E.flock.alive())){const g_=q.g.position,l=hypot(g_.x-p.x,g_.z-p.z);if(l<bd&&abs(g_.y-p.y)<3){bd=l;b=q}}turn(dt,b?atan2(b.g.position.x-p.x,b.g.position.z-p.z):a+PI,b?12:6);if(f.slash>0){f.slash=max(0,f.slash-dt);const u=1-f.slash/f.swing.T;if(hitN===0&&u>f.swing.hit){hitN=1;if(foe&&!foe.dead){X.hitFoe(foe,max(20,foe.max*.55));snd('hit',.4,1.3)}}}else if(b&&cd<=0){foe=b;swing(LIGHT[random()*4|0]);cd=rnd(.5,.9)}return}kv+=((dt>0?min(12,hypot(h.x-lx,h.z-lz)/dt):0)-kv)*min(1,dt*6);lx=h.x;lz=h.z;look=null;want=0;cd-=dt;if(f.slash>0){f.slash=max(0,f.slash-dt);strikeStep()}
   if(d>19||(far=d>11?far+dt:0)>5){const a=S.camYaw+PI;for(const r of[5,4,3]){const x=h.x+sin(a)*r,y=h.z+cos(a)*r;if(E.sp&&E.sp.rim(x-E.C[0],y-E.C[1])<-.6){put(x,y,S.camYaw);far=0;break}}}
   // the small ones know her: who is near loses his courage, and who stays is struck
   let b=null,bd=9;for(const q of E.demons.alive()){if(q.hell||q.cine)continue;const a=q.g.position,l=D(a.x,a.z);if(l<5&&l>.3){q.kx=(q.kx||0)+(a.x-p.x)/l*dt*3.4;q.kz=(q.kz||0)+(a.z-p.z)/l*dt*3.4}if(l<bd&&hypot(a.x-h.x,a.z-h.z)<11){bd=l;b=q}}
@@ -80,7 +82,11 @@ export function makeLiv(E){const {X,S,h,FX,fx,H}=E;let g=null,k=null,rig=null,sh
   again(){if(mode!=='duel')return;const q=Q;if(z.hp<z.max*.05)return;f.slash=f.dash=0;f.swing=null;f.down=0;puffs(6);put(h.x+sin(S.camYaw)*5,h.z+cos(S.camYaw)*5);g.rotation.y=toK();show(true);z.open=0;set('say');q.t=-1.6;E.say(E.TXT.liv.again)},
   spare(){if(z){z.hell.on=false;z.off_=1;X.gone(z);const i=E.demons.list.indexOf(z);if(i>=0)E.demons.list.splice(i,1)}z=null;mode='rise';Q={t:0}},
   // from here on she goes with him
-  join(x,y){build();one=!!(S.hell&&S.hell.one);if(!one)blade(0,true);if(x!==undefined)put(x,y,S.camYaw);f.down=f.slash=f.dash=0;f.swing=null;mode='with';Q=null;show(true);lx=h.x;lz=h.z},
+  join(x,y){build();lift=0;g.rotation.z=0;one=!!(S.hell&&S.hell.one);if(!one)blade(0,true);if(x!==undefined)put(x,y,S.camYaw);f.down=f.slash=f.dash=0;f.swing=null;mode='with';Q=null;show(true);lx=h.x;lz=h.z},
   stand(at,face){Q=at?{at,face}:null},
-  tick(dt){T+=dt;if(mode==='off'){if(on)show(false);return}bladeStep(dt);if(mode==='duel')duel(dt);else if(mode==='rise'){Q.t+=dt;f.down=Q.t>1.2?0:3;turn(dt,toK(),4);look=toK();want=0}else beside(dt);if(on)pose(dt);if(z&&z.hell)z.hell.step(dt)},
-  clear(){mode='off';if(on)show(false);z=null;Q=null;bl=null;f.down=0}}}
+  back(v){if(v){if(!Q||!Q.back)Q={back:1}}else if(Q&&Q.back)Q=null},
+  // held up by threads (hell7.js); in the wind (hell8.js) she is a little over the ground too
+  hang(x,y,l,ry){build();lift=l;put(x,y,ry);p.y+=l;f.down=f.slash=f.dash=0;f.swing=null;mode='hang';Q=null;show(true)},land(){lift=0;f.down=0;mode='rest'},get lift(){return lift},set lift(v){lift=v},set jerk(v){g&&(g.rotation.y+=.5)},
+  blow(a){g.rotation.y=a;swing(CHOP);hitN=9},
+  tick(dt){T+=dt;if(mode==='off'){if(on)show(false);return}bladeStep(dt);if(mode==='duel')duel(dt);else if(mode==='hang'){want=0;look=toK();turn(dt,toK(),1.5);g.rotation.z=.08*sin(T*1.7)}else if(mode==='rest'){want=0;g.rotation.z=0;turn(dt,toK(),4);look=toK()}else if(mode==='rise'){Q.t+=dt;f.down=Q.t>1.2?0:3;turn(dt,toK(),4);look=toK();want=0}else beside(dt);if(on)pose(dt);if(z&&z.hell)z.hell.step(dt)},
+  clear(){mode='off';lift=0;if(g)g.rotation.z=0;if(on)show(false);z=null;Q=null;bl=null;f.down=0}}}
