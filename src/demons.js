@@ -36,7 +36,7 @@ export function makeDemons(E){const {X,S,h,FX,fx,H}=E,va=V(),vb=V();let L=[],rin
       z.near=min(z.near,hypot(dx,dz));if(w){if(typeof w==='object'&&w[3]){w[3](w)}E.quake(p.x+sin(z.a)*1.8,p.z+cos(z.a)*1.8,3.4,14);X.sfx('groan',.6,.5,.1);set(z,'daze');if(E.hint('wall'))X.banner('Рогач оглушён! Бей')}
       else if(z.d>=z.L){if(rage&&!combo&&random()<.5&&!z.got){combo=1;set(z,'paw');z.t=-.25;z.cd=0}else{combo=0;end()}}
       // the other demon in his way is thrown down: the king may use it
-      for(const q of L)if(q!==z&&!q.dead&&q.hell.on&&hypot(q.g.position.x-p.x-sin(z.a)*2,q.g.position.z-p.z-cos(z.a)*2)<2.4&&!q.ram){q.ram=1;setTimeout(()=>q.ram=0,1500);q.hell.floor&&q.hell.floor();X.hitFoe&&0;q.hp=max(q.max*.05,q.hp-q.max*.12);X.sfx('clang',.8,.5,.05);S.shake=.8}}
+      for(const q of L)if(q!==z&&!q.dead&&q.hell&&q.hell.on&&hypot(q.g.position.x-p.x-sin(z.a)*2,q.g.position.z-p.z-cos(z.a)*2)<2.4&&!q.ram){q.ram=1;setTimeout(()=>q.ram=0,1500);q.hell.floor&&q.hell.floor();X.hitFoe&&0;q.hp=max(q.max*.05,q.hp-q.max*.12);X.sfx('clang',.8,.5,.05);S.shake=.8}}
     // he has run past and cannot turn at once: the bare back
     else if(s==='blind'){const T=z.got?1.3:rage?2.3:2.9,q=max(0,1-t*3);if(q)move(z,z.a,14*q,dt);z.open=z.got?.6:1;cp=P0({tilt:.42+.1*sin(t*6),hx:.35+.08*sin(t*6),ax:[-.55,-.55],az:[-.3,.3],el:[-.35,-.35],jaw:.55+.2*sin(t*6),y:-.05});if(t>T){set(z,'look');z.cd=.5}}
     else if(s==='daze'){z.open=1.15;const k=sm(t/.3)*(1-sm((t-3.4)/.6));cp=P0({kneel:.9*k,tilt:.5*k+.1,hx:.4*k+.2*sin(t*4)*k,tz:.12*sin(t*3)*k,ax:[-.4,-.4],el:[-.4,-.4],jaw:.7});if(random()<dt*14)FX.sparks(boneAt(z,BONE.HEA,va),1,[2,1.6,.8],2,.05,.4);if(t>4){set(z,'look');z.cd=.8}}

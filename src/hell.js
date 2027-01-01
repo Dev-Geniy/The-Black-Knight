@@ -20,6 +20,7 @@ import {makeHell5} from './hell5.js';
 import {makeHell6} from './hell6.js';
 import {makeHell7} from './hell7.js';
 import {makeHell8} from './hell8.js';
+import {makeHell9} from './hell9.js';
 import {makeLiv} from './hellliv.js';
 import {TXT} from './helltalk.js';
 const {sin,cos,hypot,PI,min,max,atan2,abs,sqrt,random,ceil}=Math;
@@ -83,7 +84,9 @@ export function makeHell(X,A){const {S,hero,scene,cam,FX,fx}=X,st=makeStage(X,A)
   go(n){leave();start(n)},
   get demons(){return D},get flock(){return FL},get liv(){return LV},print:null,
   hint(k){S.hell.said=S.hell.said||[];if(S.hell.said.includes(k))return false;S.hell.said.push(k);return true},
-  out};
+  out,
+  // two come up where he went down alone: owl.js shows it
+  saved(){const H_=S.hell;H_.saved=1;H_.sec=H_.left=H_.mark=0;out(0);X.rise()}};
  // ---- a chain of real links from a to b. sag: how deep it hangs, hot: 0..1 how it glows
  E.chain=({link=.3,n=60,thick=1,c=0x4c4642,hot=0xff6a20}={})=>{const g=new THREE.TorusGeometry(link*.42,link*.11*thick,5,9);g.scale(.72,1.32,1);const mt=new THREE.MeshStandardMaterial({color:c,metalness:.75,roughness:.45,emissive:hot,emissiveIntensity:0}),m=new THREE.InstancedMesh(g,mt,n),o=new THREE.Object3D(),p=V(),q=V(),up=V(0,1,0),d=V(),Q1=new THREE.Quaternion(),Q2=new THREE.Quaternion();m.frustumCulled=false;m.castShadow=true;m.count=0;st.put(own(m));
   return{m,mt,lay(a,b,sag=0,wave=0,floor=0){const L=hypot(b.x-a.x,b.y-a.y,b.z-a.z)+sag*1.6,N=max(1,min(n,ceil(L/link)));for(let i=0;i<N;i++){const at=(k,w)=>{w.lerpVectors(a,b,k);w.y-=sag*4*k*(1-k);if(wave){const s=sin(k*9-t*16)*wave*sin(k*PI);w.y+=s;w.x+=s*.5}if(floor){const y=H(w.x,w.z)+.06;if(w.y<y)w.y=y}return w};at((i+.5)/N,p);at((i+.9)/N,q);d.subVectors(q,p).normalize();Q1.setFromUnitVectors(up,d);Q2.setFromAxisAngle(up,i%2?1.57:0);o.position.copy(p);o.quaternion.copy(Q1).multiply(Q2);o.scale.set(1,L/N/link,1);o.updateMatrix();m.setMatrixAt(i,o.matrix)}m.count=N;m.instanceMatrix.needsUpdate=true},hide(){m.count=0},glow(k){mt.emissiveIntensity=k}}};
@@ -92,7 +95,7 @@ export function makeHell(X,A){const {S,hero,scene,cam,FX,fx}=X,st=makeStage(X,A)
  E.looks=(x,z,w=1.15)=>abs(wrap(atan2(x-h.x,z-h.z)-hero.rotation.y))<w;
  // the moment when his own blow lands, by sword or by fist: E.blow is 1 for one frame, E.blowAt tells when it was
  let bl0=-1;E.blow=0;E.blowAt=-9;const blowStep=()=>{let u=-1,hit=.5;const f=S.bareH&&X.fist&&X.fist();/* the sword strikes by itself too; only his own will counts here */if(S.slash>0&&S.swing&&S.own&&!S.bareH){u=1-S.slash/S.swing.T;hit=S.swing.hit||.45}else if(f&&f.Q){u=f.t/f.Q.T;hit=f.Q.hit||.5}E.blow=u>=hit&&(bl0<hit||u<bl0)?1:0;bl0=u;if(E.blow)E.blowAt=t;/* the blow is in the air: the moment to meet another one */E.swinging=u>.1&&u<.88}; E.swinging=false;
- const D=makeDemons(E),FL=makeFlock(E),LV=makeLiv(E),CIR=[makeHell1(E),makeHell2(E),makeHell3(E),makeHell4(E),makeHell5(E),makeHell6(E),makeHell7(E),makeHell8(E)],of=n=>CIR.find(c=>n>=c.from&&n<c.to);
+ const D=makeDemons(E),FL=makeFlock(E),LV=makeLiv(E),CIR=[makeHell1(E),makeHell2(E),makeHell3(E),makeHell4(E),makeHell5(E),makeHell6(E),makeHell7(E),makeHell8(E),makeHell9(E)],of=n=>CIR.find(c=>n>=c.from&&n<c.to);
 
  // ---- the shell of a circle: floor and roof from one net of points; those near the wall are drawn onto it, so the foot of the rock is not a saw
  function shell(o){const g=new THREE.Group(),s=o.step||.9,[x0,x1]=o.bx,[z0,z1]=o.bz,nx=ceil((x1-x0)/s)+1,nz=ceil((z1-z0)/s)+1,rim=o.rim,N=nx*nz,px=new Float32Array(N),pz=new Float32Array(N),pd=new Float32Array(N);

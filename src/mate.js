@@ -19,7 +19,7 @@ export function makeMate(X){const {S,hero,room,scene,zombies}=X;
   function build(){if(g)return;g=new THREE.Group();g.scale.setScalar(1.2);k=X.buildKing();g.add(k.g);rig=X.makeKing(k);k.carry(0);k.back.visible=false;SH[1]=makeShade({king:k,rig,far:()=>[7,15]});SH[2]=X.olga.body();sh=SH[who];g.position.copy(p)}
   // whose body she has: the armour under Olga is not seen at all
   const take=w=>{who=w;build();if(sh!==SH[w]){sh.set(false);sh=SH[w]}k.g.visible=!OL()||sw};
-  const ground=(x,z)=>S.room?room.floorY(x,z,abs(p.y-kp.y)<2.2?p.y:kp.y):up?X.high(hy):X.ground(x,z),N=X.nav;
+  const ground=(x,z)=>A.pin?A.pin.y:S.room?room.floorY(x,z,abs(p.y-kp.y)<2.2?p.y:kp.y):up?X.high(hy):X.ground(x,z),N=X.nav;
   const put=(x,z,ry)=>{const fl=S.up&&!S.room?N.floor(x,z,.3):null;up=fl!==null&&abs(fl-S.hy)<1.6;hy=up?fl:0;wayQ=det=null;p.set(x,S.room?kp.y:0,z);p.y=ground(x,z);g.position.copy(p);if(ry!==undefined)g.rotation.y=ry;k.resetCloth&&k.resetCloth();sp=0;stuck=far=0};
   const show=on=>{if(on===vis&&(!on||g.parent))return;vis=on;if(on){if(g.parent!==scene)scene.add(g);g.visible=true}else if(g)scene.remove(g);if(sh)sh.set(on&&!sw)};
   const where=()=>S.room?'room':S.isle?'isle':'yard';
@@ -35,7 +35,7 @@ export function makeMate(X){const {S,hero,room,scene,zombies}=X;
   const ready=()=>other()?true:mode==='with'?vis&&dk()<NEAR&&down<=0:mode==='home'?vis&&dk()<NEAR:can();
   function fire(){lock=true;hold=0;tap=false;if(other()){off();return call()}return mode==='with'?release():mode==='home'?recall():call()}
   let ring=null;function ringOn(v){if(!ring){if(v<=0)return;ring=document.createElement('div');ring.id='matering';ring.innerHTML='<i></i><span></span>';document.body.appendChild(ring)}ring.classList.toggle('on',v>0);if(v>0){ring.firstChild.style.setProperty('--p',(v*100).toFixed(1)+'%');const t=mode==='with'&&!other()?'Отпустить':'Позвать с собой';if(ring.lastChild.textContent!==t)ring.lastChild.textContent=t}}
-  function holdStep(dt){const on=(X.keys.KeyR||A.finger)&&!lock&&!S.aim&&!S.cine&&!S.film&&!(S.build>=0)&&!S.shop&&!S.map&&!S.mapI&&S.down<=0&&(hold>0||ready())&&(mode==='off'?can():A.finger||other()||dk()<NEAR+1)&&!sw;if(!X.keys.KeyR&&!A.finger)lock=false;
+  function holdStep(dt){const on=(X.keys.KeyR||A.finger)&&!lock&&!S.aim&&!S.cine&&!S.film&&!(S.build>=0)&&!S.shop&&!S.map&&!S.mapI&&S.down<=0&&(hold>0||ready())&&(mode==='off'?can():A.finger||other()||dk()<NEAR+1)&&!sw&&!(mode==='with'&&!other()&&X.war());if(!X.keys.KeyR&&!A.finger)lock=false;
     hold=on?hold+dt:0;if(on&&(mode==='off'||other())&&X.can()===2)X.ostay();ringOn(hold>.35?min(1,hold/HOLD):0);if(hold>=HOLD){fire();ringOn(0)}}
   // ---- her health
   function hurt(n,z){if(mode!=='with'||down>0||!vis||f.dash>0)return;z=z||foe;
@@ -70,7 +70,7 @@ export function makeMate(X){const {S,hero,room,scene,zombies}=X;
   // she comes from behind his back, never out of the air before his eyes
   function behind(){const a=S.camYaw;let c=null;for(let i=crumbs.length-1;i>=0;i--){const q=crumbs[i];if(!!q[2]!==!!S.up)continue;const dx=q[0]-kp.x,dz=q[1]-kp.z,d=hypot(dx,dz);if(d>6&&d<16&&dx*sin(a)+dz*cos(a)<-3){c=q;break}}if(!c)for(const r of[9,7,5,3])for(const o of[0,.5,-.5,1])if(!c){const x=kp.x-sin(a+o)*r,z=kp.z-cos(a+o)*r;if(S.room?room.free(x,z,kp.y):X.stand(x,z))c=[x,z]}if(!c)return false;put(c[0],c[1],a);return true}
   // ---- a fight
-  const good=z=>!z.dead&&!z.hide&&!(z.alt>0)&&!z.cine&&!(z.born<1)&&!X.boss(z)&&z.g.visible&&(!S.isle||!!z.prey||z.hp<z.max);
+  const good=z=>!z.dead&&!z.hide&&!(z.alt>0)&&!z.cine&&!(z.born<1)&&!X.boss(z)&&z.g.visible&&(!S.isle||!!z.prey||!!z.hell||z.hp<z.max);
   // whom to take: the dangerous one, the wounded one, the one at the back of the king; never the middle of a crowd where nobody covers her
   const DANGER={spit:3,skel:2.2,shaman:3.5,hound:1.6,run:1,bomber:-1.5,brute:-1.2,boss:-2.5,shield:-1};
   // healthy, she looks for work farther from him and even beyond the gate; a foe with little life left is finished, wherever he goes
@@ -119,7 +119,7 @@ export function makeMate(X){const {S,hero,room,scene,zombies}=X;
     lx=kp.x;lz=kp.z;kv=0;wx=p.x;wz=p.z;spot=wayQ=det=null;stuck=far=sp=0;crumbs.length=0;swCd=.8;hs='';X.swapped(sw,who);X.saved()}
   // the same without a step and without smoke: a scene calls the king, or lets her go on. Each keeps the place and the wounds
   function flip(){if(mode!=='with')return false;build();sw=!sw;S.she=sw?who:0;swT=0;f.slash=f.dash=0;dodA=foe=null;dress();sh.set(vis&&!sw);swCd=.8;hs='';return true}
-  const A={/* the king went through a door into a far room: she comes out beside him */jump(){if(mode==='with'&&!sw&&S.room){crumbs.length=0;put(kp.x,kp.z)}},T:M,swap,flip,get sw(){return sw},get high(){return up},call,release,heal,hurt,fire,can,get mode(){return mode},get who(){return mode==='off'?0:who},other,get on(){return mode==='with'},get away(){return mode==='with'||mode==='home'||mode==='gone'},get vis(){return vis},get p(){return p},get hp(){return hp},set hp(v){hp=v},get down(){return down},get foe(){return foe},get spot(){return spot},get body(){return sh},get g(){return g},get fs(){return f},finger:false,
+  const A={pin:null,/* the king went through a door into a far room: she comes out beside him */jump(){if(mode==='with'&&!sw&&S.room){crumbs.length=0;put(kp.x,kp.z)}},T:M,swap,flip,get sw(){return sw},get high(){return up},call,release,heal,hurt,fire,can,get mode(){return mode},get who(){return mode==='off'?0:who},other,get on(){return mode==='with'},get away(){return mode==='with'||mode==='home'||mode==='gone'},get vis(){return vis},get p(){return p},get hp(){return hp},set hp(v){hp=v},get down(){return down},get foe(){return foe},get spot(){return spot},get body(){return sh},get g(){return g},get fs(){return f},finger:false,
     need:()=>mode==='with'&&(hp<1||down>0),
     // R goes down in the hall: a short press is still the possession, so it waits for the finger to leave
     press(){if(!can()&&!other())return false;tap=true;hold=1e-4;return true},
@@ -142,7 +142,7 @@ export function makeMate(X){const {S,hero,room,scene,zombies}=X;
       if(hidden()){if(vis){show(false);back=true;doorT=.6}hud();return}
       if(back||!vis){if(S.swim){hud();return}if((doorT-=dt)<=0)enter();if(!vis){hud();return}}
       swCd-=dt;if(swT>0){const w=swT;swT-=dt;X.smoke(kp,p,false,1-swT/.5);if(w>.2&&swT<=.2)change()}
-      calm+=dt;cd-=dt;hurtT-=dt;M.hit-=dt;face=null;if(mode==='with')alive(dt);else home(dt);if(mode==='off'||!vis){hud();return}
+      calm+=dt;cd-=dt;hurtT-=dt;M.hit-=dt;face=null;/* a scene holds her where it wants her (owl.js) */if(A.pin){const q=A.pin;p.x=q.x;p.z=q.z;if(abs(p.y-q.y)>.4)p.y=q.y;g.rotation.y=q.ry;want=0;foe=null;rig.st.alert=0;if(q.do&&sh.stand&&sh.stand.name!==q.do)sh.stand.do(q.do,30)}else if(mode==='with')alive(dt);else home(dt);if(mode==='off'||!vis){hud();return}
       pose(dt);hud()}};
   function alive(dt){if(f.slash>0){blows();f.slash=max(0,f.slash-dt)}dodT-=dt;if(f.dash>0){f.dash-=dt;if(dodA!==null){const s=13*dt,x=p.x+sin(dodA)*s,z=p.z+cos(dodA)*s;if(free(x,z)){p.x=x;p.z=z}if(!up)X.push(p);want=0;if(f.dash<=0)dodA=null;return}}
     if(down>0){want=0;if(!S.poss&&(down-=dt)<=0)rise(.4);f.down=down>0?1:0;return}
@@ -169,7 +169,7 @@ export function makeMate(X){const {S,hero,room,scene,zombies}=X;
   const seen=()=>{const dx=p.x-X.cam.position.x,dz=p.z-X.cam.position.z;return dx*sin(S.camYaw)+dz*cos(S.camYaw)>0&&hypot(dx,dz)<40};
   function pose(dt){const v=f.dash>0?14:min(want,15);sp+=(v-sp)*min(1,dt*(v>sp?6:9));if(sp<.05)sp=0;
     // two people do not stand in one place
-    const dx=p.x-kp.x,dz=p.z-kp.z,d=hypot(dx,dz);if(d<.95&&d>1e-3&&mode==='with'&&!S.poss&&up===!!S.up){const s=(.95-d)*min(1,dt*8);const nx=p.x+dx/d*s,nz=p.z+dz/d*s;if(free(nx,nz)){p.x=nx;p.z=nz}}
+    const dx=p.x-kp.x,dz=p.z-kp.z,d=hypot(dx,dz);if(d<.95&&d>1e-3&&!A.pin&&mode==='with'&&!S.poss&&up===!!S.up){const s=(.95-d)*min(1,dt*8);const nx=p.x+dx/d*s,nz=p.z+dz/d*s;if(free(nx,nz)){p.x=nx;p.z=nz}}
     const y=ground(p.x,p.z);p.y+=(y-p.y)*min(1,dt*14);if(abs(y-p.y)>2.5)p.y=y;g.position.copy(p);const real=dt>0?min(16,hypot(p.x-wx,p.z-wz)/dt):0;wx=p.x;wz=p.z;const s=want>0||f.dash>0?min(sp,real*1.15+.2):0;
     duck+=((S.dk||0)*(foe?0:1)-duck)*min(1,dt*4);f.dk=duck;f.duck=duck>.5;f.room=!!S.room;
     let look=null;if(foe){const q=foe.g.position;look=wr(atan2(q.x-p.x,q.z-p.z)-g.rotation.y)}else if(d<6&&!(spot&&spot.t==='away'))look=wr(atan2(kp.x-p.x,kp.z-p.z)-g.rotation.y);if(look!==null&&abs(look)>1.7)look=null;

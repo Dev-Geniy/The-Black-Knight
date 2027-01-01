@@ -70,7 +70,7 @@ export function makeLiv(E){const {X,S,h,FX,fx,H}=E;let g=null,k=null,rig=null,sh
   let b=null,bd=9;for(const q of E.demons.alive()){if(q.hell||q.cine)continue;const a=q.g.position,l=D(a.x,a.z);if(l<5&&l>.3){q.kx=(q.kx||0)+(a.x-p.x)/l*dt*3.4;q.kz=(q.kz||0)+(a.z-p.z)/l*dt*3.4}if(l<bd&&hypot(a.x-h.x,a.z-h.z)<11){bd=l;b=q}}
   let G=null,gd=16;for(const q of E.demons.alive())if(q.hell&&q.kind_!=='liv'&&(q.open||q.down_)){const l=D(q.g.position.x,q.g.position.z);if(l<gd){gd=l;G=q}}if(!b&&G){b=G;bd=D(G.g.position.x,G.g.position.z)-(G.R||1)*.6}
   if(b&&E.up()){foe=b;const q=b.g.position,a=atan2(q.x-p.x,q.z-p.z);look=a;turn(dt,a,10);if(bd>1.7){if(f.slash<=0){want=6.4;go(a,6.4,dt)}}else if(cd<=0&&f.slash<=0){swing(LIGHT[random()*4|0]);cd=rnd(.7,1.2)}return}foe=null;
-  if(Q&&Q.at){/* she has a place of her own in this scene */const a=atan2(Q.at[0]-p.x,Q.at[1]-p.z),l=D(Q.at[0],Q.at[1]);if(l>.35){const v=min(l*2,l>6?6.5:2.6);turn(dt,a,8);go(a,v,dt);want=v}else turn(dt,Q.face!==undefined?Q.face:toK(),4);look=Q.face!==undefined&&l<1?Q.face:toK();return}
+  if(Q&&Q.at){/* she has a place of her own in this scene */const a=atan2(Q.at[0]-p.x,Q.at[1]-p.z),l=D(Q.at[0],Q.at[1]);if(l>.35){const v=min(l*2.4,Q.v||(l>6?6.5:2.6));turn(dt,a,8);go(a,v,dt);want=v}else turn(dt,Q.face!==undefined?Q.face:toK(),4);look=Q.face!==undefined&&l<1?Q.face:toK();return}
   if((sideT-=dt)<0){sideT=rnd(5,11);side=random()<.6?side:-side}const a=E.hero.rotation.y,r=kv>1?1.9:2.1,x=h.x+cos(a)*r*side+sin(a)*(kv>1?.5:-.2),y=h.z-sin(a)*r*side+cos(a)*(kv>1?.5:-.2),l=D(x,y),still=kv<.6;
   if(still&&d<3.4&&d>1.3){turn(dt,toK(),3);look=toK()}else if(l>.3){const a2=atan2(x-p.x,y-p.z),v=min(l*2.4,max(kv*1.2+.6,l>4?7:2));turn(dt,a2,9);go(a2,v,dt);want=v}
   if(d<1&&d>.01){p.x+=(p.x-h.x)/d*(1-d)*min(1,dt*6);p.z+=(p.z-h.z)/d*(1-d)*min(1,dt*6)}}
@@ -83,7 +83,7 @@ export function makeLiv(E){const {X,S,h,FX,fx,H}=E;let g=null,k=null,rig=null,sh
   spare(){if(z){z.hell.on=false;z.off_=1;X.gone(z);const i=E.demons.list.indexOf(z);if(i>=0)E.demons.list.splice(i,1)}z=null;mode='rise';Q={t:0}},
   // from here on she goes with him
   join(x,y){build();lift=0;g.rotation.z=0;one=!!(S.hell&&S.hell.one);if(!one)blade(0,true);if(x!==undefined)put(x,y,S.camYaw);f.down=f.slash=f.dash=0;f.swing=null;mode='with';Q=null;show(true);lx=h.x;lz=h.z},
-  stand(at,face){Q=at?{at,face}:null},
+  stand(at,face,v){Q=at?{at,face,v}:null},
   back(v){if(v){if(!Q||!Q.back)Q={back:1}}else if(Q&&Q.back)Q=null},
   // held up by threads (hell7.js); in the wind (hell8.js) she is a little over the ground too
   hang(x,y,l,ry){build();lift=l;put(x,y,ry);p.y+=l;f.down=f.slash=f.dash=0;f.swing=null;mode='hang';Q=null;show(true)},land(){lift=0;f.down=0;mode='rest'},get lift(){return lift},set lift(v){lift=v},set jerk(v){g&&(g.rotation.y+=.5)},
