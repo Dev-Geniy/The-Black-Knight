@@ -8,7 +8,7 @@ import {palmAt,BONE} from './foes.js';
 import {flameG,flameM} from './world.js';
 import {HOUSES} from './village.js';
 import {foley} from './foley.js';
-import {goal} from './goal.js';
+import {goal} from './goal.js';import {fade,pool} from './burnt.js';import {makeDeeds2} from './daydeed2.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),{sin,cos,atan2,hypot,PI,min,max,abs,round,random}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a)),UP=V(0,1,0);
 const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:1,...o});
@@ -62,9 +62,9 @@ export function makeDeeds(Q){const {X,A,D,g,c,H,at,pos,loc,h,dist,who,men,foes,w
 
  // ================= day three: barrels of tar
  const BR=.44,TR_=R+5,TA=[-.215,0,.215],BL=[];let barG=null,tarG=null;const barrel=()=>{if(!barG){const P=[];for(let i=0;i<=8;i++){const y=i/8-.5;P.push(new THREE.Vector2(BR*(1-.62*y*y),y*1.12))}const k=new THREE.LatheGeometry(P,14),e=new THREE.CylinderGeometry(BR*.83,BR*.83,1.06,14);const r=[-.38,-.16,.16,.38].map(y=>{const t=new THREE.TorusGeometry(BR*(1-.62*y*y)+.006,.022,4,18);t.rotateX(PI/2);t.translate(0,y*1.12,0);return t});barG=[mergeGeometries([k,e]),mergeGeometries(r),M(0x6a4a2c,{roughness:.8}),M(0x2e2c2c,{metalness:.6,roughness:.5})]}const o=new THREE.Group(),sp=new THREE.Group(),a=new THREE.Mesh(barG[0],barG[2]),e=new THREE.Mesh(barG[1],barG[3]);a.castShadow=true;const q=new THREE.Group();q.add(a,e);q.rotation.z=PI/2;sp.add(q);o.add(sp);o.sp=sp;o.q=q;g.add(o);return o};
- const tarM=new THREE.MeshLambertMaterial({color:0x070504,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
- // a strip of it lies on the grass as the ground goes, its edge ragged
- const strip=k=>{const n=40,P=[],I=[];for(let i=0;i<=n;i++){const a=A0+TA[k]+(i/n-.5)*.235,e=.95+.22*sin(i*.8+k*4)+.12*sin(i*1.7),f=min(1,min(i,n-i)/4+.2);for(const r of[-e*f,0,e*f*(1+.2*sin(i*1.1))]){const [x,z]=at(a,TR_+r);P.push(x,H(x,z)+.045,z)}if(i<n){const q=i*3;I.push(q,q+1,q+3,q+1,q+4,q+3,q+1,q+2,q+4,q+2,q+5,q+4)}}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setIndex(I);G.computeVertexNormals();if(G.attributes.normal.getY(4)<0){G.setIndex(I.map((q,i)=>I[i-i%3+2-i%3]));G.computeVertexNormals()}const m=new THREE.Mesh(G,tarM);m.receiveShadow=true;g.add(m);return m},ST=[];
+ const tarM=fade({color:0xffffff});
+ // it lies on the grass as the ground goes, thick in the middle, and runs out at the edge
+ const strip=k=>{const m=new THREE.Mesh(pool((t,o)=>at(A0+TA[k]+(t-.5)*.25,TR_+o*(1.1+.2*sin(t*19+k*4)+.12*sin(t*41+o*2))),H),tarM);m.renderOrder=1;m.receiveShadow=true;g.add(m);return m},ST=[];
  const has=k=>(D.tar||0)>>k&1,tarN=()=>TA.filter((_,k)=>has(k)).length;TA.forEach((_,k)=>{if(has(k))ST[k]=strip(k)});
  const tpos=k=>at(A0+TA[k],TR_),nearK=p=>TA.map((_,k)=>k).filter(k=>!has(k)).map(k=>[dist(p,...tpos(k)),k]).sort((a,e)=>a[0]-e[0])[0];
  const slope=(x,z,a)=>(H(x+sin(a)*.7,z+cos(a)*.7)-H(x-sin(a)*.7,z-cos(a)*.7))/1.4;
@@ -141,7 +141,7 @@ export function makeDeeds(Q){const {X,A,D,g,c,H,at,pos,loc,h,dist,who,men,foes,w
  let lit=0,fl=null,fly=null,push=0;const ready=()=>D.d===3&&st()==='night'&&tarN()>0&&!lit&&!fly,TP=[at(A0-.24,R-1.7),at(A0+.24,R-1.7)];
  function reset(){lit=0;push=0;if(fl){g.remove(fl);fl=null}if(fly){g.remove(fly.m);fly=null}}
  function throw_(from){if(fly||lit)return;const m=new THREE.Group(),k=new THREE.Mesh(new THREE.CylinderGeometry(.025,.032,.9,6),M(0x4a3422));m.add(k,flame(0,.4,0,.5));g.add(m);const K=TA.map((_,k)=>k).filter(has),e=tpos(K.includes(1)?1:K[0]);fly={m,t:0,a:V(from.x,from.y+1.7,from.z),b:V(e[0],H(...e)+.1,e[1])};X.sfx('swing',.6,.7,.1)}
- function light(){lit=.01;fl=new THREE.Group();TA.forEach((d,k)=>{if(!has(k))return;for(let i=0;i<9;i++){const [x,z]=at(A0+d+((i+.5)/9-.5)*.225,TR_+rnd(-.5,.5)),f=flame(x,H(x,z),z,rnd(1.6,3.1));f.d=abs(A0+d+((i+.5)/9-.5)*.225-A0)*3.4;fl.add(f)}});g.add(fl);X.sfx('hiss',1,.4,.05);X.thud(1,40);X.shake(.5);X.banner('Смола горит!');const P_=Q.pr();if(!P_.tl){P_.tl=1;X.after(1.5,()=>{if(!busy())X.talk('Гуннар: «Горите! За Сольвик! Бейте тех, кто вышел!»')})}X.quest()}
+ function light(){lit=.01;fl=new THREE.Group();TA.forEach((d,k)=>{if(!has(k))return;for(let i=0;i<9;i++){const [x,z]=at(A0+d+((i+.5)/9-.5)*.225,TR_+(i%3-1)*.45+rnd(-.2,.2)),f=flame(x,H(x,z)-.14,z,rnd(1.6,3.1));f.d=abs(A0+d+((i+.5)/9-.5)*.225-A0)*3.4;fl.add(f)}});g.add(fl);X.sfx('hiss',1,.4,.05);X.thud(1,40);X.shake(.5);X.banner('Смола горит!');const P_=Q.pr();if(!P_.tl){P_.tl=1;X.after(1.5,()=>{if(!busy())X.talk('Гуннар: «Горите! За Сольвик! Бейте тех, кто вышел!»')})}X.quest()}
  function night(dt){if(D.d!==3||st()!=='night'||!tarN())return;const t=T0();
   if(!push&&t>15&&!lit){push=1;X.banner('Они идут на ворота! Подпусти ближе и бросай факел');for(let i=0;i<7;i++)Q.spawn(i===4?'run':'walk',A0+rnd(-.2,.2),R+17+i*1.6,{torch:i%3===0});X.quest()}
   if(ready()&&t>52){const o=who('gunnar');throw_(o?o.g.position:h);if(!busy())X.talk('Гуннар хватает факел и бросает его через стену.')}
@@ -150,9 +150,9 @@ export function makeDeeds(Q){const {X,A,D,g,c,H,at,pos,loc,h,dist,who,men,foes,w
    for(const z of foes()){const p=z.g.position,r=hypot(p.x-c[0],p.z-c[1]),a=wrap(atan2(p.x-c[0],p.z-c[1])-A0),on=abs(r-TR_)<1.5&&TA.some((d,i)=>has(i)&&abs(a-d)<.13);if(on)z.brn=T+3.2;if(z.brn>T){if((z.bt_=(z.bt_||0)-dt)<=0){z.bt_=.55;X.hitFoe(z,z.type==='brute'?3:5)}if(random()<dt*12)puff(p.x+rnd(-.3,.3),p.y+rnd(.4,1.7),p.z+rnd(-.3,.3),random()<.5?0xff8a30:0xffc050,rnd(.12,.3),rnd(.25,.5),V(rnd(-.3,.3),rnd(1.2,2.4),rnd(-.3,.3)),1,.1,.9)}}
    if(dist(h,...c)>TR_-1.3&&dist(h,...c)<TR_+1.3&&TA.some((d,i)=>has(i)&&abs(wrap(atan2(h.x-c[0],h.z-c[1])-A0)-d)<.13)){S.hp=max(1,S.hp-14*dt)}}}
  const near_=()=>{if(ready()&&push){let p=null,d=3.6;for(const q of TP){const e=dist(h,...q);if(e<d){d=e;p=q}}if(p)return L(p,3.8,'Бросить факел в смолу',()=>throw_(h))}};
- const ALL={fire,cellar,hedge,spar,tar,drill},cur=()=>ALL[st()];
- return{get cur(){return cur()},step(dt){T+=dt;const q=cur();if(q)q.step(dt);if(HD.length)spikes(dt);night(dt)},
-  leave(n){const q=ALL[n];if(q)q.off();if(n==='night')reset();s={}},enter(n){if(ALL[n])ALL[n].on()},reset,end(){const q=cur();if(q)q.off();reset();for(const o of HD)unbox(o)},near(){const q=cur();return q?q.near()||null:near_()},
-  blow(){const q=cur();return q&&q.blow?q.blow():false},face(){const q=cur();return q&&q.face?q.face():null},get hold(){const q=cur();return !!q&&q.hold},get turned(){const q=cur();return q&&q.turned!==undefined?q.turned:null},
+ const M2=makeDeeds2(Q,{L,b,puff,busy}),ALL={fire,cellar,hedge,spar,tar,drill,herb:M2.herb,spears:M2.spears,bolt:M2.bolt},cur=()=>ALL[st()];
+ return{get cur(){return cur()},step(dt){T+=dt;const q=cur();if(q)q.step(dt);M2.step(dt);if(HD.length)spikes(dt);night(dt)},
+  leave(n){const q=ALL[n];if(q)q.off();if(n==='night'){reset();M2.reset()}s={};M2.clear()},enter(n){if(ALL[n])ALL[n].on()},reset,end(){const q=cur();if(q)q.off();reset();for(const o of HD)unbox(o)},near(){const q=cur();return q?q.near()||null:near_()||M2.nearN()},
+  blow(){const q=cur();return q&&q.blow?q.blow():false},face(){const q=cur();return q&&q.face?q.face():null},get hold(){const q=cur();return q?!!q.hold:M2.armed},tap(){return M2.armed&&M2.tap()},get turned(){const q=cur();return q&&q.turned!==undefined?q.turned:null},
   q(){const q=cur();return q?q.q():ready()&&push?b('Брось факел в смолу','Факел у ворот. Подпусти их ближе'):null},mark(){const q=cur();if(q)return q.mark();if(ready()&&push)return TP.slice().sort((a,e)=>dist(h,...a)-dist(h,...e))[0];return null},
-  pose(cp){const q=cur();return q?q.pose(cp):cp},drawn(){const q=cur();if(q)q.drawn()},HD,get lit(){return lit&&fl?[-.2,0,.2].map(d=>{const [x,z]=at(A0+d,TR_-.6);return[x,H(x,z)+2.2,z,cl(lit)*cl((26-lit)/5)*(34+8*sin(T*11+d*20))]}):null}}}
+  pose(cp){const q=cur();return q?q.pose(cp):M2.poseN(cp)},drawn(){const q=cur();if(q)q.drawn();else M2.drawnN()},HD,get lit(){return lit&&fl?[-.2,0,.2].map(d=>{const [x,z]=at(A0+d,TR_-.6);return[x,H(x,z)+2.2,z,cl(lit)*cl((26-lit)/5)*(34+8*sin(T*11+d*20))]}):null}}}

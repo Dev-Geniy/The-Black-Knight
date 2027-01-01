@@ -1,0 +1,32 @@
+// ===== what fire leaves: a hole burnt through the thatch, soot over a window, a pool of tar. Each lies on the thing it belongs to:
+// the hole follows the slope of the straw (roofY in village.js), its edge is ragged, charred poles show in it, singed stalks stand round it
+import * as THREE from 'three';
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {HOUSES,roofY} from './village.js';
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),{sin,cos,hypot,PI,min,max,abs}=Math,sm=k=>{k=k<0?0:k>1?1:k;return k*k*(3-2*k)},UP=V(0,1,0);
+// colours with a share of their own: the edge melts into what lies under it
+export const fade=(o={})=>new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8,side:THREE.DoubleSide,...o});
+export function sheet(P,C,I){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,4));g.setIndex(I);g.computeVertexNormals();return g}
+// place(x,z): from the house to the world. Returns the group, glow(k) for the embers
+export function burntHouses(list,at,H){const out=new THREE.Group(),F=[],S=[],K=[],E=[];let sd=7;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+ for(const k of list){const [hx,hz,ry,w,d,hh]=HOUSES[k],[X,Z]=at(hx,hz),top=.35+Math.floor((hh-.05)/.3)*.3,rise=d*.62,y0=H(X,Z),f=d/2,hw=w/2+.5,hd=f+.62,sl=rise/f,W=(x,y,z)=>[X+x*cos(ry)+z*sin(ry),y0+y,Z-x*sin(ry)+z*cos(ry)],nrm=e=>{const n=V(0,1,sl*e).normalize();return V(n.x*cos(ry)+n.z*sin(ry),n.y,-n.x*sin(ry)+n.z*cos(ry))},Y=(x,z)=>roofY(k,x,z);
+  const put=(G,p,q)=>{G=G.index?G.toNonIndexed():G;G.deleteAttribute('uv');G.applyQuaternion(q);G.translate(...p);return G};
+  const done=[];for(let j=0,n=3+(r()*2|0);j<n;j++){const e=j%2?1:-1,R=.62+r()*.42;let a=0,v=0,ok=0;for(let t=0;t<14&&!ok;t++){a=(r()-.5)*2*(hw-R*1.45-.25);v=.34+r()*.4;ok=done.every(q=>q[0]!==e||hypot(q[1]-a,(q[2]-v)*hd*1.3)>q[3]+R+.5)}if(!ok)continue;done.push([e,a,v,R]);
+   const zc=v*hd,ph=r()*6,rag=u=>1+.16*sin(u*3+ph)+.12*sin(u*5-ph*2)+.09*sin(u*9+ph*3),pt=(u,s)=>{const q=R*rag(u)*s,dz=sin(u)*q*.82,x=max(-hw+.06,min(hw-.06,a+cos(u)*q*1.25));return[x,max(.16,min(hd-.05,zc+dz*cos(Math.atan(sl))*1.15))*e]};
+   // the hole: black in the middle, brown at the edge, and beyond it only a breath of soot
+   const N=26,RG=[[0,.012,.010,.009,1],[.55,.016,.012,.010,1],[.86,.03,.02,.014,1],[1,.10,.055,.028,1],[1.16,.17,.10,.05,.62],[1.5,.12,.08,.05,0]],P=[],C=[],I=[];
+   RG.forEach(([s,cr,cg,cb,al],i)=>{for(let u=0;u<N;u++){const [x,z]=pt(u/N*2*PI,s*(i>1&&i<5?1+.07*sin(u*7.3+i):1));P.push(...W(x,Y(x,z)+.03,z));C.push(cr,cg,cb,al)}if(i)for(let u=0;u<N;u++){const q=(i-1)*N,b=(u+1)%N;I.push(q+u,q+N+u,q+b,q+b,q+N+u,q+N+b)}});F.push(sheet(P,C,I));
+   // the poles of the roof, burnt thin, and a lath or two across them
+   const pole=(p,q,t,c)=>{const A=V(...W(p[0],Y(...p)+.045,p[1])),B=V(...W(q[0],Y(...q)+.045,q[1])),l=A.distanceTo(B);if(l<.2)return;const g=new THREE.CylinderGeometry(t*.7,t,l,5,3),s=g.attributes.position;for(let i=0;i<s.count;i++){const m=1+.25*sin(s.getY(i)*9+i);s.setX(i,s.getX(i)*m);s.setZ(i,s.getZ(i)*m)}const D=B.clone().sub(A).normalize();K.push([put(g,A.clone().add(B).multiplyScalar(.5).toArray(),new THREE.Quaternion().setFromUnitVectors(UP,D)),c])};
+   for(const o of[-.52,.04,.56]){const b=min(.93,Math.sqrt(1-o*o))*.95,x=a+o*R*1.2;pole([x,(zc-R*b*.8)*e],[x+.05*sin(ph+o*9),(zc+R*b*(o>.3?.25:.8))*e],.05,.085)}
+   pole([a-R*.95,(zc-.12)*e],[a+R*.7,(zc-.05)*e],.032,.07);pole([a-R*.5,(zc+R*.42)*e],[a+R*.85,(zc+R*.36)*e],.028,.06);
+   // stalks singed short, all round the edge, bent into the hole
+   for(let u=0;u<44;u++){const t=(u+r()*.8)/44*2*PI,[x,z]=pt(t,.97+r()*.14),l=.16+r()*.2,g=new THREE.ConeGeometry(.022+r()*.016,l,3);g.translate(0,l*.35,0);const n=nrm(e),[ix,iz]=pt(t,.5),D=V(...W(ix,Y(ix,iz),iz)).sub(V(...W(x,Y(x,z),z))).normalize().multiplyScalar(.9+r()*.8).addScaledVector(n,.45+r()*.4).normalize();K.push([put(g,W(x,Y(x,z)+.02,z),new THREE.Quaternion().setFromUnitVectors(UP,D)),.09+r()*.16,1])}
+   // where it still glows
+   {const P=[],C=[],I=[];for(let u=0;u<N*2;u++){const t=u/N/2*2*PI,g=max(0,sin(t*4+ph)*sin(t*7-ph))*1.5;for(const s of[.9,.99,1.07]){const [x,z]=pt(t,s);P.push(...W(x,Y(x,z)+.036,z));C.push(1.6,.42,.06,s===.99?min(1,g):0)}const q=u*3,b=(u+1)%(N*2)*3;for(const i of[0,1])I.push(q+i,q+i+1,b+i,b+i,q+i+1,b+i+1)}E.push(sheet(P,C,I))}}
+  // soot over the door and the windows: a tongue of it up the logs
+  for(const [x0,y1,ww,h1] of[[0,2.3,.62,.75],[-w*.32,1.95,.5,.8],[w*.32,1.95,.5,.8]]){const P=[],C=[],I=[],nx=8,ny=6,ph=r()*6;for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const u=i/nx*2-1,t=j/ny,y=min(top-.12,y1+t*h1),s=(1-t*.45)*(1+.14*sin(t*7+ph));P.push(...W(x0+u*ww*s,y,f+.185));const q=sm((1-abs(u))*2.2)*sm((1-t)*1.7)*sm(t*5+.25)*.9;C.push(.03,.022,.018,q)}for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const q=j*(nx+1)+i;I.push(q,q+1,q+nx+1,q+1,q+nx+2,q+nx+1)}S.push(sheet(P,C,I))}}
+ const tint=K.map(([g,c,straw])=>{const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set(straw?[c*1.25,c*.85,c*.5]:[c,c*.82,c*.7],i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));g.computeVertexNormals();return g});
+ const a=new THREE.Mesh(mergeGeometries(F),fade()),b=new THREE.Mesh(mergeGeometries(tint),new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide})),s=new THREE.Mesh(mergeGeometries(S),fade()),em=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-12,side:THREE.DoubleSide}),e=new THREE.Mesh(mergeGeometries(E),em);a.receiveShadow=s.receiveShadow=true;b.castShadow=true;a.renderOrder=1;e.renderOrder=3;out.add(a,b,s,e);return{g:out,glow(k){e.visible=k>.01;em.opacity=k}}}
+// tar: as the ground goes, thick in the middle, running out at the edge. line(t,o): a place along it and across it
+export function pool(line,H,n=44,m=8){const P=[],C=[],I=[];for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const t=i/n,o=j/m*2-1,[x,z]=line(t,o);P.push(x,H(x,z)+.018,z);const k=sm((1-abs(o))*3)*sm(min(t,1-t)*14);C.push(.008,.006,.005,k)}for(let i=0;i<n;i++)for(let j=0;j<m;j++){const q=i*(m+1)+j;I.push(q,q+1,q+m+1,q+1,q+m+2,q+m+1)}const g=sheet(P,C,I),a=g.attributes.normal;for(let i=0;i<a.count;i++)if(a.getY(i)<0)a.setXYZ(i,-a.getX(i),-a.getY(i),-a.getZ(i));return g}

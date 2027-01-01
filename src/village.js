@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 const {sin,cos,PI,max,min,abs,round,hypot,floor,atan2}=Math,Hf=PI/2;
 export const HOUSES=[[-17,9,.4,7,5.4,2.6,'sea'],[10,17,-2.55,7.4,5.4,2.7,'wood'],[13,-14,-.75,7,5,2.5,'bread'],[-5,-18,.22,8,5.6,2.9,'jarl'],[-6,19,2.84,6,5,2.4,'barn'],[19,2,-1.5,6,5,2.4,'loom'],[-19,-7,1.25,5.6,4.8,2.4,'herb']];
+/* the top of the thatch of a house over the place x,z in its own measure (the same line as top() in roof below) */
+export const roofY=(i,x,z)=>{const [,,,w,d,h]=HOUSES[i],hw=w/2+.5,hd=d/2+.62,rise=d*.62,sl=rise/(d/2),v=z/hd,a=Math.abs(v),u=(x/hw+1)/2,rg=Math.min(1,a/.07);let y=.35+Math.floor((h-.05)/.3)*.3-.05+rise-a*hd*sl+(.035*Math.cos(a*30))*a-.09*(1-rg)**2+.12*a*a*a-(.09+w*.008)*Math.sin(u*Math.PI)*(1-a*.6)+.028*Math.sin(x*2.3+v*5)+.02*Math.sin(x*5.1-v*9);return y+.34};
 export const SMITHY=[-8,-3,PI/4];
 // the glass of the windows is dark by day and glows with the fire inside from dusk: k 0 day, 1 night
 let GLASS=null;export function windowLight(k){if(GLASS)GLASS.color.setScalar(.16+.84*k)}

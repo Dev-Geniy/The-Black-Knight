@@ -79,7 +79,7 @@ export function makeTale(X){const {S,hero,scene,FX,fx,cam}=X,H=(x,z)=>X.ISL.H(x,
  let ham=null,bl=null,combo=0;
  const bound=()=>!!cine||!!C3||!!(night&&night.low)||!!D_()&&(D_().low||D_().carry)||step_===14||step_===12&&!days;// he sits, he crawls, he watches: nothing to jump or to swing with
  const byAnvil=()=>!!D_()&&D_().forging&&hypot(hero.position.x-P('anvil')[0],hero.position.z-P('anvil')[1])<3.4;
- function act(click){if(!step_||cine||C3||night&&night.low||D_()&&(D_().low||D_().carry))return;if(step_>10&&!days||!S.human)return;byAnvil()?strike():heave()}
+ function act(click){if(D_()&&D_().tap&&!cine&&D_().tap())return;if(!step_||cine||C3||night&&night.low||D_()&&(D_().low||D_().carry))return;if(step_>10&&!days||!S.human)return;byAnvil()?strike():heave()}
  function swing(n,o){const B=HM.strike(ham,n);bl={n,B,o,T:B.T,at:B.T*B.hit,t:0};X.after(max(0,bl.at-.3),()=>X.hammerSnd('swing',n==='over'?.42:.34));return true}
  // blows follow one another: from the right, back from the left, then down from above. A click during a swing is remembered
  function heave(o){if(bl){if(bl.t>bl.T*.45)bl.more=1;return false}const now=performance.now();if(now-(heave.t||0)>1500)combo=0;heave.t=now+700;const n=!o&&D_()&&D_().blowName()||['side','back','over'][combo++%3];return swing(n,o)}
