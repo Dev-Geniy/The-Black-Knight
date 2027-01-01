@@ -4,13 +4,15 @@
 import * as THREE from 'three';
 const all=[],real=[],at=new THREE.Vector3(),eye=new THREE.Vector3(),dir=new THREE.Vector3();
 export class Lamp extends THREE.Object3D{constructor(color,intensity=1,distance=0,decay=2){super();this.color=new THREE.Color(color);this.intensity=intensity;this.distance=distance;this.decay=decay;this.w=0;this.of=null;all.push(new WeakRef(this))}}
-let wide=()=>false;
+let wide=()=>false,many=()=>0;
+// how many more lamps the level of the picture can bear: -1, 0 or 2
+export const lampsMany=f=>{many=f};
 // f tells whether the campaign is on: then there is one light more
 export const lampsWide=f=>{wide=f};
-export function hangLamps(scene){for(let i=0;i<3;i++){const l=new THREE.PointLight(0,0,10,1.6);l.matrixAutoUpdate=l.matrixWorldAutoUpdate=false;l.own=null;l.visible=i<2;scene.add(l);real.push(l)}
+export function hangLamps(scene){for(let i=0;i<5;i++){const l=new THREE.PointLight(0,0,10,1.6);l.matrixAutoUpdate=l.matrixWorldAutoUpdate=false;l.own=null;l.visible=i<2;scene.add(l);real.push(l)}
   const was=scene.onBeforeRender;scene.onBeforeRender=(r,s,c)=>{was.call(scene,r,s,c);share(scene,c)}}
 const lit=(o,scene)=>{for(;o;o=o.parent){if(!o.visible)return false;if(o===scene)return true}return false};
-export function share(scene,cam){real[2].visible=wide();const n=real[2].visible?3:2;dir.set(0,0,-1).transformDirection(cam.matrixWorld);eye.setFromMatrixPosition(cam.matrixWorld).addScaledVector(dir,3);
+export function share(scene,cam){const n=Math.max(1,(wide()?3:2)+many());for(let i=1;i<5;i++)real[i].visible=i<n;dir.set(0,0,-1).transformDirection(cam.matrixWorld);eye.setFromMatrixPosition(cam.matrixWorld).addScaledVector(dir,3);
   const on=[];for(let i=all.length;i--;){const o=all[i].deref();if(!o){all.splice(i,1);continue}if(!(o.intensity>0)||!lit(o,scene)){if(o.of){o.of.own=null;o.of=null}continue}
     o.updateWorldMatrix(true,false);at.setFromMatrixPosition(o.matrixWorld);const d=at.distanceTo(eye),r=o.distance||30,c=o.color;
     // a lamp that already has a light keeps it until another one is clearly stronger

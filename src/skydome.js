@@ -4,8 +4,8 @@
 // Two finished pictures are shown at once, the older fades into the newer, both drift with the wind; the third is being painted meanwhile.
 // r: how much light a cloud gets, g: how thick it is, b: its bright rim against the sun, a: high thin clouds by day, northern lights by night
 import * as THREE from 'three';import {FullScreenQuad} from 'three/examples/jsm/postprocessing/Pass.js';
-import {R,phone,quality,onQuality,onDraw} from './world.js';
-const N=()=>phone?640:[1024,1024,1536,2048][quality],PARTS=8,WIND=[.0042,.0021],BASE=.10;
+import {R,phone,quality,onQuality,onDraw,MINI} from './world.js';
+const N=()=>phone?640:[MINI.on?512:768,1024,1536,2048][quality],PARTS=8,WIND=[.0042,.0021],BASE=.10;
 export const CU={cA:{value:null},cB:{value:null},cK:{value:1},cT:{value:new THREE.Vector2()}};
 // the dome lies in the picture as a circle, the horizon is its rim. A direction moves with the wind on a flat layer of clouds: that is how both pictures stay in step
 export const CLOUDS=`uniform sampler2D cA,cB;uniform float cK;uniform vec2 cT;
@@ -45,7 +45,7 @@ const show=(a,b)=>{CU.cA.value=T[a].texture;CU.cB.value=T[b].texture};
 let A=0,Bt=1;
 // what the world tells: U of the island. The picture of the clouds is asked for by the dome itself, so nothing is painted under a roof
 export const wake=U=>{src=U;seen=0};
-onDraw(()=>{if(!src||seen++>3)return;const U=src,t=U.uT.value;if(!quad)quad=new FullScreenQuad(m);
+let beat=0;onDraw(()=>{if(!src||seen++>3)return;/* on the lowest step the next picture of the clouds may take its time */if(MINI.on&&T&&!dirty&&(beat=(beat+1)%4))return;const U=src,t=U.uT.value;if(!quad)quad=new FullScreenQuad(m);
   // all at once at the start and after a leap of the clock, otherwise 64 pieces, one per frame
   if(!T||dirty||sunB.dot(U.uSun.value)<.93||Math.abs(m.uniforms.night.value-U.uNight.value)>.35||t<born[Bt]){if(!T)T=[mk(),mk(),mk()];dirty=false;aim(t,U);A=0;Bt=1;nx=2;paint(1,-1);born=[t,t,t];show(1,1);CU.cK.value=1;part=0;stamp=t;aim(t,U)}
   else{if(part===0){stamp=t;aim(t,U)}paint(nx,part);part++;const k=part/(PARTS*PARTS);CU.cK.value=k;if(born[A]===born[Bt])CU.cK.value=1;

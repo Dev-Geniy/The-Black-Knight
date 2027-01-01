@@ -1,8 +1,12 @@
 // What stands in the pause menu and in the settings. Pages are lists of rows; a new graphics level appears here by itself once it is in GFX.
 import {ACTS,HIDES,keyName} from './kmui.js';
-export const DEF={sens:1,sensAim:1,invY:false,music:true,voice:true,mute:false,vol:1,vMus:1,vVoc:1,vFx:1,gunV:.55,subs:true,bright:1,fps:false,cine:0,shake:1,tips:true,nohelp:false};
+export const DEF={sens:1,sensAim:1,invY:false,music:true,voice:true,mute:false,vol:1,vMus:1,vVoc:1,vFx:1,gunV:.55,subs:true,bright:1,fps:false,cine:0,shake:1,tips:true,nohelp:false,nums:true};
 // settings of older versions: the guns had four steps
-export function upgradeSettings(s){if(s.gunV===undefined&&s.guns!==undefined)s.gunV=[0,.28,.55,1][s.guns]??.55;for(const k in DEF)if(s[k]===undefined)s[k]=DEF[k];return s}
+export function upgradeSettings(s){if(s.gunV===undefined&&s.guns!==undefined)s.gunV=[0,.28,.55,1][s.guns]??.55;for(const k in DEF)if(s[k]===undefined)s[k]=DEF[k];
+  // the numbers of the blows used to go together with the coins
+  if(s.ui&&s.ui.hide&&s.ui.hide.nums&&!s.numsOld){s.nums=false}s.numsOld=1;return s}
+// what each level gives, in the words of the player
+export const LEVELS={min:'Самая лёгкая картина, для слабого компьютера и телефона: рядом только деревья и камни, без травы, теней и сияния, почти без дыма и осколков. Враги, цели и подсказки видны все.',0:'Весь лес и трава рядом, но без теней и сияния. Дыма, искр, осколков и следов вдвое меньше.',1:'Тени, сглаживание, трава и деревья дальше. Для обычного ноутбука.',2:'Сияние огня и металла, мягкие тени в углах, глубина между камнями, густой лес, осколки и следы остаются дольше.',3:'Всё, что умеет игра: отражения в воде, лучи солнца, самые чёткие тени, больше светильников, дыма, осколков и следов. Нужна мощная видеокарта.',own:'Каждая часть картины на своей ступени.'};
 export function makePages(X){
   const {S,set:s,touch,HOST}=X,put=(k,f)=>v=>{s[k]=v;(f||X.soft)()},get=k=>()=>s[k],
     sw=(t,k,note)=>({t,note,sw:1,get:get(k),set:put(k)}),
@@ -11,11 +15,12 @@ export function makePages(X){
   // «Своя»: each part of the picture on its own step. The hero and the foes take their clothes at the start, so the size of those comes after a restart
   const own=()=>{if(!s.own||!s.own.on)return[];const top=X.GFX.length-1,L=l=>l.filter(q=>q[0]<=top),R=(k,t,note,l)=>({t,note,opts:L(l),get:()=>s.own[k],set:v=>{s.own[k]=v;if(k==='light')s.gfx=Math.max(0,v);X.hard()}});
     return[R('nature','Природа','Листва, трава и деревья вдали. Больше всего нагружает видеокарту.',[[-1,'Выкл'],[0,'Низко'],[1,'Средне'],[2,'Высоко'],[3,'Ультра']]),
-      R('light','Свет','Сияние огня и металла, мягкие края, зерно камня.',[[0,'Простой'],[1,'Обычный'],[2,'Сияние'],[3,'Кино']]),
+      R('light','Свет','Сияние огня и металла, сглаживание, зерно камня, лучи солнца.',[[0,'Простой'],[1,'Обычный'],[2,'Сияние'],[3,'Кино']]),
       R('shadow','Тени','Тени от солнца и их чёткость.',[[0,'Выкл'],[1,'Низкие'],[2,'Средние'],[3,'Высокие']]),
       R('hero','Герой','Чёткость того, кем ты играешь: король, Лив, Ольга. Ткани лица и брони станут чётче после перезапуска.',[[0,'Низко'],[1,'Средне'],[2,'Высоко'],[3,'Ультра']]),
       R('foes','Враги','Как далеко видны враги и воины и как подробно они нарисованы.',[[0,'Близко'],[1,'Средне'],[2,'Далеко'],[3,'Очень далеко']]),
-      R('fin','Бой и добивания','Дым, пыль и искры ударов, подробность сцен добивания.',[[0,'Мало'],[1,'Средне'],[2,'Много'],[3,'Всё']])]};
+      R('fin','Бой и добивания','Дым, искры, осколки, кровь и следы на земле, подробность добиваний.',[[0,'Мало'],[1,'Средне'],[2,'Много'],[3,'Всё']])]};
+  const FULL=()=>({t:'На весь экран',note:'Так Ctrl и W вместе не закроют игру.',sw:1,get:()=>!!document.fullscreenElement,set:v=>{const K=navigator.keyboard;if(v)document.documentElement.requestFullscreen().then(()=>K&&K.lock&&K.lock(['KeyW','KeyT','KeyN','AltLeft','Tab'])).catch(()=>{}).then(()=>X.KM().redraw());else document.exitFullscreen().catch(()=>{}).then(()=>X.KM().redraw())}});
   let fresh='';
   const saves=()=>{const L=X.campSaves(),R=!S.started?[]:[{acts:[{t:'Сохранить сейчас',main:1,go:()=>{fresh=X.saveNow();X.KM().redraw()}}]}];
     R.push({head:L.length?`Сохранённые игры: ${L.length} из 8`:'Сохранённых игр пока нет'});
@@ -42,10 +47,11 @@ export function makePages(X){
     hall:{t:'Награды',sub:'Всё, что ты заслужил во всех боях. Награда даётся один раз за бой.',rows:()=>[{node:X.hall()}]},
     settings:{t:'Настройки',first:'gfx',list:()=>[{t:'Графика',go:'gfx'},{t:'Звук',go:'sound'},{t:'Управление',go:'control'},{t:'Игра',go:'play'},{t:'Интерфейс',go:'ui'},{t:'Назад',back:1}]},
     gfx:{t:'Графика',rows:()=>[
-      {t:'Качество',one:X.GFX.length>3,note:()=>(s.gfxPick?'':`Игра сама подбирает под твоё устройство. Сейчас: ${X.GFX[s.gfx].toLowerCase()}. `)+`Точек в кадре: ${X.pix()}.`+(X.noCard?' Браузер рисует без видеокарты, поэтому игра идёт медленно. Включи в настройках браузера аппаратное ускорение и перезапусти его.':''),opts:[['auto','Авто'],...X.GFX.map((n,i)=>[i,n]),['own','Своя']],get:()=>s.own&&s.own.on?'own':s.gfxPick?s.gfx:'auto',set:v=>{if(v==='own'){const g=s.gfx;s.own={nature:g,light:g,shadow:g,hero:g,foes:g,fin:g,...s.own,on:true};s.gfxPick=1;s.gfx=s.own.light}else{if(s.own)s.own.on=false;if(v==='auto'){s.gfxPick=0;s.gfx=X.autoGfx}else{s.gfxPick=1;s.gfx=v}}X.hard();/* the rows of «Своя» come and go at once */X.KM().redraw()}},
+      {t:'Качество',one:X.GFX.length>3,note:()=>{const m=s.mini&&!s.gfx,o=s.own&&s.own.on;return(s.gfxPick||o?'':`Игра сама подбирает под твоё устройство. Сейчас: ${m?'минимум':X.GFX[s.gfx].toLowerCase()}. `)+LEVELS[o?'own':m?'min':s.gfx]+`<br>Точек в кадре: ${X.pix()}.`+(X.noCard?' Браузер рисует без видеокарты, поэтому игра идёт медленно. Включи в настройках браузера аппаратное ускорение и перезапусти его.':'')},opts:[['auto','Авто'],['min','Минимум'],...X.GFX.map((n,i)=>[i,n]),['own','Своя']],get:()=>s.own&&s.own.on?'own':s.gfxPick?s.mini&&!s.gfx?'min':s.gfx:'auto',set:v=>{if(v==='own'){const g=s.gfx;s.own={nature:s.mini&&!g?-1:g,light:g,shadow:g,hero:g,foes:g,fin:g,...s.own,on:true};s.gfxPick=1;s.gfx=s.own.light;s.mini=false}else{if(s.own)s.own.on=false;s.mini=v==='min';if(v==='min')v=0;if(v==='auto'){s.gfxPick=0;s.gfx=X.autoGfx}else{s.gfxPick=1;s.gfx=v}}X.hard();/* the rows of «Своя» come and go at once */X.KM().redraw()}},
       ...own(),
       {t:'Яркость',min:.6,max:1.6,step:.05,get:get('bright'),set:put('bright')},
-      sw('Счётчик кадров','fps','Показывает внизу, насколько плавно идёт игра.')],reset:()=>{s.gfxPick=0;s.gfx=X.autoGfx;if(s.own)s.own.on=false;s.bright=1;s.fps=false;X.hard()}},
+      ...!touch&&document.fullscreenEnabled?[FULL()]:[],
+      sw('Счётчик кадров','fps','Показывает внизу, насколько плавно идёт игра.')],reset:()=>{s.gfxPick=0;s.gfx=X.autoGfx;s.mini=false;if(s.own)s.own.on=false;s.bright=1;s.fps=false;X.hard()}},
     sound:{t:'Звук',rows:()=>[
       vol('Общая громкость','vol',{off:()=>s.mute,on:v=>s.mute=!v,try:'ding'}),
       vol('Музыка','vMus',{off:()=>!s.music,on:v=>s.music=v}),vol('Голоса','vVoc',{off:()=>!s.voice,on:v=>s.voice=v}),
@@ -55,7 +61,7 @@ export function makePages(X){
       {t:'Скорость камеры',min:.3,max:2.5,step:.1,get:get('sens'),set:put('sens'),fmt:v=>v.toFixed(1)},
       {t:'Скорость прицела',note:'Относительно скорости камеры.',min:.3,max:2,step:.1,get:get('sensAim'),set:put('sensAim'),fmt:v=>v.toFixed(1)},
       {t:'Вверх и вниз наоборот',sw:1,get:get('invY'),set:put('invY')},
-      ...touch?[{t:'Кнопки на экране',note:'Подвинуть и изменить размер.',label:'Расставить',tight:1,go:X.edit,when:()=>S.started}]:[{t:'Клавиши',note:'Каждому действию можно дать свою.',label:'Настроить',tight:1,go:'bind'},...document.fullscreenEnabled?[{t:'На весь экран',note:'Так Ctrl и W вместе не закроют игру.',sw:1,get:()=>!!document.fullscreenElement,set:v=>{const K=navigator.keyboard;if(v)document.documentElement.requestFullscreen().then(()=>K&&K.lock&&K.lock(['KeyW','KeyT','KeyN','AltLeft','Tab'])).catch(()=>{}).then(()=>X.KM().redraw());else document.exitFullscreen().catch(()=>{}).then(()=>X.KM().redraw())}}]:[]],
+      ...touch?[{t:'Кнопки на экране',note:'Подвинуть и изменить размер.',label:'Расставить',tight:1,go:X.edit,when:()=>S.started}]:[{t:'Клавиши',note:'Каждому действию можно дать свою.',label:'Настроить',tight:1,go:'bind'}],
       {t:touch?'Кнопки и жесты':'Памятка по управлению',label:'Показать',tight:1,go:'keys'}],reset:back('sens','sensAim','invY')},
     bind:{t:'Клавиши',sub:()=>said||'Нажми на клавишу справа и выбери новую. Esc отменяет.',rows:binds,reset:()=>{X.keyset().reset();said='';X.soft()}},
     keys:{t:()=>touch?'Кнопки и жесты':'Все клавиши',rows:()=>[{node:()=>X.keys(touch?'tel':'pc')},{head:'Другое устройство'},{t:touch?'Клавиши компьютера':'Кнопки телефона',label:'Показать',tight:1,go:'keys2'}]},
@@ -64,9 +70,9 @@ export function makePages(X){
       {t:'Размер надписей и полос',min:.7,max:1.5,step:.05,get:()=>u.size,set:v=>{u.size=v;A()}},
       ...touch?[{t:'Размер кнопок',min:.7,max:1.4,step:.05,get:()=>u.btn,set:v=>{u.btn=v;A()}}]:[],
       {t:touch?'Место кнопок и панелей':'Место панелей',note:S.started?'Перетащи их, куда удобно.':'Открой настройки из паузы, во время игры.',label:'Расставить',tight:1,go:X.edit,off:!S.started},
-      {head:'Что показывать'},...HIDES.filter(h=>(touch||!h[3].includes('t'))&&(!S.started||!/[bi]/.test(h[3])||h[3].includes(S.isle?'i':'b'))).map(h=>({t:h[1],sw:1,get:()=>!u.hide[h[0]],set:v=>{if(v)delete u.hide[h[0]];else u.hide[h[0]]=1;A()}}))]},reset:()=>{X.ui().reset();X.soft()}},
+      {head:'Что показывать'},{t:'Цифры урона по врагам',note:'Сколько сняла каждая рана. Без них чище экран, а игре в большом бою легче.',sw:1,get:()=>s.nums!==false,set:put('nums')},...HIDES.filter(h=>(touch||!h[3].includes('t'))&&(!S.started||!/[bi]/.test(h[3])||h[3].includes(S.isle?'i':'b'))).map(h=>({t:h[1],sw:1,get:()=>!u.hide[h[0]],set:v=>{if(v)delete u.hide[h[0]];else u.hide[h[0]]=1;A()}}))]},reset:()=>{X.ui().reset();s.nums=true;X.soft()}},
     play:{t:'Игра',rows:()=>[
-      {t:'Сцены добивания',opts:[[0,'Часто'],[1,'Редко'],[2,'Выкл']],get:()=>s.cine||0,set:put('cine')},
-      {t:'Тряска камеры',min:0,max:1,step:.1,get:get('shake'),set:put('shake')},
+      {t:'Сцены добивания',note:'Камера показывает последний удар вблизи.',opts:[[0,'Часто'],[1,'Редко'],[2,'Выкл']],get:()=>s.cine||0,set:put('cine')},
+      {t:'Тряска камеры',note:'От взрывов и тяжёлых ударов, на арене тоже.',min:0,max:1,step:.1,get:get('shake'),set:put('shake')},
       sw('Советы по ходу игры','tips','Короткие подсказки, что можно сделать.'),
       {t:'Памятка перед боем',note:'Управление и план боя перед «Защитой замка».',sw:1,get:()=>!s.nohelp,set:v=>{s.nohelp=!v;X.soft()}}],reset:back('cine','shake','tips','nohelp')}}}
