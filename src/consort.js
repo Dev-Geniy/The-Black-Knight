@@ -76,7 +76,7 @@ export {KIT as QKIT,POSE as QPOSE,ST as QST};export const QSHUT=DATA.shut,QFACE=
 // a small book in a red binding, open in her hands
 function book(){const g=new THREE.Group(),pg=new THREE.MeshStandardMaterial({color:0xe8dcc0,roughness:.95}),cv=new THREE.MeshStandardMaterial({color:0x5a1018,roughness:.7});for(const s of[-1,1]){const a=new THREE.Mesh(new THREE.BoxGeometry(.098,.016,.145),pg),c=new THREE.Mesh(new THREE.BoxGeometry(.106,.005,.158),cv);a.position.set(s*.049,.012,0);c.position.set(s*.052,0,0);const h=new THREE.Group();h.rotation.z=s*.20;h.add(a,c);g.add(h)}g.visible=false;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});return g}
 
-// ===== what she says: only on the screen, there is no voice for her yet. A tender wife who likes to tease her husband.
+// ===== what she says, aloud (voice/olga_*, found by these very words). A tender wife who likes to tease her husband. With the sound off her words stand over her head as before.
 // Every place and every hour has words of its own: the throne hall, the roof, the siege, the lull between the waves, her chamber and what she is busy with
 const SAY={
  meet:['А вот и мой король. Замок сразу стал теплее.','Наконец-то. Я уже ревную тебя к войне.','Подойди ближе. Я не кусаюсь. Почти.','Ты вошёл, и свечи загорелись ярче. Или это я?','Орда дрожит, а я жду тебя к ужину.','Опять в доспехах? Впрочем, они тебе к лицу.','Скучал? Не отвечай, по шагам слышу.','Какой мужчина. И весь мой, по закону.'],
@@ -124,12 +124,17 @@ const SAY={
  // he is in the body of his sister: no word of love
  her:['Береги себя в чужом теле, мой король. Доспехи я постерегу.','Возвращайся в доспехи. Мне непривычно говорить с тобой так.']};
 export const QSAY=SAY;
-function lips(){let el=null,till=0;const bag={},last={};return{
+// X.line(text,loud,side) -> true when it is spoken, X.heard(): may a voice be heard, X.len(text): how long it sounds
+function lips(X){let el=null,till=0,at=null,cam_=null,vis=false,mute=false;const bag={},last={};
+  // from where she stands: nearer is louder, and from her side
+  const aloud=s=>{let v=.9,side=0;if(at&&cam_){const e=cam_.matrixWorld.elements,dx=at.x-e[12],dz=at.z-e[14],d=hypot(dx,dz);v=max(.35,min(1,1.1-d/48));if(d>1.5)side=max(-.5,min(.5,(dx*e[0]+dz*e[2])/d*.5))}return X.line(s,v,side)};return{
   get on(){return performance.now()/1000<till},
-  say(k,gap=0){const n=performance.now()/1000;if(n<till||(last[k]||-99)+gap>n)return false;last[k]=n;if(!bag[k]||!bag[k].length)bag[k]=[...SAY[k]].sort(()=>random()-.5);const s=bag[k].pop();
+  say(k,gap=0){const n=performance.now()/1000;if(n<till||(last[k]||-99)+gap>n)return false;if(!bag[k]||!bag[k].length)bag[k]=[...SAY[k]].sort(()=>random()-.5);const s=bag[k][bag[k].length-1];
+    // she is heard: nothing is written. Out of sight only her going out to the wall is heard, and while another speaks she waits for a better time
+    if(X.heard()&&X.len(s)){if(!vis&&k!=='out'&&k!=='mcome'||!aloud(s))return false;last[k]=n;bag[k].pop();if(el)el.style.opacity=0;till=n+X.len(s);mute=true;return true}mute=false;last[k]=n;bag[k].pop();
     if(!el){el=document.createElement('div');el.id='queensay';el.style.cssText='position:fixed;left:0;top:0;max-width:min(320px,70vw);padding:9px 14px;border-radius:10px;border:1px solid rgba(208,160,64,.55);background:rgba(10,22,17,.84);color:#f4ead2;font:italic 16px/1.35 Georgia,serif;text-align:center;pointer-events:none;z-index:6;opacity:0;transition:opacity .35s;will-change:transform';document.body.appendChild(el)}el.textContent='';const nm=document.createElement('div');nm.textContent='Ольга';nm.style.cssText='font:600 12px/1.2 Georgia,serif;letter-spacing:.12em;color:#d8ac58;margin-bottom:3px';el.append(nm,s);till=n+max(3.2,1.6+s.length*.062);return true},
   // over her head, and never off the screen
-  put(p,cam,seen){if(!el)return;const q=p.clone().project(cam),on=seen&&performance.now()/1000<till&&q.z<1;el.style.opacity=on?1:0;if(!on)return;const w=el.offsetWidth/2+8,h=el.offsetHeight+8,x=cl((q.x*.5+.5)*innerWidth,w,innerWidth-w),y=cl((.5-q.y*.5)*innerHeight,h+50,innerHeight*.62);el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`},
+  put(p,cam,seen){(at=at||p.clone()).copy(p);cam_=cam;vis=seen;if(!el||mute)return;const q=p.clone().project(cam),on=seen&&performance.now()/1000<till&&q.z<1;el.style.opacity=on?1:0;if(!on)return;const w=el.offsetWidth/2+8,h=el.offsetHeight+8,x=cl((q.x*.5+.5)*innerWidth,w,innerWidth-w),y=cl((.5-q.y*.5)*innerHeight,h+50,innerHeight*.62);el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`},
   off(){till=0;if(el)el.style.opacity=0}}}
 
 // ===== her places in the castle: where she stands, where she looks, what she does there. chair: the seat by the fire of the war room (hall.js)
@@ -151,7 +156,7 @@ function makeWays(room){const S=.4,X0=-36.4,Z0=-46,NX=126,NZ=156;let ok=null;con
 
 const GO=1.05,STEP=1.02,POSTX=5,DOOR=[0,6.5],SEE=34,SHY=5.5;
 // X: S, hero, room, scene, cam, zombies, FX, sfx, chest(z), hit(z,n), power(), clear(a,b), on(): may she be here at all, war(): does she go out to shoot
-export function makeConsort(X){const {S,hero,room,scene,cam,zombies}=X,L=LADY,{B}=L,O=makeBody(room.g,{scale:SC,kit:KIT,far:()=>[7,15],hung:()=>{O.write(M.pose(0,o));O.gown.step(0,0,null)}}),M=makeStand(O,{pose:POSE,st:ST,long:{lock:7,heart:7,hip:8},hail:'curtsey',bag:['clasp','rest','hip','heart','lock'],first:'clasp',shut:DATA.shut,lid:.13,drop:.009}),g=O.g,ways=makeWays(room),mouth=lips();
+export function makeConsort(X){const {S,hero,room,scene,cam,zombies}=X,L=LADY,{B}=L,O=makeBody(room.g,{scale:SC,kit:KIT,far:()=>[7,15],hung:()=>{O.write(M.pose(0,o));O.gown.step(0,0,null)}}),M=makeStand(O,{pose:POSE,st:ST,long:{lock:7,heart:7,hip:8},hail:'curtsey',bag:['clasp','rest','hip','heart','lock'],first:'clasp',shut:DATA.shut,lid:.13,drop:.009}),g=O.g,ways=makeWays(room),mouth=lips({heard:()=>!!X.heard&&X.heard(),len:t=>X.len(t),line:(t,v,s)=>X.line(t,v,s)});
   const o={far:99,sit:false,look:null,own:false,walk:0,swing:[0,0],sway:0,dy:0,dz:0,step:i=>gait[i]},lk=[0,0],gait=[[0,0,0,0],[0,0,0,0]],gun=revolver(),v=V(),w=V();gun.g.visible=false;O.bones[B.swR].add(gun.g);
   gripOf(gun.g);
   O.fin[0]=O.fin[1]=.68;O.hang();
