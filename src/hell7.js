@@ -178,7 +178,7 @@ export function makeHell7(E){const {X,A,S,h,st,FX,fx,H,TXT}=E,T7=TXT.c7;let Q=nu
   // a piece has been torn off
   else if(s==='torn'){f.down=t<1.3?.4:0;g.rotation.y+=dt*3*(1-min(1,t/1.2));if(t<.5)go(q.ta,6*(1-t*2));if(t>1.8){f.down=0;rset(n>2?'bare':'walk');q.cd=.7;if(n>2)naked()}}
   const y=H(p.x,p.z);p.y=y;R.sp+=(want-R.sp)*min(1,dt*8);R.rig.update({look:cl(wrap(look-g.rotation.y),-1.2,1.2),dt,speed:R.sp,yaw:g.rotation.y,S:f,time:E.t});R.rig.trail&&0;
-  {/* a light goes with him, or black steel would be a hole in the picture */const a=atan2(E.cam.position.x-p.x,E.cam.position.z-p.z);q.al.x=p.x+sin(a)*1.9;q.al.z=p.z+cos(a)*1.9;q.al.y=p.y+2.9;q.al.k=70}const z=q.z;inside();z.cp=P0({ax:[-.9-.6*(f.slash>0),-1.1-1.1*(f.slash>0)],az:[-.3,.25],el:[-.5,-.4],tilt:.25+.35*(f.down?1:0),hx:.05,jaw:.5});foeAnim(z,dt,{at:[h.x,h.y,h.z]})}
+  {/* a light goes with him, or black steel would be a hole in the picture */const a=atan2(E.cam.position.x-p.x,E.cam.position.z-p.z);q.al.x=p.x+sin(a)*1.9;q.al.z=p.z+cos(a)*1.9;q.al.y=p.y+2.9;q.al.k=70*(1-n/3)}const z=q.z;inside();z.cp=P0({ax:[-.9-.6*(f.slash>0),-1.1-1.1*(f.slash>0)],az:[-.3,.25],el:[-.5,-.4],tilt:.25+.35*(f.down?1:0),hx:.05,jaw:.5});foeAnim(z,dt,{at:[h.x,h.y,h.z]})}
  function armBlow(b,x,z){const q=Q;if(q.phase!==1)return;const p=q.R.p,d=hypot(x-p.x,z-p.z);if(d>(b.k==='brute'?3:2.3)||b.k==='flyer'&&h.y-p.y>3.6)return;if(q.s==='sew')return;
   if(q.open<1){/* he parries with the king's own hand */const c=V((h.x+p.x)/2,p.y+1.5,(h.z+p.z)/2);FX.sparks(c,20,[3,2.5,1.9],7,.07,.35);X.sfx('clang',.9,1,.05);S.dash=.2;S.dashAll=.2;S.dashDir=atan2(h.x-p.x,h.z-p.z);if(E.hint('parried'))E.say(T7.parried);return}
   const i=b.k==='hound'?0:b.k==='brute'?1:2;tear(i,b)}

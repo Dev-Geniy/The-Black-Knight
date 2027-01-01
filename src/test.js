@@ -170,8 +170,8 @@ const kneel=async t=>{await ash(0)(t);const A=t.G.ASH;await t.until(()=>A.st==='
 const rest=o=>siege({w:10,next:900,set:o&&o.cap?{cap:[{t:'boss',k:0,id:1},{t:'brute',k:0,id:2},{t:'armor',k:0,id:3}]}:{}});
 const room=(id,d=0,y=0)=>async t=>{const G=t.G,C=G.CASTLE;t.S.next=900;t.hero.position.set(0,0,C.GZ+1.4);await t.wait(.3);G.enterRoom();await t.until(()=>t.S.room,6);if(id){let p=G.ROOM[id];if(Array.isArray(p[0]))p=p[0];const h=t.hero.position,x=p[0]+(p[0]>0?-1:1)*(Math.abs(p[0])>3?d*.6:0),z=p[1]+(id==='throne'?d:d*.6);h.set(x,y,z);t.hero.rotation.y=t.S.camYaw=atan2(p[0]-x,p[1]-z)}await t.wait(.4);await t.show()};
 // ===== THE LIST, in the order of the game. A line with one name in it opens a section
-// the quest of hell is shut for the players, the links open it: a step 0 is the island with the owl and the pool
-const hell=(n,o={},mark=0)=>king(12,{hell:{test:1,in:n,x:-306,z:1000,mark,owl:n?4:0},...o});
+// the quest of hell: a step 0 is the island with the owl and the pool, more: what else the quest remembers
+const hell=(n,o={},mark=0,more={})=>king(12,{hell:{test:1,in:n,x:-306,z:1000,mark,owl:n?4:0,...more},...o});
 const PLACES=[
 ['Пролог'],
 ['prologue-hall','Тронный зал','Король идёт по ковру и садится на трон, рассказчик начинает',()=>kid(0)],
@@ -384,7 +384,7 @@ woe('graves','Камни у дверей','После дракона: камен
 ['after-1','Остров после: король с двумя глазами','Орда ждёт приказов, оба глаза горят',()=>two(king(42,{ending:1})),task(10,t=>at_(t,'village')),{still:1}],
 ['after-2','Остров после: кузнец','Мирный Сольвик, мертвецов меньше',()=>king(42,{ending:2}),task(10,t=>at_(t,'village')),{still:1}],
 ['Беды деревни'],
-['after-lady','Остров воительницей','Король вышел на остров в её теле',()=>king(42,{ending:2,she:1}),task(10,t=>at_(t,'village')),{still:1}],
+['after-lady','Остров воительницей','Король вышел на остров в её теле',()=>king(42,{ending:2,she:1,hell:{saved:1,owl:4}}),task(10,t=>at_(t,'village')),{still:1}],
 ['trouble-dawn','Дракон на рассвете','Колокол, люди бегут, дракон уносит жителя',()=>king(9,{clock:.05}),async t=>{t.to(at_(t,'village'),14);await t.skip(.4);await t.until(()=>t.G.FOLK.list.length,25);await t.show(2.5);t.G.FOLK.test()}],
 ['trouble-news','Весть дозорного','Дракон прилетал, пока князя не было',()=>king(11,{folk:{gone:['brand','eyvind','astrid'],news:'astrid',dead:[]}}),task(12,t=>at_(t,'village')),{still:1}],
 ['trouble-roots','Корни хватают людей','Три узла, вырвать каждого, кого схватили',()=>king(31),task(16)],
@@ -492,5 +492,15 @@ woe('graves','Камни у дверей','После дракона: камен
 ['hell-kettle','Котёл','Выбить пробку у него со спины',()=>hell(280,{},1),0],
 ['hell-carrier','Носильщик','Бить в хромое колено, Искры взрываются среди своих',()=>hell(280,{},2),0],
 ['hell-mute','Немая','Вести её вниз, шагая по загривку, и пробить пять полов',()=>hell(285),0],
+['hell-9','Дно ада','Чёрная равнина и дом из демонских щитов: узнавание',()=>hell(290),0],
+['hell-thousand','Тысяча: спина к спине','Бой вдвоём, смена тел на Ё',()=>hell(290,{},1,{left:1000}),0],
+['hell-levers','Тысяча: её дом','Дёргать рычаг, который кричит Лив',()=>hell(290,{},1,{left:800}),0],
+['hell-tower','Тысяча: живая башня','Подрубить башню снизу, пока не доросла до крыши',()=>hell(290,{},1,{left:600}),0],
+['hell-souls','Тысяча: освобождённые','Души с пятого круга дерутся рядом',()=>hell(290,{},1,{left:400,souls:9}),0],
+['hell-dark','Тысяча: тьма доспехов','Держать удар и вовремя отпустить',()=>hell(290,{},1,{left:200}),0],
+['hell-palach','Палач Орды','Ударить навстречу топору и держать, пока бьёт Лив',()=>hell(290,{},2),0],
+['hell-up','Дорога наверх','Бежать за Лив через обломки кругов',()=>hell(297),0],
+['hell-gate','Перечень считает снова','Ворота в конце дороги наверх',()=>hell(297,{},0,{sec:8}),0],
+['hell-after','Лив рядом','Остров после спасения: отпустить и позвать её, поменяться местами',()=>king(12,{hell:{saved:1,owl:4,tipT:20},mate:1,x:-306,z:1000}),0],
 ];
 export{PLACES};export const ROWS=PLACES.filter(r=>r.length>1);

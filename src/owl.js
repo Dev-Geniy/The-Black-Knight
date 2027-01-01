@@ -1,17 +1,17 @@
 // ===== the secret door to hell. An owl sits on a stone of the drowned graveyard and speaks in riddles, only to him who wears the armour. No mark, no goal: he has to find it himself.
 // Behind the volcano, on a shelf of basalt over the northern slope, lies a quiet pool of lava. In the crater the lava throws the king out; this one holds him like water.
-// OPEN: the door is shut for the players until hell can be walked to its end; the page of test links opens it for itself (S.hell.test)
+// The door opens once: when both of them have come up through it (S.hell.saved), the lava goes cold for good. OPEN false would shut it for everybody but the page of test links (S.hell.test)
 import * as THREE from 'three';
 import {V,cl,sm,rnd,wrap,mix,std,own,solid} from './act5.js';
 import {hellRock} from './hell.js';
 import {Lamp} from './lamps.js';
 import {TXT} from './helltalk.js';
 import {bring,zombieModel,foeAnim} from './foes.js';
-export const OPEN=false;
+export const OPEN=true;
 const {sin,cos,hypot,PI,min,max,atan2,abs,random,floor}=Math;
 const PX=-300,PZ=1006,PR=4.3,SH=9.4;
-export function makeOwl(X,{go,on,join,leave}){const {S,hero,scene,cam,FX,fx}=X,h=hero.position,say=(...l)=>X.talk(...l);let lt=0,t=0,g=null,pool=null,sink=null,fly=null,far=1e9,hot=null,warm=0;
- const can=()=>S.isle&&S.tale0>=99&&(OPEN||!!(S.hell&&S.hell.test))&&!S.room&&!S.human,free=()=>can()&&!on()&&!S.bossOn&&!S.giantsOn&&!S.ev&&!S.campOn&&!S.cine&&!S.film&&!S.poss&&!S.raid&&S.down<=0,HL=()=>S.hell||(S.hell={});
+export function makeOwl(X,{go,on,join,leave}){const {S,hero,scene,cam,FX,fx}=X,h=hero.position,say=(...l)=>X.talk(...l);let lt=0,t=0,g=null,pool=null,sink=null,lift=null,fly=null,far=1e9,hot=null,warm=0;
+ const can=()=>S.isle&&S.tale0>=99&&(OPEN&&S.ending!==3||!!(S.hell&&(S.hell.test||S.hell.saved)))&&!S.room&&!S.human,free=()=>can()&&!on()&&!S.bossOn&&!S.giantsOn&&!S.ev&&!S.campOn&&!S.cine&&!S.film&&!S.poss&&!S.raid&&S.down<=0,HL=()=>S.hell||(S.hell={});
  // ---- the owl
  let seat=null;const place=()=>{if(seat)return seat;const p=X.ISL.placeOf('grave');let b=null;for(let i=0;i<60;i++){const a=i*2.4,r=2+i*.17,x=-p.e+sin(a)*r,z=p.n+cos(a)*r,y=X.ISL.H0(x,z),d=y-X.ISL.water(x,z);if(!b||d>b.d+.25)b={x,z,y,d}}return seat=b};
  const nest=()=>{const x=PX+7.4,z=PZ-5.4;return{x,z,y:shelf(x,z)}};
@@ -37,7 +37,7 @@ export function makeOwl(X,{go,on,join,leave}){const {S,hero,scene,cam,FX,fx}=X,h
 
  // ---- the shelf of basalt with the pool
  const TOP=()=>top_??(top_=max(...[-.5,-.25,0,.25,.5].map(a=>X.ISL.H0(PX+sin(PI+a)*SH,PZ+cos(PI+a)*SH)))+.15);let top_=null;
- const shelf=(x,z)=>{const r=hypot(x-PX,z-PZ),y=TOP();return r<PR?y-.2-2.9*sm((PR-r)/6.6):y+.06*sin(x*2.1)*sin(z*1.7)};
+ const dead=()=>!!(S.hell&&S.hell.saved)&&!(lift&&lift.t<LT[3]),shelf=(x,z)=>{const r=hypot(x-PX,z-PZ),y=TOP();return r<PR&&dead()?y-.1+.05*sin(x*2.7)*sin(z*2.3):r<PR?y-.2-2.9*sm((PR-r)/6.6):y+.06*sin(x*2.1)*sin(z*1.7)};
  const inShelf=(x,z)=>hypot(x-PX,z-PZ)<SH;
  // from the western slope a stair of broken columns leads up to the gap in the ridge
  const RA=[-6,-6],RB=[-16,-19.2],RL=hypot(RB[0]-RA[0],RB[1]-RA[1]);let rb=null;const ramp=(x,z)=>{const u=x-PX-RA[0],w=z-PZ-RA[1],ux=(RB[0]-RA[0])/RL,uz=(RB[1]-RA[1])/RL,k=u*ux+w*uz,o=abs(u*uz-w*ux);if(k<0||k>RL||o>2.3)return null;rb??(rb=X.ISL.H0(PX+RB[0],PZ+RB[1]));return mix(TOP(),rb+.1,k/RL)-.5*sm((o-1.5)/.8)};
@@ -49,8 +49,8 @@ export function makeOwl(X,{go,on,join,leave}){const {S,hero,scene,cam,FX,fx}=X,h
    const ridge=r>SH-1.3&&abs(wrap(a-PI))<2.15&&!(abs(wrap(a+2.35))<.3);let tp=r<PR-.1?shelf(x,z)-.25:y-.03-.07*k;if(ridge)tp=max(y,g)+1.3+2.6*k*(1-.35*max(0,r-SH)/3);else if(r>SH-.4)tp=y-(r-SH+.6)*(1.6+2.4*k);if(tp<g-.3)continue;const b=min(g-1.2,tp-1.2);L.push([x,z,tp,tp-b,s*1.005,k]);if(ridge&&r<SH+1.4)COL.push([x,z,s*.92]);if(ridge)RID.push([L.length-1,x,z,tp,tp-b,s*1.005,1])}
   for(let i=-44;i<4;i++)for(let j=-60;j<4;j++){const s=.4,x=PX+(i+(j%2?.5:0))*s*1.75,z=PZ+j*s*1.52,r=hypot(x-PX,z-PZ);if(r<SH-.3)continue;const q=ramp(x,z);if(q===null)continue;const g=X.ISL.H0(x,z),k=.5+.5*sin(i*9.7+j*51.3);if(q<g-.1)continue;L.push([x,z,q+.05*k,max(.8,q-g+1.4),s*1.01,k])}
   const I=new THREE.InstancedMesh(hex,mat,L.length),o=new THREE.Object3D(),c=new THREE.Color();L.forEach(([x,z,q,l,s,k],i)=>{o.position.set(x,q,z);o.scale.set(s,l,s);o.rotation.set(0,PI/6*0,0);o.updateMatrix();I.setMatrixAt(i,o.matrix);c.setScalar(.7+.5*k);I.setColorAt(i,c)});I.castShadow=I.receiveShadow=true;I.frustumCulled=false;G.add(I);G.I=I;
-  const lava=new THREE.Mesh(new THREE.CircleGeometry(PR+.55,40).rotateX(-PI/2),new THREE.ShaderMaterial({uniforms:{t:{value:0}},vertexShader:'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform float t;varying vec2 p;float h(vec2 q){return fract(sin(dot(q,vec2(12.98,78.23)))*43758.5);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float f(vec2 q){return n(q)*.55+n(q*2.1+3.)*.3+n(q*4.3)*.15;}
-  void main(){float a=t*.03;vec2 q=mat2(cos(a),sin(a),-sin(a),cos(a))*p*.7;float k=f(q+f(q*1.3+t*.05)*1.4),c=smoothstep(.66,.3,k);vec3 e=mix(vec3(.2,.03,.008),vec3(1.9,.5,.07),c)+vec3(1.2,.8,.3)*smoothstep(.36,.2,k);e*=.85+.15*sin(t*.8);gl_FragColor=vec4(e,1.);
+  const lava=new THREE.Mesh(new THREE.CircleGeometry(PR+.55,40).rotateX(-PI/2),new THREE.ShaderMaterial({uniforms:{t:{value:0},cold:{value:dead()?1:0}},vertexShader:'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform float t,cold;varying vec2 p;float h(vec2 q){return fract(sin(dot(q,vec2(12.98,78.23)))*43758.5);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float f(vec2 q){return n(q)*.55+n(q*2.1+3.)*.3+n(q*4.3)*.15;}
+  void main(){float a=t*.03;vec2 q=mat2(cos(a),sin(a),-sin(a),cos(a))*p*.7;float k=f(q+f(q*1.3+t*.05)*1.4),c=smoothstep(.66,.3,k);vec3 e=mix(vec3(.2,.03,.008),vec3(1.9,.5,.07),c)+vec3(1.2,.8,.3)*smoothstep(.36,.2,k);e*=.85+.15*sin(t*.8);float w=smoothstep(0.,1.,cold*2.2-length(p)*.22-k*.6);vec3 st=vec3(.05,.047,.052)*(.45+1.3*k);e=mix(e,st+vec3(1.1,.16,.02)*smoothstep(.05,.0,abs(k-.47))*(1.-cold),w);gl_FragColor=vec4(e,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`}));lava.position.set(PX,y-.12,PZ);G.add(lava);G.lava=lava;
@@ -64,11 +64,11 @@ export function makeOwl(X,{go,on,join,leave}){const {S,hero,scene,cam,FX,fx}=X,h
  // the armour takes the heat: all his plates go red
  function heat(k){if(k<=.001){if(hot){for(const [m,c,i] of hot){m.emissive.setHex(c);m.emissiveIntensity=i}hot=null}return}if(!hot){hot=[];const seen=new Set();hero.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.emissive&&!seen.has(m)){seen.add(m);hot.push([m,m.emissive.getHex(),m.emissiveIntensity])}})}for(const [m,c] of hot){m.emissive.setHex(c).lerp(HOT,k);m.emissiveIntensity=1}}
  const HOT=new THREE.Color(1.1,.22,.03);
- function poolStep(dt){const d=hypot(h.x-PX,h.z-PZ);if(d>300||on()&&!sink){if(pool)drop();return}if(!pool){pool=make()}pool.lava.material.uniforms.t.value+=dt;
-  if(!light){light=new Lamp(0xff6a20,0,16,1.6);scene.add(light)}light.position.set(PX,TOP()+1.6,PZ);light.intensity=d<70?20+3*sin(t*1.3):0;
+ function poolStep(dt){const d=hypot(h.x-PX,h.z-PZ);if(d>300||on()&&!sink){if(pool)drop();return}if(!pool){pool=make()}{const u=pool.lava.material.uniforms;u.t.value+=dt*(1-u.cold.value);u.cold.value=dead()?min(1,u.cold.value+dt*.28):0}
+  if(!light){light=new Lamp(0xff6a20,0,16,1.6);scene.add(light)}light.position.set(PX,TOP()+1.6,PZ);light.intensity=d<70?(20+3*sin(t*1.3))*(1-pool.lava.material.uniforms.cold.value):0;
   if(!X.ISL.HO.f&&d<60)X.ISL.HO.f=ground;else if(d>=60&&X.ISL.HO.f===ground)X.ISL.HO.f=null;
   if(d<SH+22)clearView(dt);if(d<SH+5)for(const [x,z,r] of COL){const a=h.x-x,b=h.z-z,l=hypot(a,b),m=r+.4;if(l<m&&l>.001&&h.y<TOP()+3){h.x=x+a/l*m;h.z=z+b/l*m}}
-  if(sink)return;const s=TOP()-.12,dp=d<PR+.5?s-h.y:0;if(dp>.05&&!S.air){S.dash=0;const k=cl(dp/1.35);S.heavy=mix(.42,.14,k);S.swet=1;if(!HL().p0&&free()){HL().p0=1;say(TXT.pool[0])}if(dp>.55&&!HL().p1){HL().p1=1;say(TXT.pool[1])}warm=min(1,warm+dt*(.25+.6*k));
+  if(sink||lift)return;const s=TOP()-.12,dp=d<PR+.5&&!dead()?s-h.y:0;if(dp>.05&&!S.air){S.dash=0;const k=cl(dp/1.35);S.heavy=mix(.42,.14,k);S.swet=1;if(!HL().p0&&free()){HL().p0=1;say(TXT.pool[0])}if(dp>.55&&!HL().p1){HL().p1=1;say(TXT.pool[1])}warm=min(1,warm+dt*(.25+.6*k));
     // up to the breast he may still come back: a third of his life stays
     const lo=X.maxHp()*.3;if(S.hp>lo)S.hp=max(lo,S.hp-X.maxHp()*(.06+.2*k)*dt);if((S.hT=(S.hT||0)-dt)<0){S.hT=1.1;X.hurt()}if(random()<dt*26)fx.push({o:X.puff(V(h.x+rnd(-.5,.5),s+.1,h.z+rnd(-.5,.5)),random()<.5?0x2a2224:0xff8030,rnd(.15,.4),.6,random()<.4),t:rnd(.6,1.3),s:1,mat:1,v:V(rnd(-.2,.2),rnd(.7,1.8),rnd(-.2,.2))});
     if(dp>1.38&&free())drown()}
@@ -82,10 +82,19 @@ export function makeOwl(X,{go,on,join,leave}){const {S,hero,scene,cam,FX,fx}=X,h
    e.innerHTML=`<b>${[...'Король пал'].map((c,i)=>`<i style="--r:${rnd(-14,14).toFixed(0)}deg;animation-delay:${(1.5+rnd(0,.9)+i*.05).toFixed(2)}s">${c}</i>`).join('')}</b><span></span>`;e.classList.add('on','burn');X.sfx('roar',.25,.6,1)}
   if(q.b)hero.visible=false;if(T>9&&!q.c){q.c=1;X.sfx('flame',.5,.8,.1)}
   if(T>12){const e=document.getElementById('isledead');e.classList.remove('on','burn');const H_=HL();warm=0;heat(0);hero.visible=true;S.heavy=0;H_.fresh=1;H_.clock=S.clock;H_.falls=0;H_.row=0;H_.said=[];sink=null;drop();go(210)}}
- return{tick(dt){t+=dt;if(!can()&&!sink){if(O)show(false);if(pool)drop();if(warm){warm=0;heat(0);S.heavy=0}return}const H_=S.hell;if(H_&&(H_.owl||0)>=3&&!H_.away&&far>45&&far<1e8)H_.away=1;if(!on())owlStep(dt);poolStep(dt)},
+ // ---- and the way up. A black hand comes out of the pool, then he; he turns, reaches down and pulls her out. The lava goes to stone behind them. She has not seen the sun for ten thousand years
+ const LT=[.6,3.6,6.4,7.6];function rise(){const H_=HL(),o=atan2((H_.x??PX+6)-PX,(H_.z??PZ)-PZ);H_.owl=4;lift={t:0,o,s:TOP()-.12};{const q=S.clock-floor(S.clock);if(q<.1||q>.5)S.clock=floor(S.clock)+(q>.5?1.2:.2)}S.camYaw=o+PI-.55;S.camPitch=.2;S.dist=6;S.mate_=1;X.mate().load();const q=sin(o);X.mate().pin={x:PX+q,y:lift.s-4,z:PZ,ry:o};h.set(PX+sin(o)*2,lift.s-3,PZ+cos(o)*2);X.fade&&0}
+ function riseStep(dt){const q=lift,T=q.t+=dt,o=q.o,so=sin(o),co=cos(o),M=X.mate(),s=q.s,top=TOP(),at=(r,l,y)=>V(PX+so*r+co*l,y,PZ+co*r-so*l),bub=(r,l,n)=>{if(random()<dt*n){const p=at(r+rnd(-.5,.5),l+rnd(-.5,.5),s+.1);fx.push({o:X.puff(p,random()<.6?0xff8a30:0x241c1e,rnd(.15,.45),.75,random()<.6),t:rnd(.5,1.2),s:1,mat:1,v:V(rnd(-.5,.5),rnd(1,3),rnd(-.5,.5))})}};
+  S.heavy=.01;S.pace=0;S.dash=0;S.air=false;S.vy=0;S.slash=0;S.inv=max(S.inv||0,.3);S.fightT=0;S.hp=max(S.hp,X.maxHp()*.9);
+  {const k=sm((T-LT[0])/2.6),u=sm((T-LT[0]-1.5)/1.5),p=at(mix(PR-1.3,PR+1.3,u),-.75,mix(s-3.1,top+.02,min(1,k*1.05)));h.copy(p);hero.rotation.y=T<LT[1]?o:o+wrap(PI-.35)*sm((T-LT[1])/.7)*(1-sm((T-LT[2])/1));S.cheer=T<LT[1]-.3?1:0;if(T<LT[1])bub(mix(PR-1.3,PR,u),-.75,60);warm=min(1,1-.9*sm((T-3)/6));heat(sm(warm)*.15)}
+  {const k=sm((T-LT[1]-.4)/1.7),u=sm((T-LT[1]-1.2)/1.3),p=at(mix(PR-1.1,PR+1.5,u),.75,mix(s-3,top+.02,min(1,k*1.06)));M.pin={x:p.x,y:p.y,z:p.z,ry:o+.2+(T>LT[3]+1.2?.5*sm((T-LT[3]-1.2)/1):0),do:T>LT[3]+.6?'sun':T>LT[2]?'calm':null};if(T>LT[1]&&T<LT[2])bub(mix(PR-1.1,PR,u),.75,60)}
+  if(T>.3&&!q.a){q.a=1;X.sfx('flame',.5,.5,.05);say(...TXT.rise.hand)}if(T>LT[1]+.5&&!q.b){q.b=1;X.sfx('breath',.6,1.3,.05)}if(T>LT[3]&&!q.c){q.c=1;X.sfx('cannon',.4,.5,.05);X.thud(.7,32);S.shake=.4}if(T>LT[3]+.9&&!q.d){q.d=1;say(...TXT.rise.sun)}if(T>LT[3]+9&&!q.e&&!S.talkOn){q.e=1;say(...TXT.rise.owl);hoot=1;if(O)O.ruf=1}
+  if(T>LT[3]+12&&q.e&&!S.talkOn||T>40){lift=null;M.pin=null;S.heavy=0;S.cheer=0;warm=0;heat(0);HL().tipT=60;X.save();X.quest()}}
+ function tipStep(dt){const H_=S.hell;if(!H_||!H_.saved||!(H_.tipT>0)||lift)return;if(!X.mate().on){H_.tipT=0;return}H_.tipT-=dt;if(H_.tipT<=0){if(S.talkOn||S.cine||S.fightT>0){H_.tipT=3;return}H_.tipT=0;say(X.touch()?TXT.rise.tipT:TXT.rise.tip);X.save()}}
+ return{rise,get lifting(){return !!lift},tick(dt){t+=dt;if(S.isle)tipStep(dt);if(!can()&&!sink&&!lift){if(O)show(false);if(pool)drop();if(warm){warm=0;heat(0);S.heavy=0}return}const H_=S.hell;if(H_&&(H_.owl||0)>=3&&!H_.away&&far>45&&far<1e8)H_.away=1;if(!on())owlStep(dt);poolStep(dt)},
   // after the moves of the game, before the picture
-  draw(){const n=performance.now(),dt=min(.05,max(0,(n-lt)/1000));lt=n;if(sink&&!S.paused)sinkStep(dt)},
-  get sinking(){return !!sink},pool:(x,z)=>can()&&hypot(x-PX,z-PZ)<PR+.4,
-  near(p){if(!free()||fly||sink||S.talkOn)return null;const H_=S.hell||{},n=H_.owl||0,q=at(),d=hypot(p.x-q.x,p.z-q.z);if(d>4.6||n>3||n===3&&!H_.away)return null;return{x:q.x,z:q.z,r:4.6,t:TXT.owlAsk[floor(n)],go:talk}},
-  clear(){show(false);drop();sink=null;fly=null;warm=0;heat(0);if(light){scene.remove(light);light=null}},
+  draw(){const n=performance.now(),dt=min(.05,max(0,(n-lt)/1000));lt=n;if(sink&&!S.paused)sinkStep(dt);if(lift&&!S.paused)riseStep(dt)},
+  get sinking(){return !!sink},pool:(x,z)=>can()&&!dead()&&hypot(x-PX,z-PZ)<PR+.4,
+  near(p){if(!free()||fly||sink||lift||S.talkOn)return null;const H_=S.hell||{},n=H_.owl||0,q=at(),d=hypot(p.x-q.x,p.z-q.z);if(d>4.6||n>3||n===3&&!H_.away)return null;return{x:q.x,z:q.z,r:4.6,t:TXT.owlAsk[floor(n)],go:talk}},
+  clear(){show(false);drop();if(lift){lift=null;S.heavy=0;S.cheer=0;X.mate().pin=null}sink=null;fly=null;warm=0;heat(0);if(light){scene.remove(light);light=null}},
   at:()=>({owl:place(),pool:[PX,PZ],top:TOP()}),__sink:()=>{h.set(PX+1,0,PZ);h.y=shelf(h.x,h.z);drown()}}}
