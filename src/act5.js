@@ -17,7 +17,7 @@ export const HANDSUP={w:1,ax:[-.2,-.2],az:[-.1,.1],el:[-.5,-.5],tilt:.12,hx:.2,j
 export function withActs(T,X,A,acts){const {S}=X;let on=null;const go=n=>{for(const [a,b,k] of acts)if(n>=a&&n<b){on=k;k.start(n);return}on=null;A.end()},R=Object.create(T);A.next=()=>{const i=acts.findIndex(q=>q[2]===on);on=null;/* the last act is opened at its door, never by the act before it */acts[i+1]&&acts[i+1][0]<120?go(acts[i+1][0]):A.end()};A.quit=()=>{on=null;A.end()};
  let lt=0;for(const k of['near','q','at','pick','skip','step','film','cine','bare','rise'])Object.defineProperty(R,k,{get:()=>on?on[k==='cine'?'film':k]:T[k]});
  R.draw=d=>{const n=performance.now(),dt=d??(lt?max(0,min(.05,(n-lt)/1000)):.016);lt=n;on?on.draw(S.paused?0:dt):T.draw()};
- R.bound=()=>on?on.film:T.bound();R.fell=()=>on?on.film:T.fell();R.go=go;Object.defineProperty(R,'armed',{get:()=>!!on&&!!on.armed});Object.defineProperty(R,'arsenal',{get:()=>!!on&&!!on.arsenal});Object.defineProperty(R,'on',{get:()=>on});
+ R.bound=()=>on?on.hard||on.film:T.bound();R.fell=()=>on?on.fell?on.fell():on.film:T.fell();R.go=go;Object.defineProperty(R,'armed',{get:()=>!!on&&!!on.armed});Object.defineProperty(R,'arsenal',{get:()=>!!on&&!!on.arsenal});Object.defineProperty(R,'on',{get:()=>on});
  R.clear=()=>{if(on){const o=on;on=null;o.clear()}T.clear()};
  R.tick=dt=>{if(!S.isle)return;T.ring.tick(dt);if(on){goalStep(S,dt,false,on.film);on.tick(dt);return}if(S.tale0>=20&&S.tale0<99){if(X.ready())go(S.tale0);return}T.tick(dt)};return R}
 

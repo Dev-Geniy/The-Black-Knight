@@ -170,6 +170,8 @@ const kneel=async t=>{await ash(0)(t);const A=t.G.ASH;await t.until(()=>A.st==='
 const rest=o=>siege({w:10,next:900,set:o&&o.cap?{cap:[{t:'boss',k:0,id:1},{t:'brute',k:0,id:2},{t:'armor',k:0,id:3}]}:{}});
 const room=(id,d=0,y=0)=>async t=>{const G=t.G,C=G.CASTLE;t.S.next=900;t.hero.position.set(0,0,C.GZ+1.4);await t.wait(.3);G.enterRoom();await t.until(()=>t.S.room,6);if(id){let p=G.ROOM[id];if(Array.isArray(p[0]))p=p[0];const h=t.hero.position,x=p[0]+(p[0]>0?-1:1)*(Math.abs(p[0])>3?d*.6:0),z=p[1]+(id==='throne'?d:d*.6);h.set(x,y,z);t.hero.rotation.y=t.S.camYaw=atan2(p[0]-x,p[1]-z)}await t.wait(.4);await t.show()};
 // ===== THE LIST, in the order of the game. A line with one name in it opens a section
+// the quest of hell is shut for the players, the links open it: a step 0 is the island with the owl and the pool
+const hell=(n,o={},mark=0)=>king(12,{hell:{test:1,in:n,x:-306,z:1000,mark,owl:n?4:0},...o});
 const PLACES=[
 ['Пролог'],
 ['prologue-hall','Тронный зал','Король идёт по ковру и садится на трон, рассказчик начинает',()=>kid(0)],
@@ -460,5 +462,13 @@ woe('graves','Камни у дверей','После дракона: камен
 ['duel-back','Дуэль: «Хребет горы»','Голыми руками через колено, путь стойкости',()=>duel('stone','fire'),duelEnd('stone','fire',0,'back'),{still:1}],
 ['duel-mercy','Дуэль: «Пощада»','Меч опущен, соперник встаёт',()=>duel('blade','stone'),duelEnd('blade','stone',0,'mercy'),{still:1}],
 ['duel-fall','Дуэль: падение короля','Победил бот: последние вздохи короля, потом решение бота',()=>duel('blade','fire'),duelEnd('blade','fire',1),{still:1}],
+['Спуск в ад'],
+['hell-owl','Сова на кладбище','Подойти и послушать четыре раза, третий раз издалека',()=>hell(0,{x:803,z:-553}),0,{still:1}],
+['hell-pool','Лужа за вулканом','Подняться по базальтовой лестнице и войти в лаву',()=>hell(0,{x:-322,z:984,hell:{test:1,owl:4}}),0,{still:1}],
+['hell-1','Круг первый: Перекличка','Встать в строй и дойти до ворот',()=>hell(210),0],
+['hell-rogach','Рогач','Стая летунов, потом бык на ящерном хвосте',()=>hell(215),0],
+['hell-2','Круг второй: Жадность','Золото тянет вниз, Гребуны тащат в огонь',()=>hell(220),0],
+['hell-gornilo','Горнило','Бой на железной плите',()=>hell(220,{},1),0],
+['hell-nenaeda','Ненаеда','Кормить золотом, пока не треснет пол',()=>hell(225),0],
 ];
 export{PLACES};export const ROWS=PLACES.filter(r=>r.length>1);
