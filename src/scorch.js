@@ -2,7 +2,7 @@
 // It lies on the ground as the ground is, on grass it takes the grass with it, on stone it is only soot, in snow a melted track
 import * as THREE from 'three';
 const {sin,cos,min,max,hypot,random}=Math,N=4,NX=4,NL=34,LIFE=7.5,W=.56;
-const VS='attribute vec2 q;attribute float b;varying vec2 vQ;varying float vB;void main(){vQ=q;vB=b;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}';
+const VS='attribute vec2 q;attribute float b;varying vec2 vQ;varying float vB;void main(){vQ=q;vB=b;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);/* in the battle for the castle the whole scene is moved to its place on the island */}';
 const FS=`uniform float t,L,sd,kind;varying vec2 vQ;varying float vB;
 float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*7.13);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
