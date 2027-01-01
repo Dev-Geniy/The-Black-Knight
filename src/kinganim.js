@@ -114,7 +114,7 @@ export function makeKing(king){const STEPS=makeSteps(king);const TN=96,tg=new TH
     {const p=king.g.parent?king.g.parent.position:king.g.position;if(st.px!==undefined&&dt>.001){const dx=p.x-st.px,dz=p.z-st.pz,l=Math.hypot(dx,dz);if(l>.004&&l<3){const c=Math.cos(yaw),n=Math.sin(yaw),k=Math.min(1,dt*12),mx=(dx*c-dz*n)/l,mz=(dx*n+dz*c)/l;st.mx=(st.mx||0)+(mx-(st.mx||0))*k;st.mz=(st.mz??1)+(mz-(st.mz??1))*k}}st.px=p.x;st.pz=p.z;if(!walk&&S.amp<.05){st.mx=0;st.mz=1}}
     const duty=Math.min(lerp(.62-.045*Math.min(2.6,v),.32,st.rn),v>.5?lerp(.85,.94,st.rn)*f0/v:1);st.duty=duty;
     const a=S.amp,w=S.walk,s=Math.sin(w),c=Math.cos(w),half=Math.min(.47,v*duty/f0/2);st.half+=(half-st.half)*Math.min(1,dt*10);
-    const cn=S.cine&&S.cine.K||null,hk=!cn&&S.hk||null/* bare hands: the pose comes from hands.js, in places round the king */,swing=!cn&&!hk&&S.slash>0&&S.swing?S.swing:null,t=swing?1-S.slash/swing.T:0;st.alert=swing?1.6:Math.max(0,st.alert-dt);st.gait=walk?(st.gait||0)+dt:0;
+    const cn=S.cine&&S.cine.K&&!S.cine.K.free&&S.cine.K||null,hk=!cn&&S.hk||null/* bare hands: the pose comes from hands.js, in places round the king */,swing=!cn&&!hk&&S.slash>0&&S.swing?S.swing:null,t=swing?1-S.slash/swing.T:0;st.alert=swing?1.6:Math.max(0,st.alert-dt);st.gait=walk?(st.gait||0)+dt:0;
     const breath=Math.sin(time*1.35);
     [[legL,0],[legR,Math.PI]].forEach(([l],i)=>{const side=i?-1:1;l.rotation.set(0,0,-l.spread*.45+side*.035*(1-a));l.joint.rotation.set(0,0,0)});
     // weight: the body sinks into every step, rolls over the standing leg, the shoulders turn against the hips, the helm stays level and a little lowered
