@@ -7,12 +7,16 @@ import {V,cl,sm,rnd,wrap,mix,std,own,solid,makeStage} from './act5.js';
 import {goal,noGoal} from './goal.js';
 import {rock} from './gps.js';
 import {rockTex,rockN} from './world.js';
-import {bring,groundIs} from './foes.js';
+import {bring,groundIs,dressOne} from './foes.js';
+import {LADY} from './lady.js';
 import {boulder} from './rock.js';
 import {makeDemons} from './demons.js';
 import {makeFlock} from './hellfly.js';
 import {makeHell1} from './hell1.js';
 import {makeHell2} from './hell2.js';
+import {makeHell3} from './hell3.js';
+import {makeHell4} from './hell4.js';
+import {makeLiv} from './hellliv.js';
 import {TXT} from './helltalk.js';
 const {sin,cos,hypot,PI,min,max,atan2,abs,sqrt,random,ceil}=Math;
 // all of it lies over the far corner of the sea, high above the water: nothing of the island is near
@@ -24,12 +28,12 @@ export const seg=(x,z,a,b,c,d,r)=>{const dx=c-a,dz=d-b,t=cl(((x-a)*dx+(z-b)*dz)/
  arch=d=>sqrt(max(0,1-(1-cl(d))**2));
 // ---- rock seen from three sides at once, so no wall is smeared; crack: a second colour that shines out of the clefts and breathes
 const TIME={value:0};
-export function hellRock(k,{color=0x8d8078,crack=null,amt=1,rough=.88,scale=.4,env=.2,map=rockTex,bump=.7,grey=0}={}){const m=new THREE.MeshStandardMaterial({color,map,normalMap:rockN,roughness:rough,envMapIntensity:env}),c=new THREE.Color(crack||0);
+export function hellRock(k,{color=0x8d8078,crack=null,amt=1,rough=.88,scale=.4,env=.2,map=rockTex,bump=.7,grey=0,soft=0}={}){const m=new THREE.MeshStandardMaterial({color,map,normalMap:rockN,roughness:rough,envMapIntensity:env}),c=new THREE.Color(crack||0);
  m.onBeforeCompile=s=>{s.uniforms.uT=TIME;s.vertexShader='varying vec3 vP,vN3;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvec4 wp0=vec4(position,1.);vec3 wn0=normal;\n#ifdef USE_INSTANCING\nwp0=instanceMatrix*wp0;wn0=mat3(instanceMatrix)*wn0;\n#endif\nvP=(modelMatrix*wp0).xyz;vN3=mat3(modelMatrix)*wn0;');
- s.fragmentShader='uniform float uT;varying vec3 vP,vN3;\n'+s.fragmentShader.replace('#include <map_fragment>',`vec3 tw=pow(abs(normalize(vN3)),vec3(4.));tw/=tw.x+tw.y+tw.z;vec3 tq=vP*${k.toFixed(3)};vec3 tc=texture2D(map,tq.zy).rgb*tw.x+texture2D(map,tq.xz).rgb*tw.y+texture2D(map,tq.xy).rgb*tw.z;${grey?'tc=vec3(dot(tc,vec3(.4,.4,.2)))*1.25;':''}diffuseColor.rgb*=tc*(.6+.8*texture2D(map,tq.xz*.21+tq.y*.1).g);`)
+ s.fragmentShader='uniform float uT;varying vec3 vP,vN3;\n'+s.fragmentShader.replace('#include <map_fragment>',`vec3 tw=pow(abs(normalize(vN3)),vec3(4.));tw/=tw.x+tw.y+tw.z;vec3 tq=vP*${k.toFixed(3)};vec3 tc=texture2D(map,tq.zy).rgb*tw.x+texture2D(map,tq.xz).rgb*tw.y+texture2D(map,tq.xy).rgb*tw.z;${grey?'tc=vec3(dot(tc,vec3(.4,.4,.2)))*1.25;':''}${soft?`tc=mix(vec3(.3),tc,${(1-soft).toFixed(2)});`:''}diffuseColor.rgb*=tc*(.6+.8*texture2D(map,tq.xz*.21+tq.y*.1).g);`)
  .replace('#include <normal_fragment_maps>',`{vec3 a=texture2D(normalMap,tq.zy).xyz*2.-1.,b=texture2D(normalMap,tq.xz).xyz*2.-1.,c=texture2D(normalMap,tq.xy).xyz*2.-1.;vec3 d=vec3(0.,a.y,a.x)*tw.x+vec3(b.x,0.,b.y)*tw.y+vec3(c.x,c.y,0.)*tw.z;normal=normalize(normal+(viewMatrix*vec4(d*${bump.toFixed(2)},0.)).xyz*faceDirection);}`)
  .replace('#include <emissivemap_fragment>',crack?`{vec3 p=vP*${scale.toFixed(3)};float f=abs(sin(p.x+1.4*sin(p.z*.73+p.y*.55))+sin(p.z*1.13+1.2*sin(p.x*.85)+p.y*1.15)+.22*sin(p.x*4.2+p.z*3.2+p.y*5.2))+(texture2D(map,tq.xz*.9+tq.y*.7).g-.3)*.42,q=smoothstep(.1,.32,texture2D(map,tq.zx*.13+tq.y*.11).g+.12*sin(p.x*.9)*sin(p.z*1.1+p.y)),b=(.55+.45*sin(uT*1.3+p.x*.4+p.z*.3))*q;totalEmissiveRadiance+=vec3(${c.r.toFixed(3)},${c.g.toFixed(3)},${c.b.toFixed(3)})*${amt.toFixed(2)}*(smoothstep(.05,.0,f)*b*1.8+smoothstep(.42,.0,f)*.13*b);}`:'')};
- m.customProgramCacheKey=()=>'hell'+[k,crack,amt,scale,bump,grey].join();return m}
+ m.customProgramCacheKey=()=>'hell'+[k,crack,amt,scale,bump,grey,soft].join();return m}
 
 export function makeHell(X,A){const {S,hero,scene,cam,FX,fx}=X,st=makeStage(X,A),h=hero.position,H=(x,z)=>X.ISL.H(x,z),say=(...l)=>X.talk(...l);
  let step=0,cur=null,t=0,sp=null,LL=[],notches=[],marks=[],lanes=[],air=null,dying=null,wait=null,dome=null,shards=null,mist=null;const v=V();
@@ -42,7 +46,9 @@ export function makeHell(X,A){const {S,hero,scene,cam,FX,fx}=X,st=makeStage(X,A)
   space(o){sp=o;const [x0,x1]=o.bx,[z0,z1]=o.bz;X.ISL.HO.f=(x,z)=>{const u=x-C[0],w=z-C[1];if(u<x0-30||u>x1+30||w<z0-30||w>z1+30)return undefined;const d=o.rim(u,w);return d<0||!o.roof?CY+o.floor(u,w,min(d,0)):CY+o.floor(u,w,0)+min(1,d)*14};
    groundIs(X.ISL.H);if(o.mesh!==false)st.put(shell(o));X.world(false)},
   // the walls: nobody goes through them, nor through what stands in cols
-  wall(p,r=.5){if(!sp)return false;let hit=false;const u=p.x-C[0],w=p.z-C[1],d=sp.rim(u,w);if(d>-r){const a=sp.rim(u+.1,w)-sp.rim(u-.1,w),b=sp.rim(u,w+.1)-sp.rim(u,w-.1),l=hypot(a,b)||1;p.x-=a/l*(d+r);p.z-=b/l*(d+r);hit=true}for(const c of sp.cols||[]){if(c.off)continue;const dx=p.x-c[0],dz=p.z-c[1],q=hypot(dx,dz),m=r+c[2];if(q<m&&q>.001){p.x=c[0]+dx/q*m;p.z=c[1]+dz/q*m;hit=c}}return hit},
+  wall(p,r=.5){if(!sp)return false;let hit=false;const u=p.x-C[0],w=p.z-C[1],d=sp.rim(u,w);if(d>-r){const a=sp.rim(u+.1,w)-sp.rim(u-.1,w),b=sp.rim(u,w+.1)-sp.rim(u,w-.1),l=hypot(a,b)||1;p.x-=a/l*(d+r);p.z-=b/l*(d+r);hit=true}for(const c of sp.cols||[]){if(c.off)continue;const dx=p.x-c[0],dz=p.z-c[1],q=hypot(dx,dz),m=r+c[2];if(q<m&&q>.001){p.x=c[0]+dx/q*m;p.z=c[1]+dz/q*m;hit=c}}
+   // walls that stand at an angle: [x, z, half the length, half the width, turn]
+   for(const b of sp.boxes||[]){const c=cos(b[4]),s=sin(b[4]),dx=p.x-b[0],dz=p.z-b[1],a=dx*c-dz*s,e=dx*s+dz*c,ma=b[2]+r,me=b[3]+r;if(abs(a)<ma&&abs(e)<me){let na=a,ne=e;if(ma-abs(a)<me-abs(e))na=a<0?-ma:ma;else ne=e<0?-me:me;p.x=b[0]+na*c+ne*s;p.z=b[1]-na*s+ne*c;hit=true}}return hit},
   // a lamp: the two that are nearest to him are lit
   lamp(x,y,z,k,c=0xff7a30,d=20,fl=.1){const l={x,y,z,k,c,d,fl,s:rnd(0,9)};LL.push(l);return l},unlamp(l){LL=LL.filter(q=>q!==l)},
   fire(x,z,k=1,y=H(x,z)){st.fire(x,y,z,k);return E.lamp(x,y+1.5*k,z,64*k,0xff8a3a,28)},
@@ -69,12 +75,12 @@ export function makeHell(X,A){const {S,hero,scene,cam,FX,fx}=X,st=makeStage(X,A)
   // the king at the last mark
   toMark(){const n=E.mark;if(!n)return;const x=n.x+sin(n.ry)*2,z=n.z+cos(n.ry)*2;st.stand(x,z,n.o.look??n.ry);S.camYaw=n.o.look??n.ry;S.camPitch=.16},
   // bodies that come over the net, then the scene goes on
-  load(names,f){wait={n:0,f};st.black(1,0);Promise.all(names.map(n=>bring(n,n==='counter'||n==='grebun'?1024:2048))).then(()=>{if(wait)wait.n=1}).catch(()=>{if(wait)wait.n=1})},
+  load(names,f){wait={n:0,f};st.black(1,0);Promise.all(names.map(n=>n==='liv'?LADY.ready()?0:new Promise(r=>{const i=setInterval(()=>{if(LADY.ready()||++k_>90){clearInterval(i);r()}},300);let k_=0}):n[0]==='p'&&n[1]==='_'?dressOne(n).catch(()=>{}):bring(n,n==='counter'||n==='grebun'||n==='smolyan'?1024:2048))).then(()=>{if(wait)wait.n=1}).catch(()=>{if(wait)wait.n=1})},
   go(n){leave();start(n)},
-  get demons(){return D},get flock(){return FL},
+  get demons(){return D},get flock(){return FL},get liv(){return LV},print:null,
   hint(k){S.hell.said=S.hell.said||[];if(S.hell.said.includes(k))return false;S.hell.said.push(k);return true},
   out};
- const D=makeDemons(E),FL=makeFlock(E),CIR=[makeHell1(E),makeHell2(E)],of=n=>CIR.find(c=>n>=c.from&&n<c.to);
+ const D=makeDemons(E),FL=makeFlock(E),LV=makeLiv(E),CIR=[makeHell1(E),makeHell2(E),makeHell3(E),makeHell4(E)],of=n=>CIR.find(c=>n>=c.from&&n<c.to);
 
  // ---- the shell of a circle: floor and roof from one net of points; those near the wall are drawn onto it, so the foot of the rock is not a saw
  function shell(o){const g=new THREE.Group(),s=o.step||.9,[x0,x1]=o.bx,[z0,z1]=o.bz,nx=ceil((x1-x0)/s)+1,nz=ceil((z1-z0)/s)+1,rim=o.rim,N=nx*nz,px=new Float32Array(N),pz=new Float32Array(N),pd=new Float32Array(N);
@@ -109,7 +115,7 @@ export function makeHell(X,A){const {S,hero,scene,cam,FX,fx}=X,st=makeStage(X,A)
  function dieStep(dt){const d=dying;d.t+=dt;S.hp=max(1,S.hp);S.pace=0;S.heavy=.01;S.vy=0;S.air=false;
   if(shards.visible){shards.p.forEach((q,i)=>{q.v.y-=14*dt;q.p.addScaledVector(q.v,dt);const g=H(q.p.x,q.p.z)+.05;if(q.p.y<g){q.p.y=g;q.v.set(q.v.x*.4,-q.v.y*.3,q.v.z*.4);q.w.multiplyScalar(.4)}q.r.addScaledVector(q.w,dt);M4.position.copy(q.p);M4.rotation.set(q.r.x,q.r.y,q.r.z);M4.scale.setScalar(1);M4.updateMatrix();shards.setMatrixAt(i,M4.matrix)});shards.instanceMatrix.needsUpdate=true}
   if(d.t<1.1){h.set(d.x,d.y,d.z);if(random()<dt*40)fx.push({o:X.puff(V(d.x+rnd(-.5,.5),d.y+rnd(.1,.7),d.z+rnd(-.5,.5)),0x0c0a0e,rnd(.4,.9),.7),t:.8,s:1.6,mat:1,v:V(rnd(-1,1),rnd(.2,.8),rnd(-1,1))});if(d.t>.75&&!d.s){d.s=1;st.black(1,.32)}return}
-  if(d.s<2){d.s=2;shards.visible=false;D.heal(S.hell.row>=2?.2:.35);FL.calm();E.toMark();d.x=h.x;d.y=h.y;d.z=h.z;S.hp=X.maxHp();cur&&cur.fell&&cur.fell();st.black(0,.7);X.sfx('wraith',.35,.6,.1)}
+  if(d.s<2){d.s=2;shards.visible=false;D.heal(S.hell.row>=2?.2:.35);FL.calm();E.toMark();LV.again();d.x=h.x;d.y=h.y;d.z=h.z;S.hp=X.maxHp();cur&&cur.fell&&cur.fell();st.black(0,.7);X.sfx('wraith',.35,.6,.1)}
   h.set(d.x,d.y,d.z);const k=(d.t-1.1)/1;if(random()<dt*70*(1-k)){const a=rnd(0,6.28),r=rnd(1.5,3);fx.push({o:X.puff(V(h.x+sin(a)*r,h.y+rnd(.1,.6),h.z+cos(a)*r),0x0c0a0e,rnd(.5,1),.75),t:.5,s:-.6,mat:1,v:V(-sin(a)*r*1.8,rnd(.8,2.2),-cos(a)*r*1.8)})}
   if(k>.75&&d.s<3){d.s=3;X.sfx('clang',.5,.8,.1);X.eyes&&X.eyes.flare&&X.eyes.flare(1)}
   if(k>=1){dying=null;X.save();S.heavy=0;S.hp=X.maxHp();S.inv=max(S.inv||0,0);if(E.hint('twice'))say(TXT.twice);else if(S.hell.row===2||S.hell.row%4===0){const l=D.direct()||cur&&cur.direct&&cur.direct();l&&say(l)}}}
@@ -123,14 +129,14 @@ export function makeHell(X,A){const {S,hero,scene,cam,FX,fx}=X,st=makeStage(X,A)
 
  // ---- in and out
  function start(n){step=n;const H_=S.hell||(S.hell={});if(H_.in!==n){H_.mark=0;H_.row=0}H_.in=n;H_.top=max(H_.top||0,n);t=0;S.human=0;S.heavy=0;S.ev=null;S.hp=X.maxHp();if(H_.clock===undefined)H_.clock=S.clock;X.king&&X.king.sword&&(X.king.sword.visible=true);cur=of(n);if(!cur){out(1);return}cur.start(n);X.save();X.quest()}
- function leave(){wait=null;if(cur&&cur.end)cur.end();D.clear();FL.clear();st.wipe();for(const m of marks)m.visible=false;for(const m of lanes)m.visible=false;LL=[];notches=[];sp=null;dying=null;S.heavy=0;if(shards)shards.visible=false;X.ISL.HO.f=null;groundIs(X.ISL.Hq);noGoal()}
+ function leave(){wait=null;if(cur&&cur.end)cur.end();LV.clear();D.clear();FL.clear();E.print=null;st.wipe();for(const m of marks)m.visible=false;for(const m of lanes)m.visible=false;LL=[];notches=[];sp=null;dying=null;S.heavy=0;if(shards)shards.visible=false;X.ISL.HO.f=null;groundIs(X.ISL.Hq);noGoal()}
  // back to the island, to the pool he came from
  function out(soon){const H_=S.hell;leave();H_.in=0;X.fade();clear();const x=H_.x??-300,z=H_.z??1010;h.set(x,H(x,z)+.02,z);S.clock=H_.clock??S.clock;S.down=0;S.air=false;S.vy=0;S.hp=X.maxHp();if(soon){st.black(0,1);X.banner(TXT.soon)}left=1;A.quit()}
  function clear(){leave();step=0;cur=null;air=null;st.gone();if(dome){scene.remove(dome);dome.geometry.dispose();dome.material.dispose();dome=null}if(shards){scene.remove(shards);shards.geometry.dispose();shards.material.dispose();shards=null}for(const m of[...marks,...lanes])scene.remove(m);marks=[];lanes=[];X.world(true);scene.fog&&(scene.fog.near=60)}
  function tick(dt){t+=dt;TIME.value+=dt;S.human=0;S.regT=1;S.clock=S.hell.clock??S.clock;if(wait){S.heavy=.01;S.hp=X.maxHp();if(wait.n&&t>.3){const f=wait.f;wait=null;S.heavy=0;f();st.black(0,1.2);X.save()}return}
   st.tick(dt);if(!cur)return;for(const m of[...marks,...lanes])if(m.visible&&m.T){m.t-=dt;if(m.t<-.05)m.visible=false}
   if(dying)dieStep(dt);else if(sp){E.wall(h,.55);rock((x,z)=>sp&&sp.rim(x-C[0],z-C[1])<-.8&&!(sp.cols||[]).some(c=>hypot(x-c[0],z-c[1])<c[2]+.55))}
-  notchStep(dt);FL.tick(dt);D.tick(dt);if(cur)cur.tick(dt);lights()}
+  notchStep(dt);FL.tick(dt);D.tick(dt);if(cur)cur.tick(dt);LV.tick(dt);lights()}
  function draw(dt){gloom();if(cur&&cur.draw&&!wait)cur.draw(dt);st.draw(dt)}
  function near(){if(!cur||wait||dying||S.choosing)return null;const L=[];cur.near((x,z,r,tx,go)=>{const d=hypot(h.x-x,h.z-z);if(d<r)L.push([d,{x,z,r,t:tx,go}])});L.sort((a,b)=>a[0]-b[0]);return L.length?L[0][1]:null}
  let left=0;return{E,over(){const l=left;left=0;return !!l},start(n){start(n)},tick,draw,near,fell,rise:()=>false,clear,q:()=>cur&&cur.q&&cur.q()||'<b>Ад</b><span></span>',at:()=>cur&&cur.at?cur.at():null,pick:k=>cur&&cur.pick&&cur.pick(k),skip(){},cut(){st.cut()},get step(){return step},get film(){return !!st.film},get bare(){return false},get hard(){return !!dying||!!wait||!!(cur&&cur.hard)},get cur(){return cur}}}
