@@ -142,7 +142,7 @@ export function makeDawn(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
  // she goes to the water, slower when he falls behind, and sits down by the small fire. The song begins when he has come
  function shoreStep(dt){const o=who('ingrid'),p=o.g.position,a=SEAT_A(),d=dist(p,h.x,h.z);if(prog.sat){turn(o,CF[0]*.4+(p.x+sin(BA)*3)*.6,CF[1]*.4+(p.z+cos(BA)*3)*.6,dt,3);const s=CAST.speaks(who('ingrid'))||prog.sing===1;o.cp={...SIT,jaw:CAST.jaw(o),hx:s?-.04:.05+.05*sin(T*1.3)};if(comet){comet.k=prog.sky?sm(prog.sky=min(1,prog.sky+dt/3)):0;comet.step(dt,cam)}
    const l=who('liv');if(prog.liv){l.tx=h.x+1.3;l.tz=h.z+.6;if(walk(l,dt,cl(dist(l.g.position,h.x,h.z)*1.4,1.5,6.5))<.5)turn(l,h.x,h.z,dt)}return}
-  o.tx=a[0];o.tz=a[1];if(dist(p,...a)>.7){walk(o,dt,d>16?.7:d>8?1.8:3.4);o.cp=null}else{prog.here=1;o.sit=1;o.cp={...SIT}}
+  o.tx=a[0];o.tz=a[1];if(dist(p,...a)>.7){walk(o,dt,3.4-2.6*cl((d-7)/10));o.cp=null}else{prog.here=1;o.sit=1;o.cp={...SIT}}
   if(prog.here&&dist(h,...CF)<6.5&&!CAST.talking)song()}
  function song(){prog.sat=1;comet=comet||makeComet(scene,{turn:BA+.3,up:.36,size:.7,k:0,tilt:.5});X.banner('Побудь с Ингрид у воды');talk('song',()=>{D.song=1;const l=who('liv');put(l,...bank(-15,3));l.sit=0;l.cp=null;l.job=1;prog.liv=1;talk('call',()=>{if(comet){comet.end();comet=null}camp.visible=false;for(const k of WHOM)if(k!=='liv')settle(k);next()},{stay:1,wait:1})},{stay:1,wait:1,on(i){if(i===4)prog.sky=.001}})}
  // ---- two men of the jarl: they stand behind him, they laugh when he does not
