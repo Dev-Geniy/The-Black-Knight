@@ -131,7 +131,7 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
   // the mirrors
   for(let i=copies.length-1;i>=0;i--){const c=copies[i],u=c.userData;u.t+=dt;u.an+=dt*.8;if(u.t<u.lunge){tmp.set(h.x+sin(u.an)*8,Y,h.z+cos(u.an)*8);c.position.lerp(tmp,min(1,dt*3))}else{const a=dirTo(c.position,h);c.position.x+=sin(a)*dt*14;c.position.z+=cos(a)*dt*14;if(hypot(h.x-c.position.x,h.z-c.position.z)<1.8){hitKing(14,c.position.x,c.position.z,5,.25);u.t=0;u.lunge=rnd(1.5,3)}}c.rotation.y=dirTo(c.position,h);if(u.n&&copies.src&&u.n.length===copies.src.length)for(let q=1;q<u.n.length;q++){u.n[q].quaternion.copy(copies.src[q].quaternion);u.n[q].position.copy(copies.src[q].position)}
    const shot=(S.slash>0||performance.now()-(S.fistAt||0)<260)&&hypot(h.x-c.position.x,h.z-c.position.z)<4.2&&abs(wrap(dirTo(h,c.position)-hero.rotation.y))<1.4;if(shot||u.t>14){scene.remove(c);copies.splice(i,1);for(let k=0;k<14;k++)fx.push({o:X.puff(V(c.position.x+rnd(-1,1),Y+rnd(.5,3.5),c.position.z+rnd(-1,1)),k%2?0x3a5a1a:0x6a8a2a,rnd(.5,1.2),.7),t:rnd(.5,1),s:1,mat:1,v:V(rnd(-3,3),rnd(-1,2),rnd(-3,3))});X.sfx('splash',.4,1,.1)}}
-  if(st==='intro'){g.rotation.y=dirTo(P(),h);if(t>6&&(!S.talkOn||t>19)){st='fight';t=0;sp=3;cd=1.5}}
+  if(st==='intro'){g.rotation.y=dirTo(P(),h);if(t>6&&(!S.talkOn||t>70)){st='fight';t=0;sp=3;cd=1.5}}
   else if(st==='gift'){g.rotation.y=dirTo(P(),h);if(t>1.8){st='fight';t=0;SPEC[GIFTS[ph]]();sp=rnd(7,9)}}
   else if(st==='memory'){g.rotation.y=dirTo(P(),h)}
   else if(st==='fight'){const n=min(6,Math.floor((1-z.hp/z.max)*7));if(n>ph){ph=n;f.poseOwn=own(ph);if(ph===3&&!mem){memory();return}gift(ph);return}
@@ -139,7 +139,7 @@ export function makeAshKing(X){const {S,hero,scene,FX,fx}=X,H=(x,z)=>X.ISL.H(x,z
    else if(g.visible&&free){const a=dirTo(p,h),e=wrap(a-g.rotation.y);g.rotation.y+=e*min(1,dt*4);const far=d>4.6,s=far?(d>16?6.2:2.9+.12*ph):cd>.5&&d<3.4?-1.6:0;walkV+=(s-walkV)*min(1,dt*3);if(abs(walkV)>.05){const m=walkV*dt;p.x+=sin(a)*m;p.z+=cos(a)*m}f.walk=abs(walkV)>.3?1:0;if(cd<=0&&d<10.5){chain=choose(d)}}else{f.walk=0;walkV*=.9}
    if(sp<=0&&f.slash<=0&&!sg&&!chain.length){sp=rnd(7,9.5);SPEC[GIFTS[max(0,ph)]]()}
    const rr=hypot(p.x-C[0],p.z-C[1]);if(rr>R-3){p.x=C[0]+(p.x-C[0])*(R-3)/rr;p.z=C[1]+(p.z-C[1])*(R-3)/rr}}
-  else if(st==='kneel'){g.rotation.y+=wrap(dirTo(P(),h)-g.rotation.y)*min(1,dt*2);for(const o of troph)trophyLive(o,performance.now()/1000);if(t>4&&(!S.talkOn||t>9)&&!S.choosing&&!seq){seq=-1;st='talk';X.act(123)}}
+  else if(st==='kneel'){g.rotation.y+=wrap(dirTo(P(),h)-g.rotation.y)*min(1,dt*2);for(const o of troph)trophyLive(o,performance.now()/1000);if(t>4&&(!S.talkOn||t>70)&&!S.choosing&&!seq){seq=-1;st='talk';X.act(123)}}
   if(sg){sgT+=dt;if(sgT>=sg.T)unsign();else{const q=f.cine.K,o=sg.K(sgT);Object.assign(q,o);q.in=min(1,sgT/.18)}}
   animate(dt,f.walk);
   if(z){z.g.position.set(P().x,Y,P().z);z.g.visible=false;z.bar.visible=false;z.g.scale.setScalar(2.4)}}

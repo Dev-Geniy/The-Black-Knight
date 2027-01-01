@@ -85,7 +85,7 @@ export function makeDemonVoice(X){const S=X.S,now=X.now||(()=>performance.now()/
  const speak=(t,who,p)=>{const [v,pan]=p?side(p):[1,0];if(!X.line(t,who,v,pan,false,.12))return false;lastT=now();return true};
  return{get wait(){return Q},
   // the lines that the game puts on the screen come by here
-  heard(l){for(const q of l){const s=q.t||q;for(const a of AFTER)if(a.at===s)if(!a.who){const H=S.hell||(S.hell={}),i=AFTER.indexOf(a);H.tl=H.tl||[];if(!H.tl.includes(i)){H.tl.push(i);Q.push({...a,till:now()+40});X.soon(a.t)}}else if(!Q.some(w=>w.t===a.t)&&!(now()-(used[a.t]||-999)<60)){used[a.t]=now();Q.push({...a,till:now()+24})}}},
+  heard(l){for(const q of l){const s=q.t||q;for(const a of AFTER)if(a.at===s)if(!a.who){const H=S.hell||(S.hell={}),i=AFTER.indexOf(a);H.tl=H.tl||[];if(!H.tl.includes(i)){H.tl.push(i);Q.push({...a,till:now()+120});X.soon(a.t)}}else if(!Q.some(w=>w.t===a.t)&&!(now()-(used[a.t]||-999)<60)){used[a.t]=now();Q.push({...a,till:now()+90})}}},
   step(){const t=now(),H=X.hell();if(!H)return;
    if(S.paused||S.choosing||S.over||S.talkOn||H.film||S.cine||S.down>0)return;
    while(Q[0]&&t>Q[0].till)Q.shift();

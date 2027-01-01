@@ -28,7 +28,7 @@ export function makeCast(X,A,O){const {S,hero,scene,cam}=X,H=A.H,h=hero.position
  const turn=(o,x,z,dt,k=5)=>{const p=o.g.position;o.g.rotation.y+=wrap(atan2(x-p.x,z-p.z)-o.g.rotation.y)*min(1,dt*k)};
  // ---- a talk while he plays: the words go one after another, whoever speaks stops his work or walks beside him, and the player keeps his eye and his legs.
  // then: called at once, so the next task begins under the words; wait:1 calls it after the last word. along:1 the first of them keeps up with him.
- // What the story says next waits for its turn; what the player begins himself cuts the talk that is going on
+ // What comes next waits for its turn, whoever begins it
  let now=null,deep=0;const line=[],CALM={w:.7,ax:[-.1,-.13],az:[-.05,.06],el:[-.3,-.34],tilt:.03,hx:.04,jaw:.02,soft:1};
  const text=l=>({t:l[0]?`${NAME[l[0]]}: «${l[1]}»`:l[1],s:1.7+l[1].length*.056});
  // those who stand and listen are not statues: now and then one nods, folds his arms, rubs his hands or puts them on his belt, shifts his weight
@@ -37,16 +37,17 @@ export function makeCast(X,A,O){const {S,hero,scene,cam}=X,H=A.H,h=hero.position
   if(o.gU>0){o.gU-=dt;const u=1-o.gU/2.4,k=sin(PI*Math.min(1,u))**.7,G=o.gG;if(G.nod)c.hx+=.18*k*Math.abs(sin(u*PI*3));else if(G.lean)c.tilt+=-.05*k;else{const L=(a,b)=>a.map((v,i)=>v+(b[i]-v)*k);c={...c,ax:L(c.ax,G.ax),az:L(c.az,G.az),el:L(c.el,G.el),tilt:c.tilt+(G.tilt-c.tilt)*k,w:.7+.2*k}}}
   else if((o.gT-=dt)<=0){o.gT=4+Math.random()*7;o.gU=2.4;o.gG=GEST[Math.random()*GEST.length|0]}return c}
  const then_=q=>{const f=q.then;q.then=null;if(!f)return;deep++;try{f()}finally{deep--}};
- function live(q){if(!deep&&!(now&&now.keep))hush();if(now||line.length){line.push(q);if(!q.wait)then_(q);return}now=q;if(!q.wait)then_(q)}
+ /* whoever speaks is heard out: what is begun meanwhile waits for him. If the story waits on him too, what has to follow the new words waits as well, so that nothing changes places */
+ function live(q){if(q.k&&[now,...line].some(e=>e&&e.k===q.k&&e.i<e.L.length))return;if(now||line.length){if([now,...line].some(e=>e&&(e.then||e.ask)))q.wait=1;line.push(q);if(!q.wait)then_(q);return}now=q;if(!q.wait)then_(q)}
  function fin(q){for(const o of q.cast){o.cp=null;if(o.g.visible&&!o.sit){o.tx=o.g.position.x;o.tz=o.g.position.z}}if(q.ask){choice={k:q.k,go:()=>{X.save();then_(q)},Q:{ask:q.ask}};X.offer(q.ask.t,q.ask.o.map((e,j)=>({i:(q.ask.i||['🤝','✋'])[j],n:e[0],d:e[1],f:'',k:j+1})),'tale')}else then_(q)}
- function tick(dt){if(!now){if(line.length)now=line.shift();else return}const q=now;/* a talk the story waits on holds the king where he stands; it lets go by itself half a second after the ticks stop */if(q.lock&&q.i<q.L.length&&!(S.fightT>0))S.talkLock=performance.now()+500;/* never while something hunts him */q.lt+=dt;q.step&&q.step(dt,max(0,q.i));if(now!==q)return;if(S.talkOn&&(q.i>=0||q.late))q.lt=0;if(q.i<0&&q.late&&S.talkOn)return;if(q.i<0||q.lt>.35){q.i++;q.lt=0;if(q.i>=q.L.length){now=null;fin(q);return}q.on&&q.on(q.i);X.talk(text(q.L[q.i]))}}
+ function tick(dt){if(!now){if(line.length)now=line.shift();else return}const q=now;/* a talk the story waits on holds the king where he stands; it lets go by itself half a second after the ticks stop */if(q.lock&&q.i<q.L.length&&!(S.fightT>0))S.talkLock=performance.now()+500;/* never while something hunts him */q.lt+=dt;q.step&&q.step(dt,max(0,q.i));if(now!==q)return;if(S.talkOn&&(q.i>=0||q.late))q.lt=0;if(q.i<0&&S.talkOn&&(q.late||X.telling&&X.telling()))return;if(q.i<0||q.lt>.35){q.i++;q.lt=0;if(q.i>=q.L.length){now=null;fin(q);return}q.on&&q.on(q.i);X.talk(text(q.L[q.i]))}}
  const speaks=o=>!!now&&now.i>=0&&now.i<now.L.length&&S.talkOn&&now.L[now.i][0]===o.id,jawOf=o=>speaks(o)?.05+.16*max(0,sin(performance.now()/110))*max(0,sin(performance.now()/430+.4)):.02;
  // the body of one who takes part. False: he is not in the talk, or he goes on with his work and only his lips move
  function body(o,dt,busy){const q=now;if(!q||q.stay||!q.cast.includes(o)||!o.g.visible||busy&&o!==q.lead)return false;const p=o.g.position,d=dist(h,p.x,p.z);
   if(q.along&&o===q.lead&&!o.sit&&d>2.3){const a=atan2(p.x-h.x,p.z-h.z);o.tx=h.x+sin(a)*1.6;o.tz=h.z+cos(a)*1.6;walk(o,dt,cl(d*1.5,1.6,7));o.cp=null}
   else{if(!o.sit&&d<14)turn(o,h.x,h.z,dt,4);if(!o.sit)p.y=H(p.x,p.z);o.cp=o.sit?{...SIT,jaw:jawOf(o),hx:.02}:listen(o,dt,p)}
   foeAnim(o,dt,d<9?{at:[h.x,h.y,h.z]}:{});O.tools(o,dt);return true}
- const say=(...l)=>{const L=l.filter(Boolean);if(!L.length)return;if(!now&&!line.length)return X.talk(...L);const m=now&&now.words?now:line.find(q=>q.words);if(deep||now.keep){if(m)m.L.push(...L.map(t=>['',t]));else line.push({words:1,L:L.map(t=>['',t]),cast:[],i:-1,lt:0});return}hush();X.talk(...L)};
+ const say=(...l)=>{const L=l.filter(Boolean);if(!L.length)return;if(!now&&!line.length)return X.talk(...L);const m=now&&now.words?now:line.find(q=>q.words);if(m)m.L.push(...L.map(t=>['',t]));else line.push({words:1,L:L.map(t=>['',t]),cast:[],i:-1,lt:0})};
  // the words that are left are not said, but what had to follow them follows
  function hush(){S.talkLock=0;while(now||line.length){const q=now||line.shift();now=null;q.i=q.L.length;if(q.then||q.ask)fin(q)}}
  function quiet(){now=null;line.length=0;S.talkLock=0}
