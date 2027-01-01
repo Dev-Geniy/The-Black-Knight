@@ -141,7 +141,9 @@ export function makeNight(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P,VC,fig,drop
   if(N.st==='flee'&&F.length<5&&N.wt>2){N.wt=0;const a=atan2(h.x-c[0],h.z-c[1])+PI+rnd(-.7,.7),r=rnd(14,20),m=X.foe(random()<.3?'run':'walk',h.x+sin(a)*r,h.z+cos(a)*r,{now:1,keep:12});m.night=1;m.prey=X.prey}
   if(S.hush&&(N.beat=(N.beat||0)-dt)<=0){N.beat=.95;X.beep(52,.18,'sine',.35,.6);setTimeout(()=>X.beep(46,.16,'sine',.28,.6),180)}}
  const w=V(),w_=V();
- return{prelude,step,hunt,struck,fell,get low(){return N.low||N.dn>0},get st(){return N.st},N,men,kin,
+ // a saved game from the way to the barrow: the blow has fallen, the roofs burn, Ulf is beside him
+ function flee(){N.t=30;N.wave=WAVES.length-1;for(const o of men){const n=o.nt;if(!n||n.k==='ulf'||o===smith)continue;if(n.kin||FATE[n.k]){n.dead=1;n.go=0;o.cp=FALL;o.fall=6;N.bodies.push(o)}else{n.gone=1;o.g.visible=false}}const h=hero.position;if(smith){smith.g.position.set(h.x+1.6,H(h.x+1.6,h.z+.8),h.z+.8)}A.toy();S.hp=X.maxHp();N.st='flee';N.wt=0;A.lost()}
+ return{prelude,flee,step,hunt,struck,fell,get low(){return N.low||N.dn>0},get st(){return N.st},N,men,kin,
   // the words of the quest: who is alive, how many are left
   text(){if(N.st==='flee')return null;if(N.st==='loss')return'<b>Подойди к ним</b><span></span>';const F=foes().length,k=kin(),nm={asne:'мать',liv:'Лив'};return`<b>${N.st==='exec'||N.st==='blow'?'Палач идёт к матери и Лив':N.low?'Ползи к ним':'Защити мать и Лив'}</b><span>${N.st==='run'&&!N.low?'Продержись, сколько сможешь. ':''}${k.length?'Живы: '+k.map(o=>nm[o.nt.k]).join(' и '):''}${F?'. Врагов рядом: '+F:''}</span>`},
   at(){if(N.st==='loss'||N.st==='blow')return N.spot;const k=kin();if(!k.length)return P('home');const p=k[0].g.position;return[p.x,p.z]},
