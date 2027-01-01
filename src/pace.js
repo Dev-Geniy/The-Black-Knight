@@ -25,8 +25,10 @@ export class Pace{constructor(R,o){this.R=R;this.o=o;this.l=[];this.wait=8000;th
   // a level picked by the player stays, but the card gets fewer points to draw: at 14 frames a second at once, not after a long wait
   const hand=!o.auto();if(this.heavy>4000&&m<45||this.bad>(m>45?1500:4000)&&lv>0&&card&&(hand||m<45)){this.heavy=0;if(this.less(m,Math.min(.8,Math.max(.4,20/m)),k=>o.relax(false,k))){rest(1500);return}}
   if(this.bad>4000){// the card is not to blame: a poorer picture would not help, the level only goes as far as it eases the rest
+   if(!lv&&o.auto()&&!o.mini()){/* even the fastest level is late: to the lowest step, where only what is needed is drawn */o.mini(true);this.trial=0;rest(3000);return}
    if(!lv){if(card&&this.less(m,.8,k=>o.soften(k))){this.calm=Math.min(12e4,this.calm*2);rest(1500)}else rest(6000);return}if(!o.auto()||!card&&lv<2&&m<45){rest(9000);return}if(this.trial>0)this.cap=lv-1;o.set(Math.max(0,lv-(m>45?2:1)));rest();return}
   const room=!this.gpu||this.gpu<8.5;if(lv&&this.good>12000&&room&&this.back!==0){this.good=0;this.back=(this.back??3)-1;if(o.relax('up')){rest(1200);return}}
   if(this.good>(lv||o.sharpness()>=1?40000:this.calm)&&room){if(!lv&&o.sharpness()<1){if(o.sharpen())rest(1200);else this.good=0;return}
+   if(o.auto()&&!lv&&o.mini()){if(!this.up1){/* one try in a game to come back up */this.up1=1;o.mini(false);rest(3000)}else this.good=0;return}
    if(o.auto()&&lv<Math.min(this.gpu&&this.gpu<5?3:o.top(),this.cap)){this.trial=25000;o.set(lv+1);rest(3000)}else this.good=0}}
 }

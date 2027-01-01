@@ -1,7 +1,7 @@
 // ===== the island of the campaign: a world of its own, 3 by 3 kilometres. x runs west, z runs north, 1 is one metre
 import * as THREE from 'three';import {thru} from './thru.js';
 import {fine,fineKey,PLAIN} from './detail.js';
-import {R,scene,cam,sun,hemi,NOISE,phone,V,basic,onQuality,quality,part} from './world.js';
+import {R,scene,cam,sun,hemi,NOISE,phone,V,basic,onQuality,quality,part,MINI} from './world.js';
 import {PAST,SEEN} from './reflect.js';import {CU,CLOUDS,wake} from './skydome.js';
 export const N=1024,CELL=3,SIZE=N*CELL;const cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const nap=()=>new Promise(r=>setTimeout(r,0));
@@ -129,13 +129,15 @@ float cloudS(){vec2 q=vW.xz*.00042+vec2(uT*.0021,uT*.0012);return mix(1.,smooths
 // ---- tiles of ground: the nearer, the finer
 const TS=192,LV=[96,48,24,12],LD=LQ?[150,340,800]:[260,560,1150],IDX=[];
 function idx(q){const n=q+1,a=[],e=[];for(let j=0;j<q;j++)for(let i=0;i<q;i++){const o=j*n+i;a.push(o,o+n,o+1,o+1,o+n,o+n+1)}const S0=n*n;let k=S0;const side=(f,flip)=>{for(let i=0;i<q;i++){const A=f(i),B=f(i+1),a1=k+i,b1=k+i+1;flip?e.push(A,B,a1,B,b1,a1):e.push(A,a1,B,B,a1,b1)}k+=n};side(i=>i,false);side(i=>q*n+i,true);side(i=>i*n,true);side(i=>i*n+q,false);return new THREE.BufferAttribute(new Uint16Array(a.concat(e)),1)}
+// far land is drawn from fewer pieces on the light levels
+const GK=()=>phone?1:MINI.on?.12:[.45,.8,1,1.25][part('nature')];
 export class Ground{constructor(){this.g=new THREE.Group();this.m=groundMat();this.t=[];this.q=[];for(let j=0;j<16;j++)for(let i=0;i<16;i++)this.t.push({x:(i-8)*TS,z:(j-8)*TS,l:-1,want:-1,m:null})}
   build(t,l){const q=LV[l],n=q+1,s=TS/q,a=new Float32Array((n*n+4*n)*3);let k=0,lo=1e9,hi=-1e9;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=t.x+i*s,z=t.z+j*s,h=l<2?H(x,z):Hq(x,z);a[k++]=x;a[k++]=h;a[k++]=z;if(h<lo)lo=h;if(h>hi)hi=h}
     const sk=(o,d)=>{a[k++]=a[o*3];a[k++]=a[o*3+1]-d;a[k++]=a[o*3+2]},d=3+s*1.2;for(let i=0;i<n;i++)sk(i,d);for(let i=0;i<n;i++)sk(q*n+i,d);for(let i=0;i<n;i++)sk(i*n,d);for(let i=0;i<n;i++)sk(i*n+q,d);
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));g.setIndex(IDX[l]||(IDX[l]=idx(q)));g.boundingSphere=new THREE.Sphere(V(t.x+TS/2,(lo+hi)/2,t.z+TS/2),Math.hypot(TS*.71,(hi-lo)/2+d));if(!t.m){t.m=new THREE.Mesh(g,this.m);t.m.receiveShadow=true;t.m.matrixAutoUpdate=false;this.g.add(t.m)}else{t.m.geometry.dispose();t.m.geometry=g}t.l=l;t.m.castShadow=l<1&&hi-lo>14;t.m.visible=hi>-40}
   redo(x,z,r){for(const t of this.t)if(t.x<x+r&&t.x+TS>x-r&&t.z<z+r&&t.z+TS>z-r)t.l=-1}
   // ms: how long it may work now
-  update(p,ms){const t0=performance.now();let b=null,bs=0;for(const t of this.t){const dx=Math.max(t.x-p.x,0,p.x-t.x-TS),dz=Math.max(t.z-p.z,0,p.z-t.z-TS),d=Math.hypot(dx,dz);let w=0;while(w<3&&d>LD[w]*(t.l>=0&&t.l<=w?1.12:1))w++;t.want=w;t.d=d;if(t.m)t.m.renderOrder=1+d*1e-3}const L=this.t.filter(t=>t.l!==t.want).sort((a,b)=>(a.l<0?-1e5:0)+a.d-(b.l<0?-1e5:0)-b.d);let n=0;for(const t of L){this.build(t,t.want);n++;if(performance.now()-t0>ms)break}return L.length-n}}
+  update(p,ms){const t0=performance.now();let b=null,bs=0;for(const t of this.t){const dx=Math.max(t.x-p.x,0,p.x-t.x-TS),dz=Math.max(t.z-p.z,0,p.z-t.z-TS),d=Math.hypot(dx,dz);let w=0;while(w<3&&d>LD[w]*GK()*(t.l>=0&&t.l<=w?1.12:1))w++;t.want=w;t.d=d;if(t.m)t.m.renderOrder=1+d*1e-3}const L=this.t.filter(t=>t.l!==t.want).sort((a,b)=>(a.l<0?-1e5:0)+a.d-(b.l<0?-1e5:0)-b.d);let n=0;for(const t of L){this.build(t,t.want);n++;if(performance.now()-t0>ms)break}return L.length-n}}
 // ---- water
 const WVS=`attribute vec3 aF;varying vec3 vW;varying vec3 vF;uniform float uT;uniform sampler2D tH;void main(){vec3 p=(modelMatrix*vec4(position,1.)).xyz;vF=aF;float d=length(p-cameraPosition),dep=p.y-texture2D(tH,(p.xz/3.+512.5)/1024.).r;if(aF.z<.5){float a=.34*smoothstep(260.,30.,d)*smoothstep(.2,7.,dep);p.y+=a*(sin(p.x*.17+uT*1.1)+sin(p.z*.23-uT*.9+p.x*.08)*.8+sin((p.x+p.z)*.41+uT*1.7)*.35);}vW=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
 export const waterMat=()=>{const m=waterM0(),f=q=>{const k=q>2&&!phone?1:0;if(m.defines.SEEN!==k){m.defines.SEEN=k;m.needsUpdate=true}};f(quality);onQuality(f);return m};
