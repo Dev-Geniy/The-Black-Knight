@@ -225,16 +225,16 @@ export function makeFinish(X0){
   herQ.style.opacity=0;if(q.D.all&&q.ls&&q.t<(q.D.last||1.15))for(const o of X.foes(4.3))X.damage(o,q.dmg,'star');
   if(q.D.gun)disarm();
   const b=X.rig.st.bo;b[0]=wrap(b[0]);cap[0].visible=cap[1].visible=false;S.cine=null;S.face=hero.rotation.y=wrap(hero.rotation.y);S.slashCd=.1;S.dashGap=.15;S.chainT=1.2;c=null;if(q.live)lc=3.2+Math.random()*2;else{blend=1;c0.p.copy(cam.position);c0.q.copy(cam.quaternion);c0.f=cam.fov;cool=mode()?40:15}document.body.classList.remove('cine');bars.className='';if(q.aimed)X.aim(true)}
- return{SC,hitFx,blocked:X.blocked,get punch(){return punch},get on(){return !!c},can,start,end,
+ return{SC,hitFx,lastOne:()=>X.lastOne(),blocked:X.blocked,get punch(){return punch},get on(){return !!c},can,start,end,
   // a blow is about to land: is it worth a scene?
-  offer(l,Q,dmg,all){if(!can(1))return null;const film=mode()<2;const big=z=>z.type==='boss'||z.chief;for(const z of l){const k=fit(z);if(!k)continue;const n=dmg*(z.T.plate?.7:1);if(big(z)?z.hp>n+z.max*.06:z.hp>n)continue;if(film&&(big(z)||cool<=0&&(all<2||Math.random()<.6)||cool<=5&&all<2&&X.lastOne()))return start(pick(k),z,dmg)?z:null;if(big(z)||lc<=0&&Math.random()<.7)return start(pick(k),z,dmg,1)?z:null}return null},
+  offer(l,Q,dmg,all){if(!can(1))return null;const film=mode()<2;const big=z=>z.type==='boss'||z.chief;for(const z of l){const k=fit(z);if(!k)continue;const n=dmg*(z.T.plate?.7:1);if(big(z)?z.hp>n+z.max*.06:z.hp>n)continue;if(film&&(big(z)||cool<=0&&(all<2||Math.random()<.6)||cool<=5&&all<2&&X.lastOne()))return start(X.doom&&X.doom(z)||pick(k),z,dmg)?z:null;if(big(z)||lc<=0&&Math.random()<.7)return start(pick(k),z,dmg,1)?z:null}return null},
   offerWhirl(n,dmg){if(!can(1)||n<4||Math.random()>.5)return false;const film=mode()<2&&cool<=0;if(!film&&lc>0)return false;return start(S.she?'dance':'whirl',null,dmg*2.4,!film)},
   // on demand: the weakest one close by
   // from the aim: somebody has come right up to the barrel. hard: asked for by the key, otherwise only when this shot ends him
   near(hard){if(!S.aim||S.reload>0||S.ammo<=0||!can(1,1)||!(mode()<2&&cool<=0)&&lc>0&&!(hard&&lc<1.2))return null;let b=null,bd=9;for(const z of X.foes(2.5)){if(!fit(z)||z.g.scale.x>1.4||z.type==='hound'||z.type==='boss'||z.chief)continue;const p=z.g.position,d=Math.hypot(p.x-hero.position.x,p.z-hero.position.z);if(Math.abs(wrap(Math.atan2(p.x-hero.position.x,p.z-hero.position.z)-S.yaw))>.7||Math.abs(p.y-hero.position.y)>.9)continue;if(z.hp>z.max*(hard?.6:.45)&&z.hp>X.shotDmg()*(hard?4:2.5))continue;if(d<bd){bd=d;b=z}}return b},
   muzzle(hard){const z=this.near(hard);return !!z&&start('muzzle',z,1,!(mode()<2&&cool<=0))},
   mark(){if(S.aim)return this.near(1);if(!can(1)||!(mode()<2&&cool<=3)&&lc>0)return null;let b=null,bd=9;for(const z of X.foes(3)){if(!fit(z))continue;const k=z.hp/z.max;if(z.type==='boss'||z.chief?k>.14:k>.45)continue;const d=z.g.position.distanceTo(hero.position);if(d<bd){bd=d;b=z}}return b},
-  strike(){const z=this.mark();if(!z)return false;return start(pick(fit(z)),z,1,!(mode()<2&&cool<=3))},
+  strike(){const z=this.mark();if(!z)return false;const live=!(mode()<2&&cool<=3);return start(!live&&X.doom&&X.doom(z)||pick(fit(z)),z,1,live)},
   get live(){return !!(c&&c.live)},get kind(){return c&&c.kind},get foe(){return c&&c.z},get lc(){return lc},set lc(v){lc=v},
   hot(){return !!c&&(c.live&&!c.D.all?(c.D.hits||[{at:1.12}]).some(q=>c.t>q.at-.22&&c.t<q.at+.1):c.kind==='whirl'?c.t<1.3:c.rate<.42&&c.look0==='two'&&c.t<c.D.T*.75)},
   skip(){if(c&&c.t>.15)end()},abort(){herQ.style.opacity=0;if(c){disarm();const z=c.z;if(z){z.cine=null;z.cp=null}S.cine=null;c=null;document.body.classList.remove('cine');bars.className='';cap[0].visible=cap[1].visible=false}blend=0;cool=6},
