@@ -8,7 +8,7 @@ import {buildCave,air,floorAt,floorY,NODE,CURVE,HALL,hallOff,creep,eyeAir,ground
 import {makeBats} from './batcave.js';import {rise,limp,tumble,stagger,makeHand} from './cavewalk.js';import {bats as batSnd,squeak,bodySnd} from './sound.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},{sin,cos,PI,min,max,hypot,atan2,random,abs}=Math,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a)),mix=(a,b,k)=>a+(b-a)*k;
 // where the cave hangs: its last chamber is the hall with the armour
-export const CAVE=V(-2100-HALL[0],620-HALL[2],-2060-HALL[1]);
+const EYE=new THREE.Vector3(),LOOK=new THREE.Vector3(0,0,1);export const CAVE=V(-2100-HALL[0],620-HALL[2],-2060-HALL[1]);
 const LINES={A:['Бледные грибы растут там, где тянет воздухом.'],B:['Тупик. Здесь кто-то уже ждал помощи и не дождался.'],C:['Ледяная вода смывает кровь с его рук.'],E:['Каменные гробы без имён. Одна крышка сдвинута изнутри.'],H:['Сквозь щель видно Сольвик. Он горит.','«Мама. Лив».'],I:['Кости людей и зверей. Все они ползли в одну сторону.'],D:['Здесь воздух стоит. Не сюда.'],L:['Воздух стоит. Надо назад.'],J:['Дальше камень тёсаный. Это строили руки.'],O:['Нога его больше не слушается. Остались руки.'],K:['Голос из темноты: «Хальвдан…»']};
 export function makeUnder(X,A){const {S,cam,fx,scene}=X,v=V(),w=V();let Q=null,gen=null,ready=false,LF=99;const DR=V();
  // ---- the rock is made little by little while he still crawls through the yard
@@ -77,7 +77,7 @@ export function makeUnder(X,A){const {S,cam,fx,scene}=X,v=V(),w=V();let Q=null,g
      let l=free_(pt),a_=pt;if((mode==='walk'||mode==='up'||mode==='fall')&&l<min(want,1.9)&&lookUp<=0)for(const q of[pt*.6,pt*.3,.02,-.12]){const m=free_(q);if(m>l+.1){l=m;a_=q}if(l>=min(want,1.9))break}
      lowP+=(a_-pt-lowP)*min(1,dt*6);if(abs(lowP)>.01)l=min(l+.05,free_(pt+lowP));else free_(pt);camL=l<camL?l:camL+(l-camL)*min(1,dt*2.5);const c=cam.position;
      if(mode==='fall'&&C0.lengthSq()){/* from the moment the slab shakes the eye stays over the hole and looks after him */if(!F0)F0=C0.clone();c.copy(F0);c.y-=.5*max(0,mt)**2;T.copy(p);T.y+=.7}else{F0=null;c.copy(T).addScaledVector(d,-camL).add(CAVE);if(camL>1.1)C0.copy(c)}c.x+=rnd(-sh,sh);c.y+=rnd(-sh,sh);cam.lookAt(T.add(CAVE));me.g.visible=camL>.55||mode==='fall';if(!me.g.visible)A.thorn()}
-    cam.updateMatrixWorld()},off(){vg.remove();if(bats){bats.drop();bats=null}if(blk){blk.remove();blk=null}A.stab(0);Q&&Q.g.remove(cup);cup.traverse(o=>{if(o.geometry){o.geometry.dispose();o.material.dispose()}});if(pk){pk.off();pk=null}X.world(true);[X.sun.intensity,X.hemi.intensity]=L0;me.g.rotation.set(0,yaw,0);me.floor=0},end(){A.stop(cn);cn.off();A.done()}});
+    cam.updateMatrixWorld();EYE.copy(cam.position);cam.getWorldDirection(LOOK)},off(){vg.remove();if(bats){bats.drop();bats=null}if(blk){blk.remove();blk=null}A.stab(0);Q&&Q.g.remove(cup);cup.traverse(o=>{if(o.geometry){o.geometry.dispose();o.material.dispose()}});if(pk){pk.off();pk=null}X.world(true);[X.sun.intensity,X.hemi.intensity]=L0;me.g.rotation.set(0,yaw,0);me.floor=0},end(){A.stop(cn);cn.off();A.done()}});
   // ---- what his body does in every state
   function body(dt,inW){const r=-air(p.x,p.y+.32,p.z,.25);jolt=max(0,jolt-dt*1.6);
    if(mode==='up'){const k=mt/2.7;me.cp=rise(cl(k),side,t);if(k>=1){mode='walk';mt=0;X.banner('Он стоит. Нога почти не держит')}}
@@ -105,7 +105,7 @@ export function makeUnder(X,A){const {S,cam,fx,scene}=X,v=V(),w=V();let Q=null,g
     if(bt_>1.25&&bt_<1.75)creep(p,yaw+PI,1.1*dt);cover=sm((bt_-1.45)/.35)*(1-sm((bt_-6.6)/1.1));
     if(bt_>1.4&&bt_<6.5){if(bats.near>2&&random()<dt*5)X.shake(.1);if(random()<dt*14)dust(p.x+rnd(-1.6,1.6),p.z+rnd(-1.6,1.6),1,0x3a3430,rnd(.6,2.2))}
     if(at(8.4)){X.talk('Летучие мыши ушли в щель под сводом. Там ночь и воздух.')}if(bt_>9.8){batS=2;cover=up=lookUp=0;S.cave='I'}}
-   w.copy(cam.position).sub(CAVE);cam.getWorldDirection(v);const go=bats.step(dt,w,v,cl(1.5-d/5)*(batS===1?1:.7));
+   /* the eye as it was drawn last: at this moment the camera may still stand where the game has put it */w.copy(EYE).sub(CAVE);const go=bats.step(dt,w,LOOK,cl(1.5-d/5)*(batS===1?1:.7));
    // their wings nearly blow the candle out
    if(batS===1&&bt_>1.5&&bt_<6.5)al=max(.25,al-dt*(1.5+2.5*random()));if(!go){bats.drop();bats=null}}
   function n_(){return/^(I|GI[4-9]|GI1\d|IJ[1-4])$/.test(LN)}
