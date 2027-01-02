@@ -18,7 +18,7 @@ let HG=null,HM_=null;function hairs(D){if(HG)return;let s_=77;const R=()=>{s_=s_
     for(let e=0;e<2;e++,v++){const g=e?1:-1;p.set([P.x+X.x*w*g,P.y+X.y*w*g,P.z+X.z*w*g],v*3);const nx=g*mix(.12,.45,fr),ny=mix(.03,.25,fr);nn.set([O.x*(1-ny)+Y.x*ny+X.x*nx,O.y*(1-ny)+Y.y*ny+X.y*nx,O.z*(1-ny)+Y.z*ny+X.z*nx],v*3);tn.set([T.x,T.y,T.z],v*3);uv.set([(c.col+(e?.80:.20))/4,s*.72+.06],v*2);hs.set([t,c.r,min(1.9,.6+c.out)],v*3);fl[v]=fr}
     if(i){const o=v0+(i-1)*2;ix.push(o,o+1,o+2,o+1,o+3,o+2)}}}
   HG=new THREE.BufferGeometry();for(const [n,a,k] of[['position',p,3],['normal',nn,3],['tn',tn,3],['uv',uv,2],['hs',hs,3],['fl',fl,1]])HG.setAttribute(n,new THREE.BufferAttribute(a,k));HG.setIndex(ix);
-  HM_=hairStuff(false,[[.0048,.0060,.0090],[.0115,.0145,.0215],[.027,.034,.050]]);const f=HM_.onBeforeCompile;HM_.onBeforeCompile=s=>{f(s);s.fragmentShader=s.fragmentShader.replace('if(hq.a<.42)discard;','hq.a=1.;')};HM_.customProgramCacheKey=()=>'eirikhair'}
+  HM_=hairStuff(false,[[.0048,.0060,.0090],[.0115,.0145,.0215],[.027,.034,.050]]);const f=HM_.onBeforeCompile;HM_.onBeforeCompile=s=>{f(s);s.fragmentShader=s.fragmentShader.replace('if(hq.a<.42)discard;','hq.a=1.;')/* a soft long gleam, no bright bars across the locks */.replace('(hq.b-.5)*.22','(hq.b-.5)*.5+(vH.y-.5)*.35').replace('),70.)','),22.)').replace('s1*.055','s1*.014').replace('s2*.42','s2*.40')};HM_.customProgramCacheKey=()=>'eirikhair'}
 // ---- the apron
 const TICK=1/90,LAG=.16,ROW=.055,TOP=.95,HALF=1.5;let REST=null;
 function rest(){if(REST)return REST;const k=bodyOf(APRON),C=k.d.cloth,{pos,nor,I,S}=k.rest,nx=C.nx,ny=C.ny,G=C.p,N=pos.length/3,on=[],cell=new Uint16Array(N),K=new Float32Array(N*8);

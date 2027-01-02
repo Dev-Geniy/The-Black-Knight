@@ -69,6 +69,12 @@ def seams(alb,nor,v,uv,t,L):
     for q,u,th in li:
         if not th:alb[q]=(alb[q]*.45).astype(np.uint8);continue
         e=q&(((u*1000/6)%1)<.58);alb[q]=(alb[q]*.7).astype(np.uint8);alb[e]=np.array([84,92,102]);nor[e,1]=np.clip(nor[e,1].astype(int)+16,0,255).astype(np.uint8)
+def hairline(alb,nor,v,uv,t,L):
+    "the forehead is of one colour with the face up to the hair, and the dark ground of the hair has no edge: it thins out into the skin hair by hair"
+    S=alb.shape[0];m,i,b=posmap(v.astype(np.float32),uv.astype(np.float32),t.astype(np.int32),S);q=((v[t[i[m]]]*b[m][...,None]).sum(1)-A(*M['hc']))/M['hg'];l=L[t[i[m],0]];x,y,z_=q.T
+    f=np.load('raw/e_face.npy');N=f.shape[0];yy=.075-(np.arange(N)[:,None]+.5)/N*.2;xx=np.abs(-.08+(np.arange(N)[None]+.5)/N*.16);k=(f[...,3]>.9)&(yy>.034)&(yy<.046)&(xx<.035);c=np.clip(np.median(f[k][:,:3],0),0,1);c=np.where(c<=.0031308,c*12.92,1.055*c**(1/2.4)-.055)*255;print('forehead',c.round(),k.sum())
+    R=np.random.default_rng(6);from scipy.ndimage import gaussian_filter1d as g1;n=g1(R.random(900),1.1,mode='wrap');n=(n-n.min())/np.ptp(n);e=np.linalg.norm((q-A(0,-.030,.108))/A(.0850,.1130,.0790),axis=1)-1;th=np.arctan2(y+.03,np.abs(x))+.35*e;h=n[((th/np.pi%1)*899).astype(int)]
+    w=np.zeros(len(q));bo=(l=='body')&(y>.02);w[bo]=(sm(.026,.042,y)*sm(-.03,.01,z_))[bo];k2=(l=='body')&(e<.10)&(e>-.3)&(y>-.045)&(z_>-.03)&(alb[m].max(1)<95);w[k2]=1;ha=l=='hair';w[ha]=(1-sm(-.02,.24,e+.16*(h-.5)))[ha]*sm(-.045,-.015,y[ha]);a=alb[m].astype(float);g_=a[ha].mean(1,keepdims=True);a[ha]=g_*A(.52,.60,.78);alb[m]=np.clip(a+(c-a)*w[:,None],0,255).astype(np.uint8);o=nor[m].astype(float);nor[m]=(o+(128-o)*(w*.7)[:,None]).astype(np.uint8)
 def lips(alb,v,uv,t):
     "the line between the closed lips is dark"
     S=alb.shape[0];m,i,b=posmap(v.astype(np.float32),uv.astype(np.float32),t.astype(np.int32),S);p=(v[t[i[m]]]*b[m][...,None]).sum(1);F=M['face'];g=1/F['q'][0];x=p[:,0]/g;y=(p[:,1]-F['q'][1])/g;z=(p[:,2]-F['q'][3])/g+.004;m0,m1=M['mouth'];d=np.abs(y-(m0+m1*np.minimum(x*x,.0006)))/np.maximum(.0013*(1-.5*np.abs(x)/.021),.0004);k=np.clip(1-d*d*.5,0,1)*(np.abs(x)<.0215)*sm(.0215,.016,np.abs(x))*(z>.05)*.80;a=alb[m].astype(float);alb[m]=np.clip(a*(1-k[:,None])+np.array([46,20,18])*k[:,None],0,255).astype(np.uint8);print('lip points',int((k>.1).sum()))
@@ -82,7 +88,7 @@ def body():
     import make_e_mouth as mm
     z=dict(np.load('raw/e_body.npz'));alb,nor,orm=spread(z);S=alb.shape[0];alb=shade(alb,orm);v,n,uv,t,W,L=[z[k].astype(float) if k not in('t','layer') else z[k] for k in('v','n','uv','t','bw','layer')]
     v,n,uv,t,W,L,side=mm.mouth(v,n,uv,t,W,L,z,M,(alb,nor,orm));W=mm.jaw(v,W,L,side,M)
-    lips(alb,v,uv,t);seams(alb,nor,v,uv,t,L)
+    lips(alb,v,uv,t);seams(alb,nor,v,uv,t,L);hairline(alb,nor,v,uv,t,L)
     # the shoulder is one cloth: its weights go over from the breast to the arm little by little
     for s,q in(('L',-1),('R',1)):
         U,E,H=J[B['ua'+s]],J[B['fa'+s]],J[B['ha'+s]];d=(E-U)/np.linalg.norm(E-U);d2=(H-E)/np.linalg.norm(H-E);on=(L=='shirt')&(v[:,0]*q>.08)
@@ -92,7 +98,7 @@ def body():
     # the belt and what hangs on it goes with the hips
     # ---- hair: blades in the last strip of the picture
     hl=ehair.locks();hm=ehair.plain(hl);V,N,Uh,T=ehair.mesh(hm);c,g=A(*M['hc']),M['hg'];br,gr=ehair.strands(512,S//64);y0=int(S*.9375);hb=S-y0;h_,w_=br.shape;br=np.asarray(Image.fromarray(br.astype(np.float32)).resize((S//2,hb),Image.LANCZOS));gr=np.asarray(Image.fromarray(gr.astype(np.float32)).resize((S//2,hb),Image.LANCZOS));x=np.arange(S//2)/(S//2)
-    root=sm(0,.35,x)[None];col=(np.array([10,12,17])[None,None]*(1-br[...,None])+np.array([40,47,62])[None,None]*br[...,None])*(.55+.45*root[...,None]);alb[y0:,:S//2]=np.clip(col,0,255);alb[y0:,S//2:]=alb[y0:,:S//2];nor[y0:]=128;ny=np.clip(128+gr*62,0,255).astype(np.uint8);nor[y0:,:S//2,1]=ny;nor[y0:,S//2:,1]=ny;orm[y0:]=np.array([118,0,0]);orm[y0:,:S//2,0]=np.clip(140-46*br,0,255);orm[y0:,S//2:,0]=orm[y0:,:S//2,0]
+    root=sm(0,.35,x)[None];col=(np.array([10,12,17])[None,None]*(1-br[...,None])+np.array([40,47,62])[None,None]*br[...,None])*(.55+.45*root[...,None]);alb[y0:,:S//2]=np.clip(col,0,255);alb[y0:,S//2:]=alb[y0:,:S//2];nor[y0:]=128;ny=np.clip(128+gr*62,0,255).astype(np.uint8);nor[y0:,:S//2,1]=ny;nor[y0:,S//2:,1]=ny;orm[y0:]=np.array([118,0,0]);orm[y0:,:S//2,0]=np.clip(178-34*br,0,255);orm[y0:,S//2:,0]=orm[y0:,:S//2,0]
     Uh=np.stack([Uh[:,0]*.5,.9375+(.02+.96*Uh[:,1])*.0625],1);o=len(v);v=np.concatenate([v,V*g+c]);n=np.concatenate([n,N]);uv=np.concatenate([uv,Uh]);t=np.concatenate([t,T+o]);Wh=np.zeros((len(V),22));Wh[:,4]=1;W=np.concatenate([W,Wh]);L=np.concatenate([L,np.array(['lock']*len(V))]);alb=np.ascontiguousarray(alb);
     v,n,uv,t,W,L=cord(v,n,uv,t,W,L,alb,nor,orm,S)
     json.dump(dict(c=c.tolist(),g=g,L=[dict(p=np.round(l['p'],5).ravel().tolist(),w=round(l['w'],5),k=l['kind'],r=round(float(l['r']),4)) for l in hl]),open(OUT+'hair.json','w'))

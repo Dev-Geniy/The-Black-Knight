@@ -15,7 +15,7 @@ def locks(seed=4):
             if t>.25 and dist>o and p[1]>(.012 if kind=='back' and flick else -.05):v=nz(v-n*min(.5,(dist-o)*(70 if kind in('back','side') else 34)))
             if dist<o+.004 and m<0:v=nz(v-n*m*(1-max(0,dist-o)/.004))
             if kind=='back' and flick and p[1]<.0:# off the skull: along the neck, and away from it
-                e=A(p[0],0,p[2]+.012);l_=np.linalg.norm(e)+1e-9;v=nz(v+e/l_*ds*(4+13*flick*max(0,t-.45)+(34 if l_<.064 else 0)))
+                e=A(p[0],0,p[2]+.012);l_=np.linalg.norm(e)+1e-9;v=nz(v+e/l_*ds*(1.2+6*flick*max(0,t-.5)+(34 if l_<.064 else 0)))
             if t>.62 and flick:v=nz(v+(n*A(1,0,1)*flick+sd*side*.5)*ds*34*(t-.55))
             p=p+v*ds;h=np.linalg.norm((p-C)/RR);dist=(h-1)*np.linalg.norm(p-C)/h
             if dist<o:p=p+nz((p-C)/RR**2)*(o-dist)*.7
@@ -25,16 +25,22 @@ def locks(seed=4):
     u=lambda a,b:R.uniform(a,b);part=nz(A(-.34,.92,.16))# the parting: high, a little to one side
     fl=lambda d,c=crown:nz(d-c*(d@c))
     # the nape: long points that reach the collar and turn outward
-    for i in range(11):az=2.02+2.24*(i+u(.25,.75))/11;d=dr(az,u(-.50,-.34));grow(d,A(.25*math.sin(az),-1,.25*math.cos(az)),u(.062,.104),u(.0105,.0150),off=.007,lift=.40,grav=.85,side=u(-.45,.45),flick=u(.5,1.2),kind='back')
-    for i in range(10):az=1.92+2.44*(i+u(.25,.75))/10;d=dr(az,u(-.20,-.02));grow(d,fl(d)+A(u(-.3,.3),-.3,0),u(.092,.138),u(.0130,.0180),off=u(.009,.014),lift=.50,grav=.85,side=u(-.4,.4),flick=u(.35,.9),kind='back')
+    for i in range(17):az=1.86+2.56*(i+u(.2,.8))/17;d=dr(az,u(-.50,-.34));grow(d,A(.25*math.sin(az),-1,.25*math.cos(az)),u(.046,.106),u(.0085,.0130),off=.007,lift=.40,grav=.85,side=u(-.45,.45),flick=u(.5,1.2),kind='back')
+    for i in range(13):az=1.80+2.68*(i+u(.2,.8))/13;d=dr(az,u(-.20,-.02));grow(d,fl(d)+A(u(-.3,.3),-.3,0),u(.078,.140),u(.0110,.0165),off=u(.009,.014),lift=.50,grav=.85,side=u(-.4,.4),flick=u(.35,.9),kind='back')
+    for i in range(8):az=2.25+1.78*(i+u(.3,.7))/8;d=dr(az,u(-.34,-.20));grow(d,A(.1*math.sin(az),-1,.1*math.cos(az)),u(.084,.112),u(.0115,.0145),off=.010,lift=.40,grav=.95,side=u(-.2,.2),flick=u(.2,.5),kind='back')
     # the back: broad locks, row over row, each standing off a little more
     for i in range(10):az=1.75+2.78*(i+u(.25,.75))/10;d=dr(az,u(.18,.36));grow(d,fl(d)+A(u(-.35,.35),-.15,0),u(.086,.124),u(.0135,.0185),off=u(.014,.021),lift=.70,grav=.85,side=u(-.45,.45),flick=u(.25,.8),kind='back')
     for i in range(9):az=1.5+3.28*(i+u(.25,.75))/9;d=dr(az,u(.58,.80));grow(d,fl(d)+A(u(-.35,.35),0,0),u(.096,.132),u(.0140,.0190),off=u(.024,.031),lift=.95,grav=.9,side=u(-.5,.5),flick=u(.1,.6),kind='top')
     for i in range(13):az=6.283*(i+u(.2,.8))/13;d=nz(crown+.42*dr(az,0));grow(d,fl(d)+A(u(-.3,.3),0,.1),u(.090,.125),u(.0130,.0175),off=u(.029,.036),lift=1.15,grav=.95,side=u(-.5,.5),flick=u(.0,.4),kind='top')
     # the sides: behind the ear down to the neck, over its upper half, and a long piece before it
     for s in(-1,1):
-        for az,el,ln,w,fk,sd_ in((1.86,-.10,.078,.0115,.5,.25),(1.74,.16,.086,.0130,.45,.3),(1.60,.42,.084,.0140,.35,.25),(1.42,.52,.070,.0130,.25,.15),(1.24,.50,.088,.0120,.1,-.05),(1.12,.34,.098,.0095,.05,-.10),(1.02,.56,.110,.0115,.0,-.12),(1.30,.70,.082,.0150,.3,.2)):
-            d=dr(s*(az+u(-.05,.05)),el+u(-.05,.05));grow(d,A(s*.25,-1,-.30 if az>1.5 else .12),ln*u(.92,1.1),w,off=.008+.012*el,lift=.45,grav=1.,side=s*sd_,flick=fk,wave=.03,kind='side')
+        # in layers: the short ones underneath, each next row starts higher, is longer and ends somewhere else; all of them lean back, the ear looks out between them
+        for az,el,ln,w,fk,bk in((1.80,-.02,.064,.0085,.25,.55),(1.70,.12,.072,.0090,.20,.50),(1.56,.20,.060,.0075,.15,.45),(1.42,.16,.046,.0070,.10,.30),(1.28,.20,.058,.0075,.05,.22),(1.16,.24,.072,.0070,.05,.10),
+            (1.88,.28,.100,.0115,.30,.60),(1.74,.36,.088,.0105,.25,.55),(1.60,.40,.100,.0100,.20,.48),(1.46,.38,.078,.0095,.15,.40),(1.32,.42,.096,.0090,.10,.30),(1.18,.44,.080,.0085,.05,.18),(1.06,.42,.106,.0075,.0,.06),
+            (1.92,.60,.118,.0135,.30,.60),(1.72,.64,.104,.0130,.30,.55),(1.52,.66,.122,.0120,.20,.48),(1.34,.66,.106,.0115,.15,.36),(1.16,.64,.124,.0100,.05,.20),
+            (1.84,.90,.120,.0145,.25,.50),(1.54,.94,.112,.0140,.20,.42),(1.26,.92,.126,.0125,.10,.28),(1.20,1.04,.104,.0130,.10,.30),(1.44,1.08,.100,.0140,.15,.40),(1.08,.84,.096,.0110,.05,.20),(1.64,.80,.110,.0135,.20,.50),
+            (1.12,.34,.118,.0062,.0,.05),(1.24,.46,.136,.0066,.05,.16),(1.40,.40,.122,.0058,.10,.24),(1.50,.56,.146,.0070,.15,.34),(1.64,.48,.128,.0064,.20,.42),(1.76,.58,.150,.0078,.25,.50),(1.32,.60,.150,.0056,.05,.22)):
+            d=dr(s*(az+u(-.06,.06)),el+u(-.06,.06));grow(d,A(s*.25,-1,-bk*1.1),ln*u(.86,1.14),w*u(.85,1.15),off=.006+.017*max(0,el),lift=.35+.35*el,grav=.9,side=-s*bk*.45+u(-.18,.18),flick=fk,wave=.04,kind='side')
     # the top goes over from the parting: most of it to one side, the rest to the other
     for i in range(13):
         q=(i+u(.2,.8))/13;d=nz(part*1.0+A(.10+.50*u(0,1),0,.55-1.25*q));grow(d,A(1.,.05,.55-.55*q),u(.092,.128),u(.0125,.0180),off=u(.022,.033),lift=u(.8,1.2),grav=u(.85,1.1),side=u(-.3,.3),flick=u(0,.4),kind='top')
