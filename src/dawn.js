@@ -103,7 +103,7 @@ export function makeDawn(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
  const ON={
   wake(){const o=who('liv'),[x,z]=door(0,2.6,2.2);at(0,x,z);hero.rotation.y=HOUSES[0][2]+PI/2;const hay=hayMesh();hay.position.set(x,H(x,z),z);hay.rotation.y=hero.rotation.y;g.add(hay);const q=[x+sin(hero.rotation.y)*2.6,z+cos(hero.rotation.y)*2.6];put(o,...q,hero.rotation.y+PI);S.camYaw=hero.rotation.y;talk('wake',()=>go('chase'),{stay:1,lead:'liv'})},
   chase(){const o=who('liv');o.job=1;prog.w=0;prog.said=0;goal('Догони Лив',{now:1})},
-  forge(){homeward('liv');talk('ulf',()=>{prog.on=1;X.banner('Скуй подкову');X.after(16,()=>st==='forge'&&!S.talkOn&&X.talk(SAY.kari))})},
+  forge(){homeward('liv');talk('ulf',()=>{prog.on=1;X.banner('Скуй подкову');X.after(16,()=>st==='forge'&&X.talk(SAY.kari))})},
   round(){flock();if(D.did.includes('sven'))for(const s of sheep){s.in=1;s.m.position.set(PEN[0]+rnd(-2,2),0,PEN[1]+rnd(-2,2))}else{/* the shepherd has come to Sven for help */const o=who('bjorn'),[x,z]=HOME.sven();put(o,x+1.5,z-1);o.job=1}say(...SAY.shoe)},
   jarl(){const o=who('gunnar'),[a,b]=P('anvil');put(o,a+2.4,b+2.8,atan2(-2,-3.6));o.job=1;guards(1);X.banner('Ярл Гуннар пришёл к кузнице')},
   home(){settle('gunnar');guards(0);X.banner('Зайди домой к матери')},
@@ -135,7 +135,7 @@ export function makeDawn(X,A){const {S,hero,scene,FX,fx,cam}=X,{H,P}=A,c=A.VC(),
  // the last of the three does not want to bite: he wants to be sure. He creeps to the boy on his belly, and the boy may step back or stand
  let low_=null;const lowOff=()=>{if(low_){scene.remove(low_.g);low_.own.forEach(y=>y.dispose());low_=null}};
  function whisper(){lowOff();const [x,z]=mp(15.2,2.6),m=low_=zombieModel('walk',null,false);m.g.position.set(x,H(x,z),z);m.g.rotation.y=ma;scene.add(m.g);prog.wh=.001;noGoal();say(...NARR.whisper);foley('deaddie',.4)}
- function whisperStep(dt){const m=low_,p=m.g.position,d=dist(p,h.x,h.z),q=prog.wh+=dt,go_=q<11&&d>1.5;m.g.rotation.y+=wrap(atan2(h.x-p.x,h.z-p.z)-m.g.rotation.y)*min(1,dt*3);if(go_){const k=(.55+.35*sin(q*3))*dt;p.x+=sin(m.g.rotation.y)*k;p.z+=cos(m.g.rotation.y)*k}p.y=H(p.x,p.z);m.cp={prone:{u:q>11?0:go_?.55:.1}};foeAnim(m,dt,{});if(q>4&&!prog.ws){prog.ws=1;foley('whisper',.8);X.sfx('groan',.4,.5,.1)}if(q>11&&!S.talkOn||q>22)go('back')}
+ function whisperStep(dt){const m=low_,p=m.g.position,d=dist(p,h.x,h.z),q=prog.wh+=dt,go_=q<11&&d>1.5;m.g.rotation.y+=wrap(atan2(h.x-p.x,h.z-p.z)-m.g.rotation.y)*min(1,dt*3);if(go_){const k=(.55+.35*sin(q*3))*dt;p.x+=sin(m.g.rotation.y)*k;p.z+=cos(m.g.rotation.y)*k}p.y=H(p.x,p.z);m.cp={prone:{u:q>11?0:go_?.55:.1}};foeAnim(m,dt,{});if(q>4&&!prog.ws){prog.ws=1;foley('whisper',.8);X.sfx('groan',.4,.5,.1)}if(q>11&&!S.talkOn||q>70)go('back')}
  // ================= the verse by the water
  let comet=null;
  const SEAT_A=()=>bank(-4.15,-1.75),SEAT_B=()=>bank(-4.15,.85);

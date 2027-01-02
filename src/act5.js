@@ -41,14 +41,14 @@ export function makeStage(X,A){const {S,hero,scene,cam,FX,fx}=X,H=(x,z)=>X.ISL.H
   get busy(){return lives.length>0},get held(){return lives.some(f=>f.held)},
   // what comes when nobody speaks any more
   calm(f,s=.35){calm.push([s,f])},
-  lives(dt){for(const f of[...lives]){if(!lives.includes(f))continue;/* the scene waits at its end for the narrator, not for ever */if(f.t+dt>=f.T&&f.t<=f.T&&X.telling&&X.telling()&&(f.w+=dt)<6)f.t=f.T-1e-3;else f.t+=dt;if(f.look&&f.t<(f.lk||2.4)){const p=typeof f.look==='function'?f.look(f.t):f.look;p&&heed(S,hero,p[0],p[1],dt,1.5*(1-f.t/(f.lk||2.4))+.2)}
+  lives(dt){for(const f of[...lives]){if(!lives.includes(f))continue;/* the scene waits at its end for the narrator, not for ever */if(f.t+dt>=f.T&&f.t<=f.T&&X.telling&&X.telling()&&(f.w+=dt)<45)f.t=f.T-1e-3;else f.t+=dt;if(f.look&&f.t<(f.lk||2.4)){const p=typeof f.look==='function'?f.look(f.t):f.look;p&&heed(S,hero,p[0],p[1],dt,1.5*(1-f.t/(f.lk||2.4))+.2)}
    aside(cam,hero,S,()=>{for(const [q,go] of f.cues||[])if(f.prev<q&&f.t>=q)go();f.prev=f.t;if(f.run&&lives.includes(f))f.run(f.t,dt)});if(!lives.includes(f))continue;
-   const p=f.pin&&f.pin(f.t);if(p){f.held=1;S.heavy=.01;S.pace=0;S.dash=0;S.air=false;S.vy=0;S.slash=0;hero.position.set(p[0],p[1],p[2]);if(p[3]!==undefined){const y=p[3];hero.rotation.y=y;S.face=y}}else if(f.held){f.held=0;S.heavy=0}
+   const p=f.pin&&!(f.w>1.5)/* he is not held while the last words are still said */&&f.pin(f.t);if(p){f.held=1;S.heavy=.01;S.pace=0;S.dash=0;S.air=false;S.vy=0;S.slash=0;hero.position.set(p[0],p[1],p[2]);if(p[3]!==undefined){const y=p[3];hero.rotation.y=y;S.face=y}}else if(f.held){f.held=0;S.heavy=0}
    if(f.t>=f.T)st.finish(f)}},
   // a film: cues by the clock, shots, an end that also comes when it is skipped
   play(o){film={t:0,prev:0,...o};X.S.pace=0;return film},
   end(){const f=film;if(!f)return;film=null;S.camL=0;S.ct=null;S.cheer=0;hero.rotation.x=0;hero.rotation.z=0;hero.visible=true;f.end&&f.end()},
-  draw(dt){if(dt)st.lives(dt);const f=film;if(!f)return;/* the picture waits at its end for the narrator, not for ever */if(f.t+dt>=f.T&&f.t<=f.T&&X.telling&&X.telling()&&(f.w=(f.w||0)+dt)<5)f.t=f.T-1e-3;else f.t+=dt;for(const [q,go] of f.cues||[])if(f.prev<q&&f.t>=q)go();f.prev=f.t;if(film!==f)return;if(f.shots)st.shot(f.t,f.shots);if(f.run)f.run(f.t,dt);cam.updateMatrixWorld();if(f.t>=f.T)st.end()},
+  draw(dt){if(dt)st.lives(dt);const f=film;if(!f)return;/* the picture waits at its end for the narrator, not for ever */if(f.t+dt>=f.T&&f.t<=f.T&&X.telling&&X.telling()&&(f.w=(f.w||0)+dt)<45)f.t=f.T-1e-3;else f.t+=dt;for(const [q,go] of f.cues||[])if(f.prev<q&&f.t>=q)go();f.prev=f.t;if(film!==f)return;if(f.shots)st.shot(f.t,f.shots);if(f.run)f.run(f.t,dt);cam.updateMatrixWorld();if(f.t>=f.T)st.end()},
   // [from, to, eye, eye, look, look, how high over the ground at least]
   shot(t,L){let q=L[L.length-1];for(const s of L)if(t<s[1]){q=s;break}const k=cl((t-q[0])/(q[1]-q[0])),e=k*.5+sm(k)*.5;cam.position.copy(v.copy(q[2]).lerp(w.copy(q[3]),e));const g=q[6]??.45;if(g>=0)cam.position.y=max(cam.position.y,H(cam.position.x,cam.position.z)+g);const sh=S.shake*S.shake*.4;cam.position.x+=sin(t*.8)*.015+rnd(-sh,sh);cam.position.y+=sin(t*1.1)*.012+rnd(-sh,sh);cam.lookAt(v.copy(q[4]).lerp(w.copy(q[5]),e));cam.updateMatrixWorld()},
   // where something is seen from: at a turn a from the thing, r away, h over the ground there
@@ -171,7 +171,7 @@ export function makeAct5(X,A){const mroar=(v,r,g)=>foley('mothr',v,Math.pow(r/.6
    run(T,dt){st.light(0,q.tx,flat(q.tx,q.tz)+2.5,q.tz-.3,0xff8a3a,26*(1+.2*sin(t*13))*(T>8.9&&T<10?.35:1),17);const u=cl((T-2.8)/4.8),on=T>2.8&&T<7.7;for(const o of[ball,halo,trail])o.visible=on;if(on){const p=pos(u);ball.position.copy(p);halo.position.copy(p);halo.scale.setScalar(110+240*u*u+20*sin(T*30));ball.scale.setScalar(.35+.9*u);pr.copy(p);const p2=pos(max(0,u-.16)).clone();dir.subVectors(p2,pr);const L=dir.length()||1;trail.position.copy(pr);trail.quaternion.setFromUnitVectors(UP,dir.divideScalar(L));trail.scale.set(.5+.7*u,max(1,L*1.5),.5+.7*u);if(random()<dt*9)X.flashAt(V(h.x-2,h.y+5,h.z+8),10+34*u,0xffa060)}
     if(T>7.6&&T<12){halo.visible=true;halo.position.copy(pos(1));halo.scale.setScalar(900*sm((T-7.6)*4)*(1-sm((T-8)/3.4))+140);halo.material.opacity=1-sm((T-9)/3)}
     q.cow=T>8.8&&T<12?1:0},
-   end(){q.phase=3;for(const o of[ball,halo,trail])o.visible=false;q.cow=0;goal('Узнай, что упало',{now:1,then:()=>{if(step===20&&!S.talkOn)say('За холмами, у вулкана, поднимается свет.')}})}})}
+   end(){q.phase=3;for(const o of[ball,halo,trail])o.visible=false;q.cow=0;goal('Узнай, что упало',{now:1,then:()=>{if(step===20)say('За холмами, у вулкана, поднимается свет.')}})}})}
  const gate=()=>[Q.c[0]+22,Q.c[1]+41];
 
  // ===== 21: alone on the slope of the volcano. What he finds there was never made on this island

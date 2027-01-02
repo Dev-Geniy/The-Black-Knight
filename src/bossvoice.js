@@ -16,11 +16,11 @@ export function makeBossVoice(X){const S=X.S,now=X.now||(()=>performance.now()/1
   if(!X.line(W[i],W[0],v,pan,over))return false;last=now();/* the king answers his first words and his cry */if(i<3&&X.reply&&!S.down&&!(last-said[k+i]<90))X.reply(k,i-1);said[k+i]=last;return true};
  return{get who(){return who},step(){const t=now(),c=S.cine;
   // the last words belong to the scene of his death
-  const m=c&&/^([a-z]+)3$/.exec(c.kind||'');if(m&&BOSSW[m[1]]&&ended!==c&&c.t>(c.D&&c.D.hits?c.D.hits[c.D.hits.length-1].at:2.7)+1/* the blow is over */){ended=c;who=m[1];say(3,6,1)}
+  const m=c&&/^([a-z]+)3$/.exec(c.kind||'');if(m&&BOSSW[m[1]]&&ended!==c&&c.t>(c.D&&c.D.hits?c.D.hits[c.D.hits.length-1].at:2.7)+1/* the blow is over */){ended=c;who=m[1];say(3,9,1)}
   if(wait){const w=wait;if(speak(w.k,w.i)||t>w.till){if(t>w.till&&w.over)speak(w.k,w.i,true);wait=null}}
   if(c)return;let k=null;for(const q in X.B)if(X.B[q].on){k=q;break}
   if(!k){if(who&&(off+=1)>40){who=null;if(wait&&wait.i<3)wait=null}return}off=0;
-  if(k!==who){who=k;mark=0;down=false;for(let i=1;i<4;i++)X.soon(BOSSW[k][i]);say(1,16);return}
+  if(k!==who){who=k;mark=0;down=false;for(let i=1;i<4;i++)X.soon(BOSSW[k][i]);say(1,40);return}
   const z=X.B[k].z;if(!z||z.dead)return;const h=z.hp/z.max,n=h<.2?3:h<.5?2:h<.84?1:0,free=!wait&&t-last>GAP,ok=i=>free&&t-(said[k+i]||-99)>AGAIN;
   // he sees the king fall
   const d=S.down>0;if(d&&!down&&ok(1))say(1,3);down=d;

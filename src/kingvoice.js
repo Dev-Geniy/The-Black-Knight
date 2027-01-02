@@ -22,7 +22,7 @@ export function makeKingVoice(X){const {S}=X,now=X.now||(()=>performance.now()/1
  // some words of this kind, if it is their time
  function say(k,sure){const R=RULE[k],t=now();if(!sure&&((next[k]||0)>t||quiet>t||wait||Math.random()>R[1]))return false;const w=pick(k);return go(w,R[2],()=>{bag[k].pop();next[k]=now()+R[0]})&&out()}
  // the answer to a king: n 0 to his first words, 1 to his cry. It waits until he has finished
- const reply=(k,n)=>{if(KINGW[k]&&X.free())go(KINGW[k][n],n?12:22)};
+ const reply=(k,n)=>{if(KINGW[k]&&X.free())go(KINGW[k][n],n?25:40)};
  const edge=(k,v)=>{const o=was[k];was[k]=v;return o!==undefined&&o!==v?1:0};
  function step(dt){const t=now();if(!S.started||S.over||!X.free()){wait=null;for(const k in was)delete was[k];return}
   if(wait){if(t>wait.till)wait=null;else if(!S.cine||wait.cine)out()}

@@ -123,7 +123,7 @@ export function makeCrawl(X,A){const {S,hero,scene,FX,fx,cam}=X,H=A.H,u=V(),w=V(
   p.y=H(p.x,p.z);foeAnim(m,dt,{});if(m.torch)LL.push([p.x,p.y+2.4,p.z,6]);
   // sees him: in front, near, not in smoke, and not as one more body among the dead
   const ang=abs(wrap(to-m.g.rotation.y)),see=ed<range()&&ang<CONE&&m.st!=='sniff'&&!(cov&&(cov.smoke||c.mv<=0))&&clear(p.x,p.z,to,ed)>=ed;m.vis=see?(m.vis||0)+dt:0;
-  if(m.st!=='look'&&m.cool<=0&&c.safe<=0&&m.vis>.18){m.st='look';m.lt=0;m.mt=0;X.sfx('snarl',.55,1.25,.1);X.beep(620,.14,'sine',.07,.7);if(!c.told.look){c.told.look=1;if(!S.talkOn)X.talk('Мертвецы во дворе добивают раненых. Прежде чем обернуться, они нюхают воздух.')}}
+  if(m.st!=='look'&&m.cool<=0&&c.safe<=0&&m.vis>.18){m.st='look';m.lt=0;m.mt=0;X.sfx('snarl',.55,1.25,.1);X.beep(620,.14,'sine',.07,.7);if(!c.told.look){c.told.look=1;X.talk('Мертвецы во дворе добивают раненых. Прежде чем обернуться, они нюхают воздух.')}}
   if((m.st==='walk'||m.st==='turn'||m.st==='sniff')&&c.safe<=0&&m.cool<=0&&c.now&&c.noise>need(ed,c.easy))hear(m,h.x,h.z,0);
   return ed}
  function sign(m,d){const mood=m.st==='seen'?'seen':m.st==='look'||m.st==='hear'||m.st==='check'?'wary':'calm',s=m.sign,p=m.g.position;s.visible=d<27&&!c.film;m.fan.visible=d<34&&!c.film;if(s.visible){const t=signs()[mood];if(s.material.map!==t)s.material.map=t;const k=(mood==='calm'?.42:.62)*max(1,d/9);s.position.set(p.x,p.y+2.02*m.g.scale.x+.28+k*.4,p.z);s.scale.setScalar(k);s.material.opacity=mood==='calm'?.75:1}if(m.fan.visible)gaze(m,mood)}
