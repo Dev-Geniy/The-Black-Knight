@@ -1,6 +1,6 @@
 // ===== the enemies: skinned bodies drawn in one call for each kind, posed by rules and not by recordings
 import * as THREE from 'three';
-import {scene} from './world.js';
+import {scene,upload} from './world.js';
 import {MeshoptDecoder} from 'meshoptimizer/decoder';
 import {RAVU} from './plume.js';
 import {PAINT} from './gianthide.js';
@@ -123,7 +123,9 @@ const sizeOf=n=>n.startsWith('p_')?n==='p_ingrid'&&!tiny?1024:512:window.BK_TIGH
 // one thing at a time between two frames: the menu or the battle behind it goes on
 let turn=Promise.resolve();const breath=()=>turn=turn.then(()=>new Promise(r=>setTimeout(r,16)));
 const ONE={},one=n=>ONE[n]||(ONE[n]=(async()=>{await MeshoptDecoder.ready;if(!window.FOES[n]&&PT())window.FOES[n]=await PT().get('f_'+n);await breath();
-  const d=window.FOES[n],k=n.startsWith('dragon')?BEAST[n]||(BEAST[n]={n,d,...decode(d),tA:{value:null},tN:{value:null}}):KINDSF[n]||kind(n);k.d.g=null;if(!k.ready)await(k.one||(k.one=dress(k,sizeOf(n)).catch(e=>{k.one=null;throw e})))})().catch(e=>{delete ONE[n];throw e}));
+  const d=window.FOES[n],k=n.startsWith('dragon')?BEAST[n]||(BEAST[n]={n,d,...decode(d),tA:{value:null},tN:{value:null}}):KINDSF[n]||kind(n);k.d.g=null;if(!k.ready)await(k.one||(k.one=dress(k,sizeOf(n)).catch(e=>{k.one=null;throw e})));/* the villagers wait for the island */if(!n.startsWith('p_'))await shown(k)})().catch(e=>{delete ONE[n];throw e}));
+const shown=async k=>{for(const t of[k.tA.value,k.tN.value,k.tF&&k.tF.value])if(t&&!k.up){await breath();upload(t)}k.up=1};
+export const showFolk=async()=>{for(const n in KINDSF)if(n.startsWith('p_')&&KINDSF[n].ready)await shown(KINDSF[n])};
 // a few at once, never all: a phone has little room. say(0..1)
 async function some(L,say){let i=0,n=0;const run=async()=>{while(i<L.length){await one(L[i++]);say&&say(++n/L.length)}};await Promise.all([0,1,2,3].map(run));setTimeout(fired,2e4)}
 const keep=f=>{let p=null;return say=>p||(p=f(say).catch(e=>{p=null;throw e}))};
