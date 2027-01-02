@@ -5,6 +5,7 @@ import {zombieModel,foeAnim,boneAt,BONE} from './foes.js';
 import {Kit,B,C,T,planar,stoneTex,stoneN,rockTex,rockN,woodTex,woodB,metalTex,metalN,flameG,flameM} from './world.js';
 import {makeTrail} from './blood.js';
 import {boulder} from './rock.js';import {makeSoulSmoke} from './soulsmoke.js';import {rush,bodySnd} from './sound.js';import {told} from './narr.js';
+import {eirikModel} from './eirik.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=x=>x<0?0:x>1?1:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},{sin,cos,PI,max,min,random,hypot}=Math,rnd=(a,b)=>a+random()*(b-a);
 const SEAT=-5.2,HOLD=[11.7];
 // [from, to, camera from, camera to, look from, look to]
@@ -43,7 +44,7 @@ export function makeOath(X,o_={}){const {scene,cam,fx}=X,O=V(-2100,620,-2060),g=
    for(let i=0;i<n;i++){const A=P[i].p,D=P[i+1].p;v.subVectors(D,A).normalize();mk.position.addVectors(A,D).multiplyScalar(.5);mk.quaternion.setFromUnitVectors(up,v);if(i%2)mk.quaternion.multiply(q1);mk.updateMatrix();links.setMatrixAt(m++,mk.matrix)}}links.instanceMatrix.needsUpdate=true}
  const snap=c=>{c.free=1;const P=c.P;for(let i=0;i<5&&i<P.length;i++)P[i].o.add(V(rnd(.02,.06)*-Math.sign(c.b.x),-rnd(.02,.06),-rnd(.01,.05)));X.sfx('chain',.7,rnd(.8,1.1),.05);X.sfx('clang',.5,rnd(.5,.8),.05);shake=.16;const p=c.a.clone().add(O);X.FX.sparks(p,14,[2.6,1.3,.4],5,.12,.4);for(let i=0;i<5;i++)fx.push({o:X.puff(p.clone(),0x3a3430,rnd(.3,.7),.5),t:rnd(.6,1.1),s:1.2,mat:1,v:V(rnd(-1,1),rnd(0,1),rnd(0,1.4))})};
  // ---- the man, and what he leaves on the stones
- const me=zombieModel('p_eirik',null,false);me.g.scale.setScalar(1.02);me.g.position.set(O.x,O.y+.03,O.z+1.35);me.g.rotation.y=PI;me.floor=1;scene.add(me.g);const trail=makeTrail(scene,()=>O.y+.05);for(let i=0;i<8;i++)trail.add(O.x+.1*sin(i),O.z+2.6-i*.13);let lz=1.6,shake=0,t=0,prev=0,beat=0,black=0;
+ const me=eirikModel(false);me.g.scale.setScalar(1.02);me.g.position.set(O.x,O.y+.03,O.z+1.35);me.g.rotation.y=PI;me.floor=1;scene.add(me.g);const trail=makeTrail(scene,()=>O.y+.05);for(let i=0;i<8;i++)trail.add(O.x+.1*sin(i),O.z+2.6-i*.13);let lz=1.6,shake=0,t=0,prev=0,beat=0,black=0;
  // embers drift down the shaft
  const N=70,eg=new THREE.BufferGeometry(),ep=new Float32Array(N*3);for(let i=0;i<N;i++)ep.set([rnd(-1.6,1.6),rnd(0,9),rnd(.6,3.6)],i*3);eg.setAttribute('position',new THREE.BufferAttribute(ep,3));const em=new THREE.Points(eg,new THREE.PointsMaterial({color:0xb8c8e8,size:.03,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending}));em.frustumCulled=false;g.add(em);
  const blk=document.createElement('div');blk.style.cssText='position:fixed;inset:0;background:#000;z-index:45;pointer-events:none;opacity:0;transition:opacity .35s';document.body.appendChild(blk);

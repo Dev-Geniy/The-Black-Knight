@@ -1,0 +1,4 @@
+import {MeshoptSimplifier as S} from 'meshoptimizer';import fs from 'fs';await S.ready;
+const b=fs.readFileSync(process.argv[2]),h=new Uint32Array(b.buffer.slice(b.byteOffset,b.byteOffset+8)),n=h[0],m=h[1],at=(o,l,T)=>new T(b.buffer.slice(b.byteOffset+o,b.byteOffset+o+l*4)),pos=at(8,n*3,Float32Array),idx=at(8+n*12,m,Uint32Array),uv=at(8+n*12+m*4,n*2,Float32Array),fx=at(8+n*12+m*4+n*8,n,Uint32Array),lk=new Uint8Array(n);for(let i=0;i<n;i++)lk[i]=fx[i]?1:0;
+const out=[idx];for(const [k,e,w,l] of[[+process.argv[3],.04,2,lk],[+process.argv[4],.12,.8,null]]){const [r,er]=S.simplifyWithAttributes(idx,pos,3,uv,2,[w,w],l,Math.floor(m*k/3)*3,e,['Prune']);out.push(r);console.log(k,r.length/3,er.toFixed(4))}
+const c=Buffer.alloc(12);out.forEach((o,i)=>c.writeUInt32LE(o.length,i*4));fs.writeFileSync(process.argv[2]+'.lod',Buffer.concat([c,...out.map(o=>Buffer.from(new Uint32Array(o).buffer))]));
