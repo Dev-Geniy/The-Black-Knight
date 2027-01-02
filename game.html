@@ -697,7 +697,7 @@ const P={on:false,list:PARTS,calm,calmed,fetchBlob,names:x=>Object.keys(PARTS).f
  async stale(){try{const t=(await(await fetch('ver.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();return/^[0-9a-f]{10} [0-9a-f]{10}$/.test(t)&&t!==P.ver}catch(e){return false}}};return P})();
 // the game is fetched here, so that the progress is real
 window.ISLEV='f8f20530c2';window.ISLEN=6411064;
-(async()=>{const V='ac7a19e9e8',ALL=6812198,DV='34147c746c',DALL=66687913,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));PART.ver=V+' '+DV;
+(async()=>{const V='b61b974b3a',ALL=6812278,DV='34147c746c',DALL=66687913,add=(src,on)=>new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.body.appendChild(s)}),wait=ms=>new Promise(r=>setTimeout(r,ms));PART.ver=V+' '+DV;
 // is this page itself the newest one? The browser may keep an old page for ten minutes. ver.txt is written by src/rebuild.py; asked past every cache, and one new start at the most for each version
 if(location.protocol!=='file:')try{const c=new AbortController(),t=setTimeout(()=>c.abort(),2500),r=await fetch('ver.txt?t='+Date.now(),{cache:'no-store',signal:c.signal}),n=r.ok?(await r.text()).trim():'';clearTimeout(t);if(/^[0-9a-f]{10} [0-9a-f]{10}$/.test(n)&&n!==V+' '+DV&&sessionStorage.getItem('bk-ver')!==n){sessionStorage.setItem('bk-ver',n);location.reload();return}}catch(e){}
 const cfg=add('config.js?v='+Math.floor(Date.now()/3e5)).catch(()=>{});
