@@ -150,7 +150,8 @@ export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
    if(goHome){const [x,q]=door(P.h,.2);z.tx=x;z.tz=q}
    const dx=z.tx-p.x,dz=z.tz-p.z,d=hypot(dx,dz),sp=(P.sl||1)*(z.fear?2.6:1.05);
    if(dawn&&z===dawn.v&&dawn.grab){foeAnim(z,dt,{});continue}
-   if(d>.25){const a=Math.atan2(dx,dz);z.g.rotation.y+=wrap(a-z.g.rotation.y)*min(1,dt*5);const st_=min(d,sp*dt),nx=p.x+sin(a)*st_,nz=p.z+cos(a)*st_;if(!blocked(nx,nz)||goHome){p.x=nx;p.z=nz}else pick(z)}
+   if(d>.25){/* round the houses and the fences, from bend to bend */let gx=z.tx,gz=z.tz;if(X.round&&!home().H&&d>1.5){if(!z.way||hypot(z.wx-z.tx,z.wz-z.tz)>1||(z.wg=(z.wg||0)-dt)<0){z.way=X.round.route(p,{x:z.tx,z:z.tz});z.wx=z.tx;z.wz=z.tz;z.wi=1;z.wg=rnd(5,8)}const W=z.way;while(z.wi<W.length-1&&hypot(W[z.wi][0]-p.x,W[z.wi][1]-p.z)<.6)z.wi++;[gx,gz]=W[z.wi]}
+    const a=Math.atan2(gx-p.x,gz-p.z),er=wrap(a-z.g.rotation.y);z.g.rotation.y+=er*min(1,dt*5);const st_=min(d,sp*dt*max(.3,cos(min(1.4,Math.abs(er))))),nx=p.x+sin(a)*st_,nz=p.z+cos(a)*st_;if(z.way||!blocked(nx,nz)||goHome){p.x=nx;p.z=nz}else pick(z)}
    else if(goHome){z.g.visible=false}else if((z.wait-=dt)<0){z.wait=rnd(3,9);pick(z)}
    if(!goHome)z.g.visible=true;p.y=H(p.x,p.z);
    // they turn to the king when he comes close, and step out of his way
