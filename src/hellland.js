@@ -31,6 +31,8 @@ export function makeLand(E){const {X,S,h,st,fx,FX,TIME}=E,lite=()=>X.lite();let 
    vec2 sa=vec2(dot(qa,ax),dot(qa,vec2(-ax.y,ax.x)))*st,sb=vec2(dot(qb,ax),dot(qb,vec2(-ax.y,ax.x)))*st;vec4 Bl=mix(texture2D(T,sa+wp*.8),texture2D(T,sb+wp*.8),w);float bl=smoothstep(.56,.74,Bl.r+(D.r-.5)*.22+(B.r-.5)*.2)*k.y;
    vec3 c=mix(plate,glow,cr);c=mix(c,mix(vec3(.085,.001,.003),vec3(.36,.006,.008),B.b*.6+D.r*.4)*(1.+1.1*cr),clamp(bl*1.2,0.,1.)*(1.-.5*core));
    if(fa>.5&&vS<.1+.75*(B.r*.5+A.b*.5))discard;
+   // behind the bank the sheet ends in a torn line: no square corner of it may look out of a hollow
+   if(fa<.5&&vS<-.3-.9*(B.r*.5+A.b*.5))discard;
    // the crust and the blood are wet with the sky
    vec3 e3=normalize(cameraPosition-p),nn=normalize(vec3((B.r-.5)*1.1+(D.r-.5)*.9,1.,(B.b-.5)*1.1+(D.b-.5)*.9)),r=reflect(-e3,nn);float f=pow(1.-max(0.,dot(nn,e3)),3.);c+=sky*(1.-fa*.85)*(f*.5+pow(max(0.,r.y),24.)*.22)*(.35+bl*1.4)*(1.-cr*.8);
    if(k.z>.0){vec3 g=vec3(.012,.013,.018)+vec3(.05,.06,.085)*B.r*B.b+vec3(.9,.10,.01)*core*.35*hot+sky*(f*.9+pow(max(0.,r.y),40.)*.5);c=mix(c,g,k.z);}
