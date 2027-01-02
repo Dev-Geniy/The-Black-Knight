@@ -1,7 +1,7 @@
 // ===== the woman by the throne: one skinned body of separate parts (foes/lady.py).  Nothing here is a recording: every frame she is posed anew from
 // where the king is, what she is doing and what weighs on her.  +x is her left hand, she looks along +z; everything is in the measures of the clay
 import * as THREE from 'three';
-import {decode,aside} from './foes.js';
+import {decode,aside,fill} from './foes.js';
 import {cam} from './world.js';
 import {MeshoptDecoder} from 'meshoptimizer/decoder';
 import DATA from './foes/lady.json';
@@ -50,12 +50,12 @@ uniform vec3 uEy;uniform float uSw;float vh(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*
 LK.stuff=stuff;
 // unpacked once, while the game loads
 export const dressLady=S=>dressKit(LK,S);
-export const dressKit=(K,S)=>K.ready||(K.ready=(async()=>{const DATA=K.DATA;await MeshoptDecoder.ready;THRIFT=S<2048;K.hg=hairGeo(DATA.hair,B,THRIFT);const d=decode(DATA),k=new Float32Array(d.N);const pt=K.paint?new Float32Array(d.N):null;for(let i=0;i<d.N;i++){const q=parseInt(DATA.k[i],32);k[i]=q&3;if(pt)pt[i]=q>>2}
+export const dressKit=(K,S)=>K.ready||(K.ready=(async()=>{const DATA=K.DATA;await MeshoptDecoder.ready;await fill(DATA).catch(e=>{K.ready=null;throw e});THRIFT=S<2048;K.hg=hairGeo(DATA.hair,B,THRIFT);const d=decode(DATA),k=new Float32Array(d.N);const pt=K.paint?new Float32Array(d.N):null;for(let i=0;i<d.N;i++){const q=parseInt(DATA.k[i],32);k[i]=q&3;if(pt)pt[i]=q>>2}
   // the hair on the skull goes with the head and not with the lock behind it, else it comes up through the ribbons when she bows
   for(let i=0;i<d.N;i++){const y=d.pos[i*3+1];if(k[i]!==2||y<1.6)continue;const f=min(1,(y-1.6)/.06),I=d.I,S=d.S,o=i*4;for(let j=0;j<4;j++)if(I[o+j]===B.hb1&&S[o+j]){const q=Math.round(S[o+j]*f*f*(3-2*f));let h=-1,l=-1;for(let n=0;n<4;n++){if(I[o+n]===B.head&&S[o+n])h=n;else if(!S[o+n])l=n}if(h<0&&l<0)break;if(h<0){h=l;I[o+h]=B.head;S[o+h]=0}S[o+j]-=q;S[o+h]+=q;break}}
   const GEO=K.GEO={at:{position:new THREE.BufferAttribute(d.pos,3),normal:new THREE.BufferAttribute(d.nor,4,true),uv:new THREE.BufferAttribute(d.U,2,true),skinIndex:new THREE.BufferAttribute(d.I,4),skinWeight:new THREE.BufferAttribute(d.S,4,true),kd:new THREE.BufferAttribute(k,1)},ix:[]};if(pt)GEO.at.pt=new THREE.BufferAttribute(pt,1);
   // how a living face moves (olga.py): a smile, the brows, the mouth that speaks; only the points that move are kept
-  if(DATA.mv){const raw=s=>{const b=atob(s),o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o.buffer};K.mk=DATA.mv.map((m,j)=>{const i=new Uint16Array(raw(m.i)),q=new Int8Array(raw(m.d)),a=new Int8Array(d.N*4);for(let n=0;n<i.length;n++)for(let c=0;c<3;c++)a[i[n]*4+c]=q[n*3+c];GEO.at['mv'+j]=new THREE.BufferAttribute(a,4,true);return m.k});DATA.mv=null}let a=0;for(const c of DATA.lod){GEO.ix.push(new THREE.BufferAttribute(d.X.slice(a,a+c),1));a+=c}
+  if(DATA.mv){const raw=s=>{if(typeof s!=='string')return s.slice().buffer;const b=atob(s),o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o.buffer};K.mk=DATA.mv.map((m,j)=>{const i=new Uint16Array(raw(m.i)),q=new Int8Array(raw(m.d)),a=new Int8Array(d.N*4);for(let n=0;n<i.length;n++)for(let c=0;c<3;c++)a[i[n]*4+c]=q[n*3+c];GEO.at['mv'+j]=new THREE.BufferAttribute(a,4,true);return m.k});DATA.mv=null}let a=0;for(const c of DATA.lod){GEO.ix.push(new THREE.BufferAttribute(d.X.slice(a,a+c),1));a+=c}
   const [A,M]=await aside(DATA,S),t=(D,srgb)=>{const q=new THREE.DataTexture(D,S,S,THREE.RGBAFormat,THREE.UnsignedByteType);q.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;q.generateMipmaps=true;q.minFilter=THREE.LinearMipmapLinearFilter;q.magFilter=THREE.LinearFilter;q.anisotropy=8;q.needsUpdate=true;return q};K.tA.value=t(A,true);K.tN.value=t(M,false);if(!THRIFT&&!tD.value)tD.value=grain();DATA.a=DATA.m=DATA.r=DATA.g=DATA.k=null;for(const f of K.WAIT)f()})());
 
 // ---- one body: bones, the meshes of three distances and the ways to put a hand, a foot, a lock of hair in its place. The woman by the throne and the one the king plays share all of it

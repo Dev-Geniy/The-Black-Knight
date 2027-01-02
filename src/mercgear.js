@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import {unpackMesh,BONE} from './foes.js';
 import {hairStuff} from './ladyhair.js';
 const {sin,cos,abs,min,max,hypot,PI,exp,sqrt,floor,atan2}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,NB=22;
-const b64=s=>{const b=atob(s),o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o};
+const b64=s=>{if(typeof s!=='string')return s;const b=atob(s),o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o};
 let STUFF=null;function stuff(low){if(STUFF)return STUFF;const T=window.TX||{},t=(n,srgb)=>{const i=T[n],q=new THREE.Texture(i||undefined);if(i){q.image=i;q.needsUpdate=true}q.flipY=false;q.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;q.anisotropy=low?2:8;return q};
   const r=t('mercgear_r');const m=new THREE.MeshStandardMaterial({map:t('mercgear',1),normalMap:low?null:t('mercgear_n'),roughnessMap:r,metalnessMap:r,roughness:1,metalness:.85,vertexColors:true,side:THREE.DoubleSide,envMapIntensity:1.1});if(m.normalScale)m.normalScale.set(1.1,1.1);
   // a little light from behind the edge, as on the body itself

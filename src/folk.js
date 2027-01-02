@@ -2,7 +2,7 @@
 // They have names, homes and work. From the end of the second act the dragon takes one of them at dawn.
 import * as THREE from 'three';import {blossomTree} from './garden.js';
 import {flameG,flameM} from './world.js';
-import {zombieModel,foeAnim,boneAt,BONE} from './foes.js';
+import {zombieModel,foeAnim,boneAt,BONE,dragonHere} from './foes.js';
 import {makeRig} from './dragonrig.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},rnd=(a,b)=>a+Math.random()*(b-a),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),{sin,cos,hypot,PI,min,max}=Math;
 // the houses of the village that still stand: x, z, turn, width, depth, height (as the place builds them)
@@ -55,7 +55,7 @@ export function makeFolk(X){const {S,hero,scene,ISL,FX}=X,H=(x,z)=>ISL.H(x,z);
  // ---- the dragon over the village at dawn: a body of his own, only for the flight
  let R=null;function rig(){if(!R)R=makeRig(scene,ISL.U,{phone:X.touch()});return R}
  const pk=X.peak||[650,520];
- function startDawn(id,seen){const c=C0(),v=list.find(z=>z.p.id===id),a=Math.atan2(pk[0]-c[0],pk[1]-c[1]);dawn={id,seen,t:0,a,v,c,grab:0};if(!seen)return;
+ function startDawn(id,seen){const c=C0(),v=list.find(z=>z.p.id===id),a=Math.atan2(pk[0]-c[0],pk[1]-c[1]);dawn={id,seen,t:0,a,v,c,grab:0};if(!seen||!dragonHere())return;
   rig();R.show(true);const C=R.c;Object.assign(C,{fly:1,open:1,jaw:.04,lookK:0,heat:.3});X.roar(.7,2.4,.8);X.banner(home().H?'На рассвете над двором замка тень дракона':'На рассвете над Сольвиком тень дракона');
   for(const z of list){z.fear=1;z.home=1;if(z===v){z.home=0;z.tx=c[0]+1+sin(a+1.6)*7;z.tz=c[1]+1+cos(a+1.6)*7}}}
  // the path: from the mountains, down over the one he wants, and back up with him
