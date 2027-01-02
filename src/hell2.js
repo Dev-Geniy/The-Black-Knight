@@ -75,7 +75,7 @@ export function makeHell2(E){const {X,S,h,st,FX,fx,H,TXT}=E,T2=TXT.c2;let Q=null
   if(q.phase<=2&&w>-30){if(q.phase<2){q.phase=2;q.w=0;E.goal('Брось золото в огонь: Гребуны прыгнут за ним',{now:1})}
    // they come out of the hills of gold
    const A=E.demons.alive('grebun').length,cap=X.lite()?3:5;if(q.left>0&&A<cap&&(q.w-=dt)<0&&E.up()){q.w=q.left>8?.35:1.5;q.left--;const l=HEAPS.slice(0,5).filter(p=>hypot(p[0]-u,p[1]-w)>5).sort((a,b)=>hypot(a[0]-u,a[1]-w)-hypot(b[0]-u,b[1]-w)),p=l[random()*min(3,l.length)|0]||HEAPS[0],a=rnd(0,6.28);raker(p[0]+sin(a)*2.4,p[1]+cos(a)*2.4)}
-   if(q.left<=5&&!q.did.fl){q.did.fl=1;E.flock.call({n:X.lite()?6:10,m:8,r:8.4,y:3.9,every:1.7,k:.04})}
+   if(q.left<=5&&!q.did.fl){q.did.fl=1;E.flock.call({n:X.lite()?10:18,m:14,r:8,y:3.5,every:1.8,k:.035})}
    if(q.left<=0&&!A){q.phase=3;E.goal('Перейди вторую реку',{now:1})}}
   if(q.phase<5&&w>20){q.phase=5;q.load=0;E.flock.clear()}
   if(q.phase===5&&w>20){q.phase=6;for(const z of E.demons.alive('grebun'))X.kill(z);const p=E.at(0,41);q.z=E.demons.add('gornilo',p.x,p.z);q.z.g.rotation.y=PI;X.sfx('roar',.9,.45,.05);X.thud(1,28);S.shake=.5;E.say(T2.gor);E.goal('Одолей Горнило',{now:1})}
