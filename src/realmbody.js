@@ -36,7 +36,7 @@ export function makeBodies(D){const {X}=D,{scene,hero,zombies,army}=X,all=new Ma
  function step(dt){clock+=dt;const h=hero.position,lo=D.low(),F=lo?2:6;for(let i=later.length-1;i>=0;i--)if((later[i].t-=dt)<=0)later.splice(i,1)[0].f();
   /* hair and cloth that move are for the nearest few */if((fineT-=dt)<=0){fineT=.4;const L=[];for(const o of all.values())if(o.m){o.fine=0;if(o.d<22)L.push(o)}L.sort((a,b)=>a.d-b.d).slice(0,F).forEach(o=>o.fine=23)}
   let n=0;const fl=flagsOn();if(!fl.parent)scene.add(fl);army.begin();
-  for(const o of all.values()){move(o,dt);if(o.vis&&war(o.u)&&o.u.k!=='ninja'&&o.u.k!=='ram'&&o.d<170&&n<160){O.position.set(D.wx(o.x)-sin(o.a)*.17,o.y,D.wx(o.zz)-cos(o.a)*.17);O.rotation.set(0,o.a+PI/2,0);O.scale.setScalar(1);O.updateMatrix();fl.setMatrixAt(n,O.matrix);fl.setColorAt(n++,CO[o.u.s])}}
+  for(const o of all.values()){move(o,dt);if(o.vis&&war(o.u)&&o.u.k!=='ninja'&&o.u.k!=='ram'&&o.d<170&&n<160){O.position.set(D.wx(o.x)-sin(o.a)*.17,o.y,D.wx(o.zz)-cos(o.a)*.17);O.rotation.set(0,o.a+.5,0);O.scale.setScalar(1);O.updateMatrix();fl.setMatrixAt(n,O.matrix);fl.setColorAt(n++,CO[o.u.s])}}
   for(let i=gone.length-1;i>=0;i--){const o=gone[i];o.T+=dt;if(rot(o,dt)){free(o);gone.splice(i,1)}}
   army.end();fl.count=n;fl.instanceMatrix.needsUpdate=true;if(fl.instanceColor)fl.instanceColor.needsUpdate=true;if(pup)pup.tick(dt)}
  function move(o,dt){const u=o.u,k=1-exp(-dt*9),x0=o.x,z0=o.zz;o.x+=(u.x-o.x)*k;o.zz+=(u.z-o.zz)*k;o.a+=wrap(u.a-o.a)*min(1,dt*9);{const y=D.uy(u);o.y=!u.up&&o.y<y+.05?y:o.y+(y-o.y)*k}o.sp+=(hypot(o.x-x0,o.zz-z0)/max(dt,.004)-o.sp)*min(1,dt*10);
