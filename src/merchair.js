@@ -62,5 +62,5 @@ export function mercHair(scene,z,low){const n=z.b.k.n;if(!KIND[n])return null;co
        b.copy(q.w).applyMatrix4(IM);const y=b.y-UP,rz=front?(y>1.40?.050:.112):(y>1.42?.108:y>1.18?.128:.140)+(y<1.50?PAD:0),rx=.150,hh=hypot(b.x/rx,b.z/rz);if(front?b.z<rz:b.z>-rz&&hh<1.25){b.z=front?mix(b.z,rz,.8):mix(b.z,-rz,.8);b.applyMatrix4(MC);q.w.copy(b)}}}
     for(let i=0;i<C.L.length;i++){const q=P[i],nx=P[i+1],B_=bones[C.L[i]];const k=min(1,.25+.35*i);q0.copy(qH).slerp(q1,k);c.copy(nx.r).sub(q.r).normalize().applyQuaternion(q0);d.copy(nx.w).sub(q.w).normalize();B_.quaternion.setFromUnitVectors(c,d).multiply(q0);B_.matrixWorld.compose(q.w,B_.quaternion,sc.set(s,s,s))}}
    first=false;const f=far>22?.34:far>12?.6:1,see=far<60;o.geometry.setDrawRange(0,floor(g.cards*f*(low?far<6.5?.45:.32:1))*CARD);o.visible=see;
-   {const S_=g.solid,k=far>12?.6:far>5?.8:1;B0.geometry.setDrawRange(0,floor(S_.cards*k*(low&&far>6.5?.6:1))*S_.per);B0.visible=see}laid.call(o.skeleton)},
+   {const S_=g.solid,k=far>24?.42:far>12?.6:far>5?.8:1;B0.castShadow=!low&&far<20;B0.geometry.setDrawRange(0,floor(S_.cards*k*(low&&far>6.5?.6:1))*S_.per);B0.visible=see}laid.call(o.skeleton)},
    gone(){scene.remove(o,B0);o.skeleton.dispose()}}}

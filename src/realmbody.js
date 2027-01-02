@@ -1,7 +1,7 @@
 // ===== «Два королевства»: the bodies of those who live and fight in a match. The rules (realmrule.js) say where each of them stands, this file gives him a body and moves it.
 // Warriors are the hired women of the castle defence (mercs.js: PUP), shooters and scouts are ninja (ninja.js), workers and masons are the villagers of the island (folk.js). Both kings have the same people: one's shields and pennants are blue, the other's red.
 import * as THREE from 'three';
-import {zombieModel,foeAnim,foeDead} from './foes.js';
+import {zombieModel,foeAnim,foeDead,womenMany} from './foes.js';
 import {PEOPLE} from './folk.js';
 import {makeMercs} from './mercs.js';
 import {weapon,pose,holdWeapon} from './arms.js';
@@ -33,7 +33,7 @@ export function makeBodies(D){const {X}=D,{scene,hero,zombies,army}=X,all=new Ma
  function free(o){if(o.m)PUP().gone(o.m);for(const q of[o.w,o.ld])if(q)scene.remove(q);if(o.q){unfoe(o.q);wipe(o.q)}if(o.z&&o.z!==o.q)wipe(o.z);if(o.men)for(const m of o.men){if(m.dr)PUP().gone(m.dr);wipe(m)}if(o.cart)scene.remove(o.cart)}
  function die(id){const o=all.get(id);if(!o)return;all.delete(id);o.T=0;if(o.q){unfoe(o.q);o.q.hell=null;if(o.q.hollow){wipe(o.q);o.q=null}}for(const q of[o.w,o.ld])if(q)q.visible=false;if(o.z){o.z.hit=0;o.z.own[0].emissive.setHex(0);o.z.cp=null}gone.push(o);return o}
  // ---- every frame
- function step(dt){clock+=dt;const h=hero.position,lo=D.low(),F=lo?2:6;for(let i=later.length-1;i>=0;i--)if((later[i].t-=dt)<=0)later.splice(i,1)[0].f();
+ function step(dt){clock+=dt;{let n=0;for(const o of all.values())if(o.m&&o.seen)n++;womenMany(n>4)}const h=hero.position,lo=D.low(),F=lo?2:6;for(let i=later.length-1;i>=0;i--)if((later[i].t-=dt)<=0)later.splice(i,1)[0].f();
   /* hair and cloth that move are for the nearest few */if((fineT-=dt)<=0){fineT=.4;const L=[];for(const o of all.values())if(o.m){o.fine=0;if(o.d<22)L.push(o)}L.sort((a,b)=>a.d-b.d).slice(0,F).forEach(o=>o.fine=23)}
   let n=0;const fl=flagsOn();if(!fl.parent)scene.add(fl);army.begin();
   for(const o of all.values()){move(o,dt);if(o.vis&&war(o.u)&&o.u.k!=='ninja'&&o.u.k!=='ram'&&o.d<170&&n<160){O.position.set(D.wx(o.x)-sin(o.a)*.17,o.y,D.wx(o.zz)-cos(o.a)*.17);O.rotation.set(0,o.a+.5,0);O.scale.setScalar(1);O.updateMatrix();fl.setMatrixAt(n,O.matrix);fl.setColorAt(n++,CO[o.u.s])}}
@@ -62,4 +62,4 @@ export function makeBodies(D){const {X}=D,{scene,hero,zombies,army}=X,all=new Ma
   // she strikes: b is where the blow goes; far: she throws or shoots. wait: after how long what she throws has left her hand
   blow(id,b,far,f){const o=all.get(id);if(!o)return;if(o.m){o.blow=far?1:2;o.foe=[b.x,b.y,b.z];o.foeT=1.7;if(far){later.push({t:.4,f});return}}else if(NIN(o.u)){o.kick=1;o.aimT=.6}f()},
   get list(){const L=[];for(const o of all.values())if(o.own){if(o.z&&o.z.g.visible)L.push(o.z);if(o.men&&o.vis)L.push(...o.men)}else if(o.men&&o.vis)L.push(...o.men);for(const o of gone){if(o.z&&o.z.g.visible)L.push(o.z);if(o.men&&o.vis)L.push(...o.men)}return L},
-  clear(){for(const o of[...all.values(),...gone])free(o);all.clear();gone.length=0;later=[];if(flags){scene.remove(flags);flags.count=0}army.begin();army.end()}}}
+  clear(){womenMany(false);for(const o of[...all.values(),...gone])free(o);all.clear();gone.length=0;later=[];if(flags){scene.remove(flags);flags.count=0}army.begin();army.end()}}}
