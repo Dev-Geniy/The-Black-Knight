@@ -1,0 +1,20 @@
+// ===== the smoke that lives in the black armour: it comes out of every gap of the iron, gathers over the seat into one rope, bends like a snake that looks at him, and goes into his breast, his mouth and his eye
+import * as THREE from 'three';
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),{sin,cos,PI,min,max,random}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},rnd=(a,b)=>a+random()*(b-a);
+// gaps: where it leaves the iron; way: the points of its road after that; both in the metres of the parent
+export function makeSoulSmoke(parent,gaps,few){const N=few?170:380,P=new Float32Array(N*3),A=new Float32Array(N*4),g=new THREE.BufferGeometry(),L=[],v=V(),w=V(),T=V(),n1=V(),n2=V();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('a',new THREE.BufferAttribute(A,4));
+ const mk=(blend,frag,order)=>{const m=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:blend,fog:false,uniforms:{h:{value:700}},vertexShader:'attribute vec4 a;uniform float h;varying vec4 q;void main(){q=a;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=min(360.,a.x*h/max(.3,-p.z));}',fragmentShader:'varying vec4 q;float n(vec2 p){return sin(p.x)*sin(p.y);}void main(){vec2 u=gl_PointCoord*2.-1.;float s=sin(q.w),c=cos(q.w);u=mat2(c,-s,s,c)*u;float r=length(u),d=.5+.5*n(u*4.+q.w)+.35*n(u*9.-q.w*2.),k=smoothstep(1.,.1,r+.42*(d-.5));'+frag+'}'}));m.frustumCulled=false;m.renderOrder=order;parent.add(m);return m};
+ const dark=mk(THREE.NormalBlending,'gl_FragColor=vec4(vec3(.02,.016,.022)+vec3(.19,.165,.215)*smoothstep(.15,.95,d)*(1.-.8*r),k*q.y*.72);\n#include <colorspace_fragment>\n',6),fire=mk(THREE.AdditiveBlending,'gl_FragColor=vec4(vec3(1.,.13,.04)*pow(k,4.)*q.z*.3,1.);\n#include <colorspace_fragment>\n',7);
+ for(let i=0;i<N;i++)L.push({on:0,t:0,T:1,i,g:gaps[i%gaps.length],a:rnd(0,6.28),r:rnd(.1,1),s:rnd(.16,.42),red:i%5===0?rnd(.5,1):0,sp:rnd(-2,2)});let curve=null,acc=0,next=0;
+ // where the rope goes: from over the iron to the man. mouth is asked every frame, he moves
+ const road=(m,t)=>{const c=curve.points;c[c.length-1].copy(m);c[c.length-2].set(m.x*.4+.5*sin(t*1.7),m.y+.55+.12*sin(t*2.3),m.z-.75);c[1].x=.35*sin(t*1.3);c[2].x=-.5*sin(t*1.1+.6);curve.updateArcLengths()};
+ return{start(top){curve=new THREE.CatmullRomCurve3([top.clone(),top.clone().add(V(.2,.75,.25)),top.clone().add(V(-.4,.9,.95)),top.clone().add(V(.3,.1,1.5)),top.clone()])},
+  // rate: how many come out in a second; draw: 0 it hangs over the seat, 1 it goes into him
+  step(dt,t,mouth,rate,draw){if(!curve)return;dark.material.uniforms.h.value=fire.material.uniforms.h.value=(typeof innerHeight>'u'?700:innerHeight)*min(2,typeof devicePixelRatio>'u'?1:devicePixelRatio);road(mouth,t);acc+=rate*dt;while(acc>=1){acc--;for(let k=0;k<N;k++){const q=L[(next+k)%N];if(!q.on){q.on=1;q.t=0;q.T=rnd(2.3,3.1);q.a=rnd(0,6.28);q.g=gaps[random()*gaps.length|0];next=(next+k+1)%N;break}}}
+   let live=0;for(let i=0;i<N;i++){const q=L[i],j=i*3,k=i*4;if(!q.on){A[k]=A[k+1]=A[k+2]=0;continue}q.t+=dt/q.T;live++;const u=q.t;if(u>=1){q.on=0;A[k]=A[k+1]=A[k+2]=0;continue}
+    const e0=sm(u/.3),path=cl((u-.18)/.82),s=sm(path)*(.34+.66*draw);curve.getPoint(min(.999,s),v);curve.getTangent(min(.999,s),T);n1.set(T.z,0,-T.x);if(n1.lengthSq()<.001)n1.set(1,0,0);n1.normalize();n2.crossVectors(T,n1);
+    // it turns round its own road like a rope being twisted, and is drawn thin where it goes in
+    const rad=q.r*(.42-.3*s)*(1-.75*sm((s-.72)/.28))*(1+.25*sin(t*3+q.a)),an=q.a+t*3.1+s*7;w.copy(v).addScaledVector(n1,cos(an)*rad).addScaledVector(n2,sin(an)*rad);
+    P[j]=q.g[0]+(w.x-q.g[0])*e0+.05*sin(t*5+i);P[j+1]=q.g[1]+(w.y-q.g[1])*e0+.1*u;P[j+2]=q.g[2]+(w.z-q.g[2])*e0;const f=sm(u/.12)*(1-sm((u-.9)/.1));A[k]=q.s*(.6+1.3*sin(PI*min(1,u*.9+.1)))*(1-.55*sm((s-.7)/.3));A[k+1]=f;A[k+2]=f*q.red*(.5+.5*sin(t*13+i))*(.5+.8*s);A[k+3]=q.a+q.sp*t*.6}
+   g.attributes.position.needsUpdate=g.attributes.a.needsUpdate=true;return live},
+  drop(){parent.remove(dark,fire);g.dispose();dark.material.dispose();fire.material.dispose()}}}
