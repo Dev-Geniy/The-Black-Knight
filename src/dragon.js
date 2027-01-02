@@ -1,6 +1,6 @@
 // ===== the last of the seven: he was never a man. Seven kings came for his gold, and he wears the crown of the last one on his horn
 import * as THREE from 'three';
-import {BONE} from './foes.js';
+import {BONE,dragonHere} from './foes.js';
 import {tk} from './finish.js';
 import {makeRig} from './dragonrig.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=k=>{k=cl(k);return k*k*(3-2*k)},wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),rnd=(a,b)=>a+Math.random()*(b-a),mixn=(a,b,k)=>a+(b-a)*k,{sin,cos,PI,hypot,abs,min,max}=Math;
@@ -260,7 +260,7 @@ export function makeDragon(X){let slow=1;const SEEN=new Set();let rideS=null,cho
   leap(){const a=home.a;hero.position.y+=1;S.vy=13;S.air=true;S.airT=0;S.dash=.5;S.dashAll=.5;S.dashDir=a;S.dashHit=new Set();S.glT=1;S.camYaw=a},edge:()=>home.at(0,28.5),
   tick(dt){X.R.info.render.frame++;// what was bent on the processor must reach the card in this very frame
    const h=hero.position,D=hypot(h.x-TX,h.z-TZ),Dy=hypot(h.x-YARD.x,h.z-YARD.z),dead=S.dragDead;if(z&&!X.zombies.includes(z)){z=null}if(D<620||Dy<300)build();
-   if(!R&&(D<900||Dy<420)&&S.isle&&(now()-hideT>1)){hideT=now();born();if(dead){corpse(0)}else skyAt()}if(!R){if(fire.visible||grains.visible)things(dt);balStep(dt);return}
+   if(!R&&(D<900||Dy<420)&&S.isle&&(now()-hideT>1)&&dragonHere()){hideT=now();born();if(dead){corpse(0)}else skyAt()}if(!R){if(fire.visible||grains.visible)things(dt);balStep(dt);return}
    if(!dead&&!z&&S.isle){spawn();if(st==='off')skyAt()}
    const cine=S.cine&&S.cine.z===z;R.show(D<1500||Dy<900||cine);if(!cine&&dt>0){
     if(st==='sky'||st==='sleep'){calm();round(dt,TX,TZ,75,40,17);C.lookK=0;if(S.deed===36&&Dy<60&&S.down<=0&&!S.cine){st='yard';hits=0;const a=Math.atan2(TX-YARD.x,TZ-YARD.z);P.set(YARD.x+sin(a)*95,F(YARD.x,YARD.z)+55,YARD.z+cos(a)*95);U.set(-sin(a)*20,-4,-cos(a)*20);C.yaw=a+PI;C.x=P.x;C.z=P.z;C.alt=P.y-F(P.x,P.z)-3.36;C.fly=1;R.reset();circ=a;spitT=5;roar(1.4,2.2,.9);X.talk('Он нас увидел! К баллистам! Кольцо на прицеле станет золотым — стреляйте.')}else if(S.deed===37&&D<17&&abs(h.y-F(TX,TZ))<6&&S.down<=0&&!S.cine&&!S.air){back()}}
