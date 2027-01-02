@@ -1,7 +1,7 @@
 // ===== the warriors who serve the king: one skinned body of many separate parts (foes/ninja.py), drawn in a call for each distance.
 // Nothing here is a recording: a warrior is posed from how he moves, what he aims at and what weighs on him.  +x is his left hand, he looks along +z
 import * as THREE from 'three';
-import {decode,aside,ground,even} from './foes.js';
+import {decode,aside,fill,ground,even} from './foes.js';
 import {cam} from './world.js';
 import {MeshoptDecoder} from 'meshoptimizer/decoder';
 import DATA from './foes/ninja.json';
@@ -92,7 +92,7 @@ mat3 tfr(vec3 e,vec3 N,vec2 uv){vec3 q0=dFdx(e),q1=dFdy(e);vec2 s0=dFdx(uv),s1=d
   m.customProgramCacheKey=()=>'ninja';return m}
 function shade(uB){const m=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});m.onBeforeCompile=s=>{s.uniforms.uB=uB;s.vertexShader=HEAD+s.vertexShader.replace('#include <begin_vertex>',SK+'vec3 transformed=(sk*vec4(position,1.)).xyz;')};m.customProgramCacheKey=()=>'ninjad';return m}
 // the parts and the pictures are unpacked once, while the game loads
-export const dressArmy=size=>ready||(ready=(async()=>{await MeshoptDecoder.ready;if(!GEO)unpack();const S=size,[A,M]=await aside(DATA,S),t=(D,srgb)=>{const q=new THREE.DataTexture(D,S,S,THREE.RGBAFormat,THREE.UnsignedByteType);q.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;q.generateMipmaps=true;q.minFilter=THREE.LinearMipmapLinearFilter;q.magFilter=THREE.LinearFilter;q.anisotropy=4;q.needsUpdate=true;return q};tA.value=t(A,true);tN.value=t(M,false);DATA.a=DATA.m=DATA.r=null})());
+export const dressArmy=size=>ready||(ready=(async()=>{await MeshoptDecoder.ready;await fill(DATA);if(!GEO)unpack();const S=size,[A,M]=await aside(DATA,S),t=(D,srgb)=>{const q=new THREE.DataTexture(D,S,S,THREE.RGBAFormat,THREE.UnsignedByteType);q.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;q.generateMipmaps=true;q.minFilter=THREE.LinearMipmapLinearFilter;q.magFilter=THREE.LinearFilter;q.anisotropy=4;q.needsUpdate=true;return q};tA.value=t(A,true);tN.value=t(M,false);DATA.a=DATA.m=DATA.r=null})());
 function unpack(){const d=decode(DATA);GEO={at:{position:new THREE.BufferAttribute(d.pos,3),normal:new THREE.BufferAttribute(d.nor,4,true),uv:new THREE.BufferAttribute(d.U,2,true),skI:new THREE.BufferAttribute(d.I,4),skW:new THREE.BufferAttribute(d.S,4,true)},ix:[]};let a=0;for(const c of DATA.lod){GEO.ix.push(new THREE.BufferAttribute(d.X.slice(a,a+c),1));a+=c}DATA.g=null}
 
 // ===== a crowd: up to `cap` warriors, who are named by whoever holds them (id) and remembered between frames
