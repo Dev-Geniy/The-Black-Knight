@@ -6,8 +6,8 @@ import {rng} from './realmland.js';
 import {gateMax,KIND,WORKS,popCap,kingMax,war,EYES} from './realmrule.js';
 const {hypot,min,max,floor}=Math;
 // eco: how many workers he wants by the houses; first, war: how long after the other castle is found the first raid and the storm may go out (s); push: how strong he must be against the other to storm; slow: how long he thinks (s)
-const WEIGHT={axe:1,bow:1.05,shield:1.7,ram:1.2,ninja:1.1,giant:6};
-export const MIND={even:{eco:[7,9,10,11,12,12],first:60,war:150,push:1.45,slow:1,mix:{axe:4,bow:3,shield:2},guns:2}};
+const WEIGHT={axe:1,spear:1,bow:1.05,shield:1.7,ram:1.2,ninja:1.1,giant:6};
+export const MIND={even:{eco:[7,9,10,11,12,12],first:60,war:150,push:1.45,slow:1,mix:{axe:4,bow:3,shield:2,spear:1.6},guns:2}};
 // the level: pace: how fast his king walks when he searches (m/s), gap between two thoughts (s), how many hands he keeps, how many warriors he teaches at once, how sure he must be to storm, and with what part of the squad he turns back. Never more goods than a player gets
 export const SKILL={easy:{dare:0,pace:7,gap:5,eco:.6,q:-1,push:0,back:.12},even:{dare:.5,pace:9,gap:3,eco:.85,q:0,push:.1,back:.25},hard:{dare:.7,pace:10.5,gap:2,eco:1,q:1,push:0,back:.3}};
 export function makeRealmBot(G,i,o={}){const M=MIND[o.mind||'even'],L0={...SKILL[o.level||'even'],...o.tune},land=G.land,c=land.home[i],ec=land.home[1-i];const mix=L0.mix||M.mix,rnd=rng(land.seed*17+i*5+3);let foundT=0,next=0,mode='grow',since=0,raidT=0,prey=null,best=0,moved=0,left=null,goal=null,hint=0,from=0;const nope={};
@@ -20,7 +20,7 @@ export function makeRealmBot(G,i,o={}){const M=MIND[o.mind||'even'],L0={...SKILL
   if(masons<(t>240&&men>6?2:1)+(t>900?1:0)&&!s.train.some(q=>q.k==='mason'))cmd({k:'hire',u:'mason'});
   // ---- people
   if(men<M.eco[lv.house]*L0.eco&&s.train.filter(q=>q.k==='man').length<2)cmd({k:'hire',u:'man'});
-  if(lv.barr&&s.train.filter(q=>q.k!=='man').length<max(1,lv.barr+L0.q)){const saving=(want.w||want.b&&!s.build)&&(t>200||want.w)&&cost&&Object.keys(cost).some(r=>s.res[r]<cost[r])&&all.length>=4+t/150&&all.length>=B.length*.8;if(!saving){const n={axe:0,bow:0,shield:0,ram:0,giant:0,ninja:0};for(const u of all)n[u.k]++;for(const q of s.train)if(q.k in n)n[q.k]++;let u=Object.keys(mix).filter(k=>KIND[k].lv<=lv.barr).sort((a,b)=>n[a]/mix[a]-n[b]/mix[b])[0];if(!n.ninja&&all.length>5)u='ninja';if(lv.barr>1&&n.ram<(all.length>9?2:1)&&all.length>6)u='ram';cmd({k:'hire',u})||cmd({k:'hire',u:'axe'})}}
+  if(lv.barr&&s.train.filter(q=>q.k!=='man').length<max(1,lv.barr+L0.q)){const saving=(want.w||want.b&&!s.build)&&(t>200||want.w)&&cost&&Object.keys(cost).some(r=>s.res[r]<cost[r])&&all.length>=4+t/150&&all.length>=B.length*.8;if(!saving){const n={axe:0,spear:0,bow:0,shield:0,ram:0,giant:0,ninja:0};for(const u of all)n[u.k]++;for(const q of s.train)if(q.k in n)n[q.k]++;let u=Object.keys(mix).filter(k=>KIND[k].lv<=lv.barr).sort((a,b)=>n[a]/mix[a]-n[b]/mix[b])[0];if(!n.ninja&&all.length>5)u='ninja';if(lv.barr>1&&n.ram<(all.length>9?2:1)&&all.length>6)u='ram';cmd({k:'hire',u})||cmd({k:'hire',u:'axe'})}}
   const K=s.king,age=k_.found?t-k_.t:0;if(k_.found&&!foundT)foundT=t;
   // ---- war. What he has not seen for long he fears a little
   const a=pow(A),b=B.reduce((n,m)=>n+m.q*(WEIGHT[m.k]),0)+min(6,max(0,age-90)/60),home=(x,z,r)=>hypot(x-c.x,z-c.z)<r,mineW=st.works.filter(w=>w.s===i),danger=st.units.filter(u=>u.s!==i&&war(u)&&(home(u.x,u.z,105)||mineW.some(w=>hypot(w.x-u.x,w.z-u.z)<45))&&G.sees(i,u)),kingNear=!e.king.down&&home(e.king.x,e.king.z,90)&&G.vis(i,e.king.x,e.king.z)===2,go=(o,x,z,st='fight')=>{if(s.order.o!==o||x!==undefined&&hypot(s.order.x-x,s.order.z-z)>6)cmd({k:'order',o,x,z,st});else if(s.order.st!==st)cmd({k:'stance',st})};
