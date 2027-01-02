@@ -10,9 +10,9 @@ export function limp(o){const {ph,go,stoop,side,hand,cover,t}=o,u=(ph+.5)%1,bad=
  if(cover>.5){/* both arms over the head, the head between them */c.ax=[-2.35+.08*sin(t*23),-2.2+.08*sin(t*21)];c.az=[.28,-.28];c.el=[-1.95,-2.05];return c}
  c.hold={a:q?free:hand,b:q?hand:wound,d:[0,1,0],w:1-cover*2};return c}
 // he falls: arms and legs look for something to hold
-export const tumble=(k,t)=>({w:1,ax:[-2.3+.5*sin(t*17),-2.1+.5*sin(t*15+1)],az:[-.6,.6],el:[-.4,-.4],tilt:-.25*(1-k)+.5*k,hx:-.4,jaw:1,ft:[-.08,.3,.15+.15*sin(t*14),.3,.1,.22,-.2-.15*sin(t*14),.5],y:0});
+export const tumble=(k,t)=>({w:1,ax:[-2.3+.5*sin(t*17),-2.1+.5*sin(t*15+1)],az:[-.6,.6],el:[-.4,-.4],tilt:.4*(1-k)+.5*k,hx:-.4,jaw:1,ft:[-.08,.3,.15+.15*sin(t*14),.3,.1,.22,-.2-.15*sin(t*14),.5],y:-.25*(1-k)});
 // the slab gives way under him
-export const stagger=t=>({w:1,ax:[-.7+.3*sin(t*19),-.7-.3*sin(t*17)],az:[-1.15,1.15],el:[-.3,-.3],tilt:.2+.12*sin(t*13),tz:.16*sin(t*15),hx:.55,jaw:.6,y:-.14,soft:1});
+export const stagger=t=>({w:1,ax:[-.7+.3*sin(t*19),-.7-.3*sin(t*17)],az:[-1.15,1.15],el:[-.3,-.3],tilt:.5+.12*sin(t*13),tz:.16*sin(t*15),hx:.45,jaw:.6,y:-.3,soft:1});
 // the hand on the wall stays where it was laid until it is left behind, then it is carried on to the next hold. gap(a): how far the rock is in that direction, or null
 export function makeHand(){let W=null,k=0,F=null;return{get on(){return !!W},step(dt,p,yaw,side,h,gap){const loc=q=>{const dx=q[0]-p.x,dz=q[2]-p.z,c=cos(yaw),s=sin(yaw);return[dx*c-dz*s,q[1]-p.y,dx*s+dz*c]};if(W){const l=loc(W);if(l[2]<-.12||l[0]*side<.12||hypot(l[0],l[2])>.95)W=null}if(!W){let b=null;for(const a of[.95,1.25,1.55]){const d=gap(yaw+side*a,h);if(d!==null&&d<.92&&(!b||d<b[0]))b=[d,yaw+side*a]}if(!b){k=max(0,k-dt*3);if(k<=0)F=null;return F&&k>0?loc(F):null}F=F||[p.x,p.y+h*.7,p.z];W=[p.x+sin(b[1])*(b[0]-.03),p.y+h,p.z+cos(b[1])*(b[0]-.03)];k=0}
  if(!F)F=W.slice();k=min(1,k+dt*3.4);const e=1-Math.exp(-dt*11);for(let i=0;i<3;i++)F[i]+=(W[i]-F[i])*e;const l=loc(F);l[1]+=.05*sin(PI*k);return l}}}
