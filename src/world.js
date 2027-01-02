@@ -4,7 +4,7 @@ import {fine,fineKey,DET,PLAIN} from './detail.js';
 import {CRISP} from './shade.js';import {WARP} from './shock.js';import {Quick} from './quick.js';import {SteadyPass} from './steady.js';
 export {DET};
 import * as THREE from 'three';import {thru} from './thru.js';import {Lamp,hangLamps,share} from './lamps.js';
-import {makeHidden} from './hidden.js';
+import {makeHidden} from './hidden.js';import {makeParts,sorted,squares} from './parts.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {EffectComposer} from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -66,7 +66,9 @@ class Kit{constructor(){this.l=[]}
   a(g,c,p=[0,0,0],r=[0,0,0],s=1){const P=g.parameters,R=P&&g.type==='CylinderGeometry'?Math.max(P.radiusTop,P.radiusBottom):P&&g.type==='ConeGeometry'?P.radius:0;g=g.index?g.toNonIndexed():g;const S=Array.isArray(s)?s:[s,s,s];let cy=null;if(R*(S[0]+S[2])/2>.16&&!P.thetaStart){const u=(g.index?g.toNonIndexed():g).attributes.uv,n=g.attributes.normal,W=Math.max(2,Math.round(R*(S[0]+S[2])*Math.PI/2)*2);cy=new Float32Array(u.count*2);for(let i=0;i<u.count;i++){const cap=Math.abs(n.getY(i))>.93;cy[i*2]=cap?NaN:u.getX(i)*W;cy[i*2+1]=u.getY(i)*P.height*S[1]}}
     g.applyMatrix4(new THREE.Matrix4().compose(V(...p),new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)),V(...S)));
     const n=g.attributes.position.count,k=new THREE.Color(c),a=new Float32Array(n*3);for(let i=0;i<n;i++)k.toArray(a,i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));g.cy=cy;this.l.push(g);return this}
-  geo(){if(!this.l.length)return null;const m=mergeGeometries(this.l);if(this.l.some(g=>g.cy)){const a=m.cy=new Float32Array(m.attributes.position.count*2).fill(NaN);let o=0;for(const g of this.l){if(g.cy)a.set(g.cy,o);o+=g.attributes.position.count*2}}return m}}
+  geo(){if(!this.l.length)return null;const P=sorted(this.l),m=mergeGeometries(this.l);if(P)m.parts=P;if(this.l.some(g=>g.cy)){const a=m.cy=new Float32Array(m.attributes.position.count*2).fill(NaN);let o=0;for(const g of this.l){if(g.cy)a.set(g.cy,o);o+=g.attributes.position.count*2}}return m}
+  // a whole village in one piece would be drawn whole when a single roof is seen: it is cut into squares
+  cells(s){return squares(this.l,s).map(l=>{const k=new Kit();k.l=l;return k.geo()})}}
 let LQ=false;const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d),lq=(n,m)=>LQ?Math.max(m,Math.round(n*.5)):n,C=(a,b,h,n=10)=>new THREE.CylinderGeometry(a,b,h,lq(n,4)),SP=(r,a=12,b=9)=>new THREE.SphereGeometry(r,lq(a,5),lq(b,3)),K=(r,h,n=8)=>new THREE.ConeGeometry(r,h,lq(n,3)),T=(r,t,a=6,b=20)=>new THREE.TorusGeometry(r,t,lq(a,3),lq(b,8)),CP=(r,h)=>new THREE.CapsuleGeometry(r,h,LQ?1:4,lq(9,5)),O=r=>new THREE.OctahedronGeometry(r),D=r=>new THREE.DodecahedronGeometry(r);
 const H=Math.PI/2;
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -560,6 +562,7 @@ let turn=0;const ZERO=V(),shiftWas=V();const before=[];export const onDraw=f=>be
 // the last good camera: a single broken number must never leave the screen empty
 const okP=cam.position.clone(),okQ=cam.quaternion.clone();let okF=60,lost=false;
 // a phone keeps its memory and its order of work: there everything is drawn as before
+/* by the level of the picture: from a point and a half to four points */export const parts_=makeParts(R,cam,()=>phone||MINI.on?4:[3.4,2.6,2,1.5][part('nature')]);
 export const hidden_=phone||/[?&]nohid/.test(location.search)?null:makeHidden(R,scene,cam);
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});canvas.addEventListener('webglcontextrestored',()=>{/* the pictures of the bodies are not kept in memory twice, so after a crash of the video card the page starts anew from the save */if(letGo){location.reload();return}lost=false;if(hidden_)hidden_.reset();MENV.k=null;cw=0;if(comp)comp.cw=0;stale=true;shadowDirty=2});
 export const draw=()=>{if(lost)return;const p=cam.position,q=cam.quaternion;
